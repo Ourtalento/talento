@@ -1,0 +1,29 @@
+@import url("https://fonts.googleapis.com/css2?family=Gluten:wght@100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap");
+@import "tailwindcss";
+
+@theme {
+  /* Fonts */
+  --font-montserrat: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-gluten: "Gluten", ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand colors */
+  --color-primary: #252525;
+  --color-neutral: #9b9184;
+
+  /* UI colors */
+  --color-navbar-ash: #f0f0f0;
+  --color-white-soft: #fffbf8;
+  --color-navbar-border: #4c4c4cc2;
+
+  /* Accent blocks */
+  --color-block-blue: #1993f6;
+  --color-block-orange: #eb8715;
+  --color-block-green: #1bc40b;
+}
+@layer base {
+  body {
+    font-family: var(--font-montserrat);
+    background-color: var(--color-white-soft);
+    color: var(--color-primary);
+  }
+}
