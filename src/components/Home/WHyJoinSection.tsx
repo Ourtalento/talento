@@ -67,7 +67,7 @@ export default function WhyJoinSection() {
             transition={{ duration: 0.35, delay: 0.08 }}
             className="flex md:justify-end"
           >
-            <div className="w-full max-w-xl border-2 border-primary shadow-[10px_10px_0_0_rgba(37,37,37,0.9)]">
+            <div className="w-full max-w-xl border-2 border-primary shadow-[5px_5px_0_0_rgba(37,37,37,0.9)]">
               {/* Use whichever image you want here */}
               <img
                 src="/smiley.png"
