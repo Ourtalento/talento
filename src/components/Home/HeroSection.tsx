@@ -12,6 +12,15 @@ export default function HeroSection() {
           backgroundSize: "auto",
         }}
       />
+      <div className="absolute top-[20%] left-[3%] hidden md:block  ">
+        <img src="/images/Yellow curve.png" alt="" />
+      </div>
+      <div className="absolute top-[30%] right-[18%] hidden md:block">
+        <img src="/images/Blue spring.png" alt="" />
+      </div>
+      <div className="absolute top-[70%] right-[5%] hidden md:block">
+        <img src="/images/Patrick Star.png" alt="" />
+      </div>
 
       <div className="relative mx-auto max-w-6xl px-4">
         <div className="py-16 sm:py-20 md:py-24">
