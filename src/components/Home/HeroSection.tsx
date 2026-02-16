@@ -1,7 +1,9 @@
 // src/components/HeroSection.tsx
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 
 export default function HeroSection() {
+    const navigate = useNavigate();
   return (
     <section className="relative">
       <div
@@ -55,7 +57,10 @@ export default function HeroSection() {
               transition={{ duration: 0.45, delay: 0.16 }}
               className="mt-10"
             >
-              <button className="bg-primary px-8 py-4 text-sm font-semibold text-white shadow-[0_12px_24px_rgba(0,0,0,0.10)] sm:text-base">
+              <button
+                onClick={() => navigate("/register")}
+                className="bg-primary px-8 py-4 text-sm font-semibold text-white shadow-[0_12px_24px_rgba(0,0,0,0.10)] sm:text-base"
+              >
                 Apply To Join Talento
               </button>
             </motion.div>
