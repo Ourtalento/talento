@@ -1,3 +1,5 @@
+import AboutHeroSection from "../components/About/AboutHeroSection";
+import WhyTalentoExists from "../components/About/WhyTalentoExists";
 import Seo from "../components/Seo";
 
 export default function About() {
@@ -7,8 +9,8 @@ export default function About() {
         title="About"
         description="Learn about Talento's mission to help students grow consciously, build character, and live intentionally."
       />
-      <h1>About</h1>
-      <p>About this app.</p>
+     <AboutHeroSection/>
+     <WhyTalentoExists/>
     </div>
   );
 }
