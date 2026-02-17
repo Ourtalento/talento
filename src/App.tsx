@@ -6,6 +6,7 @@ import Footer from "./components/Footer";
 import HomePage from "./pages/HomePage";
 import About from "./pages/About";
 import Resources from "./pages/Resources";
+import RegistrationPage from "./pages/RegistrationPage";
 
 function MainLayout() {
   return (
@@ -26,7 +27,9 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<About />} />
         <Route path="/resources" element={<Resources />} />
+        
       </Route>
+      <Route path="/register" element={<RegistrationPage />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
