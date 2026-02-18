@@ -45,7 +45,7 @@ const referrals = ["Social Media", "Friend", "Google", "Event"];
 ================================ */
 
 export default function RegistrationPage() {
-     const navigate = useNavigate();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
   const {
@@ -138,8 +138,17 @@ export default function RegistrationPage() {
         />
         <span>Go Back</span>
       </button>
-      <div className="min-h-screen bg-pageBg flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-2xl bg-[#F4F0ED] rounded-2xl shadow-sm py-8 px-4 md:p-10">
+      <div className="absolute top-[20%] left-[3%] hidden md:block  ">
+        <img src="/images/Yellow curve.png" alt="" />
+      </div>
+      <div className="absolute top-[20%] right-[20%] z-0 pointer-events-none hidden md:block">
+        <img src="/images/Blue spring.png" alt="" />
+      </div>
+      <div className="absolute top-[40%] right-[5%] hidden md:block">
+        <img src="/images/Patrick Star.png" alt="" />
+      </div>
+      <div className="min-h-screen bg-pageBg flex items-center relative justify-center z-20 px-4 py-12">
+        <div className="w-full max-w-2xl bg-[#F4F0ED] rounded-md shadow-sm py-8 px-4 md:p-10">
           {/* Header */}
           <div className="mb-6">
             <span className="inline-block bg-[#252525] text-white text-xs px-4 py-2 font-semibold mb-4">
@@ -154,7 +163,7 @@ export default function RegistrationPage() {
           {/* Form */}
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="gap-6 flex flex-col "
+            className="gap-6 flex flex-col  "
             noValidate
           >
             {/* First Name */}
