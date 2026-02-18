@@ -16,9 +16,7 @@ export default function WhyTalentoExists() {
               transition={{ duration: 0.35 }}
               className="text-4xl font-extrabold leading-tight text-primary sm:text-5xl"
             >
-              Why Apply to Join
-              <br />
-              Our Community?
+              Why Talento Exists
             </motion.h2>
 
             <motion.div
@@ -28,34 +26,25 @@ export default function WhyTalentoExists() {
               transition={{ duration: 0.35, delay: 0.05 }}
               className="mt-6 space-y-6 text-[rgba(37,37,37,0.65)]"
             >
-              <p className="text-lg">Growth requires consciousness.</p>
-
-              <p className="max-w-xl text-lg leading-relaxed">
-                Talento helps students rediscover their identity, develop
-                ethically, and live with purpose, not by motivation, but by
-                clarity, structure, and intentional learning.
+              <p className="text-lg">
+                Many students lose consciousness of their identity early.
               </p>
 
               <p className="max-w-xl text-lg leading-relaxed">
-                If you’re ready to stop living on autopilot and start growing
-                deliberately, Talento is for you.
+                They adopt expectations. <br />
+                They accept definitions. <br />
+                They stop questioning.
               </p>
-            </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.35, delay: 0.1 }}
-              className="mt-10"
-            >
-              <NavLink
-                to="/about"
-                className="inline-flex items-center gap-3 border-2 border-primary bg-transparent px-8 py-4 font-semibold text-primary shadow-[6px_6px_0_0_rgba(37,37,37,0.7)] hover:-translate-y-px hover:shadow-[8px_8px_0_0_rgba(37,37,37,0.8)] transition"
-              >
-                More About Us
-                <img src="/right-icon.svg" alt="" className="h-5 w-5" />
-              </NavLink>
+              <p className="max-w-xl text-lg leading-relaxed">
+                Talento exists to help students:
+                <ul className="list-disc pl-6">
+                  <li>Reclaim awareness of their identity</li>
+                  <li>Develop ethically and consciously</li>
+                  <li>Break free from limiting societal constructs</li>
+                  <li>Live with purpose and responsibility</li>
+                </ul>
+              </p>
             </motion.div>
           </div>
 
