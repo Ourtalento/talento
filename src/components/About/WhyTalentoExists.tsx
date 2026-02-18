@@ -1,6 +1,5 @@
 // src/components/WhyJoinSection.tsx
 import { motion } from "framer-motion";
-import { NavLink } from "react-router-dom";
 
 export default function WhyTalentoExists() {
   return (
