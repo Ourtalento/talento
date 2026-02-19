@@ -7,6 +7,7 @@ import WhoForSection from "../components/Home/WhoForSection";
 import FutureSection from "../components/Home/FutureSection";
 import HowItWorksSection from "../components/Home/HowItWorksSection";
 import FaqSection from "../components/Home/FaqSection";
+import ContactSection from "../components/About/ContactSection";
 
 export default function HomePage() {
   return (
@@ -22,6 +23,7 @@ export default function HomePage() {
       <FutureSection />
       <HowItWorksSection />
       <FaqSection />
+      <ContactSection/>
     </div>
   );
 }

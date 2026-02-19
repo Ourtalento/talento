@@ -1,5 +1,8 @@
+import { useNavigate } from "react-router-dom";
+
 // src/components/Footer.tsx
 export default function Footer() {
+     const navigate = useNavigate();
   return (
     <footer className="mt-10 border-t border-[rgba(76,76,76,0.25)] bg-white-soft">
       <div className="mx-auto max-w-6xl px-4 py-10">
@@ -7,7 +10,10 @@ export default function Footer() {
           <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <img src="/logo.svg" alt="Talento" className="h-7 w-auto" />
 
-            <button className="bg-primary px-8 py-4 text-sm font-semibold text-white">
+            <button
+              onClick={() => navigate("/register")}
+              className="bg-primary px-8 py-4 text-sm font-semibold text-white"
+            >
               Apply to Join Talento
             </button>
           </div>
