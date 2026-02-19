@@ -107,7 +107,8 @@ export default function RegistrationPage() {
 
     // ✅ LABEL DEFAULT COLOR
     "& .MuiInputLabel-root": {
-      color: "#6b7280",
+      color: "#786C5C",
+      fontSize: "14px",
     },
 
     // ✅ LABEL FOCUSED COLOR (stops blue)
@@ -139,15 +140,15 @@ export default function RegistrationPage() {
         <span>Go Back</span>
       </button>
       <div className="absolute top-[20%] left-[3%] hidden md:block  ">
-        <img src="/images/Yellow curve.png" alt="" />
+        <img src="/images/Yellow curve.png" alt="" className="floating " />
       </div>
       <div className="absolute top-[20%] right-[20%] z-0 pointer-events-none hidden md:block">
-        <img src="/images/Blue spring.png" alt="" />
+        <img src="/images/Blue spring.png" alt="" className="floating " />
       </div>
       <div className="absolute top-[40%] right-[5%] hidden md:block">
-        <img src="/images/Patrick Star.png" alt="" />
+        <img src="/images/Patrick Star.png" alt="" className="floating " />
       </div>
-      <div className="min-h-screen bg-pageBg flex items-center relative justify-center z-20 px-4 py-12">
+      <div className="min-h-screen bg-pageBg flex items-center relative justify-center z-20 md:px-4 py-12">
         <div className="w-full max-w-2xl bg-[#F4F0ED] rounded-md shadow-sm py-8 px-4 md:p-10">
           {/* Header */}
           <div className="mb-6">

@@ -41,9 +41,11 @@ const inputStyles = {
     },
   },
 
-  "& .MuiInputLabel-root": {
-    color: "#6b7280",
-  },
+  // ✅ LABEL DEFAULT COLOR
+    "& .MuiInputLabel-root": {
+      color: "#786C5C",
+      fontSize: "14px",
+    },
 
   "& .MuiInputLabel-root.Mui-focused": {
     color: "#6b7280",
@@ -84,8 +86,8 @@ export default function ContactSection() {
   };
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-12 ">
-      <div className="max-w-6xl mx-auto rounded-xl  p-8 md:p-12 ">
+    <section className="mx-auto max-w-6xl md:px-4 py-4 ">
+      <div className="max-w-6xl mx-auto rounded-xl  p-2 md:p-12 ">
         <div className="grid md:grid-cols-2 gap-10 items-start">
           {/* LEFT CONTENT */}
           <div>
