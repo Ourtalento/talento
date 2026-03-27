@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 
 export default function WhyTalentoExists() {
   return (
-    <section className="bg-white-soft">
+    <section>
       <div className="mx-auto max-w-6xl px-4 py-14 sm:py-16 md:py-20">
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-12">
           {/* Left text */}
@@ -55,10 +55,10 @@ export default function WhyTalentoExists() {
             transition={{ duration: 0.35, delay: 0.08 }}
             className="flex md:justify-end"
           >
-            <div className="w-full max-w-xl border-2 border-primary shadow-[5px_5px_0_0_rgba(37,37,37,0.9)]">
+            <div className="w-full max-w-xl shadow-lg">
               {/* Use whichever image you want here */}
               <img
-                src="/smiley.png"
+                src="/images/talento.png"
                 alt="Talento session"
                 className="h-80 w-full object-cover sm:h-90 md:h-140"
               />

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Talento Contact Message</title>
+  </head>
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background-color: #f6efe8;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #252525;
+    "
+  >
+    <table
+      role="presentation"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      width="100%"
+      style="background-color: #f6efe8; padding: 24px 0"
+    >
+      <tr>
+        <td align="center">
+          <table
+            role="presentation"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            width="100%"
+            style="
+              width: 100%;
+              max-width: 680px;
+              background-color: #fffbf8;
+              border: 1px solid #ded5cb;
+            "
+          >
+            <tr>
+              <td
+                style="
+                  background-color: #252525;
+                  padding: 28px 32px;
+                  color: #ffffff;
+                "
+              >
+                <p
+                  style="
+                    margin: 0 0 10px;
+                    font-size: 12px;
+                    letter-spacing: 2px;
+                    text-transform: uppercase;
+                    color: #d8d2cb;
+                  "
+                >
+                  New Contact Message
+                </p>
+                <h1
+                  style="
+                    margin: 0;
+                    font-size: 32px;
+                    line-height: 1.2;
+                    font-weight: 700;
+                    color: #ffffff;
+                  "
+                >
+                  Website Contact Submission
+                </h1>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding: 32px">
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                  style="
+                    margin-bottom: 28px;
+                    background-color: #f4f0ed;
+                    border: 1px solid #e4ddd5;
+                  "
+                >
+                  <tr>
+                    <td style="padding: 20px 24px">
+                      <p
+                        style="
+                          margin: 0 0 8px;
+                          font-size: 12px;
+                          letter-spacing: 1.8px;
+                          text-transform: uppercase;
+                          color: #8a7b69;
+                        "
+                      >
+                        Message Summary
+                      </p>
+                      <p
+                        style="
+                          margin: 0;
+                          font-size: 22px;
+                          line-height: 1.4;
+                          font-weight: 700;
+                          color: #252525;
+                        "
+                      >
+                        {{full_name}} sent a new message through the Talento
+                        website.
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                  style="border-collapse: collapse"
+                >
+                  <tr>
+                    <td
+                      style="
+                        padding: 14px 0;
+                        border-bottom: 1px solid #ebe3da;
+                        width: 160px;
+                        font-size: 13px;
+                        font-weight: 700;
+                        text-transform: uppercase;
+                        color: #8a7b69;
+                      "
+                    >
+                      Full Name
+                    </td>
+                    <td
+                      style="
+                        padding: 14px 0;
+                        border-bottom: 1px solid #ebe3da;
+                        font-size: 16px;
+                        color: #252525;
+                      "
+                    >
+                      {{full_name}}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      style="
+                        padding: 14px 0 0;
+                        width: 160px;
+                        font-size: 13px;
+                        font-weight: 700;
+                        text-transform: uppercase;
+                        color: #8a7b69;
+                        vertical-align: top;
+                      "
+                    >
+                      Email
+                    </td>
+                    <td
+                      style="
+                        padding: 14px 0 0;
+                        font-size: 16px;
+                        line-height: 1.7;
+                        color: #252525;
+                      "
+                    >
+                      {{email}}
+                    </td>
+                  </tr>
+                </table>
+
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                  style="
+                    margin-top: 26px;
+                    background-color: #fff7f0;
+                    border: 1px solid #eadbcb;
+                  "
+                >
+                  <tr>
+                    <td style="padding: 22px 24px">
+                      <p
+                        style="
+                          margin: 0 0 12px;
+                          font-size: 12px;
+                          letter-spacing: 1.8px;
+                          text-transform: uppercase;
+                          color: #8a7b69;
+                        "
+                      >
+                        Message
+                      </p>
+                      <p
+                        style="
+                          margin: 0;
+                          font-size: 16px;
+                          line-height: 1.8;
+                          color: #252525;
+                          white-space: pre-line;
+                        "
+                      >
+                        {{message}}
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td
+                style="
+                  padding: 20px 32px 28px;
+                  border-top: 1px solid #ece3da;
+                  font-size: 13px;
+                  line-height: 1.7;
+                  color: #7a6c5c;
+                "
+              >
+                This email was sent from the Talento contact form via EmailJS.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

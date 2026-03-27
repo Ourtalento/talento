@@ -1,8 +1,10 @@
+import emailjs from "@emailjs/browser";
 import { useState } from "react";
 import { TextField, Button, CircularProgress } from "@mui/material";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
+import { showError, showPromise } from "../../lib/toast";
 
 /* ----------------------------- Validation ----------------------------- */
 
@@ -76,18 +78,45 @@ export default function ContactSection() {
     setLoading(true);
 
     try {
-      // simulate API call
-      await new Promise((r) => setTimeout(r, 1500));
-      console.log(data);
+      const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+      const templateId =
+        import.meta.env.VITE_EMAILJS_CONTACT_TEMPLATE_ID ||
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+      const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+
+      if (!serviceId || !templateId || !publicKey) {
+        showError("Contact form is not configured yet.");
+        return;
+      }
+
+      const submission = emailjs.send(
+        serviceId,
+        templateId,
+        {
+          full_name: data.fullName,
+          email: data.email,
+          message: data.message,
+        },
+        { publicKey }
+      );
+
+      await showPromise(submission, {
+        loading: "Sending message...",
+        success: "Message sent successfully.",
+        error: "Could not send message. Please try again.",
+      });
+
       reset();
+    } catch (err) {
+      console.error(err);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <section className="mx-auto max-w-6xl md:px-4 py-4 ">
-      <div className="max-w-6xl mx-auto rounded-xl  p-2 md:p-12 ">
+    <section className="mx-auto max-w-6xl mt-10">
+      <div className="max-w-6xl mx-auto rounded-xl px-4 py-8">
         <div className="grid md:grid-cols-2 gap-10 items-start">
           {/* LEFT CONTENT */}
           <div>

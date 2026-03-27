@@ -21,9 +21,9 @@ function PillCard({ text, variant, index }: Pill & { index: number }) {
   const base =
     "w-full text-center px-6 py-5 text-sm sm:text-base font-semibold";
   const filled =
-    "bg-primary text-white shadow-[8px_8px_0_0_rgba(37,37,37,0.35)]";
+    "bg-primary text-white";
   const outlined =
-    "bg-white-soft text-primary border-2 border-primary shadow-[8px_8px_0_0_rgba(37,37,37,0.9)]";
+    "bg-white-soft text-primary border-2 border-primary";
 
   return (
     <motion.div
@@ -40,7 +40,7 @@ function PillCard({ text, variant, index }: Pill & { index: number }) {
 
 export default function WhoForSection() {
   return (
-    <section className="bg-white-soft">
+    <section>
       <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
         <div className="text-center">
           <motion.h2

@@ -1,11 +1,13 @@
 // src/pages/RegistrationPage.tsx
 
+import emailjs from "@emailjs/browser";
 import { useState } from "react";
 import { TextField, MenuItem, Button, CircularProgress } from "@mui/material";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { useNavigate } from "react-router-dom";
+import { showError, showPromise } from "../lib/toast";
 
 /* ================================
    Validation Schema
@@ -18,9 +20,9 @@ const schema = yup.object({
   phone: yup
     .string()
     .matches(/^[0-9+() -]+$/, "Invalid phone number")
-    .required("Phone number is required"),
+    .required("WhatsApp number is required"),
   country: yup.string().required("Country is required"),
-  state: yup.string().required("State of residence is required"),
+  program: yup.string().required("Program is required"),
   occupation: yup.string().required("Occupation is required"),
   referral: yup.string().required("Please tell us how you heard about us"),
   about: yup
@@ -35,9 +37,57 @@ type FormValues = yup.InferType<typeof schema>;
    Options (replace with API later)
 ================================ */
 
-const countries = ["Nigeria", "Ghana", "Kenya", "United Kingdom"];
-const states = ["Lagos", "Abuja", "Rivers", "Delta"];
-const occupations = ["Student", "Developer", "Designer", "Other"];
+const countries = [
+  "Nigeria",
+  "Ghana",
+  "Kenya",
+  "South Africa",
+  "Algeria",
+  "Austria",
+  "Belgium",
+  "Bulgaria",
+  "Croatia",
+  "Cyprus",
+  "Czech Republic",
+  "Denmark",
+  "Estonia",
+  "Finland",
+  "France",
+  "Germany",
+  "Greece",
+  "Hungary",
+  "Iceland",
+  "Ireland",
+  "Italy",
+  "Latvia",
+  "Lithuania",
+  "Luxembourg",
+  "Malta",
+  "Netherlands",
+  "Norway",
+  "Poland",
+  "Portugal",
+  "Romania",
+  "Serbia",
+  "Slovakia",
+  "Slovenia",
+  "Spain",
+  "Sweden",
+  "Switzerland",
+  "Ukraine",
+  "United Kingdom",
+];
+const programs = [
+  "Talento Core Program (N45,000)",
+  "Talento Private Program (N200,000)",
+];
+const occupations = [
+  "Undergraduate",
+  "Graduate",
+  "Youth Corper",
+  "Creator",
+  "Young Professional",
+];
 const referrals = ["Social Media", "Friend", "Google", "Event"];
 
 /* ================================
@@ -51,6 +101,7 @@ export default function RegistrationPage() {
   const {
     control,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: yupResolver(schema),
@@ -60,7 +111,7 @@ export default function RegistrationPage() {
       email: "",
       phone: "",
       country: "",
-      state: "",
+      program: "",
       occupation: "",
       referral: "",
       about: "",
@@ -71,13 +122,43 @@ export default function RegistrationPage() {
     setLoading(true);
 
     try {
-      // simulate API call
-      await new Promise((res) => setTimeout(res, 1500));
-      console.log("Form submitted:", data);
-      alert("Application submitted successfully");
+      const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+      const templateId =
+        import.meta.env.VITE_EMAILJS_REGISTRATION_TEMPLATE_ID ||
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+      const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+
+      if (!serviceId || !templateId || !publicKey) {
+        showError("Registration form is not configured yet.");
+        return;
+      }
+
+      const submission = emailjs.send(
+        serviceId,
+        templateId,
+        {
+          first_name: data.firstName,
+          last_name: data.lastName,
+          email: data.email,
+          whatsapp_number: data.phone,
+          country: data.country,
+          program: data.program,
+          occupation: data.occupation,
+          referral: data.referral,
+          about: data.about,
+        },
+        { publicKey }
+      );
+
+      await showPromise(submission, {
+        loading: "Submitting application...",
+        success: "Application submitted successfully.",
+        error: "Submission failed. Please try again.",
+      });
+
+      reset();
     } catch (err) {
       console.error(err);
-      alert("Submission failed");
     } finally {
       setLoading(false);
     }
@@ -85,7 +166,7 @@ export default function RegistrationPage() {
 
   const inputStyles = {
     "& .MuiOutlinedInput-root": {
-      backgroundColor: "#E5E1ED",
+      backgroundColor: "#FFF7F0",
       borderRadius: "10px",
 
       "& fieldset": {
@@ -102,6 +183,7 @@ export default function RegistrationPage() {
 
       "&.Mui-focused": {
         boxShadow: "0 0 0 2px rgba(0,0,0,0.08)",
+        backgroundColor: "#FFFDFC",
       },
     },
 
@@ -118,41 +200,42 @@ export default function RegistrationPage() {
   };
 
   return (
-    <section className="relative">
+    <section className="relative isolate min-h-screen bg-white-soft">
       <div
-        className="pointer-events-none absolute inset-0 opacity-70"
+        className="pointer-events-none fixed inset-0 z-0 opacity-70"
         style={{
           backgroundImage: "url(/homebg.svg)",
-          backgroundRepeat: "no-repeat",
-          backgroundSize: "",
+          backgroundRepeat: "repeat",
+          backgroundSize: "auto",
         }}
       />
-      <button
-        onClick={() => navigate("/")}
-        className="flex items-center space-x-2  text-black ml-4 md:ml-[10%] pt-[5%] px-4 py-2 rounded  transition"
-      >
-        {/* Placeholder image next to text */}
-        <img
-          src="/images/go back.png"
-          alt="Go Back Icon"
-          className="w-5 h-5 object-cover"
-        />
-        <span>Go Back</span>
-      </button>
-      <div className="absolute top-[20%] left-[3%] hidden md:block  ">
-        <img src="/images/Yellow curve.png" alt="" className="floating " />
+      <div className="relative z-10">
+        <button
+          onClick={() => navigate("/")}
+          className="ml-4 flex items-center space-x-2 px-4 py-2 pt-[5%] text-black transition md:ml-[10%]"
+        >
+          <img
+            src="/images/go back.png"
+            alt="Go Back Icon"
+            className="h-5 w-5 object-cover"
+          />
+          <span>Go Back</span>
+        </button>
+        <div className="absolute top-60 left-[3%] hidden md:block">
+          <img src="/images/Yellow curve.png" alt="" className="floating " />
+        </div>
+        <div className="pointer-events-none absolute right-[20%] top-60 z-0 hidden md:block">
+          <img src="/images/Blue spring.png" alt="" className="floating " />
+        </div>
+        <div className="absolute top-100 right-[5%] hidden md:block">
+          <img src="/images/Patrick Star.png" alt="" className="floating " />
+        </div>
       </div>
-      <div className="absolute top-[20%] right-[20%] z-0 pointer-events-none hidden md:block">
-        <img src="/images/Blue spring.png" alt="" className="floating " />
-      </div>
-      <div className="absolute top-[40%] right-[5%] hidden md:block">
-        <img src="/images/Patrick Star.png" alt="" className="floating " />
-      </div>
-      <div className="min-h-screen bg-pageBg flex items-center relative justify-center z-20 md:px-4 py-12">
+      <div className="relative z-10 flex min-h-screen items-center justify-center py-12 md:px-4">
         <div className="w-full max-w-2xl bg-[#F4F0ED] rounded-md shadow-sm py-8 px-4 md:p-10">
           {/* Header */}
           <div className="mb-6">
-            <span className="inline-block bg-[#252525] text-white text-xs px-4 py-2 font-semibold mb-4">
+            <span className="inline-block bg-primary text-white text-xs px-4 py-2 font-semibold mb-4">
               Join Talento Today
             </span>
 
@@ -223,7 +306,7 @@ export default function RegistrationPage() {
                   <TextField
                     {...field}
                     fullWidth
-                    label="Phone Number"
+                    label="WhatsApp Number"
                     error={!!errors.phone}
                     helperText={errors.phone?.message}
                     sx={inputStyles}
@@ -255,21 +338,21 @@ export default function RegistrationPage() {
               )}
             />
 
-            {/* State */}
+            {/* Program */}
             <Controller
-              name="state"
+              name="program"
               control={control}
               render={({ field }) => (
                 <TextField
                   {...field}
                   select
                   fullWidth
-                  label="State of Residence"
-                  error={!!errors.state}
-                  helperText={errors.state?.message}
+                  label="Choose Program"
+                  error={!!errors.program}
+                  helperText={errors.program?.message}
                   sx={inputStyles}
                 >
-                  {states.map((item) => (
+                  {programs.map((item) => (
                     <MenuItem key={item} value={item}>
                       {item}
                     </MenuItem>

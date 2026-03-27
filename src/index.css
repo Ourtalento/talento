@@ -1,10 +1,20 @@
 @import url("https://fonts.googleapis.com/css2?family=Gluten:wght@100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap");
 @import "tailwindcss";
+
+@font-face {
+  font-family: "Glacial Indifference";
+  src: url("/fonts/GlacialIndifference-Bold.otf") format("opentype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
 
 @theme {
   /* Fonts */
-  --font-montserrat: "Montserrat", ui-sans-serif, system-ui, sans-serif;
   --font-gluten: "Gluten", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Glacial Indifference", ui-sans-serif, system-ui, sans-serif;
 
   /* Brand colors */
   --color-primary: #252525;
@@ -22,9 +32,18 @@
 }
 @layer base {
   body {
-    font-family: var(--font-montserrat);
+    font-family: var(--font-body);
     background-color: var(--color-white-soft);
     color: var(--color-primary);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
   }
 }
 

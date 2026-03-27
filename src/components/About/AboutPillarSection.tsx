@@ -3,6 +3,11 @@ import { motion } from "framer-motion";
 
 const ITEMS = [
   {
+    title: "PURPOSE",
+    bg: "bg-block-green",
+    details: "Living intentionally, not reactively.",
+  },
+  {
     title: "IDENTITY",
     bg: "bg-block-blue",
     details: "Knowing who you are before choosing who to become.",
@@ -11,11 +16,6 @@ const ITEMS = [
     title: "INFLUENCE",
     bg: "bg-block-orange",
     details: "Expressing yourself authentically and ethically.",
-  },
-  {
-    title: "PURPOSE",
-    bg: "bg-block-green",
-    details: "Living intentionally, not reactively.",
   },
 ];
 
@@ -37,20 +37,20 @@ function Card({
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.35, delay: index * 0.06 }}
       className={[
-        "relative w-full",
-        "border-2 border-primary",
-        "shadow-[8px_8px_0_0_rgba(37,37,37,0.9)]",
+        "relative w-full shadow-lg",
+        // "border-2 border-primary",
+        // "shadow-[8px_8px_0_0_rgba(37,37,37,0.9)]",
         "overflow-hidden",
         "min-h-30 sm:min-h-45 md:min-h-60",
         bg,
       ].join(" ")}
     >
-      <div className="p-6 sm:p-8">
-        <h3 className="font-gluten font-bold text-center text-white text-3xl sm:text-4xl tracking-wide">
+      <div className="flex min-h-64 flex-col items-center justify-center gap-4 p-6 text-center sm:p-8">
+        <span className="font-gluten block font-bold text-center text-white text-3xl sm:text-4xl tracking-wide">
           {title}
-        </h3>
+        </span>
         <div className="flex justify-center items-center">
-          <p className="text-center text-white text-xl sm:text-2xl">
+          <p className="text-center text-white text-lg sm:text-xl">
             {details}
           </p>
         </div>

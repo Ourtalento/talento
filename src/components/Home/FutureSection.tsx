@@ -32,7 +32,7 @@ function Scribble() {
 
 export default function FutureSection() {
   return (
-    <section className="bg-white-soft">
+    <section>
       <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
         <motion.div
           initial={{ opacity: 0, y: 14 }}

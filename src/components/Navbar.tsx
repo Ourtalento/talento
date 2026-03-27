@@ -9,6 +9,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Home", to: "/", end: true },
   { label: "About Us", to: "/about" },
   { label: "Resources", to: "/resources" },
+  { label: "Events", to: "/events" },
 ];
 
 export default function Navbar() {
@@ -41,7 +42,7 @@ export default function Navbar() {
           ].join(" ")}
         >
           {/* Desktop: 3 columns (logo | centered links | CTA) */}
-          <div className="grid grid-cols-2 items-center gap-3 px-4 py-3 md:grid-cols-3">
+          <div className="grid grid-cols-2 items-center gap-3 px-4 py-3 md:grid-cols-[auto_1fr_auto]">
             {/* Left */}
             <div className="flex items-center">
               <NavLink to="/" className="flex items-center gap-2">
@@ -50,14 +51,14 @@ export default function Navbar() {
             </div>
 
             {/* Center (desktop only) */}
-            <div className="hidden md:flex justify-center">
-              <div className="relative flex items-center gap-2 bg-navbar-ash px-2 py-2">
+            <div className="hidden min-w-0 md:flex justify-center">
+              <div className="relative flex w-max items-center gap-2 bg-white-soft px-2 py-2">
                 {NAV_ITEMS.map((item) => (
                   <NavLink
                     key={item.to}
                     to={item.to}
                     end={item.end}
-                    className="relative px-5 py-2 text-sm font-semibold text-primary"
+                    className="relative shrink-0 whitespace-nowrap px-5 py-2 text-sm font-semibold text-primary"
                   >
                     {({ isActive }) => (
                       <>
@@ -74,7 +75,7 @@ export default function Navbar() {
                         )}
                         <span
                           className={[
-                            "relative z-10 transition-colors",
+                            "relative z-10 whitespace-nowrap transition-colors",
                             isActive ? "text-white" : "text-primary",
                           ].join(" ")}
                         >
@@ -94,7 +95,7 @@ export default function Navbar() {
                 to="/"
                 className="hidden md:inline-flex items-center gap-2 bg-primary px-5 py-3 text-sm font-semibold text-white"
               >
-                Message Us Here
+                Send us an email
                 <img src="/text-icon.svg" alt="" className="h-4 w-4" />
               </NavLink>
 
@@ -180,7 +181,7 @@ export default function Navbar() {
                     to="/"
                     className="mt-3 inline-flex w-full items-center justify-center gap-2 bg-primary px-5 py-3 text-sm font-semibold text-white"
                   >
-                    Message Us Here
+                    Send us an email
                     <img src="/text-icon.svg" alt="" className="h-4 w-4" />
                   </NavLink>
                 </div>

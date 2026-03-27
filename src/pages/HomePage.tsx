@@ -6,6 +6,8 @@ import WhyJoinSection from "../components/Home/WHyJoinSection";
 import WhoForSection from "../components/Home/WhoForSection";
 import FutureSection from "../components/Home/FutureSection";
 import HowItWorksSection from "../components/Home/HowItWorksSection";
+import ProgramsSection from "../components/Home/ProgramsSection";
+import EventsSliderSection from "../components/Home/EventsSliderSection";
 import FaqSection from "../components/Home/FaqSection";
 import ContactSection from "../components/About/ContactSection";
 
@@ -22,6 +24,8 @@ export default function HomePage() {
       <WhoForSection />
       <FutureSection />
       <HowItWorksSection />
+      <ProgramsSection />
+      <EventsSliderSection />
       <FaqSection />
       <ContactSection/>
     </div>

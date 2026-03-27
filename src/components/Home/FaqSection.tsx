@@ -42,7 +42,7 @@ const CardAccordion = styled(Accordion)(() => ({
   borderRadius: 0,
   border: "1px solid rgba(0,0,0,0.15)",
   boxShadow: "none",
-  background: "rgba(37,37,37,0.03)",
+  backgroundColor: "var(--color-white-soft)",
   overflow: "hidden",
   "&:before": { display: "none" },
 }));
@@ -127,7 +127,7 @@ export default function FaqSection() {
   const [openKey, setOpenKey] = React.useState<string>(FAQS[0].q);
 
   return (
-    <section className="bg-white-soft">
+    <section>
       <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
         <h2 className="text-center text-4xl font-extrabold text-primary sm:text-5xl">
           Frequently Asked Questions

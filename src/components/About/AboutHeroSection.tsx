@@ -6,14 +6,6 @@ export default function AboutHeroSection() {
     const navigate = useNavigate();
   return (
     <section className="relative">
-      <div
-        className="pointer-events-none absolute inset-0 opacity-70"
-        style={{
-          backgroundImage: "url(/homebg.svg)",
-          backgroundRepeat: "repeat",
-          backgroundSize: "auto",
-        }}
-      />
       <div className="absolute top-[20%] left-[3%] hidden md:block  ">
         <img src="/images/Yellow curve.png" alt="" className="floating " />
       </div>
