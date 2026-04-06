@@ -1,3 +1,5 @@
+"use client";
+
 import emailjs from "@emailjs/browser";
 import { useState } from "react";
 import { TextField, Button, CircularProgress } from "@mui/material";
@@ -78,11 +80,11 @@ export default function ContactSection() {
     setLoading(true);
 
     try {
-      const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+      const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
       const templateId =
-        import.meta.env.VITE_EMAILJS_CONTACT_TEMPLATE_ID ||
-        import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-      const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+        process.env.NEXT_PUBLIC_EMAILJS_CONTACT_TEMPLATE_ID ||
+        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+      const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
 
       if (!serviceId || !templateId || !publicKey) {
         showError("Contact form is not configured yet.");
@@ -115,8 +117,8 @@ export default function ContactSection() {
   };
 
   return (
-    <section className="mx-auto max-w-6xl mt-10">
-      <div className="max-w-6xl mx-auto rounded-xl px-4 py-8">
+    <section className="mx-auto max-w-7xl mt-10">
+      <div className="max-w-7xl mx-auto rounded-xl px-4 py-8">
         <div className="grid md:grid-cols-2 gap-10 items-start">
           {/* LEFT CONTENT */}
           <div>

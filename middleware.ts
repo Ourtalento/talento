@@ -1,0 +1,81 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { jwtVerify } from "jose";
+
+const SESSION_COOKIE = "talento_session";
+const secret = new TextEncoder().encode(
+  process.env.SESSION_SECRET ?? "talento-dev-session-secret"
+);
+
+type SessionPayload = {
+  role: "student" | "admin";
+};
+
+async function getSession(request: NextRequest) {
+  const token = request.cookies.get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+
+  try {
+    const { payload } = await jwtVerify(token, secret);
+    return payload as unknown as SessionPayload;
+  } catch {
+    return null;
+  }
+}
+
+export async function middleware(request: NextRequest) {
+  const session = await getSession(request);
+  const { pathname } = request.nextUrl;
+
+  const studentProtectedRoutes = ["/dashboard"];
+  const adminProtectedRoutes = ["/admin/dashboard"];
+  const studentAuthRoutes = [
+    "/login",
+    "/verify-email",
+    "/forgot-password",
+    "/reset-password",
+    "/register",
+  ];
+  const adminAuthRoutes = ["/admin/login", "/admin/register"];
+
+  if (studentProtectedRoutes.some((route) => pathname.startsWith(route))) {
+    if (!session) {
+      return NextResponse.redirect(new URL("/login", request.url));
+    }
+
+    if (session.role !== "student") {
+      return NextResponse.redirect(new URL("/admin/dashboard", request.url));
+    }
+  }
+
+  if (adminProtectedRoutes.some((route) => pathname.startsWith(route))) {
+    if (!session) {
+      return NextResponse.redirect(new URL("/admin/login", request.url));
+    }
+
+    if (session.role !== "admin") {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
+  }
+
+  if (session?.role === "student" && studentAuthRoutes.includes(pathname)) {
+    return NextResponse.redirect(new URL("/dashboard", request.url));
+  }
+
+  if (session?.role === "admin" && adminAuthRoutes.includes(pathname)) {
+    return NextResponse.redirect(new URL("/admin/dashboard", request.url));
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: [
+    "/dashboard/:path*",
+    "/admin/:path*",
+    "/login",
+    "/verify-email",
+    "/forgot-password",
+    "/reset-password",
+    "/register",
+  ],
+};

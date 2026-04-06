@@ -1,3 +1,5 @@
+"use client";
+
 // src/components/FutureSection.tsx
 import { motion } from "framer-motion";
 
@@ -33,7 +35,7 @@ function Scribble() {
 export default function FutureSection() {
   return (
     <section>
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:py-20">
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}

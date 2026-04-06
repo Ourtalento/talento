@@ -1,5 +1,7 @@
+"use client";
+
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { NavLink } from "react-router-dom";
 
 type ComingSoonPageProps = {
   eyebrow: string;
@@ -14,7 +16,7 @@ export default function ComingSoonPage({
 }: ComingSoonPageProps) {
   return (
     <section className="relative overflow-hidden">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20 md:py-24">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:py-20 md:py-24">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
@@ -39,19 +41,19 @@ export default function ComingSoonPage({
               </p>
 
               <div className="mt-10 flex flex-wrap gap-4">
-                <NavLink
-                  to="/register"
+                <Link
+                  href="/register"
                   className="inline-flex items-center justify-center bg-primary px-7 py-4 text-sm font-semibold text-white"
                 >
                   Join The Waitlist
-                </NavLink>
+                </Link>
 
-                <NavLink
-                  to="/about"
+                <Link
+                  href="/about"
                   className="inline-flex items-center justify-center border-2 border-primary px-7 py-4 text-sm font-semibold text-primary"
                 >
                   Learn More About Talento
-                </NavLink>
+                </Link>
               </div>
             </div>
 

@@ -1,3 +1,5 @@
+"use client";
+
 // src/components/WhoForSection.tsx
 import { motion } from "framer-motion";
 
@@ -21,7 +23,7 @@ function PillCard({ text, variant, index }: Pill & { index: number }) {
   const base =
     "w-full text-center px-6 py-5 text-sm sm:text-base font-semibold";
   const filled =
-    "bg-primary text-white";
+    "bg-white-soft text-primary border-2 border-primary";
   const outlined =
     "bg-white-soft text-primary border-2 border-primary";
 
@@ -41,7 +43,7 @@ function PillCard({ text, variant, index }: Pill & { index: number }) {
 export default function WhoForSection() {
   return (
     <section>
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:py-20">
         <div className="text-center">
           <motion.h2
             initial={{ opacity: 0, y: 14 }}

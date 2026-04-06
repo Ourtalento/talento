@@ -1,0 +1,40 @@
+import { connectToDatabase } from "../../../../lib/db";
+import { fail, ok, handleRouteError } from "../../../../lib/http";
+import { isOtpValid } from "../../../../lib/otp";
+import { User } from "../../../../models/User";
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const email = String(body.email ?? "").trim().toLowerCase();
+    const otp = String(body.otp ?? "").trim();
+
+    if (!email || !otp) {
+      return fail("Email and OTP are required.");
+    }
+
+    await connectToDatabase();
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      return fail("Account not found.", 404);
+    }
+
+    if (
+      !user.verificationOtp?.codeHash ||
+      !user.verificationOtp?.expiresAt ||
+      user.verificationOtp.expiresAt.getTime() < Date.now() ||
+      !isOtpValid(otp, user.verificationOtp.codeHash)
+    ) {
+      return fail("Invalid or expired OTP.", 400);
+    }
+
+    user.emailVerified = true;
+    user.verificationOtp = { codeHash: null, expiresAt: null };
+    await user.save();
+
+    return ok({ verified: true });
+  } catch (error) {
+    return handleRouteError(error);
+  }
+}

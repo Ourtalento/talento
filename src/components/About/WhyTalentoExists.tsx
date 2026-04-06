@@ -1,10 +1,12 @@
+"use client";
+
 // src/components/WhyJoinSection.tsx
 import { motion } from "framer-motion";
 
 export default function WhyTalentoExists() {
   return (
     <section>
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:py-16 md:py-20">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:py-16 md:py-20">
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-12">
           {/* Left text */}
           <div>
@@ -35,15 +37,15 @@ export default function WhyTalentoExists() {
                 They stop questioning.
               </p>
 
-              <p className="max-w-xl text-lg leading-relaxed">
-                Talento exists to help students:
-                <ul className="list-disc pl-6">
+              <div className="max-w-xl text-lg leading-relaxed">
+                <p>Talento exists to help students:</p>
+                <ul className="mt-3 list-disc pl-6">
                   <li>Reclaim awareness of their identity</li>
                   <li>Develop ethically and consciously</li>
                   <li>Break free from limiting societal constructs</li>
                   <li>Live with purpose and responsibility</li>
                 </ul>
-              </p>
+              </div>
             </motion.div>
           </div>
 

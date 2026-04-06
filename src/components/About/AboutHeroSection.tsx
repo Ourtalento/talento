@@ -1,9 +1,10 @@
+"use client";
+
 // src/components/HeroSection.tsx
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
 
 export default function AboutHeroSection() {
-    const navigate = useNavigate();
   return (
     <section className="relative">
       <div className="absolute top-[20%] left-[3%] hidden md:block  ">
@@ -16,7 +17,7 @@ export default function AboutHeroSection() {
         <img src="/images/Patrick Star.png" alt="" className="floating " />
       </div>
 
-      <div className="relative mx-auto max-w-6xl px-4">
+      <div className="relative mx-auto max-w-7xl px-4">
         <div className="py-16 sm:py-20 md:py-24">
           <div className="mx-auto max-w-3xl text-center">
             <motion.p
@@ -50,12 +51,12 @@ export default function AboutHeroSection() {
               transition={{ duration: 0.45, delay: 0.16 }}
               className="mt-10"
             >
-              <button
-                onClick={() => navigate("/register")}
+              <Link
+                href="/register"
                 className="bg-primary px-8 py-4 text-sm font-semibold text-white shadow-[0_12px_24px_rgba(0,0,0,0.10)] sm:text-base"
               >
                 Apply To Join Talento
-              </button>
+              </Link>
             </motion.div>
           </div>
         </div>

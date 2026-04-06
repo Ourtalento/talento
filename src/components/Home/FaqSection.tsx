@@ -1,3 +1,5 @@
+"use client";
+
 // src/components/FaqSection.tsx
 import * as React from "react";
 import {
@@ -128,7 +130,7 @@ export default function FaqSection() {
 
   return (
     <section>
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
         <h2 className="text-center text-4xl font-extrabold text-primary sm:text-5xl">
           Frequently Asked Questions
         </h2>

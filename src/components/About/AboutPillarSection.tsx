@@ -1,3 +1,5 @@
+"use client";
+
 // src/components/PillarsSection.tsx
 import { motion } from "framer-motion";
 
@@ -78,7 +80,7 @@ export default function AboutPillarsSection() {
         }}
       />
 
-      <div className="relative mx-auto max-w-6xl px-4 pb-16 sm:pb-20 md:pb-24">
+      <div className="relative mx-auto max-w-7xl px-4 pb-16 sm:pb-20 md:pb-24">
         <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-3">
           {ITEMS.map((item, idx) => (
             <Card

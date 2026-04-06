@@ -63,6 +63,10 @@
   80% { transform: translate(4px, 0) rotate(1deg); }
 }
 
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+
 .floating {
   display: inline-block;          /* important for transforms */
   animation: float 1s ease-in-out infinite;

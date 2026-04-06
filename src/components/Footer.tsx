@@ -1,58 +1,101 @@
-import { useNavigate } from "react-router-dom";
+import Link from "next/link";
 
-// src/components/Footer.tsx
-export default function Footer() {
-     const navigate = useNavigate();
+export type FooterVariant = "site" | "student" | "admin";
+
+const FOOTER_CONFIG: Record<
+  FooterVariant,
+  {
+    primaryAction: { href: string; label: string };
+    secondaryAction: { href: string; label: string };
+    links: Array<{ href: string; label: string }>;
+  }
+> = {
+  site: {
+    primaryAction: { href: "/register", label: "Apply to Join Talento" },
+    secondaryAction: { href: "/contact", label: "Contact Us" },
+    links: [
+      { href: "/", label: "Home" },
+      { href: "/about", label: "About Us" },
+      { href: "/resources", label: "Resources" },
+      { href: "/events", label: "Events" },
+      { href: "/contact", label: "Contact Us" },
+    ],
+  },
+  student: {
+    primaryAction: { href: "/dashboard/lessons", label: "Go to Lessons" },
+    secondaryAction: { href: "/contact", label: "Contact Support" },
+    links: [
+      { href: "/dashboard", label: "Overview" },
+      { href: "/dashboard/lessons", label: "Lessons" },
+      { href: "/dashboard/account-settings", label: "Account Settings" },
+      { href: "/", label: "Homepage" },
+    ],
+  },
+  admin: {
+    primaryAction: { href: "/admin/dashboard/users", label: "Manage Users" },
+    secondaryAction: { href: "/contact", label: "Contact Us" },
+    links: [
+      { href: "/admin/dashboard", label: "Overview" },
+      { href: "/admin/dashboard/users", label: "Users" },
+      { href: "/admin/dashboard/lessons", label: "Lessons" },
+      { href: "/admin/dashboard/admin-manager", label: "Admin Manager" },
+      { href: "/", label: "Homepage" },
+    ],
+  },
+};
+
+type FooterProps = {
+  variant?: FooterVariant;
+};
+
+export default function Footer({ variant = "site" }: FooterProps) {
+  const config = FOOTER_CONFIG[variant];
+
   return (
     <footer className="mt-10 border-t border-[rgba(76,76,76,0.25)] bg-white-soft">
-      <div className="mx-auto max-w-6xl px-4 py-10">
+      <div className="mx-auto max-w-7xl px-4 py-10">
         <div className="flex flex-col gap-8">
           <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-            <img src="/logo.svg" alt="Talento" className="h-7 w-auto" />
+            <div>
+              <img src="/logo.svg" alt="Talento" className="h-7 w-auto" />
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-[rgba(37,37,37,0.7)]">
+                Talento helps students grow with clarity, structure, and
+                intentional learning.
+              </p>
+            </div>
 
-            <button
-              onClick={() => navigate("/register")}
-              className="bg-primary px-8 py-4 text-sm font-semibold text-white"
-            >
-              Apply to Join Talento
-            </button>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link
+                href={config.secondaryAction.href}
+                className="border border-primary px-6 py-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"
+              >
+                {config.secondaryAction.label}
+              </Link>
+              <Link
+                href={config.primaryAction.href}
+                className="bg-primary px-6 py-3 text-sm font-semibold text-white"
+              >
+                {config.primaryAction.label}
+              </Link>
+            </div>
           </div>
 
-          <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-start justify-between gap-5 border-t border-primary/10 pt-6 sm:flex-row sm:items-center">
+            <div className="flex flex-wrap items-center gap-4 text-sm font-semibold text-primary">
+              {config.links.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="transition hover:opacity-70"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+
             <p className="text-sm text-[rgba(37,37,37,0.7)]">
               Copyright © 2026 Talento | All Rights Reserved
             </p>
-
-            <div className="flex items-center gap-6">
-              <a
-                href="#"
-                aria-label="X"
-                className="opacity-80 hover:opacity-100"
-              >
-                <img src="/x.svg" alt="" className="h-5 w-5" />
-              </a>
-              <a
-                href="#"
-                aria-label="Instagram"
-                className="opacity-80 hover:opacity-100"
-              >
-                <img src="/smiley.png" alt="" className="h-5 w-5" />
-              </a>
-              <a
-                href="#"
-                aria-label="LinkedIn"
-                className="opacity-80 hover:opacity-100"
-              >
-                <img src="/ln.svg" alt="" className="h-5 w-5" />
-              </a>
-              <a
-                href="#"
-                aria-label="YouTube"
-                className="opacity-80 hover:opacity-100"
-              >
-                <img src="/yt.svg" alt="" className="h-5 w-5" />
-              </a>
-            </div>
           </div>
         </div>
       </div>

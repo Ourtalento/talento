@@ -1,9 +1,10 @@
+"use client";
+
 // src/components/HeroSection.tsx
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
 
 export default function HeroSection() {
-    const navigate = useNavigate();
   return (
     <section className="relative">
       <div className="absolute top-[20%] left-[3%] hidden md:block  ">
@@ -16,7 +17,7 @@ export default function HeroSection() {
         <img src="/images/Patrick Star.png" alt="" className="floating cursor-pointer" />
       </div>
 
-      <div className="relative mx-auto max-w-6xl px-4">
+      <div className="relative mx-auto max-w-7xl px-4">
         <div className="py-16 sm:py-20 md:py-24">
           <div className="mx-auto max-w-3xl text-center">
             <motion.h1
@@ -27,9 +28,9 @@ export default function HeroSection() {
             >
               Your Growth Is Stagnant
               <br />
-              Because You’re Living
+              Because You Don’t Have
               <br />
-              Unconsciously
+              a Clear Direction & System
             </motion.h1>
 
             <motion.p
@@ -38,9 +39,9 @@ export default function HeroSection() {
               transition={{ duration: 0.45, delay: 0.08 }}
               className="font-semibold mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[rgba(37,37,37,0.75)] sm:text-lg"
             >
-              In school, most students were taught what to study and what to
-              chase, but never taught who they are or how to live intentionally,
-              sadly this was the beginning of their chaos in life.
+              We were taught to chase success, but real growth comes from
+              becoming the kind of person success is drawn to. Stop chasing
+              opportunities and become too valuable to be ignored.
             </motion.p>
 
             <motion.div
@@ -49,12 +50,12 @@ export default function HeroSection() {
               transition={{ duration: 0.45, delay: 0.16 }}
               className="mt-10"
             >
-              <button
-                onClick={() => navigate("/register")}
+              <Link
+                href="/register"
                 className="bg-primary px-8 py-4 text-sm font-semibold text-white shadow-[0_12px_24px_rgba(0,0,0,0.10)] sm:text-base"
               >
                 Apply To Join Talento
-              </button>
+              </Link>
             </motion.div>
           </div>
         </div>

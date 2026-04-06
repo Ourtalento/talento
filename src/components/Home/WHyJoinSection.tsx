@@ -1,11 +1,13 @@
+"use client";
+
 // src/components/WhyJoinSection.tsx
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { NavLink } from "react-router-dom";
 
 export default function WhyJoinSection() {
   return (
     <section>
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:py-16 md:py-20">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:py-16 md:py-20">
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-12">
           {/* Left text */}
           <div>
@@ -16,7 +18,7 @@ export default function WhyJoinSection() {
               transition={{ duration: 0.35 }}
               className="text-4xl font-extrabold leading-tight text-primary sm:text-5xl"
             >
-              Why Apply to Join
+              Why Enroll for our program and Join Our Talento
               <br />
               Our Community?
             </motion.h2>
@@ -49,13 +51,13 @@ export default function WhyJoinSection() {
               transition={{ duration: 0.35, delay: 0.1 }}
               className="mt-10"
             >
-              <NavLink
-                to="/about"
+              <Link
+                href="/about"
                 className="inline-flex items-center gap-3 border-2 border-primary bg-transparent px-8 py-4 font-semibold text-primary shadow-[6px_6px_0_0_rgba(37,37,37,0.7)] hover:-translate-y-px hover:shadow-[8px_8px_0_0_rgba(37,37,37,0.8)] transition"
               >
                 More About Us
                 <img src="/right-icon.svg" alt="" className="h-5 w-5" />
-              </NavLink>
+              </Link>
             </motion.div>
           </div>
 

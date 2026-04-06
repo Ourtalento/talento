@@ -1,5 +1,7 @@
+"use client";
+
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { NavLink } from "react-router-dom";
 
 const PROGRAMS = [
   {
@@ -28,12 +30,25 @@ const PROGRAMS = [
       "Deeper strategic personal development",
     ],
   },
+  {
+    title: "Talento Elite Program",
+    price: "N750,000",
+    image: "/images/talento.png",
+    accentClass: "bg-primary",
+    description:
+      "A premium growth experience for people who want deeper mentorship, closer support, and a more intensive path to personal transformation.",
+    bullets: [
+      "Premium one-on-one guidance",
+      "Closer accountability and strategic feedback",
+      "Extended support for deeper growth",
+    ],
+  },
 ];
 
 export default function ProgramsSection() {
   return (
     <section>
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:py-20">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-neutral">
             Our Programs
@@ -50,7 +65,7 @@ export default function ProgramsSection() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-8 lg:grid-cols-2">
+        <div className="mt-12 grid gap-8 lg:grid-cols-3">
           {PROGRAMS.map((program, index) => (
             <motion.article
               key={program.title}
@@ -58,7 +73,7 @@ export default function ProgramsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
               transition={{ duration: 0.35, delay: index * 0.08 }}
-              className="overflow-hidden border-2 border-primary bg-white-soft/90 shadow-[10px_10px_0_0_rgba(37,37,37,0.16)]"
+              className="flex h-full flex-col overflow-hidden border-2 border-primary bg-white-soft/90 shadow-[10px_10px_0_0_rgba(37,37,37,0.16)]"
             >
               <div className="relative h-72 overflow-hidden border-b-2 border-primary bg-[#f6efe8]">
                 <span
@@ -76,7 +91,7 @@ export default function ProgramsSection() {
                 />
               </div>
 
-              <div className="p-6 sm:p-8">
+              <div className="flex flex-1 flex-col p-6 sm:p-8">
                 <h3 className="text-3xl text-primary sm:text-4xl">
                   {program.title}
                 </h3>
@@ -99,13 +114,15 @@ export default function ProgramsSection() {
                   ))}
                 </div>
 
-                <NavLink
-                  to="/register"
-                  className="mt-8 inline-flex items-center gap-3 bg-primary px-7 py-4 text-sm font-semibold text-white shadow-[8px_8px_0_0_rgba(37,37,37,0.2)] transition hover:-translate-y-px"
-                >
-                  Enroll Now
-                  <img src="/text-icon.svg" alt="" className="h-4 w-4" />
-                </NavLink>
+                <div className="mt-auto pt-8">
+                  <Link
+                    href="/register"
+                    className="inline-flex items-center gap-3 bg-primary px-7 py-4 text-sm font-semibold text-white shadow-[8px_8px_0_0_rgba(37,37,37,0.2)] transition hover:-translate-y-px"
+                  >
+                    Enroll Now
+                    <img src="/text-icon.svg" alt="" className="h-4 w-4" />
+                  </Link>
+                </div>
               </div>
             </motion.article>
           ))}
