@@ -34,7 +34,7 @@ function Card({
       transition={{ duration: 0.35, delay: index * 0.06 }}
       className={[
         "relative w-full shadow-lg",
-        "overflow-hidden",
+        "overflow-hidden rounded-[2rem]",
         "min-h-80 sm:min-h-95 md:min-h-110",
         bg,
       ].join(" ")}
@@ -55,16 +55,6 @@ function Card({
 export default function PillarsSection() {
   return (
     <section className="relative">
-      {/* keep the same line background vibe */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-70"
-        style={{
-          backgroundImage: "url(/linebg.svg)",
-          backgroundRepeat: "repeat",
-          backgroundSize: "auto",
-        }}
-      />
-
       <div className="relative mx-auto max-w-7xl px-4 pb-16 sm:pb-20 md:pb-24">
         <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-3">
           {ITEMS.map((item, idx) => (

@@ -21,8 +21,8 @@ const supportAreas = [
 export default function ContactPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 pb-14 pt-6">
-      <section className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8">
-        <span className="inline-flex bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-white">
+      <section className="rounded-[2rem] border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8">
+        <span className="inline-flex rounded-full bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-white">
           Contact Us
         </span>
 
@@ -42,7 +42,7 @@ export default function ContactPage() {
             {supportAreas.map((area) => (
               <article
                 key={area.title}
-                className="border border-primary/15 bg-[#FFF7F0] p-5"
+                className="rounded-[1.25rem] border border-primary/15 bg-[#FFF7F0] p-5"
               >
                 <h2 className="text-xl text-primary">{area.title}</h2>
                 <p className="mt-3 text-sm leading-relaxed text-[rgba(37,37,37,0.68)]">

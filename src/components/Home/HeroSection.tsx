@@ -2,6 +2,7 @@
 
 // src/components/HeroSection.tsx
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function HeroSection() {
@@ -19,42 +20,52 @@ export default function HeroSection() {
 
       <div className="relative mx-auto max-w-7xl px-4">
         <div className="py-16 sm:py-20 md:py-24">
-          <div className="mx-auto max-w-3xl text-center">
-            <motion.h1
+          <div className="mx-auto max-w-5xl text-center">
+            <motion.p
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
-              className="font-extrabold text-4xl leading-tight sm:text-5xl sm:leading-tight md:text-5xl md:leading-tight"
+              className="mb-4 text-xl font-medium leading-none text-neutral sm:text-2xl"
             >
-              Your Growth Is Stagnant
+              For Ambitious Young People
+            </motion.p>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.06 }}
+              className="font-extrabold text-4xl leading-[1.08] sm:text-5xl sm:leading-[1.05] md:text-6xl md:leading-[1.05]"
+            >
+              You Have the Potential.
               <br />
-              Because You Don’t Have
+              What You&apos;re Missing Is the Path,
               <br />
-              a Clear Direction & System
+              the Skill, and the People.
             </motion.h1>
 
             <motion.p
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.08 }}
-              className="font-semibold mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[rgba(37,37,37,0.75)] sm:text-lg"
+              transition={{ duration: 0.45, delay: 0.12 }}
+              className="mx-auto mt-8 max-w-5xl text-xl font-medium leading-relaxed text-neutral sm:text-2xl md:text-[1.7rem]"
             >
-              We were taught to chase success, but real growth comes from
-              becoming the kind of person success is drawn to. Stop chasing
-              opportunities and become too valuable to be ignored.
+              Talento is a growth ecosystem for young people aged 18-30 who are done
+              drifting and ready to build. We give you clarity, high-income skills,
+              income systems, and the accountability to actually follow through.
             </motion.p>
 
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.16 }}
-              className="mt-10"
+              transition={{ duration: 0.45, delay: 0.18 }}
+              className="mt-14"
             >
               <Link
                 href="/register"
-                className="bg-primary px-8 py-4 text-sm font-semibold text-white shadow-[0_12px_24px_rgba(0,0,0,0.10)] sm:text-base"
+                className="inline-flex items-center gap-3 rounded-full bg-primary px-8 py-5 text-sm font-semibold text-white shadow-[0_12px_24px_rgba(0,0,0,0.10)] transition hover:bg-black sm:text-base"
               >
-                Apply To Join Talento
+                Apply to join Talento
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
             </motion.div>
           </div>

@@ -105,7 +105,7 @@ export default function EventsSliderSection() {
               type="button"
               onClick={() => emblaApi?.scrollPrev()}
               disabled={!canScrollPrev}
-              className="inline-flex h-12 w-12 items-center justify-center border-2 border-primary bg-white-soft text-2xl text-primary disabled:cursor-not-allowed disabled:opacity-35"
+              className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-primary bg-white-soft text-2xl text-primary disabled:cursor-not-allowed disabled:opacity-35"
               aria-label="Previous event"
             >
               ←
@@ -114,7 +114,7 @@ export default function EventsSliderSection() {
               type="button"
               onClick={() => emblaApi?.scrollNext()}
               disabled={!canScrollNext}
-              className="inline-flex h-12 w-12 items-center justify-center border-2 border-primary bg-primary text-2xl text-white disabled:cursor-not-allowed disabled:opacity-35"
+              className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-primary bg-primary text-2xl text-white disabled:cursor-not-allowed disabled:opacity-35"
               aria-label="Next event"
             >
               →
@@ -136,8 +136,8 @@ export default function EventsSliderSection() {
                   key={`${event.title}-${event.date}`}
                   className="min-w-0 flex-[0_0_88%] pl-5 sm:flex-[0_0_68%] lg:flex-[0_0_50%]"
                 >
-                  <article className="h-full overflow-hidden border-2 border-primary bg-white-soft/90 shadow-[10px_10px_0_0_rgba(37,37,37,0.16)]">
-                    <div className="h-64 overflow-hidden border-b-2 border-primary bg-[#efe4d7]">
+                  <article className="h-full overflow-hidden rounded-[2rem] border-2 border-primary bg-white-soft/90 shadow-[10px_10px_0_0_rgba(37,37,37,0.16)]">
+                    <div className="h-64 overflow-hidden rounded-t-[1.85rem] border-b-2 border-primary bg-[#efe4d7]">
                       <img
                         src={event.image}
                         alt={event.title}
@@ -149,7 +149,7 @@ export default function EventsSliderSection() {
                       <div className="flex flex-wrap items-center gap-3">
                         <span
                           className={[
-                            "inline-flex px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em]",
+                            "inline-flex rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em]",
                             event.type === "Upcoming"
                               ? "bg-block-green text-white"
                               : "bg-block-orange text-white",
@@ -185,7 +185,7 @@ export default function EventsSliderSection() {
               <span
                 key={event.title}
                 className={[
-                  "h-2.5 w-10 border border-primary transition-all",
+                  "h-2.5 w-10 rounded-full border border-primary transition-all",
                   selectedIndex === index ? "bg-primary" : "bg-transparent",
                 ].join(" ")}
               />

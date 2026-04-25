@@ -1,80 +1,80 @@
 "use client";
 
 // src/components/WhyJoinSection.tsx
-import Link from "next/link";
 import { motion } from "framer-motion";
+
+const cycleItems = [
+  "No clear direction or sense of purpose",
+  "No monetisable skills to show for your effort",
+  "Consuming content but not transforming",
+  "Starting things and never finishing them",
+  "No structure, no accountability, no results",
+];
 
 export default function WhyJoinSection() {
   return (
-    <section>
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:py-16 md:py-20">
-        <div className="grid items-center gap-10 md:grid-cols-2 md:gap-12">
-          {/* Left text */}
-          <div>
-            <motion.h2
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.35 }}
-              className="text-4xl font-extrabold leading-tight text-primary sm:text-5xl"
-            >
-              Why Enroll for our program and Join Our Talento
+    <section className="bg-white-soft">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:py-20 md:py-24">
+        <div className="grid items-start gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.35 }}
+            className="max-w-2xl"
+          >
+            <p className="text-sm font-medium leading-none text-neutral sm:text-sm">
+              The Real Problem
+            </p>
+
+            <h2 className="mt-5 text-3xl font-extrabold leading-[1.18] text-primary sm:text-5xl md:text-[2.4rem]">
+              Many Young People are
               <br />
-              Our Community?
-            </motion.h2>
+              Stuck in the Wrong System
+            </h2>
 
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.35, delay: 0.05 }}
-              className="mt-6 space-y-6 text-[rgba(37,37,37,0.65)]"
-            >
-              <p className="text-lg">Growth requires consciousness.</p>
-
-              <p className="max-w-xl text-lg leading-relaxed">
-                Talento helps students rediscover their identity, develop
-                ethically, and live with purpose, not by motivation, but by
-                clarity, structure, and intentional learning.
+            <div className="mt-8 max-w-2xl text-base font-medium leading-relaxed text-neutral sm:text-base">
+              <p>
+                You were told to study hard, get good grades, and figure the rest out
+                later. Now you&apos;re here, full of potential, surrounded by noise,
+                and genuinely unsure what to do next. It&apos;s not your fault.
               </p>
-
-              <p className="max-w-xl text-lg leading-relaxed">
-                If you’re ready to stop living on autopilot and start growing
-                deliberately, Talento is for you.
+              <p className="font-bold text-primary">
+                But it is your responsibility to change it.
               </p>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.35, delay: 0.1 }}
-              className="mt-10"
-            >
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-3 border-2 border-primary bg-transparent px-8 py-4 font-semibold text-primary shadow-[6px_6px_0_0_rgba(37,37,37,0.7)] hover:-translate-y-px hover:shadow-[8px_8px_0_0_rgba(37,37,37,0.8)] transition"
-              >
-                More About Us
-                <img src="/right-icon.svg" alt="" className="h-5 w-5" />
-              </Link>
-            </motion.div>
-          </div>
+            <div className="mt-14 rounded-[2rem] bg-[#F4F3F1] px-7 py-8 text-primary sm:px-10 sm:py-10">
+              <p className="text-base font-medium sm:text-lg">The cycle looks like this:</p>
 
-          {/* Right image */}
+              <ul className="mt-8 space-y-2 text-sm font-medium leading-relaxed sm:text-sm">
+                {cycleItems.map((item) => (
+                  <li key={item} className="flex gap-4">
+                    <span aria-hidden="true">-</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <p className="mt-10 max-w-lg text-base font-bold leading-relaxed sm:text-lg">
+                Talento exists to break this cycle. Not with motivation. With a
+                System.
+              </p>
+            </div>
+          </motion.div>
+
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.35, delay: 0.08 }}
-            className="flex md:justify-end"
+            className="w-full"
           >
-            <div className="w-full max-w-xl shadow-lg">
-              {/* Use whichever image you want here */}
+            <div className="h-[32rem] w-full overflow-hidden bg-[#D9D9D9] sm:h-[40rem] lg:h-[46rem]">
               <img
                 src="/images/talento.png"
                 alt="Talento session"
-                className="h-80 w-full object-cover sm:h-90 md:h-140"
+                className="h-full w-full object-cover"
               />
             </div>
           </motion.div>

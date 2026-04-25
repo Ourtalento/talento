@@ -102,7 +102,7 @@ export default function TestimonialsSection() {
             <button
               type="button"
               onClick={() => emblaApi?.scrollPrev()}
-              className="inline-flex h-12 w-12 items-center justify-center border-2 border-primary bg-white-soft text-2xl text-primary"
+              className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-primary bg-white-soft text-2xl text-primary"
               aria-label="Previous testimonial"
             >
               ←
@@ -110,7 +110,7 @@ export default function TestimonialsSection() {
             <button
               type="button"
               onClick={() => emblaApi?.scrollNext()}
-              className="inline-flex h-12 w-12 items-center justify-center border-2 border-primary bg-primary text-2xl text-white"
+              className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-primary bg-primary text-2xl text-white"
               aria-label="Next testimonial"
             >
               →
@@ -132,11 +132,11 @@ export default function TestimonialsSection() {
                   key={`${testimonial.name}-${testimonial.role}`}
                   className="min-w-0 flex-[0_0_92%] pl-5 sm:flex-[0_0_70%] lg:flex-[0_0_50%]"
                 >
-                  <article className="flex h-full flex-col border-2 border-primary bg-white-soft/90 p-6 shadow-[10px_10px_0_0_rgba(37,37,37,0.16)] sm:p-8">
+                  <article className="flex h-full flex-col rounded-[2rem] border-2 border-primary bg-white-soft/90 p-6 shadow-[10px_10px_0_0_rgba(37,37,37,0.16)] sm:p-8">
                     <div className="flex items-center justify-between gap-4">
                       <span
                         className={[
-                          "inline-flex px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-white",
+                          "inline-flex rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-white",
                           testimonial.accentClass,
                         ].join(" ")}
                       >
@@ -176,7 +176,7 @@ export default function TestimonialsSection() {
                 type="button"
                 onClick={() => emblaApi?.scrollTo(index)}
                 className={[
-                  "h-2.5 w-10 border border-primary transition-all",
+                  "h-2.5 w-10 rounded-full border border-primary transition-all",
                   selectedIndex === index ? "bg-primary" : "bg-transparent",
                 ].join(" ")}
                 aria-label={`Go to testimonial ${index + 1}`}

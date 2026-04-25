@@ -21,7 +21,7 @@ const PILLS: Pill[] = [
 
 function PillCard({ text, variant, index }: Pill & { index: number }) {
   const base =
-    "w-full text-center px-6 py-5 text-sm sm:text-base font-semibold";
+    "w-full rounded-full text-center px-6 py-5 text-sm sm:text-base font-semibold";
   const filled =
     "bg-primary text-white";
   const outlined =
@@ -67,7 +67,7 @@ export default function AboutWhoForSection() {
               <path
                 d="M0.137207 12.9958L86.7792 0.995789L59.9989 12.9958L189.962 0.995789L140.34 12.9958L270.303 0.995789L223.043 12.9958L319.137 3.92262"
                 stroke="black"
-                stroke-width="2"
+                strokeWidth="2"
               />
             </svg>
           </div>

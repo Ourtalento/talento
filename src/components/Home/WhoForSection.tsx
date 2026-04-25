@@ -3,103 +3,107 @@
 // src/components/WhoForSection.tsx
 import { motion } from "framer-motion";
 
-type Pill = {
-  text: string;
-  variant: "filled" | "outlined";
+type FrameworkStep = {
+  step: string;
+  title: string;
+  description: string;
+  badgeSide: "left" | "right";
 };
 
-const PILLS: Pill[] = [
-  { text: "Feel Disconnected From Themselves", variant: "filled" },
-  { text: "Care About Meaning, Not Just Success", variant: "outlined" },
-  { text: "Are Ready To Live Intentionally", variant: "filled" },
-  { text: "Want Influence Without Losing Integrity", variant: "filled" },
+const STEPS: FrameworkStep[] = [
   {
-    text: "Want Clarity Before Committing To Life Decisions",
-    variant: "outlined",
+    step: "Step 1",
+    title: "Discover Your Path:",
+    description:
+      "Gain clarity on who you are, what you're good at, and what you can monetise.",
+    badgeSide: "left",
+  },
+  {
+    step: "Step 3",
+    title: "Build Income Systems:",
+    description: "Turn your skills into services, get clients, create income streams.",
+    badgeSide: "left",
+  },
+  {
+    step: "Step 2",
+    title: "Learn High-Income Skills:",
+    description: "Communication, Personal Branding, Business Skills.",
+    badgeSide: "right",
+  },
+  {
+    step: "Step 4",
+    title: "Stay Accountable:",
+    description: "Community check-ins, challenges, mentorship, structure.",
+    badgeSide: "right",
   },
 ];
 
-function PillCard({ text, variant, index }: Pill & { index: number }) {
-  const base =
-    "w-full text-center px-6 py-5 text-sm sm:text-base font-semibold";
-  const filled =
-    "bg-white-soft text-primary border-2 border-primary";
-  const outlined =
-    "bg-white-soft text-primary border-2 border-primary";
+function FrameworkCard({ step, title, description, badgeSide, index }: FrameworkStep & { index: number }) {
+  const badge = (
+    <div className="flex h-16 min-w-[8rem] items-center justify-center rounded-[1.5rem] bg-primary px-6 text-2xl font-extrabold text-white sm:h-24 sm:min-w-[11rem] sm:rounded-[2rem] sm:px-8 sm:text-[2.4rem]">
+      {step}
+    </div>
+  );
+
+  const copy = (
+    <p className="text-xl font-medium leading-snug text-neutral sm:text-2xl lg:text-[1.7rem]">
+      <span className="font-bold text-primary">{title}</span> {description}
+    </p>
+  );
 
   return (
-    <motion.div
+    <motion.article
       initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.3, delay: index * 0.05 }}
-      className={[base, variant === "filled" ? filled : outlined].join(" ")}
+      className="flex min-h-[10.5rem] flex-col items-start gap-6 rounded-[2.25rem] border-[3px] border-[#666] px-7 py-7 sm:px-10 md:flex-row md:items-center md:gap-8 md:rounded-[5rem] lg:px-12"
     >
-      {text}
-    </motion.div>
+      {badgeSide === "left" ? (
+        <>
+          {badge}
+          {copy}
+        </>
+      ) : (
+        <>
+          {copy}
+          <div className="md:ml-auto">{badge}</div>
+        </>
+      )}
+    </motion.article>
   );
 }
 
 export default function WhoForSection() {
   return (
-    <section>
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:py-20">
+    <section className="bg-white-soft">
+      <div className="mx-auto max-w-[91rem] px-6 py-16 sm:px-10 sm:py-20 lg:px-12 lg:py-24">
         <div className="text-center">
-          <motion.h2
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.35 }}
-            className="text-4xl font-extrabold text-primary sm:text-5xl"
-          >
-            Who is Talento for?
-          </motion.h2>
-
-          {/* Scribble underline (inline svg so you don’t need another asset) */}
-          <div className="mt-2 flex justify-center">
-            <svg
-              width="320"
-              height="14"
-              viewBox="0 0 320 14"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M0.137207 12.9958L86.7792 0.995789L59.9989 12.9958L189.962 0.995789L140.34 12.9958L270.303 0.995789L223.043 12.9958L319.137 3.92262"
-                stroke="black"
-                stroke-width="2"
-              />
-            </svg>
-          </div>
-
           <motion.p
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.35, delay: 0.06 }}
-            className="mx-auto mt-4 max-w-xl text-lg text-[rgba(37,37,37,0.65)]"
+            transition={{ duration: 0.35 }}
+            className="text-xl font-medium leading-none text-neutral sm:text-2xl"
           >
-            Talento is for students and
-            <br className="hidden sm:block" />
-            young adults who:
+            The System
           </motion.p>
+
+          <motion.h2
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.35, delay: 0.05 }}
+            className="mt-8 text-4xl font-extrabold leading-tight text-primary sm:text-5xl lg:text-[3.6rem]"
+          >
+            Talento&apos;s Framework Design
+          </motion.h2>
         </div>
 
-        {/* Pills layout */}
-        <div className="mt-12 space-y-6">
-          {/* Row 1: 3 items */}
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {PILLS.slice(0, 3).map((p, i) => (
-              <PillCard key={p.text} {...p} index={i} />
-            ))}
-          </div>
-
-          {/* Row 2: 2 items centered */}
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:max-w-4xl md:mx-auto">
-            {PILLS.slice(3).map((p, i) => (
-              <PillCard key={p.text} {...p} index={i + 3} />
-            ))}
-          </div>
+        <div className="mt-20 grid grid-cols-1 gap-x-10 gap-y-12 lg:grid-cols-2">
+          {STEPS.map((item, index) => (
+            <FrameworkCard key={item.step} {...item} index={index} />
+          ))}
         </div>
       </div>
     </section>

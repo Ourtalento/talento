@@ -25,7 +25,7 @@ function Scribble() {
         <path
           d="M0.137207 12.9958L86.7792 0.995789L59.9989 12.9958L189.962 0.995789L140.34 12.9958L270.303 0.995789L223.043 12.9958L319.137 3.92262"
           stroke="white"
-          stroke-width="2"
+          strokeWidth="2"
         />
       </svg>
     </div>
@@ -41,7 +41,7 @@ export default function FutureSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.35 }}
-          className="bg-primary text-white shadow-[12px_12px_0_0_rgba(37,37,37,0.9)]"
+          className="rounded-[2rem] bg-primary text-white shadow-[12px_12px_0_0_rgba(37,37,37,0.9)]"
         >
           <div className="px-8 py-14 sm:px-12 sm:py-16 md:px-16">
             <h2 className="text-5xl font-extrabold tracking-tight sm:text-6xl">

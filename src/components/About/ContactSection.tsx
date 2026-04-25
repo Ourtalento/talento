@@ -197,7 +197,7 @@ export default function ContactSection() {
                 color: "#fff",
                 paddingY: "14px",
                 paddingX: "24px",
-                borderRadius: "5px",
+                borderRadius: "999px",
                 textTransform: "capitalize",
                 boxShadow: "none",
 

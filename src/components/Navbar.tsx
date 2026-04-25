@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Skeleton from "./ui/Skeleton";
 
-type NavItem = { label: string; to: string; end?: boolean };
+type NavItem = { label: string; to: string; end?: boolean; match?: string[] };
 type AuthUser = {
   firstName: string;
   lastName: string;
@@ -17,8 +17,7 @@ type AuthUser = {
 const NAV_ITEMS: NavItem[] = [
   { label: "Home", to: "/", end: true },
   { label: "About Us", to: "/about" },
-  { label: "Resources", to: "/resources" },
-  { label: "Events", to: "/events" },
+  { label: "Resources/Events", to: "/resources", match: ["/resources", "/events"] },
   { label: "Contact Us", to: "/contact" },
 ];
 
@@ -103,48 +102,50 @@ export default function Navbar() {
     ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase()
     : "";
 
+  const isActiveNavItem = (item: NavItem) => {
+    if (item.match) {
+      return item.match.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+    }
+
+    return item.end ? pathname === item.to : pathname.startsWith(item.to);
+  };
+
   return (
     <header className="sticky top-0 z-50">
       <div className="mx-auto max-w-7xl px-4">
         <div
           className={[
-            "mt-8 mb-2 rounded-none sm:rounded-md",
-            "border border-b-4 border-r-4 border-navbar-border",
-            "bg-white/55 backdrop-blur-md",
-            "shadow-[0_10px_30px_rgba(0,0,0,0.06)]",
-            "transition-all",
-            scrolled ? "translate-y-0" : "translate-y-0",
+            "mt-6 mb-2 rounded-[2rem] bg-white-soft/85 backdrop-blur-md transition-all",
+            scrolled ? "shadow-[0_10px_30px_rgba(0,0,0,0.05)]" : "",
           ].join(" ")}
         >
           {/* Desktop: 3 columns (logo | centered links | CTA) */}
-          <div className="grid grid-cols-2 items-center gap-3 px-4 py-3 md:grid-cols-[auto_1fr_auto]">
+          <div className="grid grid-cols-2 items-center gap-3 px-1 py-3 md:grid-cols-[auto_1fr_auto] md:px-2 md:py-4">
             {/* Left */}
             <div className="flex items-center">
               <Link href="/" className="flex items-center gap-2">
-                <img src="/logo.svg" alt="Talento" className="h-7 w-auto" />
+                <img src="/logo.svg" alt="Talento" className="h-9 w-auto md:h-10" />
               </Link>
             </div>
 
             {/* Center (desktop only) */}
-            <div className="hidden min-w-0 md:flex justify-center">
-              <div className="relative flex w-max items-center gap-2 bg-white-soft px-2 py-2">
+            <div className="hidden min-w-0 justify-center md:flex">
+              <div className="relative flex w-max items-center gap-2 rounded-full bg-[#E9E9E9] px-5 py-4">
                 {NAV_ITEMS.map((item) => (
                   <Link
                     key={item.to}
                     href={item.to}
-                    className="relative shrink-0 whitespace-nowrap px-5 py-2 text-sm font-semibold text-primary"
+                    className="relative shrink-0 whitespace-nowrap rounded-full px-5 py-2.5 text-base font-semibold text-neutral"
                   >
                     {(() => {
-                      const isActive = item.end
-                        ? pathname === item.to
-                        : pathname.startsWith(item.to);
+                      const isActive = isActiveNavItem(item);
 
                       return (
                         <>
                           {isActive && (
                             <motion.span
                               layoutId="navActivePill"
-                              className="absolute inset-0 bg-primary"
+                              className="absolute inset-0 rounded-full bg-primary"
                               transition={{
                                 type: "spring",
                                 stiffness: 520,
@@ -155,7 +156,7 @@ export default function Navbar() {
                           <span
                             className={[
                               "relative z-10 whitespace-nowrap transition-colors",
-                              isActive ? "text-white" : "text-primary",
+                              isActive ? "text-white" : "text-neutral",
                             ].join(" ")}
                           >
                             {item.label}
@@ -178,7 +179,7 @@ export default function Navbar() {
                   </>
                 ) : user ? (
                   <>
-                    <div className="flex items-center gap-3 border border-navbar-border bg-white-soft px-3 py-2">
+                    <div className="flex items-center gap-3 rounded-full border border-navbar-border bg-white-soft px-3 py-2">
                       {user.profileImageUrl ? (
                         <img
                           src={user.profileImageUrl}
@@ -202,7 +203,7 @@ export default function Navbar() {
 
                     <Link
                       href={dashboardHref}
-                      className="inline-flex items-center bg-primary px-5 py-3 text-sm font-semibold text-white"
+                      className="inline-flex items-center rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white"
                     >
                       {dashboardLabel}
                     </Link>
@@ -210,7 +211,7 @@ export default function Navbar() {
                     <button
                       type="button"
                       onClick={logout}
-                      className="inline-flex items-center border border-primary px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"
+                      className="inline-flex items-center rounded-full border border-primary px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"
                     >
                       Logout
                     </button>
@@ -218,16 +219,10 @@ export default function Navbar() {
                 ) : (
                   <>
                     <Link
-                      href="/login"
-                      className="inline-flex items-center border border-primary px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"
-                    >
-                      Login
-                    </Link>
-                    <Link
                       href="/register"
-                      className="inline-flex items-center bg-primary px-5 py-3 text-sm font-semibold text-white"
+                      className="inline-flex items-center rounded-full bg-primary px-12 py-5 text-base font-semibold text-white transition hover:bg-black"
                     >
-                      Register
+                      Sign Up
                     </Link>
                   </>
                 )}
@@ -236,7 +231,7 @@ export default function Navbar() {
               {/* Mobile hamburger */}
               <button
                 type="button"
-                className="md:hidden inline-flex h-10 w-10 items-center justify-center border border-navbar-border bg-white/60 backdrop-blur-md"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-primary md:hidden"
                 onClick={() => setOpen((v) => !v)}
                 aria-label="Open menu"
                 aria-expanded={open}
@@ -244,19 +239,19 @@ export default function Navbar() {
                 <div className="flex flex-col gap-1.5">
                   <span
                     className={[
-                      "block h-0.5 w-5 bg-primary transition-transform",
+                      "block h-0.5 w-5 bg-white transition-transform",
                       open ? "translate-y-2 rotate-45" : "",
                     ].join(" ")}
                   />
                   <span
                     className={[
-                      "block h-0.5 w-5 bg-primary transition-opacity",
+                      "block h-0.5 w-5 bg-white transition-opacity",
                       open ? "opacity-0" : "opacity-100",
                     ].join(" ")}
                   />
                   <span
                     className={[
-                      "block h-0.5 w-5 bg-primary transition-transform",
+                      "block h-0.5 w-5 bg-white transition-transform",
                       open ? "-translate-y-2 -rotate-45" : "",
                     ].join(" ")}
                   />
@@ -276,7 +271,7 @@ export default function Navbar() {
                 className="md:hidden overflow-hidden border-t border-navbar-border"
               >
                 <div className="px-4 py-3">
-                  <div className="flex flex-col gap-2 bg-navbar-ash p-2">
+                  <div className="flex flex-col gap-2 rounded-[1.5rem] bg-[#E9E9E9] p-2">
                     {NAV_ITEMS.map((item) => (
                       <Link
                         key={item.to}
@@ -285,16 +280,14 @@ export default function Navbar() {
                         className="relative px-4 py-3 text-sm font-semibold"
                       >
                         {(() => {
-                          const isActive = item.end
-                            ? pathname === item.to
-                            : pathname.startsWith(item.to);
+                          const isActive = isActiveNavItem(item);
 
                           return (
                             <div className="relative">
                               {isActive && (
                                 <motion.span
                                   layoutId="navActivePillMobile"
-                                  className="absolute inset-0 bg-primary py-3"
+                                  className="absolute inset-0 rounded-full bg-primary py-3"
                                   transition={{
                                     type: "spring",
                                     stiffness: 520,
@@ -305,7 +298,7 @@ export default function Navbar() {
                               <span
                                 className={[
                                   "relative z-10 pt-4 ml-4",
-                                  isActive ? "text-white" : "",
+                                  isActive ? "text-white" : "text-neutral",
                                 ].join(" ")}
                               >
                                 {item.label}
@@ -325,7 +318,7 @@ export default function Navbar() {
                       </>
                     ) : user ? (
                       <>
-                        <div className="flex items-center gap-3 border border-navbar-border bg-white-soft px-4 py-3">
+                        <div className="flex items-center gap-3 rounded-[1.25rem] border border-navbar-border bg-white-soft px-4 py-3">
                           {user.profileImageUrl ? (
                             <img
                               src={user.profileImageUrl}
@@ -350,7 +343,7 @@ export default function Navbar() {
                         <Link
                           href={dashboardHref}
                           onClick={() => setOpen(false)}
-                          className="inline-flex w-full items-center justify-center bg-primary px-5 py-3 text-sm font-semibold text-white"
+                          className="inline-flex w-full items-center justify-center rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white"
                         >
                           {dashboardLabel}
                         </Link>
@@ -358,7 +351,7 @@ export default function Navbar() {
                         <button
                           type="button"
                           onClick={logout}
-                          className="inline-flex w-full items-center justify-center border border-primary px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"
+                          className="inline-flex w-full items-center justify-center rounded-full border border-primary px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"
                         >
                           Logout
                         </button>
@@ -366,18 +359,11 @@ export default function Navbar() {
                     ) : (
                       <>
                         <Link
-                          href="/login"
-                          onClick={() => setOpen(false)}
-                          className="inline-flex w-full items-center justify-center border border-primary px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"
-                        >
-                          Login
-                        </Link>
-                        <Link
                           href="/register"
                           onClick={() => setOpen(false)}
-                          className="inline-flex w-full items-center justify-center bg-primary px-5 py-3 text-sm font-semibold text-white"
+                          className="inline-flex w-full items-center justify-center rounded-full bg-primary px-5 py-4 text-sm font-semibold text-white"
                         >
-                          Register
+                          Sign Up
                         </Link>
                       </>
                     )}

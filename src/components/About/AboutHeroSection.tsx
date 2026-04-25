@@ -53,7 +53,7 @@ export default function AboutHeroSection() {
             >
               <Link
                 href="/register"
-                className="bg-primary px-8 py-4 text-sm font-semibold text-white shadow-[0_12px_24px_rgba(0,0,0,0.10)] sm:text-base"
+                className="inline-flex rounded-full bg-primary px-8 py-4 text-sm font-semibold text-white shadow-[0_12px_24px_rgba(0,0,0,0.10)] sm:text-base"
               >
                 Apply To Join Talento
               </Link>

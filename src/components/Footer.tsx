@@ -67,13 +67,13 @@ export default function Footer({ variant = "site" }: FooterProps) {
             <div className="flex flex-col gap-3 sm:flex-row">
               <Link
                 href={config.secondaryAction.href}
-                className="border border-primary px-6 py-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"
+                className="rounded-full border border-primary px-6 py-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"
               >
                 {config.secondaryAction.label}
               </Link>
               <Link
                 href={config.primaryAction.href}
-                className="bg-primary px-6 py-3 text-sm font-semibold text-white"
+                className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white"
               >
                 {config.primaryAction.label}
               </Link>

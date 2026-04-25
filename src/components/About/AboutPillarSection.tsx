@@ -42,7 +42,7 @@ function Card({
         "relative w-full shadow-lg",
         // "border-2 border-primary",
         // "shadow-[8px_8px_0_0_rgba(37,37,37,0.9)]",
-        "overflow-hidden",
+        "overflow-hidden rounded-[2rem]",
         "min-h-30 sm:min-h-45 md:min-h-60",
         bg,
       ].join(" ")}
@@ -70,16 +70,6 @@ export default function AboutPillarsSection() {
           <img src="/images/zigzag line.png" alt="" />
         </div>
       </div>
-      {/* keep the same line background vibe */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-70"
-        style={{
-          backgroundImage: "url(/linebg.svg)",
-          backgroundRepeat: "repeat",
-          backgroundSize: "auto",
-        }}
-      />
-
       <div className="relative mx-auto max-w-7xl px-4 pb-16 sm:pb-20 md:pb-24">
         <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-3">
           {ITEMS.map((item, idx) => (
