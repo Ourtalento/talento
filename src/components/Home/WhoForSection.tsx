@@ -40,14 +40,17 @@ const STEPS: FrameworkStep[] = [
 
 function FrameworkCard({ step, title, description, badgeSide, index }: FrameworkStep & { index: number }) {
   const badge = (
-    <div className="flex h-16 min-w-[8rem] items-center justify-center rounded-[1.5rem] bg-primary px-6 text-2xl font-extrabold text-white sm:h-24 sm:min-w-[11rem] sm:rounded-[2rem] sm:px-8 sm:text-[2.4rem]">
+    <div className="flex h-16 min-w-[8rem] items-center justify-center rounded-[1.5rem] bg-primary px-6 text-xl font-extrabold text-white sm:h-24 sm:min-w-[11rem] sm:rounded-[2rem] sm:px-8 sm:text-[2rem]">
       {step}
     </div>
   );
 
   const copy = (
     <p className="text-xl font-medium leading-snug text-neutral sm:text-2xl lg:text-[1.7rem]">
-      <span className="font-bold text-primary">{title}</span> {description}
+      <span className="font-bold text-primary">{title}</span>
+      <span className="block text-sm sm:text-lg">
+        {description}
+        </span> 
     </p>
   );
 
@@ -94,7 +97,7 @@ export default function WhoForSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.35, delay: 0.05 }}
-            className="mt-8 text-4xl font-extrabold leading-tight text-primary sm:text-5xl lg:text-[3.6rem]"
+            className="text-4xl font-extrabold leading-tight text-primary sm:text-5xl lg:text-[3.6rem]"
           >
             Talento&apos;s Framework Design
           </motion.h2>

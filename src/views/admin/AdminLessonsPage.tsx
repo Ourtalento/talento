@@ -3,512 +3,431 @@
 import { useEffect, useState } from "react";
 import {
   Button,
-  Checkbox,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  FormControlLabel,
   MenuItem,
   TextField,
 } from "@mui/material";
-import {
-  PortalFormSkeleton,
-  PortalHeroSkeleton,
-  PortalMediaListSkeleton,
-} from "../../components/portal/PortalSkeletons";
-import { PROGRAMS } from "../../lib/programs";
+import type { DashboardMonth } from "../../components/dashboard/types";
 import { showError, showSuccess } from "../../lib/toast";
 
-type LessonRecord = {
-  id: string;
-  title: string;
-  description: string;
-  videoUrl: string;
-  thumbnailUrl: string;
-  programs: string[];
-  isPublished: boolean;
-  createdAt: string;
-};
-
-type UploadFormState = {
-  title: string;
-  description: string;
-  programs: string[];
-  file: File | null;
-};
-
-type EditFormState = {
-  title: string;
-  description: string;
-  programs: string[];
-  isPublished: string;
-};
-
 const inputStyles = {
-  mt: 1,
   "& .MuiOutlinedInput-root": {
     backgroundColor: "#FFF7F0",
-    borderRadius: "10px",
-    "& fieldset": { border: "none" },
-    "&:hover fieldset": { border: "none" },
-    "&.Mui-focused fieldset": { border: "none" },
+    borderRadius: "14px",
   },
-};
-
-const emptyUploadForm: UploadFormState = {
-  title: "",
-  description: "",
-  programs: ["core"],
-  file: null,
 };
 
 export default function AdminLessonsPage() {
   const [loading, setLoading] = useState(true);
-  const [uploading, setUploading] = useState(false);
-  const [savingEdit, setSavingEdit] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [lessons, setLessons] = useState<LessonRecord[]>([]);
-  const [uploadForm, setUploadForm] = useState<UploadFormState>(emptyUploadForm);
-  const [editingLesson, setEditingLesson] = useState<LessonRecord | null>(null);
-  const [editForm, setEditForm] = useState<EditFormState>({
+  const [saving, setSaving] = useState(false);
+  const [months, setMonths] = useState<DashboardMonth[]>([]);
+  const [monthForm, setMonthForm] = useState({ title: "", monthNumber: "" });
+  const [weekForm, setWeekForm] = useState({
+    monthId: "",
+    title: "",
+    weekNumber: "",
+  });
+  const [videoForm, setVideoForm] = useState({
+    monthId: "",
+    weekId: "",
     title: "",
     description: "",
-    programs: [],
-    isPublished: "true",
+    bunnyCdnUrl: "",
+    thumbnailUrl: "",
+    durationLabel: "",
+  });
+  const [taskForm, setTaskForm] = useState({
+    monthId: "",
+    weekId: "",
+    title: "",
+    description: "",
+    resourceUrl: "",
   });
 
-  async function loadLessons() {
+  async function loadCourse() {
     try {
-      const response = await fetch("/api/admin/lessons");
+      const response = await fetch("/api/admin/course");
       const result = await response.json();
-
       if (!response.ok || !result.success) {
-        throw new Error(result.message ?? "Could not load lessons.");
+        throw new Error(result.message ?? "Could not load course.");
       }
-
-      setLessons(result.data.lessons);
+      setMonths(result.data.months);
     } catch (error) {
-      console.error(error);
-      showError(error instanceof Error ? error.message : "Could not load lessons.");
+      showError(error instanceof Error ? error.message : "Could not load course.");
     } finally {
       setLoading(false);
     }
   }
 
   useEffect(() => {
-    loadLessons();
+    loadCourse();
   }, []);
 
-  function toggleProgram(selectedPrograms: string[], code: string) {
-    if (selectedPrograms.includes(code)) {
-      return selectedPrograms.filter((item) => item !== code);
-    }
-
-    return [...selectedPrograms, code];
-  }
-
-  async function uploadLesson(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    if (!uploadForm.file) {
-      showError("Select a video file to upload.");
-      return;
-    }
-
-    if (!uploadForm.programs.length) {
-      showError("Select at least one program.");
-      return;
-    }
-
-    setUploading(true);
-
+  async function postCourse(payload: Record<string, unknown>, success: string) {
+    setSaving(true);
     try {
-      const payload = new FormData();
-      payload.append("title", uploadForm.title);
-      payload.append("description", uploadForm.description);
-      payload.append("file", uploadForm.file);
-      uploadForm.programs.forEach((program) => {
-        payload.append("programs", program);
-      });
-
-      const response = await fetch("/api/admin/lessons", {
+      const response = await fetch("/api/admin/course", {
         method: "POST",
-        body: payload,
-      });
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message ?? "Could not upload lesson.");
-      }
-
-      showSuccess("Lesson uploaded.");
-      setUploadForm(emptyUploadForm);
-      setLoading(true);
-      await loadLessons();
-    } catch (error) {
-      console.error(error);
-      showError(error instanceof Error ? error.message : "Could not upload lesson.");
-    } finally {
-      setUploading(false);
-    }
-  }
-
-  function openEditDialog(lesson: LessonRecord) {
-    setEditingLesson(lesson);
-    setEditForm({
-      title: lesson.title,
-      description: lesson.description,
-      programs: lesson.programs,
-      isPublished: String(lesson.isPublished),
-    });
-  }
-
-  function closeEditDialog() {
-    setEditingLesson(null);
-    setEditForm({
-      title: "",
-      description: "",
-      programs: [],
-      isPublished: "true",
-    });
-  }
-
-  async function saveLessonEdits(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    if (!editingLesson) return;
-
-    setSavingEdit(true);
-
-    try {
-      const response = await fetch(`/api/admin/lessons/${editingLesson.id}`, {
-        method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: editForm.title,
-          description: editForm.description,
-          programs: editForm.programs,
-          isPublished: editForm.isPublished === "true",
-        }),
+        body: JSON.stringify(payload),
       });
       const result = await response.json();
-
       if (!response.ok || !result.success) {
-        throw new Error(result.message ?? "Could not update lesson.");
+        throw new Error(result.message ?? "Could not save course item.");
       }
-
-      showSuccess("Lesson updated.");
-      closeEditDialog();
-      setLoading(true);
-      await loadLessons();
+      showSuccess(success);
+      await loadCourse();
     } catch (error) {
-      console.error(error);
-      showError(error instanceof Error ? error.message : "Could not update lesson.");
+      showError(error instanceof Error ? error.message : "Could not save course item.");
     } finally {
-      setSavingEdit(false);
+      setSaving(false);
     }
   }
 
-  async function deleteLesson(lesson: LessonRecord) {
-    const confirmed = window.confirm(`Delete lesson "${lesson.title}"?`);
-    if (!confirmed) return;
-
-    setDeletingId(lesson.id);
-
+  async function deleteCourse(payload: Record<string, unknown>, success: string) {
+    if (!window.confirm("Delete this item?")) return;
+    setSaving(true);
     try {
-      const response = await fetch(`/api/admin/lessons/${lesson.id}`, {
+      const response = await fetch("/api/admin/course", {
         method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
       });
       const result = await response.json();
-
       if (!response.ok || !result.success) {
-        throw new Error(result.message ?? "Could not delete lesson.");
+        throw new Error(result.message ?? "Could not delete item.");
       }
-
-      showSuccess("Lesson deleted.");
-      setLessons((current) => current.filter((item) => item.id !== lesson.id));
+      showSuccess(success);
+      await loadCourse();
     } catch (error) {
-      console.error(error);
-      showError(error instanceof Error ? error.message : "Could not delete lesson.");
+      showError(error instanceof Error ? error.message : "Could not delete item.");
     } finally {
-      setDeletingId(null);
+      setSaving(false);
     }
   }
+
+  const selectedVideoMonth = months.find((month) => month.id === videoForm.monthId);
+  const selectedTaskMonth = months.find((month) => month.id === taskForm.monthId);
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <PortalHeroSkeleton />
-        <PortalFormSkeleton fieldCount={2} includeTextarea />
-        <PortalMediaListSkeleton count={2} />
+      <div className="grid min-h-[420px] place-items-center">
+        <CircularProgress />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <section className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
           Lessons
         </p>
-        <h1 className="mt-3 text-4xl text-primary">Upload and manage videos</h1>
+        <h1 className="mt-3 text-4xl text-primary">Manage months, weeks, videos, and tasks</h1>
         <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
-          Upload lesson videos to Cloudinary, assign them to one or more
-          programs, and control whether each lesson is visible to paid students.
+          Add Bunny CDN video URLs from your Pull Zone. Lesson access is global
+          for paid students; live class access is managed separately by tier.
         </p>
       </section>
 
-      <form
-        onSubmit={uploadLesson}
-        className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8"
-      >
-        <div className="grid gap-5 lg:grid-cols-2">
-          <div>
-            <TextField
-              label="Lesson Title"
-              value={uploadForm.title}
-              onChange={(event) =>
-                setUploadForm((current) => ({
-                  ...current,
-                  title: event.target.value,
-                }))
-              }
-              fullWidth
-              sx={inputStyles}
-            />
-
-            <TextField
-              label="Description"
-              value={uploadForm.description}
-              onChange={(event) =>
-                setUploadForm((current) => ({
-                  ...current,
-                  description: event.target.value,
-                }))
-              }
-              fullWidth
-              multiline
-              minRows={5}
-              sx={inputStyles}
-            />
-          </div>
-
-          <div className="border-2 border-[rgba(37,37,37,0.15)] bg-[#FFF7F0] p-5">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
-              Assign Programs
-            </p>
-            <div className="mt-4 grid gap-2">
-              {PROGRAMS.map((program) => (
-                <FormControlLabel
-                  key={program.code}
-                  control={
-                    <Checkbox
-                      checked={uploadForm.programs.includes(program.code)}
-                      onChange={() =>
-                        setUploadForm((current) => ({
-                          ...current,
-                          programs: toggleProgram(current.programs, program.code),
-                        }))
-                      }
-                    />
-                  }
-                  label={program.label}
-                />
-              ))}
-            </div>
-
-            <div className="mt-5">
-              <p className="text-sm font-semibold text-primary">Video File</p>
-              <input
-                type="file"
-                accept="video/*"
-                className="mt-3 block w-full text-sm"
-                onChange={(event) =>
-                  setUploadForm((current) => ({
-                    ...current,
-                    file: event.target.files?.[0] ?? null,
-                  }))
-                }
-              />
-            </div>
-          </div>
-        </div>
-
-        <Button
-          type="submit"
-          variant="contained"
-          disabled={uploading}
-          sx={{
-            mt: 4,
-            backgroundColor: "#252525",
-            textTransform: "none",
-            fontWeight: 600,
-            px: 4,
-            py: 1.75,
-            "&:hover": { backgroundColor: "#111" },
+      <section className="grid gap-6 xl:grid-cols-2">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            postCourse(
+              {
+                action: "create_month",
+                title: monthForm.title,
+                monthNumber: Number(monthForm.monthNumber),
+              },
+              "Month created."
+            );
+            setMonthForm({ title: "", monthNumber: "" });
           }}
+          className="rounded-[28px] border-2 border-primary bg-white-soft p-6"
         >
-          {uploading ? (
-            <CircularProgress size={22} color="inherit" />
-          ) : (
-            "Upload Lesson"
-          )}
-        </Button>
-      </form>
+          <h2 className="text-2xl font-bold">Create Month</h2>
+          <div className="mt-5 grid gap-4">
+            <TextField
+              label="Month title"
+              value={monthForm.title}
+              onChange={(event) => setMonthForm({ ...monthForm, title: event.target.value })}
+              required
+              sx={inputStyles}
+            />
+            <TextField
+              label="Month number"
+              type="number"
+              value={monthForm.monthNumber}
+              onChange={(event) => setMonthForm({ ...monthForm, monthNumber: event.target.value })}
+              required
+              sx={inputStyles}
+            />
+            <Button type="submit" variant="contained" disabled={saving}>
+              Add Month
+            </Button>
+          </div>
+        </form>
+
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            postCourse({ action: "create_week", ...weekForm }, "Week created.");
+            setWeekForm({ monthId: "", title: "", weekNumber: "" });
+          }}
+          className="rounded-[28px] border-2 border-primary bg-white-soft p-6"
+        >
+          <h2 className="text-2xl font-bold">Create Week</h2>
+          <div className="mt-5 grid gap-4">
+            <TextField
+              select
+              label="Month"
+              value={weekForm.monthId}
+              onChange={(event) => setWeekForm({ ...weekForm, monthId: event.target.value })}
+              required
+              sx={inputStyles}
+            >
+              {months.map((month) => (
+                <MenuItem key={month.id} value={month.id}>{month.title}</MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              label="Week title"
+              value={weekForm.title}
+              onChange={(event) => setWeekForm({ ...weekForm, title: event.target.value })}
+              required
+              sx={inputStyles}
+            />
+            <TextField
+              label="Week number"
+              type="number"
+              value={weekForm.weekNumber}
+              onChange={(event) => setWeekForm({ ...weekForm, weekNumber: event.target.value })}
+              required
+              sx={inputStyles}
+            />
+            <Button type="submit" variant="contained" disabled={saving}>
+              Add Week
+            </Button>
+          </div>
+        </form>
+      </section>
 
       <section className="grid gap-6 xl:grid-cols-2">
-        {lessons.map((lesson) => (
-          <article
-            key={lesson.id}
-            className="overflow-hidden border-2 border-primary bg-white-soft shadow-[8px_8px_0_0_rgba(37,37,37,0.12)]"
-          >
-            <video controls className="h-72 w-full bg-black" src={lesson.videoUrl} />
-            <div className="space-y-4 p-6">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-3xl text-primary">{lesson.title}</h2>
-                  <p className="mt-2 text-sm text-[rgba(37,37,37,0.6)]">
-                    {new Date(lesson.createdAt).toLocaleDateString("en-NG")}
-                  </p>
-                </div>
-                <span
-                  className={[
-                    "border px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em]",
-                    lesson.isPublished
-                      ? "border-primary bg-primary text-white"
-                      : "border-primary text-primary",
-                  ].join(" ")}
-                >
-                  {lesson.isPublished ? "Published" : "Draft"}
-                </span>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            postCourse({ action: "create_video", ...videoForm }, "Video added.");
+            setVideoForm({
+              monthId: "",
+              weekId: "",
+              title: "",
+              description: "",
+              bunnyCdnUrl: "",
+              thumbnailUrl: "",
+              durationLabel: "",
+            });
+          }}
+          className="rounded-[28px] border-2 border-primary bg-white-soft p-6"
+        >
+          <h2 className="text-2xl font-bold">Add Bunny CDN Video</h2>
+          <div className="mt-5 grid gap-4">
+            <TextField
+              select
+              label="Month"
+              value={videoForm.monthId}
+              onChange={(event) => setVideoForm({ ...videoForm, monthId: event.target.value, weekId: "" })}
+              required
+              sx={inputStyles}
+            >
+              {months.map((month) => (
+                <MenuItem key={month.id} value={month.id}>{month.title}</MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              select
+              label="Week"
+              value={videoForm.weekId}
+              onChange={(event) => setVideoForm({ ...videoForm, weekId: event.target.value })}
+              required
+              sx={inputStyles}
+            >
+              {(selectedVideoMonth?.weeks ?? []).map((week) => (
+                <MenuItem key={week.id} value={week.id}>{week.title}</MenuItem>
+              ))}
+            </TextField>
+            <TextField label="Video title" value={videoForm.title} onChange={(event) => setVideoForm({ ...videoForm, title: event.target.value })} required sx={inputStyles} />
+            <TextField label="Bunny CDN URL" value={videoForm.bunnyCdnUrl} onChange={(event) => setVideoForm({ ...videoForm, bunnyCdnUrl: event.target.value })} required sx={inputStyles} />
+            <TextField label="Thumbnail URL" value={videoForm.thumbnailUrl} onChange={(event) => setVideoForm({ ...videoForm, thumbnailUrl: event.target.value })} sx={inputStyles} />
+            <TextField label="Duration label" value={videoForm.durationLabel} onChange={(event) => setVideoForm({ ...videoForm, durationLabel: event.target.value })} sx={inputStyles} />
+            <TextField label="Description" value={videoForm.description} onChange={(event) => setVideoForm({ ...videoForm, description: event.target.value })} multiline minRows={3} sx={inputStyles} />
+            <Button type="submit" variant="contained" disabled={saving}>
+              Add Video
+            </Button>
+          </div>
+        </form>
+
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            postCourse({ action: "create_task", ...taskForm }, "Task added.");
+            setTaskForm({ monthId: "", weekId: "", title: "", description: "", resourceUrl: "" });
+          }}
+          className="rounded-[28px] border-2 border-primary bg-white-soft p-6"
+        >
+          <h2 className="text-2xl font-bold">Add Task</h2>
+          <div className="mt-5 grid gap-4">
+            <TextField
+              select
+              label="Month"
+              value={taskForm.monthId}
+              onChange={(event) => setTaskForm({ ...taskForm, monthId: event.target.value, weekId: "" })}
+              required
+              sx={inputStyles}
+            >
+              {months.map((month) => (
+                <MenuItem key={month.id} value={month.id}>{month.title}</MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              select
+              label="Week"
+              value={taskForm.weekId}
+              onChange={(event) => setTaskForm({ ...taskForm, weekId: event.target.value })}
+              required
+              sx={inputStyles}
+            >
+              {(selectedTaskMonth?.weeks ?? []).map((week) => (
+                <MenuItem key={week.id} value={week.id}>{week.title}</MenuItem>
+              ))}
+            </TextField>
+            <TextField label="Task title" value={taskForm.title} onChange={(event) => setTaskForm({ ...taskForm, title: event.target.value })} required sx={inputStyles} />
+            <TextField label="Resource URL" value={taskForm.resourceUrl} onChange={(event) => setTaskForm({ ...taskForm, resourceUrl: event.target.value })} sx={inputStyles} />
+            <TextField label="Description" value={taskForm.description} onChange={(event) => setTaskForm({ ...taskForm, description: event.target.value })} multiline minRows={4} sx={inputStyles} />
+            <Button type="submit" variant="contained" disabled={saving}>
+              Add Task
+            </Button>
+          </div>
+        </form>
+      </section>
+
+      <section className="space-y-5">
+        {months.map((month) => (
+          <article key={month.id} className="rounded-[28px] border-2 border-primary bg-white-soft p-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-semibold text-neutral">Month {month.monthNumber}</p>
+                <h2 className="text-3xl font-bold">{month.title}</h2>
               </div>
-
-              <p className="text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
-                {lesson.description || "No description provided yet."}
-              </p>
-
-              <div className="flex flex-wrap gap-2">
-                {lesson.programs.map((programCode) => {
-                  const program = PROGRAMS.find((item) => item.code === programCode);
-
-                  return (
-                    <span
-                      key={`${lesson.id}-${programCode}`}
-                      className="border border-primary px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-primary"
+              <Button
+                color="error"
+                onClick={() => deleteCourse({ action: "delete_month", monthId: month.id }, "Month deleted.")}
+              >
+                Delete Month
+              </Button>
+            </div>
+            <div className="mt-5 grid gap-4">
+              {month.weeks.map((week) => (
+                <div key={week.id} className="rounded-[20px] border border-[#252525]/15 p-5">
+                  <div className="flex flex-wrap justify-between gap-3">
+                    <div>
+                      <h3 className="text-xl font-bold">{week.title}</h3>
+                      <p className="text-neutral">
+                        {week.videoCount} videos, {week.taskCount} tasks
+                      </p>
+                    </div>
+                    <Button
+                      color="error"
+                      onClick={() =>
+                        deleteCourse(
+                          { action: "delete_week", monthId: month.id, weekId: week.id },
+                          "Week deleted."
+                        )
+                      }
                     >
-                      {program?.name ?? programCode}
-                    </span>
-                  );
-                })}
-              </div>
-
-              <div className="flex gap-3">
-                <Button onClick={() => openEditDialog(lesson)}>Edit</Button>
-                <Button
-                  color="error"
-                  disabled={deletingId === lesson.id}
-                  onClick={() => deleteLesson(lesson)}
-                >
-                  Delete
-                </Button>
-              </div>
+                      Delete Week
+                    </Button>
+                  </div>
+                  <div className="mt-4 grid gap-3 md:grid-cols-2">
+                    <div>
+                      <p className="mb-2 text-sm font-semibold uppercase tracking-[0.14em] text-neutral">
+                        Videos
+                      </p>
+                      {week.videos.length ? (
+                        <div className="space-y-2">
+                          {week.videos.map((video) => (
+                            <div
+                              key={video.id}
+                              className="flex items-center justify-between gap-3 rounded-[14px] bg-[#FFF7F0] px-4 py-3"
+                            >
+                              <span className="font-semibold">{video.title}</span>
+                              <Button
+                                size="small"
+                                color="error"
+                                onClick={() =>
+                                  deleteCourse(
+                                    {
+                                      action: "delete_video",
+                                      monthId: month.id,
+                                      weekId: week.id,
+                                      videoId: video.id,
+                                    },
+                                    "Video deleted."
+                                  )
+                                }
+                              >
+                                Delete
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-neutral">No videos yet.</p>
+                      )}
+                    </div>
+                    <div>
+                      <p className="mb-2 text-sm font-semibold uppercase tracking-[0.14em] text-neutral">
+                        Tasks
+                      </p>
+                      {week.tasks.length ? (
+                        <div className="space-y-2">
+                          {week.tasks.map((task) => (
+                            <div
+                              key={task.id}
+                              className="flex items-center justify-between gap-3 rounded-[14px] bg-[#FFF7F0] px-4 py-3"
+                            >
+                              <span className="font-semibold">{task.title}</span>
+                              <Button
+                                size="small"
+                                color="error"
+                                onClick={() =>
+                                  deleteCourse(
+                                    {
+                                      action: "delete_task",
+                                      monthId: month.id,
+                                      weekId: week.id,
+                                      taskId: task.id,
+                                    },
+                                    "Task deleted."
+                                  )
+                                }
+                              >
+                                Delete
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-neutral">No tasks yet.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           </article>
         ))}
       </section>
-
-      <Dialog
-        open={Boolean(editingLesson)}
-        onClose={closeEditDialog}
-        fullWidth
-        maxWidth="md"
-      >
-        <DialogTitle>Edit Lesson</DialogTitle>
-        <form onSubmit={saveLessonEdits}>
-          <DialogContent dividers>
-            <TextField
-              label="Lesson Title"
-              value={editForm.title}
-              onChange={(event) =>
-                setEditForm((current) => ({ ...current, title: event.target.value }))
-              }
-              fullWidth
-              sx={inputStyles}
-            />
-            <TextField
-              label="Description"
-              value={editForm.description}
-              onChange={(event) =>
-                setEditForm((current) => ({
-                  ...current,
-                  description: event.target.value,
-                }))
-              }
-              fullWidth
-              multiline
-              minRows={5}
-              sx={inputStyles}
-            />
-            <div className="mt-4 grid gap-2">
-              {PROGRAMS.map((program) => (
-                <FormControlLabel
-                  key={`edit-${program.code}`}
-                  control={
-                    <Checkbox
-                      checked={editForm.programs.includes(program.code)}
-                      onChange={() =>
-                        setEditForm((current) => ({
-                          ...current,
-                          programs: toggleProgram(current.programs, program.code),
-                        }))
-                      }
-                    />
-                  }
-                  label={program.name}
-                />
-              ))}
-            </div>
-            <TextField
-              select
-              label="Published"
-              value={editForm.isPublished}
-              onChange={(event) =>
-                setEditForm((current) => ({
-                  ...current,
-                  isPublished: event.target.value,
-                }))
-              }
-              fullWidth
-              sx={inputStyles}
-            >
-              <MenuItem value="true">Yes</MenuItem>
-              <MenuItem value="false">No</MenuItem>
-            </TextField>
-          </DialogContent>
-          <DialogActions sx={{ px: 3, py: 2 }}>
-            <Button onClick={closeEditDialog}>Cancel</Button>
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={savingEdit}
-              sx={{
-                backgroundColor: "#252525",
-                textTransform: "none",
-                fontWeight: 600,
-                "&:hover": { backgroundColor: "#111" },
-              }}
-            >
-              {savingEdit ? (
-                <CircularProgress size={20} color="inherit" />
-              ) : (
-                "Save Changes"
-              )}
-            </Button>
-          </DialogActions>
-        </form>
-      </Dialog>
     </div>
   );
 }

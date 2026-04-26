@@ -1,0 +1,39 @@
+import { connectToDatabase } from "../../../../../../lib/db";
+import { fail, ok, handleRouteError } from "../../../../../../lib/http";
+import { initializePaystackPayment } from "../../../../../../lib/paystack";
+import { PROGRAM_MAP } from "../../../../../../lib/programs";
+import { requireAuthenticatedUser } from "../../../../../../lib/server-auth";
+
+export async function POST(request: Request) {
+  try {
+    await connectToDatabase();
+    const user = await requireAuthenticatedUser();
+    if (user.role !== "student") return fail("Forbidden", 403);
+    if (user.paymentStatus) return ok({ alreadyPaid: true });
+
+    const program = PROGRAM_MAP[user.program as keyof typeof PROGRAM_MAP];
+    const origin = new URL(request.url).origin;
+    const reference = `talento-${user._id}-${Date.now()}`;
+    const payment = await initializePaystackPayment({
+      email: user.email,
+      amount: program.price,
+      reference,
+      callbackUrl: `${origin}/dashboard?payment_reference=${reference}`,
+      metadata: {
+        userId: user._id.toString(),
+        program: program.code,
+      },
+    });
+
+    return ok(payment);
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "Unauthorized") return fail("Unauthorized", 401);
+      if (error.message === "Paystack is not configured.") {
+        return fail("Paystack is not configured.", 503);
+      }
+    }
+
+    return handleRouteError(error);
+  }
+}

@@ -8,13 +8,13 @@ import { motion } from "framer-motion";
 export default function HeroSection() {
   return (
     <section className="relative">
-      <div className="absolute top-[20%] left-[3%] hidden md:block  ">
+      <div className="absolute top-[20%] left-[20%] hidden md:block  ">
         <img src="/images/Yellow curve.png" alt="" className="floating cursor-pointer" />
       </div>
       <div className="absolute top-[30%] right-[18%] hidden md:block ">
         <img src="/images/Blue spring.png" alt="" className="floating cursor-pointer" />
       </div>
-      <div className="absolute top-[70%] right-[5%] hidden md:block">
+      <div className="absolute top-[70%] right-[13%] hidden md:block">
         <img src="/images/Patrick Star.png" alt="" className="floating cursor-pointer" />
       </div>
 

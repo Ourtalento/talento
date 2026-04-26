@@ -41,14 +41,14 @@ export default function FutureSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.35 }}
-          className="rounded-[2rem] bg-primary text-white shadow-[12px_12px_0_0_rgba(37,37,37,0.9)]"
+          className="rounded-4xl bg-primary text-white shadow-[12px_12px_0_0_rgba(37,37,37,0.9)]"
         >
           <div className="px-8 py-14 sm:px-12 sm:py-16 md:px-16">
-            <h2 className="text-5xl font-extrabold tracking-tight sm:text-6xl">
+            <h2 className="text-3xl font-extrabold tracking-tight sm:text-5xl">
               Your Future!
             </h2>
 
-            <p className="mt-6 max-w-2xl text-xl font-semibold leading-relaxed text-white/90 sm:text-2xl">
+            <p className="mt-6 max-w-2xl text-lg font-semibold leading-relaxed text-white/90 sm:text-xl">
               At the end of your journey with
               <br />
               Talento, you will:
@@ -60,7 +60,7 @@ export default function FutureSection() {
                 {ITEMS.slice(0, 3).map((text, idx) => (
                   <div key={text} className="flex gap-4">
                     <div className="text-2xl font-extrabold">{idx + 1}.</div>
-                    <div className="text-xl font-semibold leading-snug sm:text-2xl">
+                    <div className="text-sm font-semibold leading-snug sm:text-xl">
                       {text}
                     </div>
                   </div>
@@ -71,8 +71,8 @@ export default function FutureSection() {
               <div className="space-y-8">
                 {ITEMS.slice(3).map((text, idx) => (
                   <div key={text} className="flex gap-4">
-                    <div className="text-2xl font-extrabold">{idx + 4}.</div>
-                    <div className="text-xl font-semibold leading-snug sm:text-2xl">
+                    <div className="text-xl font-extrabold">{idx + 4}.</div>
+                    <div className="text-sm font-semibold leading-snug sm:text-xl">
                       {text}
                     </div>
                   </div>

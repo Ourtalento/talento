@@ -154,11 +154,11 @@ export default function ProgramsSection() {
                   </div>
                 </div>
 
-                <div className="mt-auto pb-4 pt-10">
+                <div className="mt-auto pb-4 pt-10 flex items-center justify-between">
                   <Link
                     href="/register"
                     className={[
-                      "inline-flex items-center justify-center rounded-full px-7 py-4 text-sm font-semibold transition",
+                      "block items-center justify-center rounded-full px-7 py-4 text-sm font-semibold transition",
                       featured
                         ? "bg-white text-primary hover:bg-[#F4F3F1]"
                         : "bg-primary text-white hover:bg-black",
@@ -166,6 +166,14 @@ export default function ProgramsSection() {
                   >
                     Apply Now
                   </Link>
+                  <p
+                    className={[
+                      "rounded-full px-5 py-2 text-xl sm:text-3xl font-extrabold",
+                      featured ? " text-white" : "text-primary",
+                    ].join(" ")}
+                  >
+                    {program.price}
+                  </p>
                 </div>
               </motion.article>
             );

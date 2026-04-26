@@ -7,53 +7,37 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  TextField,
 } from "@mui/material";
+import { Loader2, MessageSquarePlus } from "lucide-react";
 import {
-  PortalHeroSkeleton,
-  PortalMediaListSkeleton,
-  PortalPanelGridSkeleton,
-} from "../../components/portal/PortalSkeletons";
-import { showError } from "../../lib/toast";
-
-type Lesson = {
-  id: string;
-  title: string;
-  description: string;
-  videoUrl: string;
-  createdAt: string;
-};
-
-type LockedPayment = {
-  bankName: string;
-  accountName: string;
-  accountNumber: string;
-  amount: string;
-  programName: string;
-  whatsappLink: string;
-};
+  EmptyState,
+  WeekFolderCard,
+} from "../../components/dashboard/DashboardCards";
+import type { DashboardMonth } from "../../components/dashboard/types";
+import { showError, showSuccess } from "../../lib/toast";
 
 export default function StudentLessonsPage() {
   const [loading, setLoading] = useState(true);
   const [paymentStatus, setPaymentStatus] = useState(false);
-  const [lessons, setLessons] = useState<Lesson[]>([]);
-  const [payment, setPayment] = useState<LockedPayment | null>(null);
-  const [openModal, setOpenModal] = useState(false);
+  const [months, setMonths] = useState<DashboardMonth[]>([]);
+  const [requestOpen, setRequestOpen] = useState(false);
+  const [requestTitle, setRequestTitle] = useState("");
+  const [requestDetails, setRequestDetails] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     async function loadLessons() {
       try {
         const response = await fetch("/api/student/lessons");
         const result = await response.json();
-
         if (!response.ok || !result.success) {
           throw new Error(result.message ?? "Could not load lessons.");
         }
 
         setPaymentStatus(result.data.paymentStatus);
-        setLessons(result.data.lessons);
-        setPayment(result.data.payment);
+        setMonths(result.data.months);
       } catch (error) {
-        console.error(error);
         showError(error instanceof Error ? error.message : "Could not load lessons.");
       } finally {
         setLoading(false);
@@ -63,117 +47,140 @@ export default function StudentLessonsPage() {
     loadLessons();
   }, []);
 
+  async function submitRequest(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitting(true);
+    try {
+      const response = await fetch("/api/student/lessons/request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: requestTitle, details: requestDetails }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message ?? "Could not submit request.");
+      }
+      showSuccess("Lesson request submitted.");
+      setRequestOpen(false);
+      setRequestTitle("");
+      setRequestDetails("");
+    } catch (error) {
+      showError(error instanceof Error ? error.message : "Could not submit request.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   if (loading) {
     return (
-      <div className="space-y-6">
-        <PortalHeroSkeleton />
-        <PortalPanelGridSkeleton count={1} columnsClassName="grid-cols-1" />
-        <PortalMediaListSkeleton count={2} />
+      <div className="grid min-h-[420px] place-items-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
   }
 
   if (!paymentStatus) {
     return (
-      <>
-        <div className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
-            Payment Required
-          </p>
-          <h1 className="mt-4 text-4xl text-primary">
-            Your lessons will unlock after payment is confirmed.
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
-            Your chosen program has been recorded. Make payment first, then send
-            proof on WhatsApp so the admin can confirm and unlock your lessons.
-          </p>
-
-          <Button
-            onClick={() => setOpenModal(true)}
-            variant="contained"
-            sx={{
-              mt: 4,
-              backgroundColor: "#252525",
-              textTransform: "none",
-              fontWeight: 600,
-              px: 4,
-              py: 1.75,
-              "&:hover": { backgroundColor: "#111" },
-            }}
-          >
-            Make Payment
-          </Button>
-        </div>
-
-        <Dialog open={openModal} onClose={() => setOpenModal(false)} fullWidth>
-          <DialogTitle>Payment Instructions</DialogTitle>
-          <DialogContent>
-            <div className="space-y-4 pt-2 text-[rgba(37,37,37,0.75)]">
-              <p>
-                <strong>Program:</strong> {payment?.programName}
-              </p>
-              <p>
-                <strong>Amount:</strong> {payment?.amount}
-              </p>
-              <p>
-                <strong>Bank:</strong> {payment?.bankName}
-              </p>
-              <p>
-                <strong>Account Name:</strong> {payment?.accountName}
-              </p>
-              <p>
-                <strong>Account Number:</strong> {payment?.accountNumber}
-              </p>
-            </div>
-          </DialogContent>
-          <DialogActions sx={{ px: 3, pb: 3 }}>
-            <Button onClick={() => setOpenModal(false)}>Close</Button>
-            <Button
-              component="a"
-              href={payment?.whatsappLink}
-              target="_blank"
-              rel="noreferrer"
-              variant="contained"
-              sx={{
-                backgroundColor: "#252525",
-                textTransform: "none",
-                fontWeight: 600,
-                "&:hover": { backgroundColor: "#111" },
-              }}
-            >
-              Send Proof On WhatsApp
-            </Button>
-          </DialogActions>
-        </Dialog>
-      </>
+      <EmptyState
+        title="Complete payment to unlock lessons"
+        description="Once your Paystack payment is verified, every lesson in the Talento library becomes available no matter which program tier you selected."
+      />
     );
   }
 
+  const currentWeek =
+    months.flatMap((month) => month.weeks).find((week) => week.videoCount > 0) ??
+    months.flatMap((month) => month.weeks)[0];
+
   return (
-    <div className="space-y-6">
-      <div className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
-          Lessons
-        </p>
-        <h1 className="mt-4 text-4xl text-primary">Your learning library</h1>
+    <div className="space-y-12 overflow-hidden">
+      <div className="flex flex-wrap items-start justify-between gap-5">
+        <div>
+          <h1 className="text-4xl font-bold">My Lessons</h1>
+          <p className="mt-2 text-xl text-neutral">
+            {currentWeek
+              ? `You’re currently in week ${currentWeek.weekNumber}`
+              : "Your week folders will appear here"}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setRequestOpen(true)}
+          className="inline-flex items-center gap-3 rounded-[18px] bg-primary px-5 py-4 font-semibold text-white"
+        >
+          <MessageSquarePlus className="h-5 w-5" />
+          Have a request?
+        </button>
       </div>
 
-      <div className="grid gap-6">
-        {lessons.map((lesson) => (
-          <article
-            key={lesson.id}
-            className="overflow-hidden border-2 border-primary bg-white-soft shadow-[8px_8px_0_0_rgba(37,37,37,0.12)]"
-          >
-            <video controls className="h-90 w-full bg-black" src={lesson.videoUrl} />
-            <div className="p-6">
-              <h2 className="text-3xl text-primary">{lesson.title}</h2>
-              <p className="mt-4 text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
-                {lesson.description}
-              </p>
+      {currentWeek ? (
+        <section>
+          <h2 className="mb-5 text-2xl font-bold">Week {currentWeek.weekNumber} Folder</h2>
+          <div className="max-w-[320px]">
+            <WeekFolderCard week={currentWeek} index={2} />
+          </div>
+        </section>
+      ) : null}
+
+      {months.map((month) => (
+        <section key={month.id}>
+          <h2 className="mb-6 text-2xl font-bold">{month.title}</h2>
+          {month.weeks.length ? (
+            <div className="flex gap-7 overflow-x-auto pb-4">
+              {month.weeks.map((week, index) => (
+                <div key={week.id} className="w-[310px] shrink-0">
+                  <WeekFolderCard week={week} index={index + month.monthNumber} />
+                </div>
+              ))}
             </div>
-          </article>
-        ))}
-      </div>
+          ) : (
+            <EmptyState
+              title="No weeks yet"
+              description="The admin can add weeks, videos, and tasks for this month from the admin lesson manager."
+            />
+          )}
+        </section>
+      ))}
+
+      <Dialog
+        open={requestOpen}
+        onClose={() => setRequestOpen(false)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>Request a lesson</DialogTitle>
+        <form onSubmit={submitRequest}>
+          <DialogContent className="space-y-4">
+            <TextField
+              label="Lesson topic"
+              value={requestTitle}
+              onChange={(event) => setRequestTitle(event.target.value)}
+              fullWidth
+              required
+            />
+            <TextField
+              label="What should this lesson cover?"
+              value={requestDetails}
+              onChange={(event) => setRequestDetails(event.target.value)}
+              fullWidth
+              required
+              multiline
+              minRows={4}
+            />
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 3 }}>
+            <Button onClick={() => setRequestOpen(false)}>Cancel</Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={submitting}
+              sx={{ backgroundColor: "#252525", textTransform: "none" }}
+            >
+              {submitting ? "Submitting..." : "Submit request"}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
     </div>
   );
 }

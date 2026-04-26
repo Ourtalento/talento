@@ -1,0 +1,39 @@
+import { connectToDatabase } from "../../../../../../lib/db";
+import { fail, ok, handleRouteError } from "../../../../../../lib/http";
+import { verifyPaystackPayment } from "../../../../../../lib/paystack";
+import { requireAuthenticatedUser } from "../../../../../../lib/server-auth";
+import { User } from "../../../../../../models/User";
+
+export async function POST(request: Request) {
+  try {
+    await connectToDatabase();
+    const user = await requireAuthenticatedUser();
+    if (user.role !== "student") return fail("Forbidden", 403);
+
+    const body = await request.json();
+    const reference = String(body.reference ?? "").trim();
+    if (!reference) return fail("Payment reference is required.");
+
+    const transaction = await verifyPaystackPayment(reference);
+    const metadataUserId = transaction.metadata?.userId;
+    const email = transaction.customer?.email?.toLowerCase();
+    const matchesUser =
+      metadataUserId === user._id.toString() || email === user.email.toLowerCase();
+
+    if (transaction.status !== "success" || !matchesUser) {
+      return fail("Payment could not be verified.", 400);
+    }
+
+    await User.findByIdAndUpdate(user._id, { paymentStatus: true });
+    return ok({ paymentStatus: true });
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "Unauthorized") return fail("Unauthorized", 401);
+      if (error.message === "Paystack is not configured.") {
+        return fail("Paystack is not configured.", 503);
+      }
+    }
+
+    return handleRouteError(error);
+  }
+}
