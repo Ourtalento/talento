@@ -32,9 +32,9 @@ export default function AdminLessonsPage() {
     weekId: "",
     title: "",
     description: "",
-    bunnyCdnUrl: "",
-    thumbnailUrl: "",
     durationLabel: "",
+    videoFile: null as File | null,
+    thumbnailFile: null as File | null,
   });
   const [taskForm, setTaskForm] = useState({
     monthId: "",
@@ -106,6 +106,52 @@ export default function AdminLessonsPage() {
     }
   }
 
+  async function uploadVideo() {
+    if (!videoForm.videoFile) {
+      showError("Select a lesson video file.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const payload = new FormData();
+      payload.append("action", "create_video");
+      payload.append("monthId", videoForm.monthId);
+      payload.append("weekId", videoForm.weekId);
+      payload.append("title", videoForm.title);
+      payload.append("description", videoForm.description);
+      payload.append("durationLabel", videoForm.durationLabel);
+      payload.append("videoFile", videoForm.videoFile);
+      if (videoForm.thumbnailFile) {
+        payload.append("thumbnailFile", videoForm.thumbnailFile);
+      }
+
+      const response = await fetch("/api/admin/course", {
+        method: "POST",
+        body: payload,
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message ?? "Could not upload video.");
+      }
+      showSuccess("Video uploaded to Bunny.");
+      setVideoForm({
+        monthId: "",
+        weekId: "",
+        title: "",
+        description: "",
+        durationLabel: "",
+        videoFile: null,
+        thumbnailFile: null,
+      });
+      await loadCourse();
+    } catch (error) {
+      showError(error instanceof Error ? error.message : "Could not upload video.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const selectedVideoMonth = months.find((month) => month.id === videoForm.monthId);
   const selectedTaskMonth = months.find((month) => month.id === taskForm.monthId);
 
@@ -125,8 +171,8 @@ export default function AdminLessonsPage() {
         </p>
         <h1 className="mt-3 text-4xl text-primary">Manage months, weeks, videos, and tasks</h1>
         <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
-          Add Bunny CDN video URLs from your Pull Zone. Lesson access is global
-          for paid students; live class access is managed separately by tier.
+          Upload lesson videos and thumbnails directly to Bunny Storage. The
+          generated Pull Zone CDN URLs are saved on each video record.
         </p>
       </section>
 
@@ -217,20 +263,11 @@ export default function AdminLessonsPage() {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            postCourse({ action: "create_video", ...videoForm }, "Video added.");
-            setVideoForm({
-              monthId: "",
-              weekId: "",
-              title: "",
-              description: "",
-              bunnyCdnUrl: "",
-              thumbnailUrl: "",
-              durationLabel: "",
-            });
+            uploadVideo();
           }}
           className="rounded-[28px] border-2 border-primary bg-white-soft p-6"
         >
-          <h2 className="text-2xl font-bold">Add Bunny CDN Video</h2>
+          <h2 className="text-2xl font-bold">Upload Video to Bunny</h2>
           <div className="mt-5 grid gap-4">
             <TextField
               select
@@ -257,8 +294,35 @@ export default function AdminLessonsPage() {
               ))}
             </TextField>
             <TextField label="Video title" value={videoForm.title} onChange={(event) => setVideoForm({ ...videoForm, title: event.target.value })} required sx={inputStyles} />
-            <TextField label="Bunny CDN URL" value={videoForm.bunnyCdnUrl} onChange={(event) => setVideoForm({ ...videoForm, bunnyCdnUrl: event.target.value })} required sx={inputStyles} />
-            <TextField label="Thumbnail URL" value={videoForm.thumbnailUrl} onChange={(event) => setVideoForm({ ...videoForm, thumbnailUrl: event.target.value })} sx={inputStyles} />
+            <div className="rounded-[18px] border border-[#252525]/15 bg-[#FFF7F0] p-4">
+              <p className="text-sm font-semibold text-primary">Lesson video file</p>
+              <input
+                type="file"
+                accept="video/*"
+                required
+                className="mt-3 block w-full text-sm"
+                onChange={(event) =>
+                  setVideoForm({
+                    ...videoForm,
+                    videoFile: event.target.files?.[0] ?? null,
+                  })
+                }
+              />
+            </div>
+            <div className="rounded-[18px] border border-[#252525]/15 bg-[#FFF7F0] p-4">
+              <p className="text-sm font-semibold text-primary">Thumbnail image file</p>
+              <input
+                type="file"
+                accept="image/*"
+                className="mt-3 block w-full text-sm"
+                onChange={(event) =>
+                  setVideoForm({
+                    ...videoForm,
+                    thumbnailFile: event.target.files?.[0] ?? null,
+                  })
+                }
+              />
+            </div>
             <TextField label="Duration label" value={videoForm.durationLabel} onChange={(event) => setVideoForm({ ...videoForm, durationLabel: event.target.value })} sx={inputStyles} />
             <TextField label="Description" value={videoForm.description} onChange={(event) => setVideoForm({ ...videoForm, description: event.target.value })} multiline minRows={3} sx={inputStyles} />
             <Button type="submit" variant="contained" disabled={saving}>
