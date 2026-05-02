@@ -19,4 +19,10 @@ const nextConfig = {
   },
 };
 
+if (process.env.BUNNY_STATIC_EXPORT === "true") {
+  nextConfig.output = "export";
+  nextConfig.images = { unoptimized: true };
+  nextConfig.trailingSlash = true;
+}
+
 export default nextConfig;

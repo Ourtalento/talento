@@ -6,9 +6,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "prepare:bunny-static": "node scripts/prepare-bunny-static-export.mjs",
+    "build:bunny": "BUNNY_STATIC_EXPORT=true next build",
     "start": "next start",
     "lint": "eslint .",
-    "preview": "next start"
+    "preview": "next start",
+    "deploy:bunny": "node scripts/deploy-bunny-storage.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
