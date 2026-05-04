@@ -10,9 +10,9 @@ export type ProgramOption = {
 export const PROGRAMS: ProgramOption[] = [
   {
     code: "core",
-    name: "Talento Core Program",
-    label: "Talento Core Program (N45,000)",
-    price: 45000,
+    name: "Talento Core Free Plan",
+    label: "Talento Core Free Plan (Free)",
+    price: 0,
   },
   {
     code: "private",
@@ -48,7 +48,31 @@ export function getProgramByCode(code: string | null | undefined) {
 }
 
 export function formatNaira(amount: number) {
+  if (amount <= 0) return "Free";
   return `N${amount.toLocaleString("en-NG")}`;
+}
+
+export function isFreeProgram(code: string | null | undefined) {
+  const program = getProgramByCode(code);
+  return Boolean(program && program.price <= 0);
+}
+
+export function requiresPayment(code: string | null | undefined) {
+  return !isFreeProgram(code);
+}
+
+export function hasSelfPacedLearningAccess(user: {
+  program?: string | null;
+  paymentStatus?: boolean | null;
+}) {
+  return isFreeProgram(user.program) || Boolean(user.paymentStatus);
+}
+
+export function hasLiveClassAccess(user: {
+  program?: string | null;
+  paymentStatus?: boolean | null;
+}) {
+  return requiresPayment(user.program) && Boolean(user.paymentStatus);
 }
 
 export const PAYMENT_DETAILS = {

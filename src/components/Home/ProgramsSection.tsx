@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 const PROGRAMS = [
   {
     title: "Talento Core Program",
-    price: "N45,000",
+    price: "Free",
     image: "/banner1.png",
     description:
       "A structured cohort experience for young people who want clarity, accountability, and intentional growth.",

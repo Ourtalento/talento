@@ -5,7 +5,11 @@ import {
   serializeMonth,
 } from "../../../../lib/dashboard-content";
 import { fail, ok, handleRouteError } from "../../../../lib/http";
-import { PROGRAM_MAP, formatNaira } from "../../../../lib/programs";
+import {
+  PROGRAM_MAP,
+  formatNaira,
+  hasSelfPacedLearningAccess,
+} from "../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../lib/server-auth";
 import { LessonMonth, LessonProgress } from "../../../../models/Lesson";
 
@@ -18,7 +22,12 @@ export async function GET() {
 
     const program = PROGRAM_MAP[user.program as keyof typeof PROGRAM_MAP];
 
-    if (!user.paymentStatus) {
+    const hasLessonAccess = hasSelfPacedLearningAccess({
+      program: user.program,
+      paymentStatus: user.paymentStatus,
+    });
+
+    if (!hasLessonAccess) {
       return ok({
         paymentStatus: false,
         months: [],

@@ -1,5 +1,6 @@
 import { connectToDatabase } from "../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../lib/http";
+import { hasLiveClassAccess } from "../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../lib/server-auth";
 import { LiveClass } from "../../../../models/DashboardContent";
 
@@ -15,7 +16,11 @@ export async function GET() {
 
     return ok({
       classes: classes.map((liveClass) => {
-        const hasAccess = liveClass.accessPrograms.includes(user.program);
+        const hasAccess =
+          hasLiveClassAccess({
+            program: user.program,
+            paymentStatus: user.paymentStatus,
+          }) && liveClass.accessPrograms.includes(user.program);
         return {
           id: liveClass._id.toString(),
           title: liveClass.title,

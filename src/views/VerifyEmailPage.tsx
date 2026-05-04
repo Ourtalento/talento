@@ -42,7 +42,7 @@ export default function VerifyEmailPage() {
       }
 
       showSuccess("Email verified successfully. You can now log in.");
-      router.push("/login");
+      router.replace(`/login?email=${encodeURIComponent(email.trim())}`);
     } catch (error) {
       console.error(error);
       showError(error instanceof Error ? error.message : "Verification failed.");

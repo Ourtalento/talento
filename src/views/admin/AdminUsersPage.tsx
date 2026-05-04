@@ -23,7 +23,12 @@ import {
   PortalStatGridSkeleton,
   PortalTableSkeleton,
 } from "../../components/portal/PortalSkeletons";
-import { OCCUPATIONS, PROGRAMS, REFERRALS } from "../../lib/programs";
+import {
+  OCCUPATIONS,
+  PROGRAMS,
+  REFERRALS,
+  isFreeProgram,
+} from "../../lib/programs";
 import { showError, showSuccess } from "../../lib/toast";
 
 type StudentRecord = {
@@ -110,7 +115,10 @@ export default function AdminUsersPage() {
   const [form, setForm] = useState<UserFormState>(emptyForm);
 
   const totalPendingPayments = useMemo(
-    () => users.filter((user) => !user.paymentStatus).length,
+    () =>
+      users.filter(
+        (user) => !isFreeProgram(user.program?.code) && !user.paymentStatus
+      ).length,
     [users]
   );
 
@@ -339,8 +347,20 @@ export default function AdminUsersPage() {
                   <TableCell>
                     <Chip
                       size="small"
-                      label={user.paymentStatus ? "Paid" : "Unpaid"}
-                      color={user.paymentStatus ? "success" : "default"}
+                      label={
+                        isFreeProgram(user.program?.code)
+                          ? "Free"
+                          : user.paymentStatus
+                            ? "Paid"
+                            : "Unpaid"
+                      }
+                      color={
+                        isFreeProgram(user.program?.code)
+                          ? "info"
+                          : user.paymentStatus
+                            ? "success"
+                            : "default"
+                      }
                     />
                   </TableCell>
                   <TableCell>{formatDate(user.createdAt)}</TableCell>

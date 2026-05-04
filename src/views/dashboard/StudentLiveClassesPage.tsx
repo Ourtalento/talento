@@ -73,7 +73,7 @@ export default function StudentLiveClassesPage() {
                     {liveClass.hasAccess ? <Video className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
                   </div>
                   <span className="rounded-full bg-[#ededed] px-3 py-1 text-sm font-semibold">
-                    {liveClass.hasAccess ? "Access unlocked" : "Tier locked"}
+                    {liveClass.hasAccess ? "Access unlocked" : "Paid plan required"}
                   </span>
                 </div>
                 <h2 className="mt-6 text-2xl font-bold">{liveClass.title}</h2>

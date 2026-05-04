@@ -4,6 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Button,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+} from "@mui/material";
+import {
   Bell,
   BookOpen,
   CalendarDays,
@@ -49,6 +57,7 @@ export default function StudentShell({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [user, setUser] = useState<UserPayload | null>(null);
 
   useEffect(() => {
@@ -67,13 +76,22 @@ export default function StudentShell({
 
   async function logout() {
     setBusy(true);
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
-    router.refresh();
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      setLogoutDialogOpen(false);
+      router.replace("/login");
+      router.refresh();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function closeSidebar() {
+    setSidebarOpen(false);
   }
 
   const sidebar = (
-    <aside className="flex h-full w-[280px] shrink-0 flex-col border-r border-[#252525]/20 bg-white-soft px-8 py-10">
+    <aside className="flex h-full min-h-screen w-[280px] shrink-0 flex-col border-r border-[#252525]/20 bg-white-soft px-8 py-10 lg:sticky lg:top-0">
       <div className="flex items-center justify-between">
         <Link href="/dashboard" className="flex items-center gap-2">
           <Image src="/logo.svg" alt="Talento" width={118} height={36} />
@@ -92,7 +110,9 @@ export default function StudentShell({
         {ITEMS.map((item) => {
           const active =
             !item.external &&
-            (pathname === item.href || pathname.startsWith(`${item.href}/`));
+            (item.href === "/dashboard"
+              ? pathname === item.href
+              : pathname === item.href || pathname.startsWith(`${item.href}/`));
           const Icon = item.icon;
           const className = [
             "flex items-center gap-4 rounded-[18px] px-5 py-4 text-lg transition",
@@ -109,6 +129,7 @@ export default function StudentShell({
                 target="_blank"
                 rel="noreferrer"
                 className={className}
+                onClick={closeSidebar}
               >
                 <Icon className="h-5 w-5" />
                 <span>{item.label}</span>
@@ -117,7 +138,12 @@ export default function StudentShell({
           }
 
           return (
-            <Link key={item.href} href={item.href} className={className}>
+            <Link
+              key={item.href}
+              href={item.href}
+              className={className}
+              onClick={closeSidebar}
+            >
               <Icon className="h-5 w-5" />
               <span>{item.label}</span>
             </Link>
@@ -127,7 +153,7 @@ export default function StudentShell({
 
       <button
         type="button"
-        onClick={logout}
+        onClick={() => setLogoutDialogOpen(true)}
         disabled={busy}
         className="mt-auto flex w-fit items-center gap-3 rounded-[18px] border border-[#252525]/25 px-5 py-4 text-lg font-semibold text-neutral disabled:opacity-60"
       >
@@ -166,34 +192,80 @@ export default function StudentShell({
             />
           </label>
 
-          <div className="hidden items-center gap-3 rounded-[16px] border border-[#252525]/15 px-4 py-3 sm:flex">
-            <div className="grid h-7 w-7 place-items-center rounded-full bg-[#dfefff] text-xs">
-              {user?.profileImageUrl ? (
-                <img
-                  src={user.profileImageUrl}
-                  alt=""
-                  className="h-7 w-7 rounded-full object-cover"
-                />
-              ) : (
-                <BookOpen className="h-4 w-4" />
-              )}
+          <div className="ml-auto flex shrink-0 items-center justify-end gap-3">
+            <div className="hidden items-center gap-3 rounded-[16px] border border-[#252525]/15 px-4 py-3 sm:flex">
+              <div className="grid h-7 w-7 place-items-center overflow-hidden rounded-full bg-[#dfefff] text-xs">
+                {user?.profileImageUrl ? (
+                  <img
+                    src={user.profileImageUrl}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <BookOpen className="h-4 w-4" />
+                )}
+              </div>
+              <span className="max-w-[180px] truncate font-semibold">
+                {user ? `${user.firstName} ${user.lastName}` : "Student"}
+              </span>
             </div>
-            <span className="font-semibold">
-              {user ? `${user.firstName} ${user.lastName}` : "Student"}
-            </span>
-          </div>
 
-          <Link
-            href="/dashboard/notifications"
-            className="grid h-14 w-14 place-items-center rounded-[16px] bg-primary text-white"
-            aria-label="Notifications"
-          >
-            <Bell className="h-6 w-6" />
-          </Link>
+            <Link
+              href="/dashboard/notifications"
+              className="grid h-14 w-14 place-items-center rounded-[16px] bg-primary text-white"
+              aria-label="Notifications"
+            >
+              <Bell className="h-6 w-6" />
+            </Link>
+          </div>
         </header>
 
         <main className="px-5 py-8 sm:px-8 lg:px-12">{children}</main>
       </div>
+
+      <Dialog
+        open={logoutDialogOpen}
+        onClose={() => {
+          if (!busy) setLogoutDialogOpen(false);
+        }}
+        fullWidth
+        maxWidth="xs"
+        PaperProps={{
+          sx: {
+            borderRadius: "18px",
+            padding: "8px",
+          },
+        }}
+      >
+        <DialogTitle sx={{ fontWeight: 700 }}>Sign out?</DialogTitle>
+        <DialogContent sx={{ color: "#555", paddingTop: "4px !important" }}>
+          You will be returned to the login page.
+        </DialogContent>
+        <DialogActions sx={{ padding: "16px 24px 20px" }}>
+          <Button
+            onClick={() => setLogoutDialogOpen(false)}
+            disabled={busy}
+            sx={{ color: "#252525", textTransform: "none", fontWeight: 600 }}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={logout}
+            disabled={busy}
+            variant="contained"
+            sx={{
+              minWidth: 112,
+              backgroundColor: "#252525",
+              borderRadius: "10px",
+              textTransform: "none",
+              fontWeight: 700,
+              "&:hover": { backgroundColor: "#000" },
+            }}
+          >
+            {busy ? <CircularProgress size={18} color="inherit" /> : "Sign Out"}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </div>
   );
 }

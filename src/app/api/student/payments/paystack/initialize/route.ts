@@ -1,7 +1,7 @@
 import { connectToDatabase } from "../../../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../../../lib/http";
 import { initializePaystackPayment } from "../../../../../../lib/paystack";
-import { PROGRAM_MAP } from "../../../../../../lib/programs";
+import { PROGRAM_MAP, isFreeProgram } from "../../../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../../../lib/server-auth";
 
 export async function POST(request: Request) {
@@ -10,6 +10,9 @@ export async function POST(request: Request) {
     const user = await requireAuthenticatedUser();
     if (user.role !== "student") return fail("Forbidden", 403);
     if (user.paymentStatus) return ok({ alreadyPaid: true });
+    if (isFreeProgram(user.program)) {
+      return ok({ alreadyPaid: true, freePlan: true });
+    }
 
     const program = PROGRAM_MAP[user.program as keyof typeof PROGRAM_MAP];
     const origin = new URL(request.url).origin;
