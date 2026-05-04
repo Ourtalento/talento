@@ -1,0 +1,75 @@
+name: Deploy to Shared Hosting
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shared-hosting-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    env:
+      NEXT_PUBLIC_CALENDLY_URL: ${{ vars.NEXT_PUBLIC_CALENDLY_URL }}
+      NEXT_PUBLIC_COMMUNITY_URL: ${{ vars.NEXT_PUBLIC_COMMUNITY_URL }}
+      NEXT_PUBLIC_TALENTO_BANK_NAME: ${{ vars.NEXT_PUBLIC_TALENTO_BANK_NAME }}
+      NEXT_PUBLIC_TALENTO_ACCOUNT_NAME: ${{ vars.NEXT_PUBLIC_TALENTO_ACCOUNT_NAME }}
+      NEXT_PUBLIC_TALENTO_ACCOUNT_NUMBER: ${{ vars.NEXT_PUBLIC_TALENTO_ACCOUNT_NUMBER }}
+      NEXT_PUBLIC_TALENTO_WHATSAPP_NUMBER: ${{ vars.NEXT_PUBLIC_TALENTO_WHATSAPP_NUMBER }}
+      VITE_EMAILJS_SERVICE_ID: ${{ vars.NEXT_PUBLIC_EMAILJS_SERVICE_ID }}
+      VITE_EMAILJS_TEMPLATE_ID: ${{ vars.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID }}
+      VITE_EMAILJS_REGISTRATION_TEMPLATE_ID: ${{ vars.NEXT_PUBLIC_EMAILJS_REGISTRATION_TEMPLATE_ID }}
+      VITE_EMAILJS_CONTACT_TEMPLATE_ID: ${{ vars.NEXT_PUBLIC_EMAILJS_CONTACT_TEMPLATE_ID }}
+      VITE_EMAILJS_PUBLIC_KEY: ${{ vars.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY }}
+      MONGODB_URI: ${{ vars.MONGODB_URI }}
+      SMTP_HOST: ${{ vars.SMTP_HOST }}
+      SMTP_PORT: ${{ vars.SMTP_PORT }}
+      SMTP_USER: ${{ vars.SMTP_USER }}
+      SMTP_PASS: ${{ vars.SMTP_PASS }}
+      MAIL_FROM: ${{ vars.MAIL_FROM }}
+      NODE_ENV: production
+
+      ADMIN_BOOTSTRAP_KEY: ${{ secrets.ADMIN_BOOTSTRAP_KEY }}
+      PAYSTACK_SECRET_KEY: ${{ secrets.PAYSTACK_SECRET_KEY }}
+
+      BUNNY_STORAGE_ZONE_NAME: ${{ secrets.BUNNY_STORAGE_ZONE_NAME }}
+      BUNNY_STORAGE_ACCESS_KEY: ${{ secrets.BUNNY_STORAGE_ACCESS_KEY }}
+      BUNNY_STORAGE_ENDPOINT: ${{ secrets.BUNNY_STORAGE_ENDPOINT }}
+      NEXT_PUBLIC_BUNNY_CDN_BASE_URL: ${{ vars.NEXT_PUBLIC_BUNNY_CDN_BASE_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build export
+        run: npm run build
+
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SHARED_SSH_KEY }}" > ~/.ssh/shared_hosting_key
+          chmod 600 ~/.ssh/shared_hosting_key
+          ssh-keyscan -p "${{ secrets.SHARED_PORT }}" "${{ secrets.SHARED_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Deploy to shared hosting
+        run: |
+          rsync -avz --delete \
+            -e "ssh -i ~/.ssh/shared_hosting_key -p ${{ secrets.SHARED_PORT }}" \
+            out/ \
+            ${{ secrets.SHARED_USER }}@${{ secrets.SHARED_HOST }}:${{ secrets.SHARED_DEPLOY_PATH }}/
