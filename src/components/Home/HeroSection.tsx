@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 export default function HeroSection() {
   return (
     <section className="relative">
-      <div className="absolute top-[20%] left-[20%] hidden md:block  ">
+      <div className="absolute top-[20%] left-[10%] hidden md:block  ">
         <img src="/images/Yellow curve.png" alt="" className="floating cursor-pointer" />
       </div>
       <div className="absolute top-[30%] right-[18%] hidden md:block ">
@@ -25,7 +25,7 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
-              className="mb-4 text-xl font-medium leading-none text-neutral sm:text-2xl"
+              className="mb-4 text-lg font-medium leading-none text-neutral sm:text-2xl"
             >
               For Ambitious Young People
             </motion.p>
@@ -34,7 +34,7 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.06 }}
-              className="font-extrabold text-4xl leading-[1.08] sm:text-5xl sm:leading-[1.05] md:text-6xl md:leading-[1.05]"
+              className="font-extrabold text-4xl leading-[1.08] sm:text-5xl sm:leading-[1.05] md:text-5xl md:leading-[1.05]"
             >
               You Have the Potential.
               <br />
@@ -47,7 +47,7 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.12 }}
-              className="mx-auto mt-8 max-w-5xl text-xl font-medium leading-relaxed text-neutral sm:text-2xl md:text-[1.7rem]"
+              className="mx-auto mt-8 max-w-5xl text-xl font-medium leading-relaxed text-neutral sm:text-2xl md:text-[1.4rem]"
             >
               Talento is a growth ecosystem for young people aged 18-30 who are done
               drifting and ready to build. We give you clarity, high-income skills,

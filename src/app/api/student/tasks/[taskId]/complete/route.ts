@@ -1,6 +1,7 @@
 import { connectToDatabase } from "../../../../../../lib/db";
 import { ensureDefaultLessonMonths, findTaskById } from "../../../../../../lib/dashboard-content";
 import { fail, ok, handleRouteError } from "../../../../../../lib/http";
+import { hasSelfPacedLearningAccess } from "../../../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../../../lib/server-auth";
 import { LessonMonth, TaskProgress } from "../../../../../../models/Lesson";
 
@@ -12,7 +13,14 @@ export async function PATCH(
     await connectToDatabase();
     const user = await requireAuthenticatedUser();
     if (user.role !== "student") return fail("Forbidden", 403);
-    if (!user.paymentStatus) return fail("Payment required.", 402);
+    if (
+      !hasSelfPacedLearningAccess({
+        program: user.program,
+        paymentStatus: user.paymentStatus,
+      })
+    ) {
+      return fail("Payment required.", 402);
+    }
 
     const { taskId } = await context.params;
     const body = await request.json();

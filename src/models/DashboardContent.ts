@@ -13,7 +13,7 @@ const liveClassSchema = new Schema(
     accessPrograms: {
       type: [String],
       enum: programCodes,
-      default: ["core", "private", "elite"],
+      default: ["private", "elite"],
     },
     isPublished: { type: Boolean, default: true },
   },
