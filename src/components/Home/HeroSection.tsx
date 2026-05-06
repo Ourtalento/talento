@@ -47,7 +47,7 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.12 }}
-              className="mx-auto mt-8 max-w-4xl text-sm font-medium leading-relaxed text-neutral sm:text-lg md:text-sm"
+              className="mx-auto mt-8 max-w-4xl text-sm font-medium leading-relaxed text-neutral sm:text-lg md:text-2xl"
             >
               Talento is a growth ecosystem for young people aged 18-30 who are done
               drifting and ready to build. We give you clarity, high-income skills,

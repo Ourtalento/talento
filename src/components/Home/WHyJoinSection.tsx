@@ -14,7 +14,7 @@ const cycleItems = [
 export default function WhyJoinSection() {
   return (
     <section className="bg-white-soft">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:py-20 md:py-24">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:py-20 md:py-12">
         <div className="grid items-start gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
           <motion.div
             initial={{ opacity: 0, y: 14 }}

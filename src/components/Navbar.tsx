@@ -287,7 +287,7 @@ export default function Navbar() {
                               {isActive && (
                                 <motion.span
                                   layoutId="navActivePillMobile"
-                                  className="absolute inset-0 rounded-full bg-primary py-3"
+                                  className="absolute inset-0 rounded-full bg-primary py-5"
                                   transition={{
                                     type: "spring",
                                     stiffness: 520,

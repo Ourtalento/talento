@@ -19,7 +19,7 @@ const AUDIENCES = [
 
 export default function AboutAudienceFitSection() {
   return (
-    <section className="bg-white-soft py-16 sm:py-20 lg:py-24">
+    <section className="bg-white-soft py-16 sm:py-20 lg:py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <motion.p
