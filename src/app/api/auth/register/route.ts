@@ -2,8 +2,16 @@ import { connectToDatabase } from "../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../lib/http";
 import { sendVerificationOtpEmail } from "../../../../lib/mailer";
 import { generateOtp, getOtpExpiry, hashToken } from "../../../../lib/otp";
-import { OCCUPATIONS, PROGRAM_MAP, REFERRALS } from "../../../../lib/programs";
+import {
+  OCCUPATIONS,
+  PROGRAM_MAP,
+  REFERRALS,
+  isNigerianCountry,
+} from "../../../../lib/programs";
 import { hashPassword } from "../../../../lib/password";
+import { setSessionCookie } from "../../../../lib/session";
+import { getSiteSettings } from "../../../../lib/site-settings";
+import { toSessionUser } from "../../../../lib/users";
 import { User } from "../../../../models/User";
 
 export async function POST(request: Request) {
@@ -54,6 +62,15 @@ export async function POST(request: Request) {
     }
 
     await connectToDatabase();
+    const settings = await getSiteSettings();
+
+    if (
+      program === "core" &&
+      isNigerianCountry(country) &&
+      !settings.nigerianFreeProgramEnabled
+    ) {
+      return fail("The free program is not currently available in Nigeria.");
+    }
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -87,6 +104,8 @@ export async function POST(request: Request) {
     } catch (mailError) {
       console.error("Failed to send verification OTP", mailError);
     }
+
+    await setSessionCookie(toSessionUser(user.toObject()));
 
     return ok(
       {

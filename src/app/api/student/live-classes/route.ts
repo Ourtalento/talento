@@ -19,6 +19,7 @@ export async function GET() {
         const hasAccess =
           hasLiveClassAccess({
             program: user.program,
+            country: user.country,
             paymentStatus: user.paymentStatus,
           }) && liveClass.accessPrograms.includes(user.program);
         return {

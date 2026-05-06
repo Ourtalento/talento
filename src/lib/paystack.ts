@@ -7,12 +7,14 @@ export function hasPaystackConfig() {
 export async function initializePaystackPayment({
   email,
   amount,
+  currency,
   reference,
   callbackUrl,
   metadata,
 }: {
   email: string;
   amount: number;
+  currency: "NGN" | "USD";
   reference: string;
   callbackUrl: string;
   metadata: Record<string, string>;
@@ -31,6 +33,7 @@ export async function initializePaystackPayment({
     body: JSON.stringify({
       email,
       amount: amount * 100,
+      currency,
       reference,
       callback_url: callbackUrl,
       metadata,
@@ -72,6 +75,7 @@ export async function verifyPaystackPayment(reference: string) {
   return result.data as {
     status: string;
     amount: number;
+    currency: string;
     metadata?: Record<string, string>;
     customer?: { email?: string };
   };

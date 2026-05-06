@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 const PROGRAMS = [
   {
     title: "Talento Core Program",
-    price: "Free",
+    price: "NG: Free / Intl: $30",
     image: "/banner1.png",
     description:
       "A structured cohort experience for young people who want clarity, accountability, and intentional growth.",
@@ -18,7 +18,7 @@ const PROGRAMS = [
   },
   {
     title: "Talento Private Program",
-    price: "N200,000",
+    price: "NG: N200,000 / Intl: $150",
     image: "/images/talento.png",
     featured: true,
     description:
@@ -31,7 +31,7 @@ const PROGRAMS = [
   },
   {
     title: "Talento Elite Program",
-    price: "N750,000",
+    price: "NG: N750,000 / Intl: $500",
     image: "/images/talento.png",
     description:
       "A premium growth experience for people who want deeper mentorship, closer support, and an intensive transformation path.",

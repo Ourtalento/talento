@@ -9,7 +9,13 @@ import PasswordField from "../components/forms/PasswordField";
 import { softInputStyles } from "../components/forms/formStyles";
 import GoBackButton from "../components/ui/GoBackButton";
 import { showError, showSuccess } from "../lib/toast";
-import { OCCUPATIONS, PROGRAMS, REFERRALS } from "../lib/programs";
+import {
+  OCCUPATIONS,
+  PROGRAMS,
+  REFERRALS,
+  getProgramLabelForCountry,
+  isNigerianCountry,
+} from "../lib/programs";
 
 type CountryOption = {
   name: string;
@@ -44,6 +50,8 @@ export default function RegistrationPage() {
   const [geoLoading, setGeoLoading] = useState(true);
   const [statesLoading, setStatesLoading] = useState(false);
   const [form, setForm] = useState(initialForm);
+  const [nigerianFreeProgramEnabled, setNigerianFreeProgramEnabled] =
+    useState(true);
 
   useEffect(() => {
     async function loadCountries() {
@@ -65,6 +73,27 @@ export default function RegistrationPage() {
     }
 
     loadCountries();
+  }, []);
+
+  useEffect(() => {
+    async function loadSettings() {
+      try {
+        const response = await fetch("/api/settings");
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message ?? "Failed to load settings.");
+        }
+
+        setNigerianFreeProgramEnabled(
+          Boolean(result.data.nigerianFreeProgramEnabled)
+        );
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    loadSettings();
   }, []);
 
   const selectedCountryCode = useMemo(
@@ -117,6 +146,26 @@ export default function RegistrationPage() {
   function updateField(name: keyof typeof form, value: string) {
     setForm((current) => ({ ...current, [name]: value }));
   }
+
+  const availablePrograms = useMemo(
+    () =>
+      PROGRAMS.filter(
+        (program) =>
+          program.code !== "core" ||
+          !isNigerianCountry(form.country) ||
+          nigerianFreeProgramEnabled
+      ),
+    [form.country, nigerianFreeProgramEnabled]
+  );
+
+  useEffect(() => {
+    if (
+      form.program &&
+      !availablePrograms.some((program) => program.code === form.program)
+    ) {
+      setForm((current) => ({ ...current, program: "" }));
+    }
+  }, [availablePrograms, form.program]);
 
   function validateForm() {
     if (
@@ -180,8 +229,8 @@ export default function RegistrationPage() {
         throw new Error(result.message ?? "Registration failed.");
       }
 
-      showSuccess("Registration successful. Verify your email to continue.");
-      router.push(`/verify-email?email=${encodeURIComponent(form.email.trim())}`);
+      showSuccess("Registration successful. Welcome to your dashboard.");
+      router.push("/dashboard");
     } catch (error) {
       console.error(error);
       showError(error instanceof Error ? error.message : "Registration failed.");
@@ -321,9 +370,9 @@ export default function RegistrationPage() {
               fullWidth
               sx={softInputStyles}
             >
-              {PROGRAMS.map((program) => (
+              {availablePrograms.map((program) => (
                 <MenuItem key={program.code} value={program.code}>
-                  {program.label}
+                  {getProgramLabelForCountry(program, form.country)}
                 </MenuItem>
               ))}
             </TextField>

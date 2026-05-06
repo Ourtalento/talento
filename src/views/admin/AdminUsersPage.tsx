@@ -117,7 +117,8 @@ export default function AdminUsersPage() {
   const totalPendingPayments = useMemo(
     () =>
       users.filter(
-        (user) => !isFreeProgram(user.program?.code) && !user.paymentStatus
+        (user) =>
+          !isFreeProgram(user.program?.code, user.country) && !user.paymentStatus
       ).length,
     [users]
   );
@@ -348,14 +349,14 @@ export default function AdminUsersPage() {
                     <Chip
                       size="small"
                       label={
-                        isFreeProgram(user.program?.code)
+                        isFreeProgram(user.program?.code, user.country)
                           ? "Free"
                           : user.paymentStatus
                             ? "Paid"
                             : "Unpaid"
                       }
                       color={
-                        isFreeProgram(user.program?.code)
+                        isFreeProgram(user.program?.code, user.country)
                           ? "info"
                           : user.paymentStatus
                             ? "success"

@@ -4,6 +4,10 @@ import { useEffect, useState } from "react";
 import {
   Button,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   MenuItem,
   TextField,
 } from "@mui/material";
@@ -20,6 +24,9 @@ const inputStyles = {
 export default function AdminLessonsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [openDialog, setOpenDialog] = useState<
+    "month" | "week" | "video" | "task" | null
+  >(null);
   const [months, setMonths] = useState<DashboardMonth[]>([]);
   const [monthForm, setMonthForm] = useState({ title: "", monthNumber: "" });
   const [weekForm, setWeekForm] = useState({
@@ -77,8 +84,10 @@ export default function AdminLessonsPage() {
       }
       showSuccess(success);
       await loadCourse();
+      return true;
     } catch (error) {
       showError(error instanceof Error ? error.message : "Could not save course item.");
+      return false;
     } finally {
       setSaving(false);
     }
@@ -109,7 +118,7 @@ export default function AdminLessonsPage() {
   async function uploadVideo() {
     if (!videoForm.videoFile) {
       showError("Select a lesson video file.");
-      return;
+      return false;
     }
 
     setSaving(true);
@@ -145,8 +154,10 @@ export default function AdminLessonsPage() {
         thumbnailFile: null,
       });
       await loadCourse();
+      return true;
     } catch (error) {
       showError(error instanceof Error ? error.message : "Could not upload video.");
+      return false;
     } finally {
       setSaving(false);
     }
@@ -176,203 +187,19 @@ export default function AdminLessonsPage() {
         </p>
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-2">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            postCourse(
-              {
-                action: "create_month",
-                title: monthForm.title,
-                monthNumber: Number(monthForm.monthNumber),
-              },
-              "Month created."
-            );
-            setMonthForm({ title: "", monthNumber: "" });
-          }}
-          className="rounded-[28px] border-2 border-primary bg-white-soft p-6"
-        >
-          <h2 className="text-2xl font-bold">Create Month</h2>
-          <div className="mt-5 grid gap-4">
-            <TextField
-              label="Month title"
-              value={monthForm.title}
-              onChange={(event) => setMonthForm({ ...monthForm, title: event.target.value })}
-              required
-              sx={inputStyles}
-            />
-            <TextField
-              label="Month number"
-              type="number"
-              value={monthForm.monthNumber}
-              onChange={(event) => setMonthForm({ ...monthForm, monthNumber: event.target.value })}
-              required
-              sx={inputStyles}
-            />
-            <Button type="submit" variant="contained" disabled={saving}>
-              Add Month
-            </Button>
-          </div>
-        </form>
-
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            postCourse({ action: "create_week", ...weekForm }, "Week created.");
-            setWeekForm({ monthId: "", title: "", weekNumber: "" });
-          }}
-          className="rounded-[28px] border-2 border-primary bg-white-soft p-6"
-        >
-          <h2 className="text-2xl font-bold">Create Week</h2>
-          <div className="mt-5 grid gap-4">
-            <TextField
-              select
-              label="Month"
-              value={weekForm.monthId}
-              onChange={(event) => setWeekForm({ ...weekForm, monthId: event.target.value })}
-              required
-              sx={inputStyles}
-            >
-              {months.map((month) => (
-                <MenuItem key={month.id} value={month.id}>{month.title}</MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              label="Week title"
-              value={weekForm.title}
-              onChange={(event) => setWeekForm({ ...weekForm, title: event.target.value })}
-              required
-              sx={inputStyles}
-            />
-            <TextField
-              label="Week number"
-              type="number"
-              value={weekForm.weekNumber}
-              onChange={(event) => setWeekForm({ ...weekForm, weekNumber: event.target.value })}
-              required
-              sx={inputStyles}
-            />
-            <Button type="submit" variant="contained" disabled={saving}>
-              Add Week
-            </Button>
-          </div>
-        </form>
-      </section>
-
-      <section className="grid gap-6 xl:grid-cols-2">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            uploadVideo();
-          }}
-          className="rounded-[28px] border-2 border-primary bg-white-soft p-6"
-        >
-          <h2 className="text-2xl font-bold">Upload Video to Bunny</h2>
-          <div className="mt-5 grid gap-4">
-            <TextField
-              select
-              label="Month"
-              value={videoForm.monthId}
-              onChange={(event) => setVideoForm({ ...videoForm, monthId: event.target.value, weekId: "" })}
-              required
-              sx={inputStyles}
-            >
-              {months.map((month) => (
-                <MenuItem key={month.id} value={month.id}>{month.title}</MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              label="Week"
-              value={videoForm.weekId}
-              onChange={(event) => setVideoForm({ ...videoForm, weekId: event.target.value })}
-              required
-              sx={inputStyles}
-            >
-              {(selectedVideoMonth?.weeks ?? []).map((week) => (
-                <MenuItem key={week.id} value={week.id}>{week.title}</MenuItem>
-              ))}
-            </TextField>
-            <TextField label="Video title" value={videoForm.title} onChange={(event) => setVideoForm({ ...videoForm, title: event.target.value })} required sx={inputStyles} />
-            <div className="rounded-[18px] border border-[#252525]/15 bg-[#FFF7F0] p-4">
-              <p className="text-sm font-semibold text-primary">Lesson video file</p>
-              <input
-                type="file"
-                accept="video/*"
-                required
-                className="mt-3 block w-full text-sm"
-                onChange={(event) =>
-                  setVideoForm({
-                    ...videoForm,
-                    videoFile: event.target.files?.[0] ?? null,
-                  })
-                }
-              />
-            </div>
-            <div className="rounded-[18px] border border-[#252525]/15 bg-[#FFF7F0] p-4">
-              <p className="text-sm font-semibold text-primary">Thumbnail image file</p>
-              <input
-                type="file"
-                accept="image/*"
-                className="mt-3 block w-full text-sm"
-                onChange={(event) =>
-                  setVideoForm({
-                    ...videoForm,
-                    thumbnailFile: event.target.files?.[0] ?? null,
-                  })
-                }
-              />
-            </div>
-            <TextField label="Duration label" value={videoForm.durationLabel} onChange={(event) => setVideoForm({ ...videoForm, durationLabel: event.target.value })} sx={inputStyles} />
-            <TextField label="Description" value={videoForm.description} onChange={(event) => setVideoForm({ ...videoForm, description: event.target.value })} multiline minRows={3} sx={inputStyles} />
-            <Button type="submit" variant="contained" disabled={saving}>
-              Add Video
-            </Button>
-          </div>
-        </form>
-
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            postCourse({ action: "create_task", ...taskForm }, "Task added.");
-            setTaskForm({ monthId: "", weekId: "", title: "", description: "", resourceUrl: "" });
-          }}
-          className="rounded-[28px] border-2 border-primary bg-white-soft p-6"
-        >
-          <h2 className="text-2xl font-bold">Add Task</h2>
-          <div className="mt-5 grid gap-4">
-            <TextField
-              select
-              label="Month"
-              value={taskForm.monthId}
-              onChange={(event) => setTaskForm({ ...taskForm, monthId: event.target.value, weekId: "" })}
-              required
-              sx={inputStyles}
-            >
-              {months.map((month) => (
-                <MenuItem key={month.id} value={month.id}>{month.title}</MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              label="Week"
-              value={taskForm.weekId}
-              onChange={(event) => setTaskForm({ ...taskForm, weekId: event.target.value })}
-              required
-              sx={inputStyles}
-            >
-              {(selectedTaskMonth?.weeks ?? []).map((week) => (
-                <MenuItem key={week.id} value={week.id}>{week.title}</MenuItem>
-              ))}
-            </TextField>
-            <TextField label="Task title" value={taskForm.title} onChange={(event) => setTaskForm({ ...taskForm, title: event.target.value })} required sx={inputStyles} />
-            <TextField label="Resource URL" value={taskForm.resourceUrl} onChange={(event) => setTaskForm({ ...taskForm, resourceUrl: event.target.value })} sx={inputStyles} />
-            <TextField label="Description" value={taskForm.description} onChange={(event) => setTaskForm({ ...taskForm, description: event.target.value })} multiline minRows={4} sx={inputStyles} />
-            <Button type="submit" variant="contained" disabled={saving}>
-              Add Task
-            </Button>
-          </div>
-        </form>
+      <section className="grid gap-3 rounded-[24px] border-2 border-primary bg-white-soft p-5 sm:grid-cols-2 xl:grid-cols-4">
+        <Button variant="contained" onClick={() => setOpenDialog("month")}>
+          Create Month
+        </Button>
+        <Button variant="contained" onClick={() => setOpenDialog("week")}>
+          Create Week
+        </Button>
+        <Button variant="contained" onClick={() => setOpenDialog("video")}>
+          Upload Video
+        </Button>
+        <Button variant="contained" onClick={() => setOpenDialog("task")}>
+          Add Task
+        </Button>
       </section>
 
       <section className="space-y-5">
@@ -492,6 +319,369 @@ export default function AdminLessonsPage() {
           </article>
         ))}
       </section>
+
+      <Dialog
+        open={openDialog === "month"}
+        onClose={() => {
+          if (!saving) setOpenDialog(null);
+        }}
+        fullWidth
+        maxWidth="sm"
+      >
+        <form
+          onSubmit={async (event) => {
+            event.preventDefault();
+            const saved = await postCourse(
+              {
+                action: "create_month",
+                title: monthForm.title,
+                monthNumber: Number(monthForm.monthNumber),
+              },
+              "Month created."
+            );
+            if (saved) {
+              setMonthForm({ title: "", monthNumber: "" });
+              setOpenDialog(null);
+            }
+          }}
+        >
+          <DialogTitle>Create Month</DialogTitle>
+          <DialogContent dividers>
+            <div className="grid gap-4 pt-2">
+              <TextField
+                label="Month title"
+                value={monthForm.title}
+                onChange={(event) =>
+                  setMonthForm({ ...monthForm, title: event.target.value })
+                }
+                required
+                sx={inputStyles}
+              />
+              <TextField
+                label="Month number"
+                type="number"
+                value={monthForm.monthNumber}
+                onChange={(event) =>
+                  setMonthForm({ ...monthForm, monthNumber: event.target.value })
+                }
+                required
+                sx={inputStyles}
+              />
+            </div>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, py: 2 }}>
+            <Button onClick={() => setOpenDialog(null)} disabled={saving}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="contained" disabled={saving}>
+              {saving ? <CircularProgress size={20} color="inherit" /> : "Add Month"}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+
+      <Dialog
+        open={openDialog === "week"}
+        onClose={() => {
+          if (!saving) setOpenDialog(null);
+        }}
+        fullWidth
+        maxWidth="sm"
+      >
+        <form
+          onSubmit={async (event) => {
+            event.preventDefault();
+            const saved = await postCourse(
+              { action: "create_week", ...weekForm },
+              "Week created."
+            );
+            if (saved) {
+              setWeekForm({ monthId: "", title: "", weekNumber: "" });
+              setOpenDialog(null);
+            }
+          }}
+        >
+          <DialogTitle>Create Week</DialogTitle>
+          <DialogContent dividers>
+            <div className="grid gap-4 pt-2">
+              <TextField
+                select
+                label="Month"
+                value={weekForm.monthId}
+                onChange={(event) =>
+                  setWeekForm({ ...weekForm, monthId: event.target.value })
+                }
+                required
+                sx={inputStyles}
+              >
+                {months.map((month) => (
+                  <MenuItem key={month.id} value={month.id}>
+                    {month.title}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                label="Week title"
+                value={weekForm.title}
+                onChange={(event) =>
+                  setWeekForm({ ...weekForm, title: event.target.value })
+                }
+                required
+                sx={inputStyles}
+              />
+              <TextField
+                label="Week number"
+                type="number"
+                value={weekForm.weekNumber}
+                onChange={(event) =>
+                  setWeekForm({ ...weekForm, weekNumber: event.target.value })
+                }
+                required
+                sx={inputStyles}
+              />
+            </div>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, py: 2 }}>
+            <Button onClick={() => setOpenDialog(null)} disabled={saving}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="contained" disabled={saving}>
+              {saving ? <CircularProgress size={20} color="inherit" /> : "Add Week"}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+
+      <Dialog
+        open={openDialog === "video"}
+        onClose={() => {
+          if (!saving) setOpenDialog(null);
+        }}
+        fullWidth
+        maxWidth="md"
+      >
+        <form
+          onSubmit={async (event) => {
+            event.preventDefault();
+            const saved = await uploadVideo();
+            if (saved) setOpenDialog(null);
+          }}
+        >
+          <DialogTitle>Upload Video to Bunny</DialogTitle>
+          <DialogContent dividers>
+            <div className="grid gap-4 pt-2">
+              <TextField
+                select
+                label="Month"
+                value={videoForm.monthId}
+                onChange={(event) =>
+                  setVideoForm({
+                    ...videoForm,
+                    monthId: event.target.value,
+                    weekId: "",
+                  })
+                }
+                required
+                sx={inputStyles}
+              >
+                {months.map((month) => (
+                  <MenuItem key={month.id} value={month.id}>
+                    {month.title}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
+                label="Week"
+                value={videoForm.weekId}
+                onChange={(event) =>
+                  setVideoForm({ ...videoForm, weekId: event.target.value })
+                }
+                required
+                sx={inputStyles}
+              >
+                {(selectedVideoMonth?.weeks ?? []).map((week) => (
+                  <MenuItem key={week.id} value={week.id}>
+                    {week.title}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                label="Video title"
+                value={videoForm.title}
+                onChange={(event) =>
+                  setVideoForm({ ...videoForm, title: event.target.value })
+                }
+                required
+                sx={inputStyles}
+              />
+              <div className="rounded-[18px] border border-[#252525]/15 bg-[#FFF7F0] p-4">
+                <p className="text-sm font-semibold text-primary">Lesson video file</p>
+                <input
+                  type="file"
+                  accept="video/*"
+                  required
+                  className="mt-3 block w-full text-sm"
+                  onChange={(event) =>
+                    setVideoForm({
+                      ...videoForm,
+                      videoFile: event.target.files?.[0] ?? null,
+                    })
+                  }
+                />
+              </div>
+              <div className="rounded-[18px] border border-[#252525]/15 bg-[#FFF7F0] p-4">
+                <p className="text-sm font-semibold text-primary">
+                  Thumbnail image file
+                </p>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="mt-3 block w-full text-sm"
+                  onChange={(event) =>
+                    setVideoForm({
+                      ...videoForm,
+                      thumbnailFile: event.target.files?.[0] ?? null,
+                    })
+                  }
+                />
+              </div>
+              <TextField
+                label="Duration label"
+                value={videoForm.durationLabel}
+                onChange={(event) =>
+                  setVideoForm({ ...videoForm, durationLabel: event.target.value })
+                }
+                sx={inputStyles}
+              />
+              <TextField
+                label="Description"
+                value={videoForm.description}
+                onChange={(event) =>
+                  setVideoForm({ ...videoForm, description: event.target.value })
+                }
+                multiline
+                minRows={3}
+                sx={inputStyles}
+              />
+            </div>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, py: 2 }}>
+            <Button onClick={() => setOpenDialog(null)} disabled={saving}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="contained" disabled={saving}>
+              {saving ? <CircularProgress size={20} color="inherit" /> : "Add Video"}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+
+      <Dialog
+        open={openDialog === "task"}
+        onClose={() => {
+          if (!saving) setOpenDialog(null);
+        }}
+        fullWidth
+        maxWidth="md"
+      >
+        <form
+          onSubmit={async (event) => {
+            event.preventDefault();
+            const saved = await postCourse(
+              { action: "create_task", ...taskForm },
+              "Task added."
+            );
+            if (saved) {
+              setTaskForm({
+                monthId: "",
+                weekId: "",
+                title: "",
+                description: "",
+                resourceUrl: "",
+              });
+              setOpenDialog(null);
+            }
+          }}
+        >
+          <DialogTitle>Add Task</DialogTitle>
+          <DialogContent dividers>
+            <div className="grid gap-4 pt-2">
+              <TextField
+                select
+                label="Month"
+                value={taskForm.monthId}
+                onChange={(event) =>
+                  setTaskForm({
+                    ...taskForm,
+                    monthId: event.target.value,
+                    weekId: "",
+                  })
+                }
+                required
+                sx={inputStyles}
+              >
+                {months.map((month) => (
+                  <MenuItem key={month.id} value={month.id}>
+                    {month.title}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
+                label="Week"
+                value={taskForm.weekId}
+                onChange={(event) =>
+                  setTaskForm({ ...taskForm, weekId: event.target.value })
+                }
+                required
+                sx={inputStyles}
+              >
+                {(selectedTaskMonth?.weeks ?? []).map((week) => (
+                  <MenuItem key={week.id} value={week.id}>
+                    {week.title}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                label="Task title"
+                value={taskForm.title}
+                onChange={(event) =>
+                  setTaskForm({ ...taskForm, title: event.target.value })
+                }
+                required
+                sx={inputStyles}
+              />
+              <TextField
+                label="Resource URL"
+                value={taskForm.resourceUrl}
+                onChange={(event) =>
+                  setTaskForm({ ...taskForm, resourceUrl: event.target.value })
+                }
+                sx={inputStyles}
+              />
+              <TextField
+                label="Description"
+                value={taskForm.description}
+                onChange={(event) =>
+                  setTaskForm({ ...taskForm, description: event.target.value })
+                }
+                multiline
+                minRows={4}
+                sx={inputStyles}
+              />
+            </div>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, py: 2 }}>
+            <Button onClick={() => setOpenDialog(null)} disabled={saving}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="contained" disabled={saving}>
+              {saving ? <CircularProgress size={20} color="inherit" /> : "Add Task"}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
     </div>
   );
 }

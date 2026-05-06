@@ -1,6 +1,7 @@
 import { connectToDatabase } from "../../../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../../../lib/http";
 import { verifyPaystackPayment } from "../../../../../../lib/paystack";
+import { getProgramPriceForCountry } from "../../../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../../../lib/server-auth";
 import { User } from "../../../../../../models/User";
 
@@ -16,11 +17,22 @@ export async function POST(request: Request) {
 
     const transaction = await verifyPaystackPayment(reference);
     const metadataUserId = transaction.metadata?.userId;
+    const metadataProgram = transaction.metadata?.program;
     const email = transaction.customer?.email?.toLowerCase();
     const matchesUser =
       metadataUserId === user._id.toString() || email === user.email.toLowerCase();
+    const expectedPricing = getProgramPriceForCountry(user.program, user.country);
+    const amountMatches =
+      expectedPricing &&
+      transaction.currency === expectedPricing.currency &&
+      transaction.amount === expectedPricing.amount * 100;
 
-    if (transaction.status !== "success" || !matchesUser) {
+    if (
+      transaction.status !== "success" ||
+      !matchesUser ||
+      metadataProgram !== user.program ||
+      !amountMatches
+    ) {
       return fail("Payment could not be verified.", 400);
     }
 

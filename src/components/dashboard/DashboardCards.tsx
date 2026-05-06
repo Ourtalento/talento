@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Star } from "lucide-react";
 import type { DashboardVideo, DashboardWeek } from "./types";
 
-const folderImages = ["/folder1.png", "/banner1.png", "/banner-white.png"];
+const folderImages = ["/folder1.png", "/folder2.png", "/folder3.png", "/folder4.png", "/folder5.png"];
 const folderColors = ["#F6BE7F", "#B4F7B4", "#FFC9CF", "#F1F574", "#F8D77B"];
 
 export function WeekFolderCard({

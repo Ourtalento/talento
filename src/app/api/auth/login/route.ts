@@ -27,13 +27,6 @@ export async function POST(request: Request) {
       return fail("Invalid email or password.", 401);
     }
 
-    if (!user.emailVerified) {
-      return fail("Please verify your email before logging in.", 403, {
-        verificationRequired: true,
-        email: user.email,
-      });
-    }
-
     await setSessionCookie(toSessionUser(user.toObject()));
 
     return ok({ user: sanitizeUser(user.toObject()) });

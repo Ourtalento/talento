@@ -5,26 +5,36 @@ export type ProgramOption = {
   name: string;
   label: string;
   price: number;
+  internationalPrice: number;
+};
+
+export type ProgramPricing = {
+  amount: number;
+  currency: "NGN" | "USD";
+  formatted: string;
 };
 
 export const PROGRAMS: ProgramOption[] = [
   {
     code: "core",
-    name: "Talento Core Free Plan",
-    label: "Talento Core Free Plan (Free)",
+    name: "Talento Core Program",
+    label: "Talento Core Program (Free)",
     price: 0,
+    internationalPrice: 30,
   },
   {
     code: "private",
     name: "Talento Private Program",
     label: "Talento Private Program (N200,000)",
     price: 200000,
+    internationalPrice: 150,
   },
   {
     code: "elite",
     name: "Talento Elite Program",
     label: "Talento Elite Program (N750,000)",
     price: 750000,
+    internationalPrice: 500,
   },
 ];
 
@@ -52,27 +62,78 @@ export function formatNaira(amount: number) {
   return `N${amount.toLocaleString("en-NG")}`;
 }
 
-export function isFreeProgram(code: string | null | undefined) {
-  const program = getProgramByCode(code);
-  return Boolean(program && program.price <= 0);
+export function formatUsd(amount: number) {
+  return `$${amount.toLocaleString("en-US")}`;
 }
 
-export function requiresPayment(code: string | null | undefined) {
-  return !isFreeProgram(code);
+export function isNigerianCountry(country: string | null | undefined) {
+  const normalized = String(country ?? "").trim().toLowerCase();
+  return normalized === "nigeria" || normalized === "ng";
+}
+
+function usesNairaPricing(country: string | null | undefined) {
+  return !String(country ?? "").trim() || isNigerianCountry(country);
+}
+
+export function getProgramPriceForCountry(
+  code: string | null | undefined,
+  country: string | null | undefined
+): ProgramPricing | null {
+  const program = getProgramByCode(code);
+  if (!program) return null;
+
+  const useNaira = usesNairaPricing(country);
+  const currency = useNaira ? "NGN" : "USD";
+  return {
+    amount: useNaira ? program.price : program.internationalPrice,
+    currency,
+    formatted: useNaira
+      ? formatNaira(program.price)
+      : formatUsd(program.internationalPrice),
+  };
+}
+
+export function getProgramLabelForCountry(
+  program: ProgramOption,
+  country: string | null | undefined
+) {
+  const pricing = getProgramPriceForCountry(program.code, country);
+  return `${program.name} (${pricing?.formatted ?? program.label})`;
+}
+
+export function isFreeProgram(
+  code: string | null | undefined,
+  country?: string | null
+) {
+  const program = getProgramByCode(code);
+  if (!program) return false;
+  if (country === undefined) return program.price <= 0;
+
+  const pricing = getProgramPriceForCountry(code, country);
+  return Boolean(pricing && pricing.amount <= 0);
+}
+
+export function requiresPayment(
+  code: string | null | undefined,
+  country?: string | null
+) {
+  return !isFreeProgram(code, country);
 }
 
 export function hasSelfPacedLearningAccess(user: {
   program?: string | null;
+  country?: string | null;
   paymentStatus?: boolean | null;
 }) {
-  return isFreeProgram(user.program) || Boolean(user.paymentStatus);
+  return isFreeProgram(user.program, user.country) || Boolean(user.paymentStatus);
 }
 
 export function hasLiveClassAccess(user: {
   program?: string | null;
+  country?: string | null;
   paymentStatus?: boolean | null;
 }) {
-  return requiresPayment(user.program) && Boolean(user.paymentStatus);
+  return requiresPayment(user.program, user.country) && Boolean(user.paymentStatus);
 }
 
 export const PAYMENT_DETAILS = {

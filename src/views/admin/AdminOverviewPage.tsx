@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Switch } from "@mui/material";
 import {
   PortalHeroSkeleton,
   PortalPanelGridSkeleton,
   PortalStatGridSkeleton,
 } from "../../components/portal/PortalSkeletons";
-import { showError } from "../../lib/toast";
+import { showError, showSuccess } from "../../lib/toast";
 
 type Metrics = {
   students: number;
@@ -15,6 +16,10 @@ type Metrics = {
   verifiedStudents: number;
   admins: number;
   lessons: number;
+};
+
+type Settings = {
+  nigerianFreeProgramEnabled: boolean;
 };
 
 const metricLabels: Array<{ key: keyof Metrics; label: string }> = [
@@ -27,29 +32,69 @@ const metricLabels: Array<{ key: keyof Metrics; label: string }> = [
 
 export default function AdminOverviewPage() {
   const [loading, setLoading] = useState(true);
+  const [savingSettings, setSavingSettings] = useState(false);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
+  const [settings, setSettings] = useState<Settings | null>(null);
 
   useEffect(() => {
-    async function loadMetrics() {
+    async function loadDashboardData() {
       try {
-        const response = await fetch("/api/admin/metrics");
-        const result = await response.json();
+        const [metricsResponse, settingsResponse] = await Promise.all([
+          fetch("/api/admin/metrics"),
+          fetch("/api/admin/settings"),
+        ]);
+        const metricsResult = await metricsResponse.json();
+        const settingsResult = await settingsResponse.json();
 
-        if (!response.ok || !result.success) {
-          throw new Error(result.message ?? "Could not load metrics.");
+        if (!metricsResponse.ok || !metricsResult.success) {
+          throw new Error(metricsResult.message ?? "Could not load metrics.");
+        }
+        if (!settingsResponse.ok || !settingsResult.success) {
+          throw new Error(settingsResult.message ?? "Could not load settings.");
         }
 
-        setMetrics(result.data);
+        setMetrics(metricsResult.data);
+        setSettings(settingsResult.data);
       } catch (error) {
         console.error(error);
-        showError(error instanceof Error ? error.message : "Could not load metrics.");
+        showError(
+          error instanceof Error ? error.message : "Could not load dashboard."
+        );
       } finally {
         setLoading(false);
       }
     }
 
-    loadMetrics();
+    loadDashboardData();
   }, []);
+
+  async function updateFreeProgramEnabled(enabled: boolean) {
+    const previousSettings = settings;
+    setSettings({ nigerianFreeProgramEnabled: enabled });
+    setSavingSettings(true);
+
+    try {
+      const response = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nigerianFreeProgramEnabled: enabled }),
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message ?? "Could not update settings.");
+      }
+
+      setSettings(result.data);
+      showSuccess(enabled ? "Nigerian free plan enabled." : "Nigerian free plan disabled.");
+    } catch (error) {
+      console.error(error);
+      if (previousSettings) setSettings(previousSettings);
+      showError(error instanceof Error ? error.message : "Could not update settings.");
+    } finally {
+      setSavingSettings(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -89,6 +134,25 @@ export default function AdminOverviewPage() {
             </p>
           </div>
         ))}
+      </section>
+
+      <section className="flex flex-col gap-4 border-2 border-primary bg-white-soft p-5 shadow-[8px_8px_0_0_rgba(37,37,37,0.08)] sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral">
+            Nigerian Free Program
+          </p>
+          <h2 className="mt-2 text-2xl text-primary">
+            {settings?.nigerianFreeProgramEnabled ? "Available" : "Unavailable"}
+          </h2>
+          <p className="mt-2 text-sm text-[rgba(37,37,37,0.68)]">
+            Turn this off to remove the free Core plan from Nigerian registrations.
+          </p>
+        </div>
+        <Switch
+          checked={Boolean(settings?.nigerianFreeProgramEnabled)}
+          disabled={savingSettings || !settings}
+          onChange={(event) => updateFreeProgramEnabled(event.target.checked)}
+        />
       </section>
 
       <section className="grid gap-5 lg:grid-cols-3">

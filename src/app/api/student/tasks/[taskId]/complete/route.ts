@@ -16,6 +16,7 @@ export async function PATCH(
     if (
       !hasSelfPacedLearningAccess({
         program: user.program,
+        country: user.country,
         paymentStatus: user.paymentStatus,
       })
     ) {

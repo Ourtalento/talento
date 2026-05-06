@@ -7,7 +7,7 @@ import {
 import { fail, ok, handleRouteError } from "../../../../lib/http";
 import {
   PROGRAM_MAP,
-  formatNaira,
+  getProgramPriceForCountry,
   hasSelfPacedLearningAccess,
 } from "../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../lib/server-auth";
@@ -24,6 +24,7 @@ export async function GET() {
 
     const hasLessonAccess = hasSelfPacedLearningAccess({
       program: user.program,
+      country: user.country,
       paymentStatus: user.paymentStatus,
     });
 
@@ -33,7 +34,9 @@ export async function GET() {
         months: [],
         continueWatching: [],
         payment: {
-          amount: formatNaira(program.price),
+          amount:
+            getProgramPriceForCountry(program.code, user.country)?.formatted ??
+            program.label,
           programName: program.name,
         },
       });

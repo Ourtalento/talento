@@ -12,6 +12,7 @@ export async function GET() {
     if (
       !hasSelfPacedLearningAccess({
         program: user.program,
+        country: user.country,
         paymentStatus: user.paymentStatus,
       })
     ) {
