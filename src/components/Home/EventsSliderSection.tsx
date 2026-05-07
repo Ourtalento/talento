@@ -82,7 +82,7 @@ export default function EventsSliderSection() {
 
   return (
     <section>
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:py-12">
+      <div className="mx-auto max-w-7xl lg:max-w-[80%] px-4 py-10 sm:py-12">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-neutral">
@@ -127,7 +127,7 @@ export default function EventsSliderSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.35 }}
-          className="mt-12"
+          className="mt-8 sm:mt-12"
         >
           <div className="overflow-hidden" ref={emblaRef}>
             <div className="-ml-5 flex">
@@ -136,7 +136,7 @@ export default function EventsSliderSection() {
                   key={`${event.title}-${event.date}`}
                   className="min-w-0 flex-[0_0_88%] pl-5 sm:flex-[0_0_68%] lg:flex-[0_0_50%]"
                 >
-                  <article className="h-full overflow-hidden rounded-[2rem] border-2 border-primary bg-white-soft/90 shadow-[10px_10px_0_0_rgba(37,37,37,0.16)]">
+                  <article className="h-full overflow-hidden rounded-[2rem] border-2 border-primary bg-white-soft/90">
                     <div className="h-64 overflow-hidden rounded-t-[1.85rem] border-b-2 border-primary bg-[#efe4d7]">
                       <img
                         src={event.image}

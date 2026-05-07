@@ -16,7 +16,7 @@ export default function ComingSoonPage({
 }: ComingSoonPageProps) {
   return (
     <section className="relative overflow-hidden">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:py-20 md:py-24">
+      <div className="mx-auto max-w-7xl lg:max-w-[80%] px-4 py-16 sm:py-20 md:py-24">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}

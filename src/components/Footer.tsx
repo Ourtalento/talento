@@ -53,7 +53,7 @@ export default function Footer({ variant = "site" }: FooterProps) {
 
   return (
     <footer className="mt-10 border-t border-[rgba(76,76,76,0.25)] bg-white-soft">
-      <div className="mx-auto max-w-7xl px-4 py-10">
+      <div className="mx-auto max-w-7xl lg:max-w-[80%] px-4 py-10">
         <div className="flex flex-col gap-8">
           <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div>

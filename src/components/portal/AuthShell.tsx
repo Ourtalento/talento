@@ -28,13 +28,13 @@ export default function AuthShell({
         }}
       />
 
-      <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl items-center px-4 py-12">
+      <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl lg:max-w-[80%] items-center px-4 py-12">
         <div className="grid w-full gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
-          <div className="max-w-xl">
+          <div className="flex max-w-xl flex-col items-start">
             {showBackButton ? (
               <GoBackButton
                 fallbackHref={backFallbackHref}
-                className="mb-5 border border-primary/15 bg-white-soft"
+                className="mb-4 border border-primary/15 bg-white-soft"
               />
             ) : null}
 
@@ -51,7 +51,7 @@ export default function AuthShell({
             </p>
           </div>
 
-          <div className="border-2 border-primary bg-[#F4F0ED] p-6 shadow-[10px_10px_0_0_rgba(37,37,37,0.16)] sm:p-8">
+          <div className="border-2 border-primary bg-[#F4F0ED] p-6 sm:p-8">
             {children}
           </div>
         </div>

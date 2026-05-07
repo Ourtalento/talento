@@ -42,17 +42,17 @@ function Card({
         "relative w-full shadow-lg",
         // "border-2 border-primary",
         // "shadow-[8px_8px_0_0_rgba(37,37,37,0.9)]",
-        "overflow-hidden rounded-[2rem]",
-        "min-h-30 sm:min-h-45 md:min-h-60",
+        "overflow-hidden rounded-[1.25rem] sm:rounded-[2rem]",
+        "min-h-36 sm:min-h-45 md:min-h-60",
         bg,
       ].join(" ")}
     >
-      <div className="flex min-h-64 flex-col items-center justify-center gap-4 p-6 text-center sm:p-8">
-        <span className="font-gluten block font-bold text-center text-white text-3xl sm:text-4xl tracking-wide">
+      <div className="flex min-h-36 flex-col items-center justify-center gap-2 p-3 text-center sm:min-h-64 sm:gap-4 sm:p-8">
+        <span className="font-gluten block text-center text-sm font-bold tracking-wide text-white sm:text-4xl">
           {title}
         </span>
         <div className="flex justify-center items-center">
-          <p className="text-center text-white text-lg sm:text-xl">
+          <p className="text-center text-[0.68rem] leading-snug text-white sm:text-xl">
             {details}
           </p>
         </div>
@@ -70,8 +70,8 @@ export default function AboutPillarsSection() {
           <img src="/images/zigzag line.png" alt="" />
         </div>
       </div>
-      <div className="relative mx-auto max-w-7xl px-4 pb-16 sm:pb-20 md:pb-24">
-        <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-3">
+      <div className="relative mx-auto max-w-7xl lg:max-w-[80%] px-4 pb-10 sm:pb-16 md:pb-20">
+        <div className="grid grid-cols-3 gap-3 sm:gap-8">
           {ITEMS.map((item, idx) => (
             <Card
               key={item.title}

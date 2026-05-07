@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 export default function WhyTalentoExists() {
   return (
     <section>
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:py-16 md:py-20">
+      <div className="mx-auto max-w-7xl lg:max-w-[80%] px-4 py-10 sm:py-14 md:py-16">
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-12">
           {/* Left text */}
           <div>

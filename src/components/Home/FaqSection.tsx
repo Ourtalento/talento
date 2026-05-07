@@ -130,12 +130,12 @@ export default function FaqSection() {
 
   return (
     <section>
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
+      <div className="mx-auto max-w-7xl lg:max-w-[80%] px-4 py-8 sm:py-10">
         <h2 className="text-center text-4xl font-extrabold text-primary sm:text-5xl">
           Frequently Asked Questions
         </h2>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-2">
+        <div className="mt-8 grid gap-4 sm:mt-12 sm:gap-6 md:grid-cols-2">
           {/* LEFT COLUMN: 2 cards (first expanded) */}
           <div className="flex flex-col gap-6">
             {[FAQS[0], FAQS[2]].map((item) => (

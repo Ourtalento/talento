@@ -6,8 +6,8 @@ import { motion } from "framer-motion";
 
 export default function AboutFounderSection() {
   return (
-    <section className="bg-white-soft px-1 py-16 sm:py-20 lg:py-24">
-      <div className="mx-auto grid md:max-w-7xl max-w-full items-center gap-10 px-4  px-4 lg:grid-cols-[1fr_0.92fr] lg:gap-8 lg:px-8">
+    <section className="bg-white-soft px-1 py-10 sm:py-16 lg:py-20">
+      <div className="mx-auto grid max-w-7xl lg:max-w-[80%] items-center gap-10 px-4  px-4 lg:grid-cols-[1fr_0.92fr] lg:gap-8 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -25,7 +25,7 @@ export default function AboutFounderSection() {
           transition={{ duration: 0.35, delay: 0.06 }}
           className="lg:pl-5"
         >
-          <p className="text-base font-medium leading-none text-neutral sm:text-lg">
+          <p className="text-xs font-medium leading-none text-neutral sm:text-sm">
             The Person Behind Talento
           </p>
 

@@ -13,7 +13,7 @@ const ITEMS = [
 
 function Scribble() {
   return (
-    <div className="mt-12 flex justify-center">
+    <div className="mt-8 flex justify-center sm:mt-12">
       <svg
         width="320"
         height="14"
@@ -35,15 +35,15 @@ function Scribble() {
 export default function FutureSection() {
   return (
     <section>
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl lg:max-w-[80%] px-4 py-10 sm:py-16">
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.35 }}
-          className="rounded-4xl bg-primary text-white shadow-[12px_12px_0_0_rgba(37,37,37,0.9)]"
+          className="rounded-4xl bg-primary text-white"
         >
-          <div className="px-8 py-14 sm:px-12 sm:py-16 md:px-16">
+          <div className="px-6 py-10 sm:px-12 sm:py-14 md:px-16">
             <h2 className="text-3xl font-extrabold tracking-tight sm:text-5xl">
               Your Future!
             </h2>
@@ -54,7 +54,7 @@ export default function FutureSection() {
               Talento, you will:
             </p>
 
-            <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-14">
+            <div className="mt-8 grid gap-6 sm:mt-12 md:grid-cols-2 md:gap-10">
               {/* Left 1-3 */}
               <div className="space-y-8">
                 {ITEMS.slice(0, 3).map((text, idx) => (

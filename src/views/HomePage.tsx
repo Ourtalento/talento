@@ -18,7 +18,7 @@ export default function HomePage() {
       <PillarSection />
       <WhyJoinSection />
       <WhoForSection />
-      <FutureSection />
+      {/* <FutureSection /> */}
       <HowItWorksSection />
       <ProgramsSection />
       <TestimonialsSection />
