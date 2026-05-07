@@ -6,8 +6,8 @@ import { motion } from "framer-motion";
 
 export default function AboutFounderSection() {
   return (
-    <section className="bg-white-soft py-16 sm:py-20 lg:py-24">
-      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_0.92fr] lg:gap-8 lg:px-8">
+    <section className="bg-white-soft px-1 py-16 sm:py-20 lg:py-24">
+      <div className="mx-auto grid md:max-w-7xl max-w-full items-center gap-10 px-4  px-4 lg:grid-cols-[1fr_0.92fr] lg:gap-8 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -15,6 +15,7 @@ export default function AboutFounderSection() {
           transition={{ duration: 0.35 }}
           className="min-h-[24rem] bg-[#d9d9d9] sm:min-h-[32rem] lg:min-h-[41rem]"
           aria-label="Precious Evans"
+          // TODO: Replace with actual image of Precious Evans when available
         />
 
         <motion.div

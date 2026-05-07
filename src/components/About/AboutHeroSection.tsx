@@ -8,10 +8,10 @@ import { motion } from "framer-motion";
 export default function AboutHeroSection() {
   return (
     <section className="relative">
-      <div className="absolute top-[20%] left-[20%] hidden md:block  ">
+      <div className="absolute top-[20%] left-[7%] hidden md:block  ">
         <img src="/images/Patrick Star.png" alt="" className="floating cursor-pointer" />
       </div>
-      <div className="absolute top-[30%] right-[18%] hidden md:block ">
+      <div className="absolute top-[30%] right-[14%] hidden md:block ">
         <img src="/images/Blue spring.png" alt="" className="floating cursor-pointer" />
       </div>
       <div className="absolute top-[70%] right-[13%] hidden md:block">
@@ -19,7 +19,7 @@ export default function AboutHeroSection() {
       </div>
 
       <div className="relative mx-auto max-w-7xl px-4">
-        <div className="py-16 sm:py-20 md:py-24">
+        <div className="py-16 sm:py-20 md:py-12">
           <div className="mx-auto max-w-5xl text-center">
             <motion.p
               initial={{ opacity: 0, y: 14 }}
@@ -47,7 +47,7 @@ export default function AboutHeroSection() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.12 }}
-              className="mx-auto mt-8 max-w-5xl text-xl font-medium leading-relaxed text-neutral sm:text-2xl md:text-[1.7rem]"
+              className="mx-auto mt-8 max-w-5xl text-xl font-medium leading-relaxed text-neutral sm:text-2xl md:text-2xl"
             >
               Talento is not a course. It is not a motivation group. It is not another community where nothing happens. It is a structured transformation system that works on four levels simultaneously - direction, capability, income, and accountability, because real growth requires all four at once. We don't just teach you skills. <br /> <span className="font-semibold text-primary">We build the person behind the brand.</span> 
             </motion.p>

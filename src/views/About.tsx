@@ -8,7 +8,7 @@ import AboutFounderSection from "../components/About/AboutFounderSection";
 
 export default function About() {
   return (
-    <div className="p-6">
+    <div className="">
       <AboutHeroSection />
       <WhoForSection />
       <AboutAudienceFitSection />
