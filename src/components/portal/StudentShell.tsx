@@ -38,7 +38,7 @@ const ITEMS = [
   { href: "/dashboard/live-classes", label: "Live Classes", icon: CalendarDays },
   { href: "/dashboard/starred-lessons", label: "Starred Lessons", icon: Star },
   { href: CALENDLY_URL, label: "Book A Free Call", icon: Phone, external: true },
-  { href: "/dashboard/notifications", label: "Notifications", icon: Bell },
+  // { href: "/dashboard/notifications", label: "Notifications", icon: Bell },
   { href: "/dashboard/account-settings", label: "Settings", icon: Settings },
 ];
 
@@ -106,7 +106,7 @@ export default function StudentShell({
         </button>
       </div>
 
-      <nav className="mt-16 flex flex-col gap-4">
+      <nav className="mt-16 flex flex-col gap-2">
         {ITEMS.map((item) => {
           const active =
             !item.external &&

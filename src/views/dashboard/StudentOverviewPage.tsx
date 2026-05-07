@@ -117,10 +117,10 @@ export default function StudentOverviewPage() {
 
   return (
     <div className="space-y-7">
-      <section className="relative overflow-visible rounded-[36px] bg-primary px-7 py-10 text-white sm:px-12">
-        <div className="absolute -top-7 right-10 grid h-16 w-16 place-items-center rounded-[18px] bg-[#9138f5] text-3xl font-bold shadow-[0_8px_0_rgba(0,0,0,0.35)]">
+      <section className="relative overflow-visible rounded-[36px] bg-primary px-7 py-20 text-white sm:px-12">
+        {/* <div className="absolute -top-7 right-10 grid h-16 w-16 place-items-center rounded-[18px] bg-[#9138f5] text-3xl font-bold shadow-[0_8px_0_rgba(0,0,0,0.35)]">
           {user?.firstName?.[0] ?? "T"}
-        </div>
+        </div> */}
         <h1 className="max-w-md text-3xl font-bold leading-tight">
           {paid
             ? `Your Dreams are Valid, ${user?.firstName ?? "Student"}!`

@@ -182,7 +182,7 @@ export default function StudentAccountSettingsPage() {
 
   return (
     <div className="grid gap-6">
-      <section className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8">
+      <section className="rounded-[2rem] bg-white-soft p-6 sm:p-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
@@ -225,7 +225,7 @@ export default function StudentAccountSettingsPage() {
 
       <form
         onSubmit={saveProfile}
-        className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8"
+        className="rounded-[2rem] bg-white-soft p-6 sm:p-8"
       >
         <div className="grid gap-5 md:grid-cols-2">
           <TextField
@@ -316,7 +316,7 @@ export default function StudentAccountSettingsPage() {
 
       <form
         onSubmit={changePassword}
-        className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8"
+        className="rounded-[2rem] bg-white-soft p-6 sm:p-8"
       >
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
           Security

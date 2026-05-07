@@ -99,7 +99,7 @@ export default function StudentLessonsPage() {
           <h1 className="text-4xl font-bold">My Lessons</h1>
           <p className="mt-2 text-xl text-neutral">
             {currentWeek
-              ? `You’re currently in week ${currentWeek.weekNumber}`
+              ? `Get ready for Week ${currentWeek.weekNumber}`
               : "Your week folders will appear here"}
           </p>
         </div>
