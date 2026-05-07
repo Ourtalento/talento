@@ -63,7 +63,7 @@ export default function ProgramsSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.35, delay: 0.05 }}
-            className="mt-6 text-4xl font-extrabold leading-tight text-primary sm:text-5xl lg:text-[3.5rem]"
+            className="mt-6 text-4xl font-extrabold leading-tight text-primary sm:text-5xl lg:text-5xl"
           >
             Choose the Path That Matches
             <br />
