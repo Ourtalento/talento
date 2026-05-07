@@ -80,7 +80,7 @@ function FrameworkCard({ step, title, description, badgeSide, index }: Framework
 export default function WhoForSection() {
   return (
     <section className="bg-white-soft">
-      <div className="mx-auto max-w-[91rem] px-6 py-8 sm:px-10 sm:py-20 lg:px-12 lg:py-12">
+      <div className="mx-auto max-w-7xl px-6 py-8 sm:px-10 sm:py-20 lg:px-12 lg:py-12">
         <div className="text-center">
           <motion.p
             initial={{ opacity: 0, y: 14 }}
