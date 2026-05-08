@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Skeleton from "./ui/Skeleton";
@@ -23,7 +23,6 @@ const NAV_ITEMS: NavItem[] = [
 
 export default function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
@@ -83,24 +82,7 @@ export default function Navbar() {
     };
   }, [pathname]);
 
-  async function logout() {
-    const nextPath = user?.role === "admin" ? "/admin/login" : "/login";
-
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-    } finally {
-      setUser(null);
-      setOpen(false);
-      router.push(nextPath);
-      router.refresh();
-    }
-  }
-
   const dashboardHref = user?.role === "admin" ? "/admin/dashboard" : "/dashboard";
-  const dashboardLabel = user?.role === "admin" ? "Admin Dashboard" : "Dashboard";
-  const initials = user
-    ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase()
-    : "";
 
   const isActiveNavItem = (item: NavItem) => {
     if (item.match) {
@@ -112,7 +94,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50">
-      <div className="mx-auto max-w-7xl px-4">
+      <div className="mx-auto max-w-7xl lg:max-w-[80%] px-3 sm:px-4">
         <div
           className={[
             "mt-6 mb-2 rounded-[2rem] bg-white-soft/85 backdrop-blur-md transition-all",
@@ -179,7 +161,10 @@ export default function Navbar() {
                   </>
                 ) : user ? (
                   <>
-                    <div className="flex items-center gap-3 rounded-full border border-navbar-border bg-white-soft px-3 py-2">
+                    <Link
+                      href={dashboardHref}
+                      className="flex items-center gap-3 rounded-full border border-navbar-border bg-white-soft px-3 py-2 transition hover:border-primary"
+                    >
                       {user.profileImageUrl ? (
                         <img
                           src={user.profileImageUrl}
@@ -187,34 +172,14 @@ export default function Navbar() {
                           className="h-9 w-9 rounded-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
-                          {initials}
-                        </div>
+                        <div className="h-9 w-9 rounded-full bg-[#D9D9D9]" aria-hidden="true" />
                       )}
                       <div>
                         <p className="text-sm font-semibold text-primary">
                           {user.firstName} {user.lastName}
                         </p>
-                        <p className="text-xs uppercase tracking-[0.18em] text-neutral">
-                          {user.role}
-                        </p>
                       </div>
-                    </div>
-
-                    <Link
-                      href={dashboardHref}
-                      className="inline-flex items-center rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white"
-                    >
-                      {dashboardLabel}
                     </Link>
-
-                    <button
-                      type="button"
-                      onClick={logout}
-                      className="inline-flex items-center rounded-full border border-primary px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"
-                    >
-                      Logout
-                    </button>
                   </>
                 ) : (
                   <>
@@ -268,7 +233,7 @@ export default function Navbar() {
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.18 }}
-                className="md:hidden overflow-hidden border-t border-navbar-border"
+                className="mx-2 overflow-hidden border-t border-navbar-border md:hidden"
               >
                 <div className="px-4 py-3">
                   <div className="flex flex-col gap-2 rounded-[1.5rem] bg-[#E9E9E9] p-2">
@@ -318,7 +283,11 @@ export default function Navbar() {
                       </>
                     ) : user ? (
                       <>
-                        <div className="flex items-center gap-3 rounded-[1.25rem] border border-navbar-border bg-white-soft px-4 py-3">
+                        <Link
+                          href={dashboardHref}
+                          onClick={() => setOpen(false)}
+                          className="flex items-center gap-3 rounded-[1.25rem] border border-navbar-border bg-white-soft px-4 py-3 transition hover:border-primary"
+                        >
                           {user.profileImageUrl ? (
                             <img
                               src={user.profileImageUrl}
@@ -326,35 +295,14 @@ export default function Navbar() {
                               className="h-11 w-11 rounded-full object-cover"
                             />
                           ) : (
-                            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
-                              {initials}
-                            </div>
+                            <div className="h-11 w-11 rounded-full bg-[#D9D9D9]" aria-hidden="true" />
                           )}
                           <div>
                             <p className="text-sm font-semibold text-primary">
                               {user.firstName} {user.lastName}
                             </p>
-                            <p className="text-xs uppercase tracking-[0.18em] text-neutral">
-                              {user.role}
-                            </p>
                           </div>
-                        </div>
-
-                        <Link
-                          href={dashboardHref}
-                          onClick={() => setOpen(false)}
-                          className="inline-flex w-full items-center justify-center rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white"
-                        >
-                          {dashboardLabel}
                         </Link>
-
-                        <button
-                          type="button"
-                          onClick={logout}
-                          className="inline-flex w-full items-center justify-center rounded-full border border-primary px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"
-                        >
-                          Logout
-                        </button>
                       </>
                     ) : (
                       <>

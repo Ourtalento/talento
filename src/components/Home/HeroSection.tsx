@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 export default function HeroSection() {
   return (
     <section className="relative">
-      <div className="absolute top-[20%] left-[10%] hidden md:block  ">
+      <div className="absolute top-[20%] left-[4%] hidden md:block  ">
         <img src="/images/Yellow curve.png" alt="" className="floating cursor-pointer" />
       </div>
       <div className="absolute top-[30%] right-[18%] hidden md:block ">
@@ -18,8 +18,8 @@ export default function HeroSection() {
         <img src="/images/Patrick Star.png" alt="" className="floating cursor-pointer" />
       </div>
 
-      <div className="relative mx-auto max-w-7xl px-4">
-        <div className="py-16 sm:py-20 md:py-24">
+      <div className="relative mx-auto max-w-7xl lg:max-w-[80%] px-4">
+        <div className="py-10 sm:py-16 md:py-20">
           <div className="mx-auto max-w-5xl text-center">
             <motion.p
               initial={{ opacity: 0, y: 14 }}
@@ -34,7 +34,7 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.06 }}
-              className="font-extrabold text-3xl leading-[1.08] sm:text-4xl sm:leading-[1.05] md:text-5xl md:leading-[1.05]"
+              className="font-league-spartan text-3xl font-extrabold leading-[1.08] sm:text-5xl sm:leading-[1.05] md:text-6xl md:leading-[1.05]"
             >
               You Have the Potential.
               <br />
@@ -58,11 +58,11 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.18 }}
-              className="mt-14"
+              className="mt-8"
             >
               <Link
                 href="/register"
-                className="inline-flex items-center gap-3 rounded-full bg-primary px-8 py-5 text-sm font-semibold text-white shadow-[0_12px_24px_rgba(0,0,0,0.10)] transition hover:bg-black sm:text-base"
+                className="inline-flex items-center gap-3 rounded-full bg-primary px-8 py-5 text-sm font-semibold text-white transition hover:bg-black sm:text-base"
               >
                 Apply to join Talento
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />

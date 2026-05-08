@@ -20,7 +20,7 @@ const supportAreas = [
 
 export default function ContactPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-14 pt-6">
+    <div className="mx-auto max-w-7xl lg:max-w-[80%] px-4 pb-14 pt-6">
       <section className="rounded-[2rem] border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8">
         <span className="inline-flex rounded-full bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-white">
           Contact Us

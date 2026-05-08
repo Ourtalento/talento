@@ -21,7 +21,7 @@ const PILLS: Pill[] = [
 
 function PillCard({ text, variant, index }: Pill & { index: number }) {
   const base =
-    "w-full rounded-full text-center px-6 py-5 text-sm sm:text-base font-semibold";
+    "w-full rounded-full text-center px-4 py-4 text-xs sm:px-6 sm:py-5 sm:text-base font-semibold";
   const filled =
     "bg-primary text-white";
   const outlined =
@@ -43,14 +43,14 @@ function PillCard({ text, variant, index }: Pill & { index: number }) {
 export default function AboutWhoForSection() {
   return (
     <section>
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl lg:max-w-[80%] px-4 py-10 sm:py-16">
         <div className="text-center">
           <motion.h2
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.35 }}
-            className="text-4xl font-extrabold text-primary sm:text-5xl"
+            className="text-xs font-extrabold text-primary sm:text-sm"
           >
             Who is Talento for?
           </motion.h2>
@@ -77,7 +77,7 @@ export default function AboutWhoForSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.35, delay: 0.06 }}
-            className="mx-auto mt-4 max-w-xl text-lg text-[rgba(37,37,37,0.65)]"
+            className="mx-auto mt-4 max-w-xl text-sm text-[rgba(37,37,37,0.65)]"
           >
             Talento is for students and
             <br className="hidden sm:block" />
@@ -86,16 +86,16 @@ export default function AboutWhoForSection() {
         </div>
 
         {/* Pills layout */}
-        <div className="mt-12 space-y-6">
+        <div className="mt-8 space-y-4 sm:mt-10 sm:space-y-6">
           {/* Row 1: 3 items */}
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3">
             {PILLS.slice(0, 3).map((p, i) => (
               <PillCard key={p.text} {...p} index={i} />
             ))}
           </div>
 
           {/* Row 2: 2 items centered */}
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:max-w-4xl md:mx-auto">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 md:mx-auto md:max-w-4xl md:grid-cols-2">
             {PILLS.slice(3).map((p, i) => (
               <PillCard key={p.text} {...p} index={i + 3} />
             ))}

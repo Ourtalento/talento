@@ -19,8 +19,8 @@ const AUDIENCES = [
 
 export default function AboutAudienceFitSection() {
   return (
-    <section className="bg-white-soft py-16 sm:py-20 lg:py-12">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="bg-white-soft py-10 sm:py-16 lg:py-12">
+      <div className="mx-auto max-w-7xl lg:max-w-[80%] px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <motion.p
             initial={{ opacity: 0, y: 14 }}
@@ -43,7 +43,7 @@ export default function AboutAudienceFitSection() {
           </motion.h2>
         </div>
 
-        <div className="mt-16 grid gap-6 lg:mt-20 lg:grid-cols-2">
+        <div className="mt-8 grid gap-4 sm:mt-12 sm:gap-6 lg:mt-16 lg:grid-cols-2">
           {AUDIENCES.map((audience, index) => (
             <motion.article
               key={audience.title}

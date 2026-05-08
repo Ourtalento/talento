@@ -46,7 +46,7 @@ const PROGRAMS = [
 export default function ProgramsSection() {
   return (
     <section className="bg-white-soft">
-      <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 sm:py-20 lg:px-12 lg:py-10">
+      <div className="mx-auto max-w-7xl lg:max-w-[80%] px-4 py-10 sm:px-10 sm:py-16 lg:px-12 lg:py-10">
         <div className="mx-auto max-w-4xl text-center">
           <motion.p
             initial={{ opacity: 0, y: 14 }}
@@ -63,7 +63,7 @@ export default function ProgramsSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.35, delay: 0.05 }}
-            className="mt-6 text-4xl font-extrabold leading-tight text-primary sm:text-5xl lg:text-[3.5rem]"
+            className="mt-3 text-3xl font-extrabold leading-tight text-primary sm:mt-6 sm:text-5xl lg:text-5xl"
           >
             Choose the Path That Matches
             <br />
@@ -75,7 +75,7 @@ export default function ProgramsSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.35, delay: 0.1 }}
-            className="mx-auto mt-8 max-w-3xl text-xl font-medium leading-relaxed text-neutral sm:text-2xl"
+            className="mx-auto mt-4 max-w-3xl text-base font-medium leading-relaxed text-neutral sm:mt-8 sm:text-2xl"
           >
             Three levels. Each one designed for a specific stage of your growth
             journey. Pick the one that fits where you are, not where you wish
@@ -83,7 +83,7 @@ export default function ProgramsSection() {
           </motion.p>
         </div>
 
-        <div className="mt-20 grid gap-8 lg:grid-cols-3">
+        <div className="mt-8 grid gap-5 sm:mt-12 lg:grid-cols-3 xl:gap-6">
           {PROGRAMS.map((program, index) => {
             const featured = Boolean(program.featured);
 
@@ -95,13 +95,13 @@ export default function ProgramsSection() {
                 viewport={{ once: true, margin: "-80px" }}
                 transition={{ duration: 0.35, delay: index * 0.08 }}
                 className={[
-                  "flex min-h-[38rem] flex-col rounded-[3.5rem] border-[2px] p-5 sm:min-h-[44rem]",
+                  "flex h-full flex-col rounded-[2rem] border-2 p-4 sm:p-5",
                   featured
                     ? "border-primary bg-primary text-white"
                     : "border-primary bg-white-soft text-primary",
                 ].join(" ")}
               >
-                <div className="h-52 overflow-hidden rounded-[2rem] bg-[#D9D9D9] sm:h-64">
+                <div className="h-40 overflow-hidden rounded-[1.5rem] bg-[#D9D9D9] sm:h-48">
                   <img
                     src={program.image}
                     alt={program.title}
@@ -109,41 +109,41 @@ export default function ProgramsSection() {
                   />
                 </div>
 
-                <div className="px-1 pt-10 sm:px-0">
+                <div className="px-1 pt-5 sm:px-0">
                   <p
                     className={[
-                      "mb-6 inline-flex rounded-full px-5 py-2 text-sm font-extrabold",
+                      "mb-4 inline-flex rounded-full px-4 py-2 text-xs font-extrabold sm:text-sm",
                       featured ? "bg-white text-primary" : "bg-primary text-white",
                     ].join(" ")}
                   >
                     {program.price}
                   </p>
 
-                  <h3 className="text-3xl font-extrabold leading-tight sm:text-[2rem]">
+                  <h3 className="text-2xl font-extrabold leading-tight sm:text-[1.65rem]">
                     {program.title}
                   </h3>
 
                   <p
                     className={[
-                      "mt-5 text-base font-medium leading-relaxed sm:text-lg",
+                      "mt-3 text-sm font-medium leading-relaxed sm:text-base",
                       featured ? "text-white/75" : "text-neutral",
                     ].join(" ")}
                   >
                     {program.description}
                   </p>
 
-                  <div className="mt-7 space-y-3">
+                  <div className="mt-5 space-y-2.5">
                     {program.benefits.map((benefit) => (
-                      <div key={benefit} className="flex items-start gap-3">
+                      <div key={benefit} className="flex items-start gap-2.5">
                         <span
                           className={[
-                            "mt-2 h-2.5 w-2.5 shrink-0 rounded-full",
+                            "mt-2 h-2 w-2 shrink-0 rounded-full",
                             featured ? "bg-white" : "bg-primary",
                           ].join(" ")}
                         />
                         <p
                           className={[
-                            "text-sm font-semibold leading-relaxed sm:text-base",
+                            "text-sm font-semibold leading-relaxed",
                             featured ? "text-white/85" : "text-primary/80",
                           ].join(" ")}
                         >
@@ -154,11 +154,11 @@ export default function ProgramsSection() {
                   </div>
                 </div>
 
-                <div className="mt-auto pb-4 pt-10 flex items-center justify-between">
+                <div className="mt-auto pb-1 pt-6">
                   <Link
                     href="/register"
                     className={[
-                      "block items-center justify-center rounded-full px-7 py-4 text-sm font-semibold transition",
+                      "flex w-full items-center justify-center rounded-full px-7 py-4 text-sm font-semibold transition",
                       featured
                         ? "bg-white text-primary hover:bg-[#F4F3F1]"
                         : "bg-primary text-white hover:bg-black",
@@ -166,14 +166,6 @@ export default function ProgramsSection() {
                   >
                     Apply Now
                   </Link>
-                  <p
-                    className={[
-                      "rounded-full px-5 py-2 text-xl sm:text-3xl font-extrabold",
-                      featured ? " text-white" : "text-primary",
-                    ].join(" ")}
-                  >
-                    {program.price}
-                  </p>
                 </div>
               </motion.article>
             );

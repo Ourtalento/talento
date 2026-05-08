@@ -117,9 +117,9 @@ export default function ContactSection() {
   };
 
   return (
-    <section className="mx-auto max-w-7xl mt-10">
-      <div className="max-w-7xl mx-auto rounded-xl px-4 py-8">
-        <div className="grid md:grid-cols-2 gap-10 items-start">
+    <section className="mx-auto mt-6 max-w-7xl lg:max-w-[80%] sm:mt-10">
+      <div className="mx-auto max-w-7xl rounded-xl px-4 py-6 lg:max-w-[80%] sm:py-8">
+        <div className="grid items-start gap-6 md:grid-cols-2 md:gap-10">
           {/* LEFT CONTENT */}
           <div>
             <p className="text-sm text-gray-500 mb-3">Contact Us Today</p>
