@@ -3,7 +3,7 @@ import HeroSection from "../components/Home/HeroSection";
 import PillarSection from "../components/Home/PillarSection";
 import WhyJoinSection from "../components/Home/WHyJoinSection";
 import WhoForSection from "../components/Home/WhoForSection";
-import FutureSection from "../components/Home/FutureSection";
+// import FutureSection from "../components/Home/FutureSection";
 import HowItWorksSection from "../components/Home/HowItWorksSection";
 import ProgramsSection from "../components/Home/ProgramsSection";
 import TestimonialsSection from "../components/Home/TestimonialsSection";
