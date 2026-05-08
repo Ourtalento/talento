@@ -80,18 +80,18 @@ export default function TestimonialsSection() {
 
   return (
     <section>
-      <div className="mx-auto max-w-7xl lg:max-w-[80%] px-4 py-10 sm:py-16">
+      <div className="mx-auto max-w-6xl lg:max-w-[75%] px-4 py-10 sm:py-16">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-neutral">
+            <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.24em] text-neutral">
               Testimonials
             </p>
-            <h2 className="mt-4 text-4xl text-primary sm:text-5xl">
+            <h2 className="mt-4 text-3xl text-primary md:text-[2.4rem]">
               What People Say
               <br />
               About The Talento Experience.
             </h2>
-            <p className="mt-5 text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
+            <p className="mt-2 text-sm md:text-base leading-relaxed text-[rgba(37,37,37,0.68)]">
               A few sample stories for now. This section is set up as a working
               carousel and can be replaced with real participant testimonials at
               any time.
@@ -151,7 +151,7 @@ export default function TestimonialsSection() {
                       </div>
                     </div>
 
-                    <p className="mt-8 text-2xl leading-relaxed text-primary sm:text-[2rem]">
+                    <p className="mt-8 text-2xl leading-relaxed text-primary sm:text-[1.5rem]">
                       “{testimonial.quote}”
                     </p>
 

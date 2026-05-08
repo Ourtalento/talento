@@ -21,7 +21,7 @@ export default function ComingSoonPage({
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
-          className="relative overflow-hidden rounded-[2rem] border-2 border-primary bg-white-soft/90 shadow-[10px_10px_0_0_rgba(37,37,37,0.15)]"
+          className="relative overflow-hidden rounded-[2rem] border-2 border-primary bg-white-soft/90"
         >
           <div className="absolute -right-10 top-8 h-40 w-40 rounded-full bg-block-orange/20 blur-3xl" />
           <div className="absolute -left-10 bottom-8 h-44 w-44 rounded-full bg-block-blue/20 blur-3xl" />

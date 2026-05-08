@@ -61,7 +61,7 @@ function ProcessCard({ step, title, description, badgeSide, index }: ProcessStep
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.3, delay: index * 0.05 }}
-      className="flex min-h-[8.5rem] flex-col items-start gap-3 rounded-[1.25rem] border-2 border-[#666] px-3 py-4 sm:min-h-[7.5rem] sm:gap-4 sm:rounded-[1.75rem] sm:px-7 md:flex-row md:items-center md:gap-5 md:rounded-[3rem] lg:px-8"
+      className="flex min-h-[8.5rem] flex-col items-start gap-3 rounded-[1.25rem] border-2 border-[#666] px-3 py-4 sm:min-h-[7.5rem] sm:gap-4 sm:rounded-5xl sm:px-7 md:flex-row md:items-center md:gap-5 md:rounded-[3rem] lg:px-8"
     >
       {badgeSide === "left" ? (
         <>
@@ -88,7 +88,7 @@ export default function HowItWorksSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.35 }}
-            className="text-base font-medium leading-none text-neutral sm:text-lg"
+            className="text-xs font-medium leading-none text-neutral sm:text-sm"
           >
             How It Works
           </motion.p>
@@ -98,7 +98,7 @@ export default function HowItWorksSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.35, delay: 0.05 }}
-            className="text-3xl font-extrabold leading-tight text-primary sm:text-4xl lg:text-[2.75rem]"
+            className="text-3xl font-extrabold leading-tight text-primary sm:text-3xl lg:text-[2.4rem]"
           >
             From Clarity to Consistent Action
           </motion.h2>

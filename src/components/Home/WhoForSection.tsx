@@ -60,7 +60,7 @@ function FrameworkCard({ step, title, description, badgeSide, index }: Framework
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.3, delay: index * 0.05 }}
-      className="flex min-h-[8.5rem] flex-col items-start gap-3 rounded-[1.25rem] border-2 border-[#666] px-3 py-4 sm:min-h-[7.5rem] sm:gap-4 sm:rounded-[1.75rem] sm:px-7 md:flex-row md:items-center md:gap-5 md:rounded-[3rem] lg:px-8"
+      className="flex min-h-[8.5rem] flex-col items-start gap-3 rounded-[1.25rem] border-2 border-[#666] px-3 py-4 sm:min-h-[7.5rem] sm:gap-4 sm:rounded-5xl sm:px-7 md:flex-row md:items-center md:gap-5 md:rounded-[3rem] lg:px-8"
     >
       {badgeSide === "left" ? (
         <>

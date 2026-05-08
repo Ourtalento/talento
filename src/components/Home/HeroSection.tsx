@@ -8,14 +8,14 @@ import { motion } from "framer-motion";
 export default function HeroSection() {
   return (
     <section className="relative">
-      <div className="absolute top-[20%] left-[4%] hidden md:block  ">
-        <img src="/images/Yellow curve.png" alt="" className="floating cursor-pointer" />
+      <div className="absolute top-[20%] left-[3%] hidden md:block  ">
+        <img src="/images/Yellow curve.png" alt="" className="floating w-[80%] cursor-pointer" />
       </div>
-      <div className="absolute top-[30%] right-[18%] hidden md:block ">
-        <img src="/images/Blue spring.png" alt="" className="floating cursor-pointer" />
+      <div className="absolute top-[30%] right-[15%] hidden md:block ">
+        <img src="/images/Blue spring.png" alt="" className="floating w-[80%] cursor-pointer" />
       </div>
       <div className="absolute top-[70%] right-[13%] hidden md:block">
-        <img src="/images/Patrick Star.png" alt="" className="floating cursor-pointer" />
+        <img src="/images/Patrick Star.png" alt="" className="floating w-[80%] cursor-pointer" />
       </div>
 
       <div className="relative mx-auto max-w-7xl lg:max-w-[80%] px-4">
@@ -47,7 +47,7 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.12 }}
-              className="mx-auto mt-8 max-w-4xl text-sm font-medium leading-relaxed text-neutral sm:text-lg md:text-2xl"
+              className="mx-auto mt-2 max-w-2xl text-sm font-medium leading-relaxed text-neutral md:text-lg"
             >
               Talento is a growth ecosystem for young people aged 18-30 who are done
               drifting and ready to build. We give you clarity, high-income skills,
@@ -62,7 +62,7 @@ export default function HeroSection() {
             >
               <Link
                 href="/register"
-                className="inline-flex items-center gap-3 rounded-full bg-primary px-8 py-5 text-sm font-semibold text-white transition hover:bg-black sm:text-base"
+                className="inline-flex items-center gap-3 rounded-full bg-primary px-4 md:px-8 py-4 md:py-5 text-sm font-semibold text-white transition hover:bg-black sm:text-base"
               >
                 Apply to join Talento
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
