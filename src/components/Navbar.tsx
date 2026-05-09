@@ -97,7 +97,7 @@ export default function Navbar() {
       <div className="mx-auto max-w-7xl lg:max-w-[80%] px-3 sm:px-4">
         <div
           className={[
-            "mt-6 mb-2 rounded-[2rem] bg-white-soft/85 backdrop-blur-md transition-all",
+            "mt-6 mb-2 rounded-md px-4 md:rounded-4xl bg-white-soft/85 backdrop-blur-md transition-all",
             scrolled ? "shadow-[0_10px_30px_rgba(0,0,0,0.05)]" : "",
           ].join(" ")}
         >
@@ -106,7 +106,7 @@ export default function Navbar() {
             {/* Left */}
             <div className="flex items-center">
               <Link href="/" className="flex items-center gap-2">
-                <img src="/logo.svg" alt="Talento" className="h-9 w-auto md:h-10" />
+                <img src="/logo.svg" alt="Talento" className="h-6 w-auto md:h-10" />
               </Link>
             </div>
 
@@ -196,7 +196,7 @@ export default function Navbar() {
               {/* Mobile hamburger */}
               <button
                 type="button"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-primary md:hidden"
+                className="inline-flex size-10 items-center justify-center rounded-full bg-primary md:hidden"
                 onClick={() => setOpen((v) => !v)}
                 aria-label="Open menu"
                 aria-expanded={open}

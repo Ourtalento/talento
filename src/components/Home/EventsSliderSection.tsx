@@ -82,18 +82,18 @@ export default function EventsSliderSection() {
 
   return (
     <section>
-      <div className="mx-auto max-w-7xl lg:max-w-[80%] px-4 py-10 sm:py-12">
+      <div className="mx-auto max-w-6xl lg:max-w-[75%] px-4 py-10 sm:py-12">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-neutral">
+            <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.24em] text-neutral">
               Events
             </p>
-            <h2 className="mt-4 text-4xl text-primary sm:text-5xl">
+            <h2 className="mt-4 text-3xl text-primary sm:text-5xl md:text-[2.4rem]">
               See What’s Coming
               <br />
               And What Already Happened.
             </h2>
-            <p className="mt-5 text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
+            <p className="mt-2 text-xs md:text-sm leading-relaxed text-[rgba(37,37,37,0.68)]">
               Explore upcoming sessions and past experiences from the Talento
               community. Event visuals are placeholders for now, but the section
               is ready for real content.

@@ -14,7 +14,7 @@ const cycleItems = [
 export default function WhyJoinSection() {
   return (
     <section className="bg-white-soft">
-      <div className="mx-auto max-w-7xl lg:max-w-[80%] px-4 py-10 sm:py-16 md:py-12">
+      <div className="mx-auto max-w-6xl lg:max-w-[75%] px-4 py-10 sm:py-16 md:py-12">
         <div className="grid items-start gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
           <motion.div
             initial={{ opacity: 0, y: 14 }}
@@ -33,7 +33,7 @@ export default function WhyJoinSection() {
               Stuck in the Wrong System
             </h2>
 
-            <div className="mt-8 max-w-2xl text-base font-medium leading-relaxed text-neutral sm:text-base">
+            <div className="mt-2 max-w-2xl text-sm font-medium leading-relaxed text-neutral sm:text-base">
               <p>
                 You were told to study hard, get good grades, and figure the rest out
                 later. Now you&apos;re here, full of potential, surrounded by noise,
@@ -44,7 +44,7 @@ export default function WhyJoinSection() {
               </p>
             </div>
 
-            <div className="mt-14 rounded-[2rem] bg-[#F4F3F1] px-7 py-8 text-primary sm:px-10 sm:py-10">
+            <div className="mt-3 rounded-4xl bg-[#F4F3F1] px-7 py-8 text-primary sm:px-10 sm:py-10">
               <p className="text-base font-medium sm:text-lg">The cycle looks like this:</p>
 
               <ul className="mt-8 space-y-2 text-sm font-medium leading-relaxed sm:text-sm">
@@ -70,7 +70,7 @@ export default function WhyJoinSection() {
             transition={{ duration: 0.35, delay: 0.08 }}
             className="w-full"
           >
-            <div className="h-[32rem] w-full overflow-hidden bg-[#D9D9D9] sm:h-[40rem] lg:h-[46rem]">
+            <div className="h-[28rem] w-full overflow-hidden bg-[#D9D9D9] md:h-[38rem]">
               <img
                 src="/images/talento.png"
                 alt="Talento session"

@@ -53,7 +53,7 @@ export default function ProgramsSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.35 }}
-            className="text-xl font-medium leading-none text-neutral sm:text-2xl"
+            className="text-xs font-medium leading-none text-neutral sm:text-sm"
           >
             Our Programmes
           </motion.p>
@@ -63,7 +63,7 @@ export default function ProgramsSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.35, delay: 0.05 }}
-            className="mt-3 text-3xl font-extrabold leading-tight text-primary sm:mt-6 sm:text-5xl lg:text-5xl"
+            className="mt-3 text-3xl font-extrabold leading-tight text-primary sm:mt-6 sm:text-3xl lg:text-[2.4rem]"
           >
             Choose the Path That Matches
             <br />
@@ -75,7 +75,7 @@ export default function ProgramsSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.35, delay: 0.1 }}
-            className="mx-auto mt-4 max-w-3xl text-base font-medium leading-relaxed text-neutral sm:mt-8 sm:text-2xl"
+            className="mx-auto mt-2 max-w-2xl text-sm font-medium leading-relaxed text-neutral sm:mt-2 sm:text-lg"
           >
             Three levels. Each one designed for a specific stage of your growth
             journey. Pick the one that fits where you are, not where you wish

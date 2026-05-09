@@ -16,7 +16,13 @@ export default function AboutFounderSection() {
           className="min-h-[24rem] bg-[#d9d9d9] sm:min-h-[32rem] lg:min-h-[41rem]"
           aria-label="Precious Evans"
           // TODO: Replace with actual image of Precious Evans when available
-        />
+        >
+          <img
+            src="/images/peman.jpg"
+            alt="Precious Evans"
+            className="h-full w-full object-cover object-top"
+          />
+        </motion.div>
 
         <motion.div
           initial={{ opacity: 0, y: 14 }}
@@ -29,7 +35,7 @@ export default function AboutFounderSection() {
             The Person Behind Talento
           </p>
 
-          <h2 className="mt-3 max-w-2xl text-4xl font-extrabold leading-tight text-primary sm:text-5xl">
+          <h2 className="mt-3 max-w-2xl text-3xl font-extrabold leading-tight text-primary sm:text-5xl md:text-[2.4rem]">
             Built by Someone Who Has Been Exactly Where You Are
           </h2>
 
@@ -58,7 +64,7 @@ export default function AboutFounderSection() {
           </div>
 
           <Link
-            href="/about"
+            href="https://preciousevans.com"
             className="mt-8 inline-flex items-center gap-3 rounded-full bg-primary px-8 py-5 text-base font-extrabold text-white transition hover:bg-black"
           >
             More About Pe

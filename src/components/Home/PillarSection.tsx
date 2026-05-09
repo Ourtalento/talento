@@ -55,7 +55,7 @@ function Card({
 export default function PillarsSection() {
   return (
     <section className="relative">
-      <div className="relative mx-auto max-w-7xl lg:max-w-[80%] px-4 pb-10 sm:pb-16 md:pb-20">
+      <div className="relative mx-auto max-w-6xl lg:max-w-[75%] px-4 pb-10 sm:pb-16 md:pb-20">
         <div className="grid grid-cols-3 gap-3 sm:gap-8">
           {ITEMS.map((item, idx) => (
             <Card
