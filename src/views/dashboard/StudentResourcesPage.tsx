@@ -45,7 +45,7 @@ export default function StudentResourcesPage() {
 
   if (loading) {
     return (
-      <div className="grid min-h-[420px] place-items-center">
+      <div className="grid min-h-105 place-items-center">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
@@ -54,8 +54,8 @@ export default function StudentResourcesPage() {
   return (
     <div className="space-y-7">
       <div>
-        <h1 className="text-4xl font-bold">Resources</h1>
-        <p className="mt-2 text-neutral">PDFs, links, downloads, and learning materials.</p>
+        <h1 className="text-3xl md:text-4xl font-bold">Resources</h1>
+        <p className="mt-1 text-neutral text-xs md:text-sm">PDFs, links, downloads, and learning materials.</p>
       </div>
 
       {resources.length ? (
@@ -68,10 +68,10 @@ export default function StudentResourcesPage() {
                 href={resource.url}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-[24px] border border-[#252525]/15 bg-white-soft p-6 transition hover:-translate-y-1"
+                className="rounded-3xl border border-primary/15 bg-white-soft p-6 transition hover:-translate-y-1"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <div className="grid h-12 w-12 place-items-center rounded-[16px] bg-primary text-white">
+                  <div className="grid h-12 w-12 place-items-center rounded-2xl bg-primary text-white">
                     <Icon className="h-5 w-5" />
                   </div>
                   <ExternalLink className="h-5 w-5 text-neutral" />

@@ -115,7 +115,7 @@ export default function StudentLessonsPage() {
 
       {currentWeek ? (
         <section>
-          <h2 className="mb-5 text-2xl font-bold">Week {currentWeek.weekNumber} Folder</h2>
+          <h2 className="mb-5 text-lg md:text-xl font-bold">Week {currentWeek.weekNumber} Folder</h2>
           <div className="max-w-60 sm:max-w-[320px]">
             <WeekFolderCard week={currentWeek} index={2} />
           </div>
@@ -124,7 +124,7 @@ export default function StudentLessonsPage() {
 
       {months.map((month) => (
         <section key={month.id}>
-          <h2 className="mb-6 text-2xl font-bold">{month.title}</h2>
+          <h2 className="mb-6 text-lg md:text-xl font-bold">{month.title}</h2>
           {month.weeks.length ? (
             <div className="flex gap-5 overflow-x-auto pb-4 sm:gap-7">
               {month.weeks.map((week, index) => (
@@ -135,8 +135,8 @@ export default function StudentLessonsPage() {
             </div>
           ) : (
             <EmptyState
-              title="No weeks yet"
-              description="The admin can add weeks, videos, and tasks for this month from the admin lesson manager."
+              title="No videos yet"
+              description="Videos for this month will appear here once available."
             />
           )}
         </section>

@@ -52,10 +52,10 @@ export function WeekFolderCard({
         <p className="mb-3 text-xs font-medium leading-none">
           Week {week.weekNumber}
         </p>
-        <h3 className="max-w-56 text-[clamp(1.05rem,7.5vw,1.3rem)] font-bold leading-[1.05]">
+        <h3 className="max-w-56 text-base md:text-[clamp(1.05rem,7.5vw,1.3rem)] font-bold leading-[1.05]">
           {week.title}
         </h3>
-        <p className="mt-4 text-sm font-medium leading-none">
+        <p className="mt-2 text-xs md:text-sm font-medium leading-none">
           {week.videoCount} Videos & {taskLabel}
         </p>
       </div>
@@ -71,7 +71,7 @@ export function LessonVideoCard({
   onToggleStar?: (video: DashboardVideo) => void;
 }) {
   return (
-    <article className="overflow-hidden rounded-[28px] border border-[#252525]/12 bg-white-soft p-3">
+    <article className="overflow-hidden rounded-[28px] border border-primary/12 bg-white-soft p-3">
       <div className="relative overflow-hidden rounded-[22px] bg-[#d9d9d9]">
         {video.thumbnailUrl ? (
           <img
@@ -115,9 +115,9 @@ export function EmptyState({
   description: string;
 }) {
   return (
-    <div className="rounded-[24px] border border-[#252525]/15 bg-white-soft p-8 text-center">
-      <h3 className="text-2xl font-bold">{title}</h3>
-      <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-neutral">
+    <div className="rounded-3xl border border-primary/15 bg-white-soft p-8 text-center">
+      <h3 className="text-base md:text-lg font-semibold">{title}</h3>
+      <p className="mx-auto mt-2 text-xs md:text-sm max-w-xl leading-relaxed text-neutral">
         {description}
       </p>
     </div>

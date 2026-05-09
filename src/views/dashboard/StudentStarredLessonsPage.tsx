@@ -53,7 +53,7 @@ export default function StudentStarredLessonsPage() {
 
   if (loading) {
     return (
-      <div className="grid min-h-[420px] place-items-center">
+      <div className="grid min-h-105 place-items-center">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
@@ -62,8 +62,8 @@ export default function StudentStarredLessonsPage() {
   return (
     <div className="space-y-7">
       <div>
-        <h1 className="text-4xl font-bold">Starred Lessons</h1>
-        <p className="mt-2 text-neutral">Your saved videos in one place.</p>
+        <h1 className="text-3xl md:text-4xl font-bold">Starred Lessons</h1>
+        <p className="mt-1 text-xs md:text-sm text-neutral">Your saved videos in one place.</p>
       </div>
       {videos.length ? (
         <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">

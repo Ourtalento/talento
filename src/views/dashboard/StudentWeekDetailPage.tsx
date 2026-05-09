@@ -105,7 +105,7 @@ export default function StudentWeekDetailPage({ weekId }: { weekId: string }) {
 
   if (loading) {
     return (
-      <div className="grid min-h-[420px] place-items-center">
+      <div className="grid min-h-105 place-items-center">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
@@ -171,7 +171,7 @@ export default function StudentWeekDetailPage({ weekId }: { weekId: string }) {
                   "w-full rounded-[18px] border p-4 text-left",
                   activeVideo.id === video.id
                     ? "border-primary bg-primary text-white"
-                    : "border-[#252525]/15 bg-white-soft",
+                    : "border-primary/15 bg-white-soft",
                 ].join(" ")}
               >
                 <p className="font-bold">{video.title}</p>
@@ -194,7 +194,7 @@ export default function StudentWeekDetailPage({ weekId }: { weekId: string }) {
             {payload.week.tasks.map((task) => (
               <article
                 key={task.id}
-                className="flex items-start gap-4 rounded-[22px] border border-[#252525]/15 bg-white-soft p-5"
+                className="flex items-start gap-4 rounded-[22px] border border-primary/15 bg-white-soft p-5"
               >
                 <button
                   type="button"

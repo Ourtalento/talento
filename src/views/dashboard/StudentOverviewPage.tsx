@@ -107,7 +107,7 @@ export default function StudentOverviewPage() {
 
   if (loading) {
     return (
-      <div className="grid min-h-[420px] place-items-center">
+      <div className="grid min-h-105 place-items-center">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
@@ -121,12 +121,12 @@ export default function StudentOverviewPage() {
         {/* <div className="absolute -top-7 right-10 grid h-16 w-16 place-items-center rounded-[18px] bg-[#9138f5] text-3xl font-bold shadow-[0_8px_0_rgba(0,0,0,0.35)]">
           {user?.firstName?.[0] ?? "T"}
         </div> */}
-        <h1 className="max-w-md text-3xl font-bold leading-tight">
+        <h1 className="max-w-md text-2xl md:text-3xl font-bold leading-tight">
           {paid
             ? `Your Dreams are Valid, ${user?.firstName ?? "Student"}!`
             : `Welcome to your Dashboard, ${user?.firstName ?? "Student"}`}
         </h1>
-        <p className="mt-3 max-w-sm text-white/90">
+        <p className="mt-3 max-w-sm text-sm md:text-base text-white/90">
           {paid
             ? "Don’t stop learning, catch up with your colleagues"
             : "Kindly, complete your enrollment to get access to classes"}
@@ -137,20 +137,20 @@ export default function StudentOverviewPage() {
             type="button"
             onClick={payNow}
             disabled={paying || verifying}
-            className="mt-9 rounded-[12px] bg-white-soft px-6 py-4 font-semibold text-primary disabled:opacity-60"
+            className="mt-9 rounded-xl bg-white-soft px-6 py-4 font-semibold text-primary disabled:opacity-60"
           >
             {paying ? "Opening Paystack..." : `Pay Now - ${lessons?.payment?.amount}`}
           </button>
         ) : null}
       </section>
 
-      <section className="flex items-center justify-between gap-4 rounded-[16px] border border-[#252525]/25 px-5 py-4">
-        <p className="text-lg font-semibold">
+      <section className="flex flex-col md:flex-row items-center justify-between gap-4 rounded-2xl border border-primary/25 px-5 py-4">
+        <p className="text-sm md:text-base font-semibold">
           Click here to join our {paid ? "Core Program" : "Open"} Community
         </p>
         <a
           href={process.env.NEXT_PUBLIC_COMMUNITY_URL ?? "#"}
-          className="rounded-[10px] bg-primary px-5 py-3 text-sm font-semibold text-white"
+          className="rounded-[10px] bg-primary px-5 py-3 text-xs md:text-sm font-semibold text-white"
         >
           Join Now
         </a>
@@ -159,10 +159,10 @@ export default function StudentOverviewPage() {
       {paid ? (
         <section>
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-2xl font-bold">Continue Watching</h2>
+            <h2 className="text-lg md:text-xl font-bold">Continue Watching</h2>
             <Link
               href="/dashboard/lessons"
-              className="inline-flex items-center gap-2 text-sm font-semibold"
+              className="inline-flex items-center gap-2 text-xs md:text-sm font-semibold"
             >
               View lessons <ArrowRight className="h-4 w-4" />
             </Link>
