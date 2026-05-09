@@ -115,7 +115,7 @@ export default function StudentShell({
               : pathname === item.href || pathname.startsWith(`${item.href}/`));
           const Icon = item.icon;
           const className = [
-            "flex items-center gap-4 rounded-[18px] px-5 py-4 text-lg transition",
+            "flex items-center gap-4 rounded-[18px] px-5 py-4 text-sm md:text-base transition",
             active
               ? "bg-primary text-white"
               : "text-primary hover:bg-[#252525]/8",
@@ -155,7 +155,7 @@ export default function StudentShell({
         type="button"
         onClick={() => setLogoutDialogOpen(true)}
         disabled={busy}
-        className="mt-auto flex w-fit items-center gap-3 rounded-[18px] border border-[#252525]/25 px-5 py-4 text-lg font-semibold text-neutral disabled:opacity-60"
+        className="mt-auto flex w-fit items-center gap-3 rounded-[18px] border border-[#252525]/25 px-5 py-3 text-sm md:text-base font-semibold text-neutral disabled:opacity-60"
       >
         <LogOut className="h-5 w-5" />
         {busy ? "Signing Out..." : "Sign Out"}
@@ -184,7 +184,7 @@ export default function StudentShell({
             <Menu className="h-5 w-5" />
           </button>
 
-          <label className="flex h-14 max-w-[520px] flex-1 items-center gap-3 rounded-[16px] bg-[#ededed] px-4 text-neutral">
+          <label className="flex h-12 max-w-130 flex-1 items-center gap-3 rounded-2xl bg-[#ededed] px-4 text-neutral">
             <Search className="h-5 w-5" />
             <input
               className="w-full bg-transparent text-base outline-none placeholder:text-neutral"
@@ -212,10 +212,10 @@ export default function StudentShell({
 
             <Link
               href="/dashboard/notifications"
-              className="grid h-14 w-14 place-items-center rounded-[16px] bg-primary text-white"
+              className="grid size-12 place-items-center rounded-[16px] bg-primary text-white"
               aria-label="Notifications"
             >
-              <Bell className="h-6 w-6" />
+              <Bell className="size-5" />
             </Link>
           </div>
         </header>

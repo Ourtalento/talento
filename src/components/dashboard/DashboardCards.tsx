@@ -5,8 +5,23 @@ import Link from "next/link";
 import { Star } from "lucide-react";
 import type { DashboardVideo, DashboardWeek } from "./types";
 
-const folderImages = ["/folder1.png", "/folder2.png", "/folder3.png", "/folder4.png", "/folder5.png"];
-const folderColors = ["#F6BE7F", "#B4F7B4", "#FFC9CF", "#F1F574", "#F8D77B"];
+const folderImages = [
+  "/images/folders/9.svg",
+  "/images/folders/8.svg",
+  "/images/folders/10.svg",
+  "/images/folders/7.svg",
+  "/images/folders/6.svg",
+  "/images/folders/5.svg",
+  "/images/folders/4.svg",
+  "/images/folders/13.svg",
+  "/images/folders/2.svg",
+  "/images/folders/15.svg",
+  "/images/folders/1.svg",
+  "/images/folders/14.svg",
+  "/images/folders/3.svg",
+  "/images/folders/12.svg",
+  "/images/folders/11.svg",
+];
 
 export function WeekFolderCard({
   week,
@@ -15,30 +30,33 @@ export function WeekFolderCard({
   week: DashboardWeek;
   index: number;
 }) {
-  const image = folderImages[index % folderImages.length];
-  const color = folderColors[index % folderColors.length];
+  const folderIndex = Math.max(week.weekNumber - 1, index);
+  const image = folderImages[folderIndex % folderImages.length];
+  const taskLabel = `${week.taskCount} Task${week.taskCount === 1 ? "" : "s"}`;
 
   return (
     <Link
       href={`/dashboard/lessons/week/${week.id}`}
-      className="group relative block min-h-[220px] overflow-hidden rounded-[18px] border border-[#252525]/20 p-6 transition hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(37,37,37,0.12)]"
-      style={{ backgroundColor: color }}
+      className="group relative block aspect-280/211 w-full overflow-hidden rounded-[10px] transition hover:-translate-y-1 hover:drop-shadow-[0_18px_28px_rgba(37,37,37,0.16)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:ring-offset-4"
+      aria-label={`Open Week ${week.weekNumber}: ${week.title}`}
     >
       <Image
         src={image}
         alt=""
         width={280}
-        height={170}
-        className="pointer-events-none absolute inset-x-0 top-0 h-full w-full object-cover opacity-20"
+        height={211}
+        className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+        priority={index < 4}
       />
-      <div className="relative z-10 flex h-full min-h-[170px] flex-col justify-end">
-        <p className="mb-3 text-sm text-primary/80">Week {week.weekNumber}</p>
-        <h3 className="max-w-[14rem] text-2xl font-bold leading-tight">
+      <div className="relative z-10 flex h-full flex-col justify-end px-[8%] pb-[11%] pt-[24%] text-primary">
+        <p className="mb-3 text-xs font-medium leading-none">
+          Week {week.weekNumber}
+        </p>
+        <h3 className="max-w-56 text-[clamp(1.05rem,7.5vw,1.3rem)] font-bold leading-[1.05]">
           {week.title}
         </h3>
-        <p className="mt-4 text-sm font-medium">
-          {week.videoCount} Videos & {week.taskCount} Task
-          {week.taskCount === 1 ? "" : "s"}
+        <p className="mt-4 text-sm font-medium leading-none">
+          {week.videoCount} Videos & {taskLabel}
         </p>
       </div>
     </Link>

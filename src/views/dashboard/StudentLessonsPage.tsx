@@ -73,7 +73,7 @@ export default function StudentLessonsPage() {
 
   if (loading) {
     return (
-      <div className="grid min-h-[420px] place-items-center">
+      <div className="grid min-h-105 place-items-center">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
@@ -94,10 +94,10 @@ export default function StudentLessonsPage() {
 
   return (
     <div className="space-y-12 overflow-hidden">
-      <div className="flex flex-wrap items-start justify-between gap-5">
+      <div className="flex flex-col md:flex-row flex-wrap items-start justify-between gap-5">
         <div>
-          <h1 className="text-4xl font-bold">My Lessons</h1>
-          <p className="mt-2 text-xl text-neutral">
+          <h1 className="text-3xl md:text-4xl font-bold">My Lessons</h1>
+          <p className="mt-2 text-sm md:text-xl text-neutral">
             {currentWeek
               ? `Get ready for Week ${currentWeek.weekNumber}`
               : "Your week folders will appear here"}
@@ -106,7 +106,7 @@ export default function StudentLessonsPage() {
         <button
           type="button"
           onClick={() => setRequestOpen(true)}
-          className="inline-flex items-center gap-3 rounded-[18px] bg-primary px-5 py-4 font-semibold text-white"
+          className="inline-flex items-center text-sm gap-3 rounded-[18px] bg-primary px-5 py-4 font-semibold text-white"
         >
           <MessageSquarePlus className="h-5 w-5" />
           Have a request?
@@ -116,7 +116,7 @@ export default function StudentLessonsPage() {
       {currentWeek ? (
         <section>
           <h2 className="mb-5 text-2xl font-bold">Week {currentWeek.weekNumber} Folder</h2>
-          <div className="max-w-[320px]">
+          <div className="max-w-60 sm:max-w-[320px]">
             <WeekFolderCard week={currentWeek} index={2} />
           </div>
         </section>
@@ -126,9 +126,9 @@ export default function StudentLessonsPage() {
         <section key={month.id}>
           <h2 className="mb-6 text-2xl font-bold">{month.title}</h2>
           {month.weeks.length ? (
-            <div className="flex gap-7 overflow-x-auto pb-4">
+            <div className="flex gap-5 overflow-x-auto pb-4 sm:gap-7">
               {month.weeks.map((week, index) => (
-                <div key={week.id} className="w-[310px] shrink-0">
+                <div key={week.id} className="w-57.5 shrink-0 sm:w-77.5">
                   <WeekFolderCard week={week} index={index + month.monthNumber} />
                 </div>
               ))}
