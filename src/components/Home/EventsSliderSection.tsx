@@ -15,40 +15,31 @@ type EventItem = {
 
 const EVENTS: EventItem[] = [
   {
-    title: "Talento Reflection Circle",
-    type: "Upcoming",
-    date: "April 18, 2026",
-    location: "Lagos, Nigeria",
-    image: "/smiley.png",
-    description:
-      "A guided community session on identity, reflection, and conscious decision-making for young adults.",
-  },
-  {
-    title: "Purpose Lab Workshop",
-    type: "Upcoming",
-    date: "May 2, 2026",
+    title: "Passion to Identity",
+    type: "Past",
+    date: "February 14th, 2026",
     location: "Virtual Event",
-    image: "/banner1.png",
+    image: "/images/events/e1.png",
     description:
-      "An interactive workshop built to help participants map values, priorities, and the next season of growth.",
+      "A thoughtful discussion on how to move beyond interests, ideas, and ambition into clarity about who you’re becoming. It is a session for students and young professionals who feel driven, talented, but unsure how to translate passion into something real.",
   },
   {
-    title: "Talento Community Meetup",
+    title: "Poison",
     type: "Past",
-    date: "February 8, 2026",
-    location: "Abuja, Nigeria",
-    image: "/images/talento.png",
+    date: "January 17th, 2026",
+    location: "Delta, Nigeria",
+    image: "/images/events/e2.png",
     description:
-      "A past gathering focused on authentic conversations, growth stories, and building meaningful peer community.",
+      "A 90-minute interactive conversation with Precious Evans on how many students have lost awareness of their identity and dreams, settling for lives they did not consciously choose.",
   },
   {
-    title: "Clarity Session Live",
+    title: "Who Am I?",
     type: "Past",
-    date: "January 20, 2026",
-    location: "Online",
-    image: "/banner-white.png",
+    date: "April 19th, 2026",
+    location: "Virtual Event",
+    image: "/images/events/e3.png",
     description:
-      "A live session where attendees explored clarity, influence, and practical habits for intentional living.",
+      "A clarity event hosted by Ifeanyichukwu, Talento UNILAG Community Manager. This was the first series of Birth Pangs and served as a clarity session for the community managers in the University of Lagos, helping them better understand who they are and their identity.",
   },
 ];
 
@@ -88,15 +79,13 @@ export default function EventsSliderSection() {
             <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.24em] text-neutral">
               Events
             </p>
-            <h2 className="mt-4 text-3xl text-primary sm:text-5xl md:text-[2.4rem]">
+            <h2 className="mt-4 text-[24px] text-primary sm:text-5xl md:text-[2.4rem]">
               See What’s Coming
               <br />
               And What Already Happened.
             </h2>
             <p className="mt-2 text-xs md:text-sm leading-relaxed text-[rgba(37,37,37,0.68)]">
-              Explore upcoming sessions and past experiences from the Talento
-              community. Event visuals are placeholders for now, but the section
-              is ready for real content.
+              What's coming next? See upcoming sessions and past experiences from the Talento community.
             </p>
           </div>
 
@@ -136,7 +125,7 @@ export default function EventsSliderSection() {
                   key={`${event.title}-${event.date}`}
                   className="min-w-0 flex-[0_0_88%] pl-5 sm:flex-[0_0_68%] lg:flex-[0_0_50%]"
                 >
-                  <article className="h-full overflow-hidden rounded-[2rem] border-2 border-primary bg-white-soft/90">
+                  <article className="flex h-full flex-col overflow-hidden rounded-[2rem] border-2 border-primary bg-white-soft/90">
                     <div className="h-64 overflow-hidden rounded-t-[1.85rem] border-b-2 border-primary bg-[#efe4d7]">
                       <img
                         src={event.image}
@@ -145,7 +134,7 @@ export default function EventsSliderSection() {
                       />
                     </div>
 
-                    <div className="p-6 sm:p-8">
+                    <div className="flex flex-1 flex-col p-6 sm:p-8">
                       <div className="flex flex-wrap items-center gap-3">
                         <span
                           className={[
@@ -173,6 +162,12 @@ export default function EventsSliderSection() {
                       <p className="mt-5 text-base leading-relaxed text-[rgba(37,37,37,0.72)] sm:text-lg">
                         {event.description}
                       </p>
+
+                      <div className="mt-auto pt-6">
+                        <button className="inline-flex w-fit items-center justify-center rounded-full border-2 border-primary px-6 py-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white">
+                          Access Recording
+                        </button>
+                      </div>
                     </div>
                   </article>
                 </div>

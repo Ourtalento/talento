@@ -66,3 +66,32 @@ export async function sendPasswordResetOtpEmail(email: string, otp: string) {
     `,
   });
 }
+
+export async function sendOnboardingDecisionEmail({
+  email,
+  firstName,
+  accepted,
+}: {
+  email: string;
+  firstName: string;
+  accepted: boolean;
+}) {
+  await sendMail({
+    to: email,
+    subject: accepted
+      ? "Your Talento Core application has been accepted"
+      : "Your Talento Core application update",
+    html: `
+      <div style="font-family: Arial, Helvetica, sans-serif; color: #252525;">
+        <h2>${accepted ? "Application accepted" : "Application update"}</h2>
+        <p>Hi ${firstName || "there"},</p>
+        ${
+          accepted
+            ? "<p>Your Talento Core Program application has been accepted. You now have access to your student dashboard.</p>"
+            : "<p>Thank you for applying to the Talento Core Program. Your application was not selected at this time.</p>"
+        }
+        <p>Talento Team</p>
+      </div>
+    `,
+  });
+}

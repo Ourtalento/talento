@@ -13,6 +13,7 @@ import {
 } from "@mui/material";
 import {
   BookOpen,
+  ClipboardCheck,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -27,6 +28,7 @@ import { useEffect, useState } from "react";
 const ITEMS = [
   { href: "/admin/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/dashboard/users", label: "Users", icon: Users },
+  { href: "/admin/dashboard/onboarding", label: "Core Applications", icon: ClipboardCheck },
   { href: "/admin/dashboard/lessons", label: "Lessons", icon: BookOpen },
   { href: "/admin/dashboard/admin-manager", label: "Admin Manager", icon: UserCog },
 ];

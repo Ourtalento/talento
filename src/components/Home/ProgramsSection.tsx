@@ -7,38 +7,38 @@ const PROGRAMS = [
   {
     title: "Talento Core Program",
     price: "NG: Free / Intl: $30",
-    image: "/banner1.png",
+    image: "/images/programs/t1.png",
     description:
-      "A structured cohort experience for young people who want clarity, accountability, and intentional growth.",
+      "The starting point. A structured cohort experience for young people who need clarity, direction, and a community that holds them accountable to real growth.",
     benefits: [
-      "Weekly guided sessions",
-      "Reflection prompts and assignments",
-      "Community-based learning",
+      "Weekly guided sessions and teachings",
+      "Execution challenges and reflection prompts",
+      "Community-based accountability and peer support",
     ],
   },
   {
     title: "Talento Private Program",
     price: "NG: N200,000 / Intl: $150",
-    image: "/images/talento.png",
+    image: "/images/programs/t2.png",
     featured: true,
     description:
-      "A more personalised path for deeper guidance, tighter support, and a focused growth process tailored around your context.",
+      "A more personalised path for those ready to go deeper. Closer guidance, tighter accountability, and a focused growth process built around your specific context and goals.",
     benefits: [
-      "Private and tailored support",
-      "Higher-touch accountability",
-      "Strategic personal development",
+      "Private and tailored individual support",
+      "Higher-touch accountability and check-ins",
+      "Advanced skill building and personal branding strategy",
     ],
   },
   {
     title: "Talento Elite Program",
     price: "NG: N750,000 / Intl: $500",
-    image: "/images/talento.png",
+    image: "/images/programs/t3.png",
     description:
-      "A premium growth experience for people who want deeper mentorship, closer support, and an intensive transformation path.",
+      "This is not a class. A premium one-on-one strategy experience with Precious Evans - built entirely around who you are, what you've built, and where you're going.",
     benefits: [
-      "Premium one-on-one guidance",
-      "Closer accountability and feedback",
-      "Extended support for deeper growth",
+      "Private one-on-one sessions with Precious Evans",
+      "Personalised brand and income strategy",
+      "Intensive support for serious, accelerated growth",
     ],
   },
 ];
@@ -63,7 +63,7 @@ export default function ProgramsSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.35, delay: 0.05 }}
-            className="mt-3 text-3xl font-extrabold leading-tight text-primary sm:mt-6 sm:text-3xl lg:text-[2.4rem]"
+            className="mt-3 text-[24px] font-extrabold leading-tight text-primary sm:mt-6 sm:text-3xl lg:text-[2.4rem]"
           >
             Choose the Path That Matches
             <br />
@@ -109,7 +109,7 @@ export default function ProgramsSection() {
                   />
                 </div>
 
-                <div className="px-1 pt-5 sm:px-0">
+                <div className="flex flex-1 flex-col px-1 pt-5 sm:px-0">
                   <p
                     className={[
                       "mb-4 inline-flex rounded-full px-4 py-2 text-xs font-extrabold sm:text-sm",
@@ -156,7 +156,7 @@ export default function ProgramsSection() {
 
                 <div className="mt-auto pb-1 pt-6">
                   <Link
-                    href="/register"
+                    href={`/register?program=${program.title.includes("Private") ? "private" : program.title.includes("Elite") ? "elite" : "core"}`}
                     className={[
                       "flex w-full items-center justify-center rounded-full px-7 py-4 text-sm font-semibold transition",
                       featured

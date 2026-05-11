@@ -35,7 +35,7 @@ export default function AboutHeroSection() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.06 }}
-              className="font-league-spartan text-4xl font-extrabold leading-[1.08] sm:text-5xl sm:leading-[1.05] md:text-6xl md:leading-[1.05]"
+              className="font-league-spartan text-[24px] font-extrabold leading-[1.08] sm:text-5xl sm:leading-[1.05] md:text-6xl md:leading-[1.05]"
             >
               A Growth Ecosystem Built
               <br />
@@ -48,7 +48,7 @@ export default function AboutHeroSection() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.12 }}
-              className="mx-auto mt-8 max-w-5xl text-sm font-medium leading-relaxed text-neutral sm:text-lg md:text-2xl"
+              className="mx-auto mt-2 max-w-5xl text-xs font-medium leading-relaxed text-neutral sm:text-sm md:text-lg"
             >
               Talento is not a course. It is not a motivation group. It is not another community where nothing happens. It is a structured transformation system that works on four levels simultaneously - direction, capability, income, and accountability, because real growth requires all four at once. We don't just teach you skills. <br /> <span className="font-semibold text-primary">We build the person behind the brand.</span>
             </motion.p>

@@ -106,7 +106,7 @@ export default function Navbar() {
             {/* Left */}
             <div className="flex items-center">
               <Link href="/" className="flex items-center gap-2">
-                <img src="/logo.svg" alt="Talento" className="h-6 w-auto md:h-10" />
+                <img src="/logo.png" alt="Talento" className="h-16 w-auto md:h-24" />
               </Link>
             </div>
 
@@ -229,30 +229,49 @@ export default function Navbar() {
           <AnimatePresence>
             {open && (
               <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.18 }}
-                className="mx-2 overflow-hidden border-t border-navbar-border md:hidden"
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.2 }}
+                className="fixed inset-0 z-[80] overflow-y-auto bg-white-soft px-6 py-9 md:hidden"
               >
-                <div className="px-4 py-3">
-                  <div className="flex flex-col gap-2 rounded-[1.5rem] bg-[#E9E9E9] p-2">
+                <div className="mx-auto max-w-md">
+                  <div className="flex items-center justify-between">
+                    <Link href="/" onClick={() => setOpen(false)}>
+                      <img src="/logo.svg" alt="Talento" className="h-10 w-auto" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setOpen(false)}
+                      className="grid size-16 place-items-center rounded-full bg-primary text-white"
+                      aria-label="Close menu"
+                    >
+                      <span className="relative block size-7">
+                        <span className="absolute left-0 top-1/2 h-0.5 w-7 -translate-y-1/2 rotate-45 bg-white" />
+                        <span className="absolute left-0 top-1/2 h-0.5 w-7 -translate-y-1/2 -rotate-45 bg-white" />
+                      </span>
+                    </button>
+                  </div>
+
+                  <div className="my-7 h-px bg-primary/45" />
+
+                  <div className="flex flex-col gap-5 rounded-[2rem] bg-[#E9E9E9] p-5">
                     {NAV_ITEMS.map((item) => (
                       <Link
                         key={item.to}
                         href={item.to}
                         onClick={() => setOpen(false)}
-                        className="relative px-4 py-3 text-sm font-semibold"
+                        className="relative min-h-16 px-5 py-4 text-[1.65rem] font-extrabold"
                       >
                         {(() => {
                           const isActive = isActiveNavItem(item);
 
                           return (
-                            <div className="relative">
+                            <div className="relative flex min-h-12 items-center">
                               {isActive && (
                                 <motion.span
                                   layoutId="navActivePillMobile"
-                                  className="absolute inset-0 rounded-full bg-primary py-5"
+                                  className="absolute inset-y-0 -left-1 right-0 rounded-full bg-primary"
                                   transition={{
                                     type: "spring",
                                     stiffness: 520,
@@ -262,8 +281,8 @@ export default function Navbar() {
                               )}
                               <span
                                 className={[
-                                  "relative z-10 pt-4 ml-4",
-                                  isActive ? "text-white" : "text-neutral",
+                                  "relative z-10 block px-3 leading-tight",
+                                  isActive ? "text-white" : "text-neutral/65",
                                 ].join(" ")}
                               >
                                 {item.label}
@@ -275,30 +294,29 @@ export default function Navbar() {
                     ))}
                   </div>
 
-                  <div className="mt-3 grid gap-3">
+                  <div className="mt-6 grid gap-3">
                     {authLoading ? (
                       <>
-                        <Skeleton className="h-11 w-full" />
-                        <Skeleton className="h-11 w-full" />
+                        <Skeleton className="h-20 w-full rounded-[1.5rem]" />
                       </>
                     ) : user ? (
                       <>
                         <Link
                           href={dashboardHref}
                           onClick={() => setOpen(false)}
-                          className="flex items-center gap-3 rounded-[1.25rem] border border-navbar-border bg-white-soft px-4 py-3 transition hover:border-primary"
+                          className="flex items-center gap-5 rounded-[1.5rem] border-2 border-primary/55 bg-white-soft px-7 py-5 transition hover:border-primary"
                         >
                           {user.profileImageUrl ? (
                             <img
                               src={user.profileImageUrl}
                               alt={`${user.firstName} ${user.lastName}`}
-                              className="h-11 w-11 rounded-full object-cover"
+                              className="size-16 rounded-full object-cover"
                             />
                           ) : (
-                            <div className="h-11 w-11 rounded-full bg-[#D9D9D9]" aria-hidden="true" />
+                            <div className="size-16 rounded-full bg-[#D9D9D9]" aria-hidden="true" />
                           )}
                           <div>
-                            <p className="text-sm font-semibold text-primary">
+                            <p className="text-xl font-extrabold text-primary">
                               {user.firstName} {user.lastName}
                             </p>
                           </div>
@@ -309,7 +327,7 @@ export default function Navbar() {
                         <Link
                           href="/register"
                           onClick={() => setOpen(false)}
-                          className="inline-flex w-full items-center justify-center rounded-full bg-primary px-5 py-4 text-sm font-semibold text-white"
+                          className="inline-flex w-full items-center justify-center rounded-[1.5rem] bg-primary px-5 py-5 text-xl font-extrabold text-white"
                         >
                           Sign Up
                         </Link>

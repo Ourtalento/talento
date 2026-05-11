@@ -26,6 +26,7 @@ export async function GET() {
       program: user.program,
       country: user.country,
       paymentStatus: user.paymentStatus,
+      onboardingStatus: user.onboardingStatus,
     });
 
     if (!hasLessonAccess) {

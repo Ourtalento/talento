@@ -21,6 +21,7 @@ export async function GET() {
             program: user.program,
             country: user.country,
             paymentStatus: user.paymentStatus,
+            onboardingStatus: user.onboardingStatus,
           }) && liveClass.accessPrograms.includes(user.program);
         return {
           id: liveClass._id.toString(),

@@ -98,7 +98,7 @@ export default function HowItWorksSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.35, delay: 0.05 }}
-            className="text-3xl font-extrabold leading-tight text-primary sm:text-3xl lg:text-[2.4rem]"
+            className="text-[24px] font-extrabold leading-tight text-primary sm:text-3xl lg:text-[2.4rem]"
           >
             From Clarity to Consistent Action
           </motion.h2>

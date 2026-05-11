@@ -120,11 +120,30 @@ export function requiresPayment(
   return !isFreeProgram(code, country);
 }
 
+export function requiresCoreOnboarding(user: {
+  program?: string | null;
+  country?: string | null;
+}) {
+  return user.program === "core" && isNigerianCountry(user.country);
+}
+
+export function hasCompletedRequiredOnboarding(user: {
+  program?: string | null;
+  country?: string | null;
+  onboardingStatus?: string | null;
+}) {
+  return (
+    !requiresCoreOnboarding(user) || user.onboardingStatus === "approved"
+  );
+}
+
 export function hasSelfPacedLearningAccess(user: {
   program?: string | null;
   country?: string | null;
   paymentStatus?: boolean | null;
+  onboardingStatus?: string | null;
 }) {
+  if (!hasCompletedRequiredOnboarding(user)) return false;
   return isFreeProgram(user.program, user.country) || Boolean(user.paymentStatus);
 }
 
@@ -132,7 +151,9 @@ export function hasLiveClassAccess(user: {
   program?: string | null;
   country?: string | null;
   paymentStatus?: boolean | null;
+  onboardingStatus?: string | null;
 }) {
+  if (!hasCompletedRequiredOnboarding(user)) return false;
   return requiresPayment(user.program, user.country) && Boolean(user.paymentStatus);
 }
 

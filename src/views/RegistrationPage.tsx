@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { TextField, MenuItem, Button, CircularProgress } from "@mui/material";
 import CountryCombobox from "../components/forms/CountryCombobox";
@@ -44,6 +44,7 @@ const initialForm = {
 
 export default function RegistrationPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [countries, setCountries] = useState<CountryOption[]>([]);
   const [states, setStates] = useState<StateOption[]>([]);
@@ -74,6 +75,13 @@ export default function RegistrationPage() {
 
     loadCountries();
   }, []);
+
+  useEffect(() => {
+    const selectedProgram = searchParams.get("program");
+    if (selectedProgram && PROGRAMS.some((program) => program.code === selectedProgram)) {
+      setForm((current) => ({ ...current, program: selectedProgram }));
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     async function loadSettings() {

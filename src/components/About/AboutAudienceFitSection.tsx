@@ -37,7 +37,7 @@ export default function AboutAudienceFitSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.35, delay: 0.05 }}
-            className="mt-3 text-3xl font-extrabold leading-tight text-primary sm:text-5xl md:text-[2.4rem]"
+            className="mt-3 text-[24px] font-extrabold leading-tight text-primary sm:text-5xl md:text-[2.4rem]"
           >
             If Any of These Sound Like You, You&apos;re in the Right Place.
           </motion.h2>
@@ -54,7 +54,7 @@ export default function AboutAudienceFitSection() {
               className="flex min-h-[22rem] flex-col justify-between rounded-[2rem] bg-primary px-8 py-10 text-white sm:px-12 lg:min-h-[21rem] lg:rounded-[3rem]"
             >
               <div>
-                <h3 className="text-2xl font-extrabold leading-tight">
+                <h3 className="text-xl font-extrabold leading-tight">
                   {audience.title}
                 </h3>
                 <p className="mt-7 max-w-xl text-sm sm:text-base leading-relaxed text-white">
@@ -62,7 +62,7 @@ export default function AboutAudienceFitSection() {
                 </p>
               </div>
 
-              <p className="mt-8 text-xl font-extrabold leading-snug">
+              <p className="mt-6 text-xl font-extrabold leading-snug">
                 Best fit: {audience.bestFit}
               </p>
             </motion.article>

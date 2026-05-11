@@ -46,6 +46,9 @@ type UserPayload = {
   firstName: string;
   lastName: string;
   profileImageUrl: string;
+  hasDashboardAccess?: boolean;
+  requiresCoreOnboarding?: boolean;
+  onboardingStatus?: string;
 };
 
 export default function StudentShell({
@@ -107,7 +110,13 @@ export default function StudentShell({
       </div>
 
       <nav className="mt-16 flex flex-col gap-2">
-        {ITEMS.map((item) => {
+        {ITEMS.filter((item) => {
+          if (user?.requiresCoreOnboarding && !user.hasDashboardAccess) {
+            return ["/dashboard", "/dashboard/account-settings"].includes(item.href);
+          }
+
+          return true;
+        }).map((item) => {
           const active =
             !item.external &&
             (item.href === "/dashboard"

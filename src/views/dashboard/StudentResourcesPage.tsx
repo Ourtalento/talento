@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Download, ExternalLink, FileText, Link as LinkIcon, Loader2 } from "lucide-react";
 import { EmptyState } from "../../components/dashboard/DashboardCards";
+import EventsSliderSection from "../../components/Home/EventsSliderSection";
 import { showError } from "../../lib/toast";
 
 type Resource = {
@@ -90,6 +91,10 @@ export default function StudentResourcesPage() {
           description="Resources added by the admin will appear here."
         />
       )}
+
+      <div className="-mx-5 sm:-mx-8 lg:-mx-12">
+        <EventsSliderSection />
+      </div>
     </div>
   );
 }

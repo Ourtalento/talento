@@ -18,6 +18,7 @@ export async function PATCH(
         program: user.program,
         country: user.country,
         paymentStatus: user.paymentStatus,
+        onboardingStatus: user.onboardingStatus,
       })
     ) {
       return fail("Payment required.", 402);

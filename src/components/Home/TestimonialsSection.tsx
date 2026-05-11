@@ -14,31 +14,52 @@ type Testimonial = {
 const TESTIMONIALS: Testimonial[] = [
   {
     quote:
-      "Talento gave me language for things I had been feeling for years. I stopped drifting and started making decisions with real clarity.",
-    name: "Ada N.",
-    role: "Final Year Student",
+      "The Poison event lived up to its name it was peculiar, intense, and deeply thought provoking. But beyond the title, it became a space for honest expression and raw conversations. From my lens as a photographer, I can confidently say it was one of a kind.\n\nWe came with poison… and left with bread. 😌✌🏼",
+    name: "Henry O.",
+    role: "Photographer",
     accentClass: "bg-block-orange",
   },
   {
     quote:
-      "The sessions challenged me to slow down, reflect, and build a life that actually fits who I am, not just what people expect from me.",
-    name: "Daniel O.",
-    role: "Young Professional",
+      "I’m blessed to be the first person to experience Talento. I met Precious in an event last year and we spoke for a while. Later this year, I felt stuck and reached out and from the very first session, it really felt therapeutic.\n\nYou should be part of this community!",
+    name: "Joyous Joy",
+    role: "Talento Participant",
     accentClass: "bg-block-blue",
   },
   {
     quote:
-      "What stood out for me was the accountability. It was not just inspiring, it was structured enough to help me follow through.",
-    name: "Miriam E.",
-    role: "Graduate Trainee",
+      "It was honestly an amazing session.\n\nMy questions were answered and I know this positioning is definitely what I want and would withstand even the future.\n\nGaining that level of clarity within 30 minutes of flowing conversations that didn't even seem like a workshop is mind-blowing.\n\nI strongly recommend to anyone looking to build a solid personal brand 💯\n\nThey know their onions.",
+    name: "Precious I.",
+    role: "Personal Brand Builder",
     accentClass: "bg-block-green",
   },
   {
     quote:
-      "I came for direction, but I left with better habits, better questions, and a stronger sense of identity than I had before.",
-    name: "Tobi A.",
-    role: "Creator",
+      "Thank you for the insightful sessions and teachings, I have literally figured out how to start.",
+    name: "Abibat",
+    role: "Talento Participant",
     accentClass: "bg-primary",
+  },
+  {
+    quote:
+      "Hiii, I really loved the last Talento session that was hosted in Abraka. It was really an impactful experience and would really love to know when you guys are doing the next one fr fr 🫡❤️❤️",
+    name: "Tejiri O.",
+    role: "Talento Participant",
+    accentClass: "bg-block-orange",
+  },
+  {
+    quote:
+      "I loved how this session was thoughtfully structured and packed with insights I could immediately apply. One key thing the host kept insisting on was understanding your why, and though the context was on personal branding and choosing a career path, I noticed it has cut across to other aspects of my life.",
+    name: "Ehis",
+    role: "Talento Participant",
+    accentClass: "bg-block-blue",
+  },
+  {
+    quote:
+      "For me, Talento was an open conversation between people from different places. Everyone would allow you speak to your heart content. All we talked about was focused on a subject that brought out points, questions were asked as well, making it more productive.",
+    name: "Austin",
+    role: "Talento Participant",
+    accentClass: "bg-block-green",
   },
 ];
 
@@ -86,15 +107,13 @@ export default function TestimonialsSection() {
             <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.24em] text-neutral">
               Testimonials
             </p>
-            <h2 className="mt-4 text-3xl text-primary md:text-[2.4rem]">
+            <h2 className="mt-4 text-[24px] text-primary md:text-[2.4rem]">
               What People Say
               <br />
               About The Talento Experience.
             </h2>
             <p className="mt-2 text-sm md:text-base leading-relaxed text-[rgba(37,37,37,0.68)]">
-              A few sample stories for now. This section is set up as a working
-              carousel and can be replaced with real participant testimonials at
-              any time.
+              Stories from young people building clarity, skills, confidence, and a better future we have encountered Talento.
             </p>
           </div>
 
@@ -151,7 +170,7 @@ export default function TestimonialsSection() {
                       </div>
                     </div>
 
-                    <p className="mt-8 text-2xl leading-relaxed text-primary sm:text-[1.5rem]">
+                    <p className="mt-8 text-base md:text-lg leading-relaxed text-primary sm:text-[1.5rem]">
                       “{testimonial.quote}”
                     </p>
 

@@ -78,6 +78,8 @@ export async function POST(request: Request) {
     }
 
     const otp = generateOtp();
+    const onboardingStatus =
+      program === "core" && isNigerianCountry(country) ? "pending" : "not_required";
     const user = await User.create({
       role: "student",
       firstName,
@@ -93,6 +95,7 @@ export async function POST(request: Request) {
       about,
       emailVerified: false,
       paymentStatus: false,
+      onboardingStatus,
       verificationOtp: {
         codeHash: hashToken(otp),
         expiresAt: getOtpExpiry(),

@@ -27,7 +27,7 @@ export default function WhyJoinSection() {
               The Real Problem
             </p>
 
-            <h2 className="mt-5 text-3xl font-extrabold leading-[1.18] text-primary sm:text-5xl md:text-[2.4rem]">
+            <h2 className="mt-5 text-[24px] font-extrabold leading-[1.18] text-primary sm:text-5xl md:text-[2.4rem]">
               Many Young People are
               <br />
               Stuck in the Wrong System
@@ -72,7 +72,7 @@ export default function WhyJoinSection() {
           >
             <div className="h-[28rem] w-full overflow-hidden bg-[#D9D9D9] md:h-[38rem]">
               <img
-                src="/images/talento.png"
+                src="/images/talento.jpg"
                 alt="Talento session"
                 className="h-full w-full object-cover"
               />

@@ -14,6 +14,7 @@ import {
   EmptyState,
   WeekFolderCard,
 } from "../../components/dashboard/DashboardCards";
+import ShakaVideoPlayer from "../../components/dashboard/ShakaVideoPlayer";
 import type { DashboardMonth } from "../../components/dashboard/types";
 import { showError, showSuccess } from "../../lib/toast";
 
@@ -94,10 +95,10 @@ export default function StudentLessonsPage() {
 
   return (
     <div className="space-y-12 overflow-hidden">
-      <div className="flex flex-col md:flex-row flex-wrap items-start justify-between gap-5">
+      <div className="flex items-center justify-between gap-5">
         <div>
-          <h1 className="text-3xl md:text-4xl font-bold">My Lessons</h1>
-          <p className="mt-2 text-sm md:text-xl text-neutral">
+          <h1 className="text-2xl md:text-4xl font-bold">My Lessons</h1>
+          <p className="mt-2 text-xs md:text-sm text-neutral">
             {currentWeek
               ? `Get ready for Week ${currentWeek.weekNumber}`
               : "Your week folders will appear here"}
@@ -106,21 +107,37 @@ export default function StudentLessonsPage() {
         <button
           type="button"
           onClick={() => setRequestOpen(true)}
-          className="inline-flex items-center text-sm gap-3 rounded-[18px] bg-primary px-5 py-4 font-semibold text-white"
+          className="inline-flex items-center text-xs md:text-sm gap-3 rounded-[18px] bg-primary px-4 py-3 font-semibold text-white"
         >
           <MessageSquarePlus className="h-5 w-5" />
           Have a request?
         </button>
       </div>
 
-      {currentWeek ? (
+      {/* Do not think we need this section for now, let's just show all months and weeks in one page. but dont remove it yet, we might need it later when we have more content and want to highlight the current week */}
+      {/* {currentWeek ? (
         <section>
           <h2 className="mb-5 text-lg md:text-xl font-bold">Week {currentWeek.weekNumber} Folder</h2>
           <div className="max-w-60 sm:max-w-[320px]">
             <WeekFolderCard week={currentWeek} index={2} />
           </div>
         </section>
-      ) : null}
+      ) : null} */}
+
+      <section className="grid gap-5 rounded-[28px] border border-primary/15 bg-white-soft p-5 md:grid-cols-[minmax(0,1fr)_300px] md:p-6">
+        <ShakaVideoPlayer src="https://www.youtube.com/watch?v=dQw4w9WgXcQ" />
+        <div className="flex flex-col justify-center">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+            Start Here
+          </p>
+          <h2 className="mt-2 text-2xl font-bold text-primary">
+            Welcome to Talento
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-neutral">
+            Watch this orientation before opening the month folders.
+          </p>
+        </div>
+      </section>
 
       {months.map((month) => (
         <section key={month.id}>

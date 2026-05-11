@@ -59,8 +59,7 @@ export default function Footer({ variant = "site" }: FooterProps) {
             <div>
               <img src="/logo.svg" alt="Talento" className="h-7 w-auto" />
               <p className="mt-4 max-w-lg text-sm leading-relaxed text-[rgba(37,37,37,0.7)]">
-                Talento helps students grow with clarity, structure, and
-                intentional learning.
+                A space for young people to discover their path & build valuable skills. Built on purpose, identity & influence.
               </p>
             </div>
 

@@ -42,6 +42,11 @@ const userSchema = new Schema(
     profileImagePublicId: { type: String, default: "" },
     emailVerified: { type: Boolean, default: false },
     paymentStatus: { type: Boolean, default: false },
+    onboardingStatus: {
+      type: String,
+      enum: ["not_required", "pending", "submitted", "approved", "rejected"],
+      default: "not_required",
+    },
     verificationOtp: { type: verificationSchema, default: () => ({}) },
     resetPasswordOtp: { type: verificationSchema, default: () => ({}) },
   },
@@ -51,6 +56,7 @@ const userSchema = new Schema(
 userSchema.index({ role: 1 });
 userSchema.index({ program: 1 });
 userSchema.index({ paymentStatus: 1 });
+userSchema.index({ onboardingStatus: 1 });
 
 export type UserDocument = InferSchemaType<typeof userSchema> & {
   _id: string;

@@ -35,11 +35,11 @@ export default function AboutFounderSection() {
             The Person Behind Talento
           </p>
 
-          <h2 className="mt-3 max-w-2xl text-3xl font-extrabold leading-tight text-primary sm:text-5xl md:text-[2.4rem]">
+          <h2 className="mt-3 max-w-2xl text-2xl font-extrabold leading-tight text-primary sm:text-5xl md:text-[2.4rem]">
             Built by Someone Who Has Been Exactly Where You Are
           </h2>
 
-          <p className="mt-4 max-w-2xl text-xl font-medium leading-relaxed text-primary">
+          <p className="mt-4 max-w-2xl text-sm md:text-lg font-medium leading-relaxed text-primary">
             Precious Evans is a Personal Brand Strategist &amp; Educator{" "}
             <span className="text-neutral">
               helping ambitious young people build influence, attract
@@ -47,7 +47,7 @@ export default function AboutFounderSection() {
             </span>
           </p>
 
-          <div className="mt-8 max-w-2xl space-y-8 text-xl font-medium leading-relaxed text-neutral">
+          <div className="mt-8 max-w-2xl space-y-8 text-sm md:text-lg font-medium leading-relaxed text-neutral">
             <p>
               Talento wasn&apos;t born from theory. It was born from failure,
               confusion, and the hard lessons that come from starting over more

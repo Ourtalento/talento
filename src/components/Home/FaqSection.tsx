@@ -37,6 +37,10 @@ const FAQS: FaqItem[] = [
     q: "How is Talento different from other programs or communities?",
     a: "Most spaces focus on hype, productivity, or quick motivation. Talento is built around clarity, structure, and accountability. It’s a guided environment that helps you develop identity, influence with integrity, and purpose-driven direction, not just temporary inspiration.",
   },
+  {
+    q: "What does ₦750,000 actually get me?",
+    a: "It gets you direct, unfiltered access to Precious Evans for a defined number of private sessions. In those sessions you receive a complete personal brand audit, a custom positioning and messaging strategy, a content and platform roadmap, an income and monetisation strategy, and ongoing advisory support. Everything is built specifically around you - not a template, not a framework applied generically. Your context. Your strategy.",
+  },
 ];
 
 
@@ -131,7 +135,7 @@ export default function FaqSection() {
   return (
     <section>
       <div className="mx-auto max-w-6xl lg:max-w-[75%] px-4 py-8 sm:py-10">
-        <h2 className="text-center text-3xl font-extrabold text-primary sm:text-5xl md:text-[2.4rem]">
+        <h2 className="text-center text-[24px] font-extrabold text-primary sm:text-5xl md:text-[2.4rem]">
           Frequently Asked Questions
         </h2>
 

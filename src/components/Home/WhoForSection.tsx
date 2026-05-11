@@ -97,7 +97,7 @@ export default function WhoForSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.35, delay: 0.05 }}
-            className="text-3xl font-extrabold leading-tight text-primary sm:text-5xl md:text-[2.4rem]"
+            className="text-[24px] font-extrabold leading-tight text-primary sm:text-5xl md:text-[2.4rem]"
           >
             Talento&apos;s Framework Design
           </motion.h2>
