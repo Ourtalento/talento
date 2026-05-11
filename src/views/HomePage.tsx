@@ -8,6 +8,7 @@ import HowItWorksSection from "../components/Home/HowItWorksSection";
 import ProgramsSection from "../components/Home/ProgramsSection";
 import TestimonialsSection from "../components/Home/TestimonialsSection";
 import EventsSliderSection from "../components/Home/EventsSliderSection";
+import CommunitySliderSection from "../components/Home/CommunitySliderSection";
 import FaqSection from "../components/Home/FaqSection";
 import ContactSection from "../components/About/ContactSection";
 
@@ -23,6 +24,7 @@ export default function HomePage() {
       <ProgramsSection />
       <TestimonialsSection />
       <EventsSliderSection />
+      <CommunitySliderSection />
       <FaqSection />
       <ContactSection />
     </div>

@@ -130,7 +130,7 @@ function FaqCard({
 }
 
 export default function FaqSection() {
-  const [openKey, setOpenKey] = React.useState<string>(FAQS[0].q);
+  const [openKey, setOpenKey] = React.useState<string>("");
 
   return (
     <section>
@@ -140,9 +140,9 @@ export default function FaqSection() {
         </h2>
 
         <div className="mt-8 grid gap-4 sm:mt-12 sm:gap-6 md:grid-cols-2">
-          {/* LEFT COLUMN: 2 cards (first expanded) */}
+          {/* LEFT COLUMN */}
           <div className="flex flex-col gap-6">
-            {[FAQS[0], FAQS[2]].map((item) => (
+            {[FAQS[0], FAQS[2], FAQS[4]].map((item) => (
               <FaqCard
                 key={item.q}
                 item={item}
@@ -154,9 +154,9 @@ export default function FaqSection() {
             ))}
           </div>
 
-          {/* RIGHT COLUMN: 3 cards */}
+          {/* RIGHT COLUMN */}
           <div className="flex flex-col gap-6">
-            {[FAQS[1], FAQS[3], FAQS[4]].map((item) => (
+            {[FAQS[1], FAQS[3], FAQS[5]].map((item) => (
               <FaqCard
                 key={item.q}
                 item={item}

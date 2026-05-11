@@ -11,6 +11,7 @@ type EventItem = {
   location: string;
   image: string;
   description: string;
+  recordingUrl: string;
 };
 
 const EVENTS: EventItem[] = [
@@ -20,6 +21,8 @@ const EVENTS: EventItem[] = [
     date: "February 14th, 2026",
     location: "Virtual Event",
     image: "/images/events/e1.png",
+    recordingUrl:
+      "https://www.youtube.com/results?search_query=Talento+Passion+to+Identity",
     description:
       "A thoughtful discussion on how to move beyond interests, ideas, and ambition into clarity about who you’re becoming. It is a session for students and young professionals who feel driven, talented, but unsure how to translate passion into something real.",
   },
@@ -29,6 +32,7 @@ const EVENTS: EventItem[] = [
     date: "January 17th, 2026",
     location: "Delta, Nigeria",
     image: "/images/events/e2.png",
+    recordingUrl: "https://www.youtube.com/results?search_query=Talento+Poison",
     description:
       "A 90-minute interactive conversation with Precious Evans on how many students have lost awareness of their identity and dreams, settling for lives they did not consciously choose.",
   },
@@ -38,6 +42,7 @@ const EVENTS: EventItem[] = [
     date: "April 19th, 2026",
     location: "Virtual Event",
     image: "/images/events/e3.png",
+    recordingUrl: "https://www.youtube.com/results?search_query=Talento+Who+Am+I",
     description:
       "A clarity event hosted by Ifeanyichukwu, Talento UNILAG Community Manager. This was the first series of Birth Pangs and served as a clarity session for the community managers in the University of Lagos, helping them better understand who they are and their identity.",
   },
@@ -125,8 +130,8 @@ export default function EventsSliderSection() {
                   key={`${event.title}-${event.date}`}
                   className="min-w-0 flex-[0_0_88%] pl-5 sm:flex-[0_0_68%] lg:flex-[0_0_50%]"
                 >
-                  <article className="flex h-full flex-col overflow-hidden rounded-[2rem] border-2 border-primary bg-white-soft/90">
-                    <div className="h-64 overflow-hidden rounded-t-[1.85rem] border-b-2 border-primary bg-[#efe4d7]">
+                  <article className="flex h-full flex-col overflow-hidden rounded-[1.5rem] border-2 border-primary bg-white-soft/90 sm:rounded-[2rem]">
+                    <div className="h-40 overflow-hidden rounded-t-[1.35rem] border-b-2 border-primary bg-[#efe4d7] sm:h-64 sm:rounded-t-[1.85rem]">
                       <img
                         src={event.image}
                         alt={event.title}
@@ -134,11 +139,11 @@ export default function EventsSliderSection() {
                       />
                     </div>
 
-                    <div className="flex flex-1 flex-col p-6 sm:p-8">
+                    <div className="flex flex-1 flex-col p-4 sm:p-8">
                       <div className="flex flex-wrap items-center gap-3">
                         <span
                           className={[
-                            "inline-flex rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em]",
+                            "inline-flex rounded-full px-3 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] sm:px-4 sm:py-2 sm:text-xs",
                             event.type === "Upcoming"
                               ? "bg-block-green text-white"
                               : "bg-block-orange text-white",
@@ -146,27 +151,32 @@ export default function EventsSliderSection() {
                         >
                           {event.type}
                         </span>
-                        <p className="text-sm font-semibold text-neutral">
+                        <p className="text-xs font-semibold text-neutral">
                           {event.date}
                         </p>
                       </div>
 
-                      <h3 className="mt-5 text-3xl text-primary">
+                      <h3 className="mt-4 text-lg text-primary md:text-xl">
                         {event.title}
                       </h3>
 
-                      <p className="mt-2 text-sm font-semibold uppercase tracking-[0.16em] text-[rgba(37,37,37,0.5)]">
+                      <p className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-[rgba(37,37,37,0.5)]">
                         {event.location}
                       </p>
 
-                      <p className="mt-5 text-base leading-relaxed text-[rgba(37,37,37,0.72)] sm:text-lg">
+                      <p className="mt-3 overflow-hidden text-xs leading-relaxed text-[rgba(37,37,37,0.72)] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:4] sm:mt-5 sm:text-sm sm:[display:block]">
                         {event.description}
                       </p>
 
-                      <div className="mt-auto pt-6">
-                        <button className="inline-flex w-fit items-center justify-center rounded-full border-2 border-primary px-6 py-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white">
+                      <div className="mt-auto pt-4 sm:pt-6">
+                        <a
+                          href={event.recordingUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex w-fit items-center justify-center rounded-full border-2 border-primary px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white sm:px-6 sm:py-3"
+                        >
                           Access Recording
-                        </button>
+                        </a>
                       </div>
                     </div>
                   </article>

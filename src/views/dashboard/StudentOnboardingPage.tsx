@@ -29,9 +29,12 @@ const steps = [
 ];
 
 const ages = Array.from({ length: 18 }, (_, index) => String(index + 15));
-const graduationYears = Array.from({ length: 8 }, (_, index) =>
-  String(new Date().getFullYear() + index)
-);
+const graduationYears = [
+  "Fresh Graduate",
+  ...Array.from({ length: 8 }, (_, index) =>
+    String(new Date().getFullYear() + index)
+  ),
+];
 const clarityScores = Array.from({ length: 10 }, (_, index) => String(index + 1));
 
 const confirmationOptions = [
@@ -284,7 +287,7 @@ export default function StudentOnboardingPage() {
               <TextField label="University / institution" value={form.academic.institution} onChange={(event) => updateSection("academic", "institution", event.target.value)} fullWidth sx={softInputStyles} />
               <TextField label="Course of study" value={form.academic.courseOfStudy} onChange={(event) => updateSection("academic", "courseOfStudy", event.target.value)} fullWidth sx={softInputStyles} />
               <TextField select label="Current level" value={form.academic.currentLevel} onChange={(event) => updateSection("academic", "currentLevel", event.target.value)} fullWidth sx={softInputStyles}>
-                {["100", "200", "300", "400", "500+"].map((option) => <MenuItem key={option} value={option}>{option}</MenuItem>)}
+                {["100", "200", "300", "400", "500+", "Fresh Graduate"].map((option) => <MenuItem key={option} value={option}>{option}</MenuItem>)}
               </TextField>
               <TextField select label="Expected graduation year" value={form.academic.graduationYear} onChange={(event) => updateSection("academic", "graduationYear", event.target.value)} fullWidth sx={softInputStyles}>
                 {graduationYears.map((year) => <MenuItem key={year} value={year}>{year}</MenuItem>)}

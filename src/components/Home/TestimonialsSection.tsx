@@ -151,17 +151,17 @@ export default function TestimonialsSection() {
                   key={`${testimonial.name}-${testimonial.role}`}
                   className="min-w-0 flex-[0_0_92%] pl-5 sm:flex-[0_0_70%] lg:flex-[0_0_50%]"
                 >
-                  <article className="flex h-full flex-col rounded-[2rem] border-2 border-primary bg-white-soft/90 p-6 sm:p-8">
+                  <article className="flex h-full max-h-[360px] flex-col overflow-y-auto rounded-[1.5rem] border-2 border-primary bg-white-soft/90 p-4 sm:max-h-none sm:rounded-[2rem] sm:p-8">
                     <div className="flex items-center justify-between gap-4">
                       <span
                         className={[
-                          "inline-flex rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-white",
+                          "inline-flex rounded-full px-3 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-white sm:px-4 sm:py-2 sm:text-xs",
                           testimonial.accentClass,
                         ].join(" ")}
                       >
                         Testimonial
                       </span>
-                      <div className="flex gap-1 text-xl leading-none text-primary">
+                      <div className="flex gap-1 text-base leading-none text-primary sm:text-xl">
                         <span>★</span>
                         <span>★</span>
                         <span>★</span>
@@ -170,15 +170,15 @@ export default function TestimonialsSection() {
                       </div>
                     </div>
 
-                    <p className="mt-8 text-base md:text-lg leading-relaxed text-primary sm:text-[1.5rem]">
+                    <p className="mt-5 text-sm leading-relaxed text-primary sm:mt-8 sm:text-[1.5rem] md:text-lg">
                       “{testimonial.quote}”
                     </p>
 
-                    <div className="mt-auto border-t-2 border-primary pt-6">
-                      <p className="text-xl font-semibold text-primary">
+                    <div className="mt-auto border-t-2 border-primary pt-4 sm:pt-6">
+                      <p className="text-sm md:text-base font-semibold text-primary">
                         {testimonial.name}
                       </p>
-                      <p className="mt-2 text-sm font-semibold uppercase tracking-[0.16em] text-[rgba(37,37,37,0.55)]">
+                      <p className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-[rgba(37,37,37,0.55)]">
                         {testimonial.role}
                       </p>
                     </div>

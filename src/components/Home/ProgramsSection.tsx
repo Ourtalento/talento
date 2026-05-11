@@ -112,7 +112,7 @@ export default function ProgramsSection() {
                 <div className="flex flex-1 flex-col px-1 pt-5 sm:px-0">
                   <p
                     className={[
-                      "mb-4 inline-flex rounded-full px-4 py-2 text-xs font-extrabold sm:text-sm",
+                      "mb-4 w-52 text-center inline-flex rounded-full px-4 py-2 text-xs font-extrabold sm:text-sm",
                       featured ? "bg-white text-primary" : "bg-primary text-white",
                     ].join(" ")}
                   >

@@ -161,36 +161,42 @@ export default function StudentOverviewPage() {
 
   return (
     <div className="space-y-7">
-      <section className="relative overflow-visible rounded-[36px] bg-primary px-7 py-20 text-white sm:px-12">
-        {/* <div className="absolute -top-7 right-10 grid h-16 w-16 place-items-center rounded-[18px] bg-[#9138f5] text-3xl font-bold shadow-[0_8px_0_rgba(0,0,0,0.35)]">
-          {user?.firstName?.[0] ?? "T"}
-        </div> */}
-        <h1 className="max-w-md text-2xl md:text-3xl font-bold leading-tight">
-          {paid
-            ? `Your Dreams are Valid, ${user?.firstName ?? "Student"}!`
-            : `${user?.firstName ?? "Student"}, Welcome to talento get ready for your cohort.`}
-        </h1>
-        <p className="mt-3 max-w-sm text-sm md:text-base text-white/90">
-          {paid
-            ? "Don’t stop learning, catch up with your colleagues"
-            : "Kindly, complete your enrollment to get access to classes"}
-        </p>
+      <section className="relative overflow-hidden rounded-[36px] bg-primary px-7 py-20 text-white sm:px-12">
+        <img
+          src="/images/globe.GIF"
+          alt="Rotating globe"
+          className="pointer-events-none absolute -right-16 top-1/2 hidden w-64 -translate-y-1/2 opacity-90 md:block lg:w-80"
+        />
 
-        {!paid ? (
-          <button
-            type="button"
-            onClick={payNow}
-            disabled={paying || verifying}
-            className="mt-9 rounded-xl bg-white-soft px-6 py-4 font-semibold text-primary disabled:opacity-60"
-          >
-            {paying ? "Opening Paystack..." : `Pay Now - ${lessons?.payment?.amount}`}
-          </button>
-        ) : null}
+        <div className="relative z-10">
+          <h1 className="max-w-md text-2xl md:text-3xl font-bold leading-tight">
+            {paid
+              ? `Your Dreams are Valid, ${user?.firstName ?? "Student"}!`
+              : `${user?.firstName ?? "Student"}, Welcome to talento get ready for your cohort.`}
+          </h1>
+
+          <p className="mt-3 max-w-sm text-sm md:text-base text-white/90">
+            {paid
+              ? "Don’t stop learning, catch up with your colleagues"
+              : "Kindly, complete your enrollment to get access to classes"}
+          </p>
+
+          {!paid ? (
+            <button
+              type="button"
+              onClick={payNow}
+              disabled={paying || verifying}
+              className="mt-9 rounded-xl bg-white-soft px-6 py-4 font-semibold text-primary disabled:opacity-60"
+            >
+              {paying ? "Opening Paystack..." : `Pay Now - ${lessons?.payment?.amount}`}
+            </button>
+          ) : null}
+        </div>
       </section>
 
       <section className="flex flex-col md:items-center md:justify-between gap-4 rounded-2xl border border-primary/25 px-5 py-4">
         <p className="text-sm md:text-base font-semibold">
-          Click here to join our <br className="md:hidden"/> {paid ? "Core Program" : "Open"} Community
+          Click here to join our <br className="md:hidden" /> {paid ? "Core Program" : "Open"} Community
         </p>
         <a
           href={process.env.NEXT_PUBLIC_COMMUNITY_URL ?? "#"}

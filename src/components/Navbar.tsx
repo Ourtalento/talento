@@ -40,6 +40,26 @@ export default function Navbar() {
   }, [pathname]);
 
   useEffect(() => {
+    if (!open) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  useEffect(() => {
     let active = true;
 
     async function loadUser() {
@@ -105,7 +125,7 @@ export default function Navbar() {
           <div className="grid grid-cols-2 items-center gap-3 px-1 py-3 md:grid-cols-[auto_1fr_auto] md:px-2 md:py-4">
             {/* Left */}
             <div className="flex items-center">
-              <Link href="/" className="flex items-center gap-2">
+              <Link href="/" className="flex items-center gap-2 -ml-4 md:-ml-0">
                 <img src="/logo.png" alt="Talento" className="h-16 w-auto md:h-24" />
               </Link>
             </div>
@@ -197,151 +217,144 @@ export default function Navbar() {
               <button
                 type="button"
                 className="inline-flex size-10 items-center justify-center rounded-full bg-primary md:hidden"
-                onClick={() => setOpen((v) => !v)}
+                onClick={() => setOpen(true)}
                 aria-label="Open menu"
                 aria-expanded={open}
               >
                 <div className="flex flex-col gap-1.5">
-                  <span
-                    className={[
-                      "block h-0.5 w-5 bg-white transition-transform",
-                      open ? "translate-y-2 rotate-45" : "",
-                    ].join(" ")}
-                  />
-                  <span
-                    className={[
-                      "block h-0.5 w-5 bg-white transition-opacity",
-                      open ? "opacity-0" : "opacity-100",
-                    ].join(" ")}
-                  />
-                  <span
-                    className={[
-                      "block h-0.5 w-5 bg-white transition-transform",
-                      open ? "-translate-y-2 -rotate-45" : "",
-                    ].join(" ")}
-                  />
+                  <span className="block h-0.5 w-5 bg-white" />
+                  <span className="block h-0.5 w-5 bg-white" />
+                  <span className="block h-0.5 w-5 bg-white" />
                 </div>
               </button>
             </div>
           </div>
 
-          {/* Mobile dropdown */}
-          <AnimatePresence>
-            {open && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2 }}
-                className="fixed inset-0 z-[80] overflow-y-auto bg-white-soft px-6 py-9 md:hidden"
-              >
-                <div className="mx-auto max-w-md">
-                  <div className="flex items-center justify-between">
-                    <Link href="/" onClick={() => setOpen(false)}>
-                      <img src="/logo.svg" alt="Talento" className="h-10 w-auto" />
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => setOpen(false)}
-                      className="grid size-16 place-items-center rounded-full bg-primary text-white"
-                      aria-label="Close menu"
-                    >
-                      <span className="relative block size-7">
-                        <span className="absolute left-0 top-1/2 h-0.5 w-7 -translate-y-1/2 rotate-45 bg-white" />
-                        <span className="absolute left-0 top-1/2 h-0.5 w-7 -translate-y-1/2 -rotate-45 bg-white" />
-                      </span>
-                    </button>
-                  </div>
-
-                  <div className="my-7 h-px bg-primary/45" />
-
-                  <div className="flex flex-col gap-5 rounded-[2rem] bg-[#E9E9E9] p-5">
-                    {NAV_ITEMS.map((item) => (
-                      <Link
-                        key={item.to}
-                        href={item.to}
-                        onClick={() => setOpen(false)}
-                        className="relative min-h-16 px-5 py-4 text-[1.65rem] font-extrabold"
-                      >
-                        {(() => {
-                          const isActive = isActiveNavItem(item);
-
-                          return (
-                            <div className="relative flex min-h-12 items-center">
-                              {isActive && (
-                                <motion.span
-                                  layoutId="navActivePillMobile"
-                                  className="absolute inset-y-0 -left-1 right-0 rounded-full bg-primary"
-                                  transition={{
-                                    type: "spring",
-                                    stiffness: 520,
-                                    damping: 40,
-                                  }}
-                                />
-                              )}
-                              <span
-                                className={[
-                                  "relative z-10 block px-3 leading-tight",
-                                  isActive ? "text-white" : "text-neutral/65",
-                                ].join(" ")}
-                              >
-                                {item.label}
-                              </span>
-                            </div>
-                          );
-                        })()}
-                      </Link>
-                    ))}
-                  </div>
-
-                  <div className="mt-6 grid gap-3">
-                    {authLoading ? (
-                      <>
-                        <Skeleton className="h-20 w-full rounded-[1.5rem]" />
-                      </>
-                    ) : user ? (
-                      <>
-                        <Link
-                          href={dashboardHref}
-                          onClick={() => setOpen(false)}
-                          className="flex items-center gap-5 rounded-[1.5rem] border-2 border-primary/55 bg-white-soft px-7 py-5 transition hover:border-primary"
-                        >
-                          {user.profileImageUrl ? (
-                            <img
-                              src={user.profileImageUrl}
-                              alt={`${user.firstName} ${user.lastName}`}
-                              className="size-16 rounded-full object-cover"
-                            />
-                          ) : (
-                            <div className="size-16 rounded-full bg-[#D9D9D9]" aria-hidden="true" />
-                          )}
-                          <div>
-                            <p className="text-xl font-extrabold text-primary">
-                              {user.firstName} {user.lastName}
-                            </p>
-                          </div>
-                        </Link>
-                      </>
-                    ) : (
-                      <>
-                        <Link
-                          href="/register"
-                          onClick={() => setOpen(false)}
-                          className="inline-flex w-full items-center justify-center rounded-[1.5rem] bg-primary px-5 py-5 text-xl font-extrabold text-white"
-                        >
-                          Sign Up
-                        </Link>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
 
         <div className="h-2" />
       </div>
+
+      {/* Mobile drawer */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-[80] bg-black/35 md:hidden"
+            onClick={() => setOpen(false)}
+          >
+            <motion.aside
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", stiffness: 360, damping: 34 }}
+              className="ml-auto flex h-dvh w-[min(86vw,360px)] flex-col overflow-y-auto border-l border-[#252525]/15 bg-white-soft px-6 py-8 shadow-[-18px_0_45px_rgba(0,0,0,0.16)]"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="flex items-center justify-between gap-4">
+                <Link href="/" onClick={() => setOpen(false)}>
+                  <img src="/logo.png" alt="Talento" className="h-14 w-auto" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="grid h-10 w-10 place-items-center rounded-xl border border-neutral/30 text-neutral"
+                  aria-label="Close menu"
+                >
+                  <span className="relative block h-5 w-5">
+                    <span className="absolute left-0 top-1/2 h-0.5 w-5 -translate-y-1/2 rotate-45 bg-current" />
+                    <span className="absolute left-0 top-1/2 h-0.5 w-5 -translate-y-1/2 -rotate-45 bg-current" />
+                  </span>
+                </button>
+              </div>
+
+              <nav className="mt-12 flex flex-col gap-2">
+                {NAV_ITEMS.map((item) => (
+                  <Link
+                    key={item.to}
+                    href={item.to}
+                    onClick={() => setOpen(false)}
+                    className="relative rounded-[18px] px-5 py-4 text-xs md:text-sm font-semibold transition"
+                  >
+                    {(() => {
+                      const isActive = isActiveNavItem(item);
+
+                      return (
+                        <span
+                          className={[
+                            "block rounded-[18px] px-1",
+                            isActive ? "text-white" : "text-primary",
+                          ].join(" ")}
+                        >
+                          {isActive && (
+                            <motion.span
+                              layoutId="navActivePillMobile"
+                              className="absolute inset-0 rounded-[18px] bg-primary"
+                              transition={{
+                                type: "spring",
+                                stiffness: 520,
+                                damping: 40,
+                              }}
+                            />
+                          )}
+                          <span className="relative z-10">{item.label}</span>
+                        </span>
+                      );
+                    })()}
+                  </Link>
+                ))}
+              </nav>
+
+              <div className="mt-auto grid gap-3 pt-10">
+                {authLoading ? (
+                  <>
+                    <Skeleton className="h-16 w-full rounded-[18px]" />
+                  </>
+                ) : user ? (
+                  <>
+                    <Link
+                      href={dashboardHref}
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-4 rounded-[18px] border border-[#252525]/20 px-4 py-3 transition hover:border-primary"
+                    >
+                      {user.profileImageUrl ? (
+                        <img
+                          src={user.profileImageUrl}
+                          alt={`${user.firstName} ${user.lastName}`}
+                          className="size-11 rounded-full object-cover"
+                        />
+                      ) : (
+                        <div className="size-11 rounded-full bg-[#D9D9D9]" aria-hidden="true" />
+                      )}
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-primary">
+                          {user.firstName} {user.lastName}
+                        </p>
+                        <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-neutral/55">
+                          Dashboard
+                        </p>
+                      </div>
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/register"
+                      onClick={() => setOpen(false)}
+                      className="inline-flex w-full items-center justify-center rounded-[18px] bg-primary px-5 py-4 text-xs md:text-sm font-semibold text-white transition hover:bg-black"
+                    >
+                      Sign Up
+                    </Link>
+                  </>
+                )}
+              </div>
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
