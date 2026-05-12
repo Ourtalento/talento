@@ -125,7 +125,7 @@ export default function Navbar() {
           <div className="grid grid-cols-2 items-center gap-3 px-1 py-3 md:grid-cols-[auto_1fr_auto] md:px-2 md:py-4">
             {/* Left */}
             <div className="flex items-center">
-              <Link href="/" className="flex items-center gap-2 -ml-4 md:-ml-0">
+              <Link href="/" className="flex items-center gap-2 -ml-4 md:ml-0">
                 <img src="/logo.png" alt="Talento" className="h-16 w-auto md:h-24" />
               </Link>
             </div>
@@ -243,7 +243,7 @@ export default function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-[80] bg-black/35 md:hidden"
+            className="fixed inset-0 z-80 bg-black/35 md:hidden"
             onClick={() => setOpen(false)}
           >
             <motion.aside
@@ -251,7 +251,7 @@ export default function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", stiffness: 360, damping: 34 }}
-              className="ml-auto flex h-dvh w-[min(86vw,360px)] flex-col overflow-y-auto border-l border-[#252525]/15 bg-white-soft px-6 py-8 shadow-[-18px_0_45px_rgba(0,0,0,0.16)]"
+              className="ml-auto flex h-dvh w-[min(86vw,360px)] flex-col overflow-y-auto border-l border-primary/15 bg-white-soft px-6 py-8 shadow-[-18px_0_45px_rgba(0,0,0,0.16)]"
               onClick={(event) => event.stopPropagation()}
             >
               <div className="flex items-center justify-between gap-4">
@@ -318,7 +318,7 @@ export default function Navbar() {
                     <Link
                       href={dashboardHref}
                       onClick={() => setOpen(false)}
-                      className="flex items-center gap-4 rounded-[18px] border border-[#252525]/20 px-4 py-3 transition hover:border-primary"
+                      className="flex items-center gap-4 rounded-[18px] border border-primary/20 px-4 py-3 transition hover:border-primary"
                     >
                       {user.profileImageUrl ? (
                         <img
