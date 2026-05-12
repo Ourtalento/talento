@@ -22,9 +22,9 @@ export default function HomePage() {
       {/* <FutureSection /> */}
       <HowItWorksSection />
       <ProgramsSection />
+      <CommunitySliderSection />
       <TestimonialsSection />
       <EventsSliderSection />
-      <CommunitySliderSection />
       <FaqSection />
       <ContactSection />
     </div>

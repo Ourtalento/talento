@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { motion } from "framer-motion";
+import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 
 type EventItem = {
   title: string;
@@ -56,6 +57,7 @@ export default function EventsSliderSection() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
+  const [recordingModalOpen, setRecordingModalOpen] = useState(false);
 
   useEffect(() => {
     if (!emblaApi) return;
@@ -169,14 +171,13 @@ export default function EventsSliderSection() {
                       </p>
 
                       <div className="mt-auto pt-4 sm:pt-6">
-                        <a
-                          href={event.recordingUrl}
-                          target="_blank"
-                          rel="noreferrer"
+                        <button
+                          type="button"
+                          onClick={() => setRecordingModalOpen(true)}
                           className="inline-flex w-fit items-center justify-center rounded-full border-2 border-primary px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white sm:px-6 sm:py-3"
                         >
                           Access Recording
-                        </a>
+                        </button>
                       </div>
                     </div>
                   </article>
@@ -198,6 +199,31 @@ export default function EventsSliderSection() {
           </div>
         </motion.div>
       </div>
+
+      <Dialog
+        open={recordingModalOpen}
+        onClose={() => setRecordingModalOpen(false)}
+        className="relative z-[100]"
+      >
+        <div className="fixed inset-0 bg-black/40" aria-hidden="true" />
+        <div className="fixed inset-0 grid place-items-center px-4">
+          <DialogPanel className="w-full max-w-md rounded-[24px] bg-white-soft p-7 shadow-xl">
+            <DialogTitle className="text-2xl font-bold text-primary">
+              Recording coming soon
+            </DialogTitle>
+            <p className="mt-3 text-sm leading-relaxed text-neutral">
+              This event recording will be uploaded soon. Please check back later.
+            </p>
+            <button
+              type="button"
+              onClick={() => setRecordingModalOpen(false)}
+              className="mt-6 inline-flex rounded-xl bg-primary px-5 py-3 font-semibold text-white"
+            >
+              Close
+            </button>
+          </DialogPanel>
+        </div>
+      </Dialog>
     </section>
   );
 }

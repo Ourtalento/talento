@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { EmptyState, LessonVideoCard } from "../../components/dashboard/DashboardCards";
 import type { DashboardVideo } from "../../components/dashboard/types";
@@ -28,6 +29,7 @@ export default function StudentOverviewPage() {
   const [loading, setLoading] = useState(true);
   const [paying, setPaying] = useState(false);
   const [verifying, setVerifying] = useState(false);
+  const [manualPaymentOpen, setManualPaymentOpen] = useState(false);
   const [user, setUser] = useState<UserPayload | null>(null);
   const [lessons, setLessons] = useState<LessonsPayload | null>(null);
 
@@ -89,6 +91,11 @@ export default function StudentOverviewPage() {
   }, [searchParams]);
 
   async function payNow() {
+    if (process.env.NEXT_PUBLIC_PAYSTACK_ENABLED === "false") {
+      setManualPaymentOpen(true);
+      return;
+    }
+
     setPaying(true);
     try {
       const response = await fetch("/api/student/payments/paystack/initialize", {
@@ -96,6 +103,11 @@ export default function StudentOverviewPage() {
       });
       const result = await response.json();
       if (!response.ok || !result.success) {
+        if (result.details?.manualPaymentRequired) {
+          setManualPaymentOpen(true);
+          return;
+        }
+
         throw new Error(result.message ?? "Could not start payment.");
       }
       if (result.data.authorization_url) {
@@ -161,23 +173,31 @@ export default function StudentOverviewPage() {
 
   return (
     <div className="space-y-7">
-      <section className="relative flex items-center justify-between flex-row-reverse overflow-hidden rounded-[36px] bg-primary px-7 py-20 text-white sm:px-12">
+      <section className="relative min-h-[260px] overflow-hidden rounded-[32px] bg-black px-7 py-10 text-white sm:px-12 md:min-h-[320px]">
+        <div
+          className="absolute inset-0 opacity-25"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,0.28) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.28) 1px, transparent 1px)",
+            backgroundSize: "58px 58px",
+          }}
+        />
         <img
-          src="/images/dashboard/globe.png"
-          alt="Rotating globe"
-          className="pointer-events-none hidden w-64 opacity-90 md:block lg:w-80"
+          src="/images/dashboard/half-globe.png"
+          alt="Half globe"
+          className="pointer-events-none absolute -bottom-10 left-1/2 w-[520px] max-w-none -translate-x-1/2 translate-y-[38%] opacity-95 sm:w-[680px] md:w-[760px]"
         />
 
-        <div className="relative z-10">
-          <h1 className="max-w-md text-2xl md:text-3xl font-bold leading-tight">
+        <div className="relative z-10 mx-auto max-w-xl text-center">
+          <h1 className="text-2xl font-bold leading-tight md:text-3xl">
             {paid
-              ? `Your Dreams are Valid, ${user?.firstName ?? "Student"}!`
+              ? "Your Dreams Are Valid :)"
               : `${user?.firstName ?? "Student"}, Welcome to talento get ready for your cohort.`}
           </h1>
 
-          <p className="mt-3 max-w-sm text-sm md:text-base text-white/90">
+          <p className="mx-auto mt-3 max-w-sm text-sm text-white/90 md:text-base">
             {paid
-              ? "Don’t stop learning, catch up with your colleagues"
+              ? `Keep going, ${user?.firstName ?? "Student"}. Catch up with your colleagues.`
               : "Kindly, complete your enrollment to get access to classes"}
           </p>
 
@@ -231,6 +251,41 @@ export default function StudentOverviewPage() {
           )}
         </section>
       ) : null}
+
+      <Dialog
+        open={manualPaymentOpen}
+        onClose={() => setManualPaymentOpen(false)}
+        className="relative z-[100]"
+      >
+        <div className="fixed inset-0 bg-black/40" aria-hidden="true" />
+        <div className="fixed inset-0 grid place-items-center px-4">
+          <DialogPanel className="w-full max-w-md rounded-[24px] bg-white-soft p-7 shadow-xl">
+            <DialogTitle className="text-2xl font-bold text-primary">
+              Manual payment required
+            </DialogTitle>
+            <p className="mt-3 text-sm leading-relaxed text-neutral">
+              Kindly reach the program manager to make payment manually.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a
+                href="https://wa.link/4qdzk0"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex rounded-xl bg-primary px-5 py-3 font-semibold text-white"
+              >
+                Contact Program Manager
+              </a>
+              <button
+                type="button"
+                onClick={() => setManualPaymentOpen(false)}
+                className="inline-flex rounded-xl border border-primary/25 px-5 py-3 font-semibold text-primary"
+              >
+                Close
+              </button>
+            </div>
+          </DialogPanel>
+        </div>
+      </Dialog>
     </div>
   );
 }

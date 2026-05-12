@@ -237,8 +237,8 @@ export default function RegistrationPage() {
         throw new Error(result.message ?? "Registration failed.");
       }
 
-      showSuccess("Registration successful. Welcome to your dashboard.");
-      router.push("/dashboard");
+      showSuccess("Registration successful. Enter the OTP sent to your email.");
+      router.push(`/verify-email?email=${encodeURIComponent(form.email.trim().toLowerCase())}`);
     } catch (error) {
       console.error(error);
       showError(error instanceof Error ? error.message : "Registration failed.");

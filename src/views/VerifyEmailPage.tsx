@@ -41,8 +41,9 @@ export default function VerifyEmailPage() {
         throw new Error(result.message ?? "Verification failed.");
       }
 
-      showSuccess("Email verified successfully. You can now log in.");
-      router.replace(`/login?email=${encodeURIComponent(email.trim())}`);
+      showSuccess("Email verified successfully.");
+      router.replace("/dashboard");
+      router.refresh();
     } catch (error) {
       console.error(error);
       showError(error instanceof Error ? error.message : "Verification failed.");

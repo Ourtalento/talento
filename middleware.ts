@@ -8,6 +8,8 @@ const secret = new TextEncoder().encode(
 
 type SessionPayload = {
   role: "student" | "admin";
+  email?: string;
+  emailVerified?: boolean;
 };
 
 async function getSession(request: NextRequest) {
@@ -45,6 +47,12 @@ export async function middleware(request: NextRequest) {
     if (session.role !== "student") {
       return NextResponse.redirect(new URL("/admin/dashboard", request.url));
     }
+
+    if (!session.emailVerified) {
+      const verifyUrl = new URL("/verify-email", request.url);
+      if (session.email) verifyUrl.searchParams.set("email", session.email);
+      return NextResponse.redirect(verifyUrl);
+    }
   }
 
   if (adminProtectedRoutes.some((route) => pathname.startsWith(route))) {
@@ -58,6 +66,10 @@ export async function middleware(request: NextRequest) {
   }
 
   if (session?.role === "student" && studentAuthRoutes.includes(pathname)) {
+    if (!session.emailVerified && pathname === "/verify-email") {
+      return NextResponse.next();
+    }
+
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
@@ -71,7 +83,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/dashboard/:path*",
-    "/admin/:path*",
+    "/silencekeepsitgoingtalentoprecious/:path*",
     "/login",
     "/verify-email",
     "/forgot-password",

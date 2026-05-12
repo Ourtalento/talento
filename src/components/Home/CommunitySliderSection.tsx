@@ -14,28 +14,36 @@ type CommunityItem = {
 
 const COMMUNITIES: CommunityItem[] = [
   {
+    name: "UNILAG Community",
+    school: "University of Lagos",
+    image: "/images/community/UNILAG.png",
+    description:
+      "A vibrant space for students of University of Lagos to network, discover opportunities, and build meaningful connections.",
+    href: "https://wa.link/qw19vz",
+  },
+  {
+    name: "EUROPE Community",
+    school: "Europe",
+    image: "/images/community/EUROPE.png",
+    description:
+      "A growing space for students and young professionals across Europe to connect, learn, collaborate, and share opportunities.",
+    href: "https://wa.link/zrbs5d",
+  },
+  {
     name: "DELSU Community",
     school: "Delta State University",
-    image: "/images/events/e1.png",
+    image: "/images/community/DELSU.png",
     description:
-      "A student community for identity, purpose, and practical growth conversations.",
-    href: "#",
+      "Connect with students, creators, entrepreneurs, and opportunities within the Delta State University community.",
+    href: "https://wa.link/971zre",
   },
   {
     name: "RSU Community",
     school: "Rivers State University",
-    image: "/images/events/e2.png",
+    image: "/images/community/RSU.png",
     description:
-      "A campus space for students building clarity, confidence, and direction.",
-    href: "#",
-  },
-  {
-    name: "UNILAG Community",
-    school: "University of Lagos",
-    image: "/images/events/e3.png",
-    description:
-      "A growing community of young people learning, reflecting, and moving with intention.",
-    href: "#",
+      "Connect with ambitious students, creators, and entrepreneurs within the Rivers State University community.",
+    href: "https://wa.link/i9yw1z",
   },
 ];
 
@@ -141,6 +149,8 @@ export default function CommunitySliderSection() {
                       <div className="mt-auto pt-5">
                         <a
                           href={community.href}
+                          target="_blank"
+                          rel="noreferrer"
                           className="inline-flex w-fit items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-black"
                         >
                           Join Community

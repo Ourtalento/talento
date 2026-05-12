@@ -1,7 +1,13 @@
 const PAYSTACK_BASE_URL = "https://api.paystack.co";
 
+export function isPaystackEnabled() {
+  const enabled =
+    process.env.PAYSTACK_ENABLED ?? process.env.NEXT_PUBLIC_PAYSTACK_ENABLED;
+  return enabled !== "false";
+}
+
 export function hasPaystackConfig() {
-  return Boolean(process.env.PAYSTACK_SECRET_KEY);
+  return isPaystackEnabled() && Boolean(process.env.PAYSTACK_SECRET_KEY);
 }
 
 export async function initializePaystackPayment({

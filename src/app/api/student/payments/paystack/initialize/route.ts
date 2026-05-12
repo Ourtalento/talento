@@ -1,6 +1,9 @@
 import { connectToDatabase } from "../../../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../../../lib/http";
-import { initializePaystackPayment } from "../../../../../../lib/paystack";
+import {
+  initializePaystackPayment,
+  isPaystackEnabled,
+} from "../../../../../../lib/paystack";
 import {
   PROGRAM_MAP,
   getProgramPriceForCountry,
@@ -16,6 +19,11 @@ export async function POST(request: Request) {
     if (user.paymentStatus) return ok({ alreadyPaid: true });
     if (isFreeProgram(user.program, user.country)) {
       return ok({ alreadyPaid: true, freePlan: true });
+    }
+    if (!isPaystackEnabled()) {
+      return fail("Manual payment is currently required.", 503, {
+        manualPaymentRequired: true,
+      });
     }
 
     const program = PROGRAM_MAP[user.program as keyof typeof PROGRAM_MAP];

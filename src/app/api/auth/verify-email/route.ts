@@ -1,6 +1,8 @@
 import { connectToDatabase } from "../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../lib/http";
 import { isOtpValid } from "../../../../lib/otp";
+import { setSessionCookie } from "../../../../lib/session";
+import { toSessionUser } from "../../../../lib/users";
 import { User } from "../../../../models/User";
 
 export async function POST(request: Request) {
@@ -32,6 +34,7 @@ export async function POST(request: Request) {
     user.emailVerified = true;
     user.verificationOtp = { codeHash: null, expiresAt: null };
     await user.save();
+    await setSessionCookie(toSessionUser(user.toObject()));
 
     return ok({ verified: true });
   } catch (error) {
