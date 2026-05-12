@@ -1,5 +1,6 @@
 import { connectToDatabase } from "../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../lib/http";
+import { sendSignupWelcomeEmail } from "../../../../lib/mailer";
 import { isOtpValid } from "../../../../lib/otp";
 import { setSessionCookie } from "../../../../lib/session";
 import { toSessionUser } from "../../../../lib/users";
@@ -34,6 +35,20 @@ export async function POST(request: Request) {
     user.emailVerified = true;
     user.verificationOtp = { codeHash: null, expiresAt: null };
     await user.save();
+
+    try {
+      const origin = new URL(request.url).origin;
+      await sendSignupWelcomeEmail({
+        email: user.email,
+        firstName: user.firstName,
+        program: user.program,
+        country: user.country,
+        dashboardUrl: `${origin}/dashboard`,
+      });
+    } catch (mailError) {
+      console.error("Failed to send signup welcome email", mailError);
+    }
+
     await setSessionCookie(toSessionUser(user.toObject()));
 
     return ok({ verified: true });

@@ -1,18 +1,27 @@
 import nodemailer from "nodemailer";
 
-type MailChannel = "default" | "welcome";
+type MailChannel = "default" | "welcome" | "contact" | "support";
 
 type SendMailInput = {
   to: string;
   subject: string;
   html: string;
   channel?: MailChannel;
+  replyTo?: string;
 };
 
 function getEnvForChannel(channel: MailChannel, key: string) {
   if (channel === "welcome") {
     const scoped = process.env[`SMTP_WELCOME_${key}`];
     if (scoped) return scoped;
+  }
+
+  if (channel === "contact") {
+    return process.env[`SMTP_CONTACT_${key}`];
+  }
+
+  if (channel === "support") {
+    return process.env[`SMTP_SUPPORT_${key}`];
   }
 
   return process.env[`SMTP_${key}`];
@@ -44,7 +53,13 @@ function getFrom(channel: MailChannel = "default") {
   );
 }
 
-async function sendMail({ to, subject, html, channel = "default" }: SendMailInput) {
+async function sendMail({
+  to,
+  subject,
+  html,
+  channel = "default",
+  replyTo,
+}: SendMailInput) {
   const transporter = getTransporter(channel);
 
   await transporter.sendMail({
@@ -52,7 +67,55 @@ async function sendMail({ to, subject, html, channel = "default" }: SendMailInpu
     to,
     subject,
     html,
+    replyTo,
   });
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function firstNameFrom(fullName: string) {
+  return fullName.trim().split(/\s+/)[0] || "there";
+}
+
+function contactAcknowledgementEmail(firstName: string) {
+  return `
+    <div style="font-family: Arial, Helvetica, sans-serif; color: #252525; line-height: 1.65;">
+      <p>Hi ${escapeHtml(firstName || "there")},</p>
+      <p>Thank you for reaching out to Talento.<br />We’ve successfully received your request and our team is currently reviewing it.</p>
+      <p>You can expect a response from us shortly with the next steps or any additional information we may need.</p>
+      <p>We appreciate your interest in Talento and look forward to speaking with you.</p>
+      <p>Best regards,<br />The Talento Team</p>
+    </div>
+  `;
+}
+
+function requestNotificationEmail({
+  fullName,
+  email,
+  title,
+  message,
+}: {
+  fullName: string;
+  email: string;
+  title: string;
+  message: string;
+}) {
+  return `
+    <div style="font-family: Arial, Helvetica, sans-serif; color: #252525; line-height: 1.65;">
+      <h2 style="margin:0 0 16px;">${escapeHtml(title)}</h2>
+      <p><strong>Name:</strong> ${escapeHtml(fullName)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+      <p><strong>Message:</strong></p>
+      <p style="white-space: pre-wrap;">${escapeHtml(message)}</p>
+    </div>
+  `;
 }
 
 export async function sendVerificationOtpEmail(email: string, otp: string) {
@@ -104,16 +167,16 @@ function emailShell({
                     <p style="margin:0 0 12px;font-size:14px;"><strong>Book an Appointment</strong><br />Need assistance? Schedule a convenient time to connect with the Talento team. <a href="${calendlyUrl}" style="color:#9fc3ff;">Click here</a> to book an appointment.</p>
                     <p style="margin:18px 0 0;font-size:18px;font-weight:700;">Talento Success Team</p>
                     <p style="margin:6px 0 0;font-size:14px;line-height:1.55;">
-                      Raise a Ticket: support@talento.com<br />
-                      Email: hello@talento.com<br />
-                      Website: talento.com
+                      Raise a Ticket: support@ourtalento.com<br />
+                      Email: contact@ourtalento.com<br />
+                      Website: ourtalento.com
                     </p>
-                    <p style="margin:18px 0 0;font-size:14px;font-weight:700;line-height:1.45;">Our Purpose: To prepare people for opportunity and improve society through education.</p>
+                    <p style="margin:18px 0 0;font-size:14px;font-weight:700;line-height:1.45;">Our Purpose: To help young people find their path and fulfil purpose.</p>
                     <p style="margin:18px 0 0;">
-                      <a href="#" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">f</a>
-                      <a href="#" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">ig</a>
-                      <a href="#" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">x</a>
-                      <a href="#" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">in</a>
+                      <a href="https://www.tiktok.com/@ourtalento?_r=1&_t=ZS-96IzpXfjVQ4" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">Tiktok</a>
+                      <a href="https://www.instagram.com/our_talento?igsh=OGx1Y2I3ZTFmczVp" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">IG</a>
+                      <a href="https://x.com/ourtalento?s=21" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">X</a>
+                      <a href="https://www.linkedin.com/company/ourtalento/" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">In</a>
                     </p>
                     <div style="margin-top:22px;height:48px;border-radius:14px;background:#0b3d5b;"></div>
                   </div>
@@ -293,6 +356,72 @@ export async function sendSignupWelcomeEmail({
     html: message.html,
     channel: "welcome",
   });
+}
+
+export async function sendContactRequestEmail({
+  fullName,
+  email,
+  message,
+}: {
+  fullName: string;
+  email: string;
+  message: string;
+}) {
+  const firstName = firstNameFrom(fullName);
+
+  await Promise.all([
+    sendMail({
+      to: "contact@ourtalento.com",
+      subject: `New contact request from ${fullName}`,
+      html: requestNotificationEmail({
+        fullName,
+        email,
+        title: "New contact request",
+        message,
+      }),
+      channel: "contact",
+      replyTo: email,
+    }),
+    sendMail({
+      to: email,
+      subject: "We’ve Received Your Request — Talento",
+      html: contactAcknowledgementEmail(firstName),
+      channel: "contact",
+    }),
+  ]);
+}
+
+export async function sendSupportRequestEmail({
+  fullName,
+  email,
+  message,
+}: {
+  fullName: string;
+  email: string;
+  message: string;
+}) {
+  const firstName = firstNameFrom(fullName);
+
+  await Promise.all([
+    sendMail({
+      to: "support@ourtalento.com",
+      subject: `New lesson request from ${fullName}`,
+      html: requestNotificationEmail({
+        fullName,
+        email,
+        title: "New lesson request",
+        message,
+      }),
+      channel: "support",
+      replyTo: email,
+    }),
+    sendMail({
+      to: email,
+      subject: "We’ve Received Your Request — Talento",
+      html: contactAcknowledgementEmail(firstName),
+      channel: "support",
+    }),
+  ]);
 }
 
 export async function sendPasswordResetOtpEmail(email: string, otp: string) {

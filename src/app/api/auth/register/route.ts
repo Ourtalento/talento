@@ -1,9 +1,6 @@
 import { connectToDatabase } from "../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../lib/http";
-import {
-  sendSignupWelcomeEmail,
-  sendVerificationOtpEmail,
-} from "../../../../lib/mailer";
+import { sendVerificationOtpEmail } from "../../../../lib/mailer";
 import { generateOtp, getOtpExpiry, hashToken } from "../../../../lib/otp";
 import {
   OCCUPATIONS,
@@ -109,19 +106,6 @@ export async function POST(request: Request) {
       await sendVerificationOtpEmail(email, otp);
     } catch (mailError) {
       console.error("Failed to send verification OTP", mailError);
-    }
-
-    try {
-      const origin = new URL(request.url).origin;
-      await sendSignupWelcomeEmail({
-        email,
-        firstName,
-        program,
-        country,
-        dashboardUrl: `${origin}/dashboard`,
-      });
-    } catch (mailError) {
-      console.error("Failed to send signup welcome email", mailError);
     }
 
     await setSessionCookie(toSessionUser(user.toObject()));

@@ -1,5 +1,6 @@
 import { connectToDatabase } from "../../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../../lib/http";
+import { sendSupportRequestEmail } from "../../../../../lib/mailer";
 import { requireAuthenticatedUser } from "../../../../../lib/server-auth";
 import { LessonRequest } from "../../../../../models/Lesson";
 
@@ -22,6 +23,16 @@ export async function POST(request: Request) {
       title,
       details,
     });
+
+    try {
+      await sendSupportRequestEmail({
+        fullName: `${user.firstName} ${user.lastName}`.trim(),
+        email: user.email,
+        message: `Lesson topic: ${title}\n\n${details}`,
+      });
+    } catch (mailError) {
+      console.error("Failed to send lesson request email", mailError);
+    }
 
     return ok({ requestId: lessonRequest._id.toString() }, 201);
   } catch (error) {

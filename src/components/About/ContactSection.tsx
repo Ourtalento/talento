@@ -1,12 +1,11 @@
 "use client";
 
-import emailjs from "@emailjs/browser";
 import { useState } from "react";
 import { TextField, Button, CircularProgress } from "@mui/material";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { showError, showPromise } from "../../lib/toast";
+import { showPromise } from "../../lib/toast";
 
 /* ----------------------------- Validation ----------------------------- */
 
@@ -80,27 +79,17 @@ export default function ContactSection() {
     setLoading(true);
 
     try {
-      const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
-      const templateId =
-        process.env.NEXT_PUBLIC_EMAILJS_CONTACT_TEMPLATE_ID ||
-        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
-      const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-
-      if (!serviceId || !templateId || !publicKey) {
-        showError("Contact form is not configured yet.");
-        return;
-      }
-
-      const submission = emailjs.send(
-        serviceId,
-        templateId,
-        {
-          full_name: data.fullName,
-          email: data.email,
-          message: data.message,
-        },
-        { publicKey }
-      );
+      const submission = fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      }).then(async (response) => {
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          throw new Error(result.message ?? "Could not send message.");
+        }
+        return result;
+      });
 
       await showPromise(submission, {
         loading: "Sending message...",

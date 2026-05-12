@@ -248,13 +248,15 @@ export default function StudentOnboardingPage() {
       </section>
 
       <section className="rounded-[28px] border border-primary/15 bg-white-soft p-5 sm:p-8">
-        <Stepper activeStep={activeStep} alternativeLabel className="mb-8 hidden md:flex">
-          {steps.map((step) => (
-            <Step key={step}>
-              <StepLabel>{step}</StepLabel>
-            </Step>
-          ))}
-        </Stepper>
+        <div className="hidden md:block">
+          <Stepper activeStep={activeStep} alternativeLabel className="mb-8 hidden md:flex">
+            {steps.map((step) => (
+              <Step key={step}>
+                <StepLabel>{step}</StepLabel>
+              </Step>
+            ))}
+          </Stepper>
+        </div>
 
         <p className="mb-5 text-sm font-semibold text-neutral md:hidden">
           Step {activeStep + 1} of {steps.length}: {steps[activeStep]}
