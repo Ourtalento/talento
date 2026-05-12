@@ -102,7 +102,7 @@ export default function Navbar() {
     };
   }, [pathname]);
 
-  const dashboardHref = user?.role === "admin" ? "/admin/dashboard" : "/dashboard";
+  const dashboardHref = user?.role === "admin" ? "/silencekeepsitgoingtalentoprecious/dashboard" : "/dashboard";
 
   const isActiveNavItem = (item: NavItem) => {
     if (item.match) {

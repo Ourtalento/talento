@@ -157,7 +157,7 @@ export default function AdminOverviewPage() {
 
       <section className="grid gap-5 lg:grid-cols-3">
         <Link
-          href="/admin/dashboard/users"
+          href="/silencekeepsitgoingtalentoprecious/dashboard/users"
           className="border-2 border-primary bg-primary p-6 text-white shadow-[8px_8px_0_0_rgba(37,37,37,0.12)]"
         >
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/70">
@@ -167,7 +167,7 @@ export default function AdminOverviewPage() {
         </Link>
 
         <Link
-          href="/admin/dashboard/lessons"
+          href="/silencekeepsitgoingtalentoprecious/dashboard/lessons"
           className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)]"
         >
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
@@ -177,7 +177,7 @@ export default function AdminOverviewPage() {
         </Link>
 
         <Link
-          href="/admin/dashboard/admin-manager"
+          href="/silencekeepsitgoingtalentoprecious/dashboard/admin-manager"
           className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)]"
         >
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">

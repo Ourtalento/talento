@@ -32,13 +32,13 @@ const FOOTER_CONFIG: Record<
     ],
   },
   admin: {
-    primaryAction: { href: "/admin/dashboard/users", label: "Manage Users" },
+    primaryAction: { href: "/silencekeepsitgoingtalentoprecious/dashboard/users", label: "Manage Users" },
     secondaryAction: { href: "/contact", label: "Contact Us" },
     links: [
-      { href: "/admin/dashboard", label: "Overview" },
-      { href: "/admin/dashboard/users", label: "Users" },
-      { href: "/admin/dashboard/lessons", label: "Lessons" },
-      { href: "/admin/dashboard/admin-manager", label: "Admin Manager" },
+      { href: "/silencekeepsitgoingtalentoprecious/dashboard", label: "Overview" },
+      { href: "/silencekeepsitgoingtalentoprecious/dashboard/users", label: "Users" },
+      { href: "/silencekeepsitgoingtalentoprecious/dashboard/lessons", label: "Lessons" },
+      { href: "/silencekeepsitgoingtalentoprecious/dashboard/admin-manager", label: "Admin Manager" },
       { href: "/", label: "Homepage" },
     ],
   },

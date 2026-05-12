@@ -43,7 +43,7 @@ export default function AdminRegisterPage() {
       }
 
       showSuccess("Admin account created. Log in to continue.");
-      router.push("/admin/login");
+      router.push("/silencekeepsitgoingtalentoprecious/login");
     } catch (error) {
       console.error(error);
       showError(
@@ -126,7 +126,7 @@ export default function AdminRegisterPage() {
 
         <p className="text-sm text-[rgba(37,37,37,0.72)]">
           Already set up?{" "}
-          <Link href="/admin/login" className="font-semibold text-primary underline">
+          <Link href="/silencekeepsitgoingtalentoprecious/login" className="font-semibold text-primary underline">
             Log in here
           </Link>
         </p>

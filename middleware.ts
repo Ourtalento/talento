@@ -35,7 +35,7 @@ export async function middleware(request: NextRequest) {
     "/reset-password",
     "/register",
   ];
-  const adminAuthRoutes = ["/admin/login", "/admin/register"];
+  const adminAuthRoutes = ["/silencekeepsitgoingtalentoprecious/login", "/silencekeepsitgoingtalentoprecious/register"];
 
   if (studentProtectedRoutes.some((route) => pathname.startsWith(route))) {
     if (!session) {
@@ -49,7 +49,7 @@ export async function middleware(request: NextRequest) {
 
   if (adminProtectedRoutes.some((route) => pathname.startsWith(route))) {
     if (!session) {
-      return NextResponse.redirect(new URL("/admin/login", request.url));
+      return NextResponse.redirect(new URL("/silencekeepsitgoingtalentoprecious/login", request.url));
     }
 
     if (session.role !== "admin") {

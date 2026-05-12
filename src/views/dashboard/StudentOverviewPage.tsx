@@ -163,7 +163,7 @@ export default function StudentOverviewPage() {
     <div className="space-y-7">
       <section className="relative overflow-hidden rounded-[36px] bg-primary px-7 py-20 text-white sm:px-12">
         <img
-          src="/images/globe.GIF"
+          src="/images/dashboard/globe.GIF"
           alt="Rotating globe"
           className="pointer-events-none absolute -right-16 top-1/2 hidden w-64 -translate-y-1/2 opacity-90 md:block lg:w-80"
         />
@@ -194,13 +194,13 @@ export default function StudentOverviewPage() {
         </div>
       </section>
 
-      <section className="flex flex-col md:items-center md:justify-between gap-4 rounded-2xl border border-primary/25 px-5 py-4">
+      <section className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 rounded-2xl border border-primary/25 px-5 py-4">
         <p className="text-sm md:text-base font-semibold">
           Click here to join our <br className="md:hidden" /> {paid ? "Core Program" : "Open"} Community
         </p>
         <a
           href={process.env.NEXT_PUBLIC_COMMUNITY_URL ?? "#"}
-          className="w-24 rounded-[10px] bg-primary px-5 py-3 text-xs md:text-sm font-semibold text-white"
+          className="w-24 md:w-auto rounded-[10px] bg-primary px-5 py-3 text-xs md:text-sm font-semibold text-white"
         >
           Join Now
         </a>

@@ -26,11 +26,11 @@ import {
 import { useEffect, useState } from "react";
 
 const ITEMS = [
-  { href: "/admin/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin/dashboard/users", label: "Users", icon: Users },
-  { href: "/admin/dashboard/onboarding", label: "Core Applications", icon: ClipboardCheck },
-  { href: "/admin/dashboard/lessons", label: "Lessons", icon: BookOpen },
-  { href: "/admin/dashboard/admin-manager", label: "Admin Manager", icon: UserCog },
+  { href: "/silencekeepsitgoingtalentoprecious/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/silencekeepsitgoingtalentoprecious/dashboard/users", label: "Users", icon: Users },
+  { href: "/silencekeepsitgoingtalentoprecious/dashboard/onboarding", label: "Core Applications", icon: ClipboardCheck },
+  { href: "/silencekeepsitgoingtalentoprecious/dashboard/lessons", label: "Lessons", icon: BookOpen },
+  { href: "/silencekeepsitgoingtalentoprecious/dashboard/admin-manager", label: "Admin Manager", icon: UserCog },
 ];
 
 type UserPayload = {
@@ -58,7 +58,7 @@ export default function AdminShell({
       .then((result) => {
         if (mounted && result.success) setUser(result.data.user);
       })
-      .catch(() => {});
+      .catch(() => { });
 
     return () => {
       mounted = false;
@@ -70,7 +70,7 @@ export default function AdminShell({
     try {
       await fetch("/api/auth/logout", { method: "POST" });
       setLogoutDialogOpen(false);
-      router.replace("/admin/login");
+      router.replace("/silencekeepsitgoingtalentoprecious/login");
       router.refresh();
     } finally {
       setBusy(false);
@@ -84,7 +84,7 @@ export default function AdminShell({
   const sidebar = (
     <aside className="flex h-full min-h-screen w-[280px] shrink-0 flex-col border-r border-[#252525]/20 bg-white-soft px-8 py-10 lg:sticky lg:top-0">
       <div className="flex items-center justify-between">
-        <Link href="/admin/dashboard" className="flex items-center gap-2">
+        <Link href="/silencekeepsitgoingtalentoprecious/dashboard" className="flex items-center gap-2">
           <Image src="/logo.svg" alt="Talento" width={118} height={36} />
         </Link>
         <button
@@ -100,7 +100,7 @@ export default function AdminShell({
       <nav className="mt-16 flex flex-col gap-4">
         {ITEMS.map((item) => {
           const active =
-            item.href === "/admin/dashboard"
+            item.href === "/silencekeepsitgoingtalentoprecious/dashboard"
               ? pathname === item.href
               : pathname === item.href || pathname.startsWith(`${item.href}/`);
           const Icon = item.icon;

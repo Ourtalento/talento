@@ -32,7 +32,7 @@ export default function AdminLoginPage() {
       }
 
       showSuccess("Admin login successful.");
-      router.push("/admin/dashboard");
+      router.push("/silencekeepsitgoingtalentoprecious/dashboard");
       router.refresh();
     } catch (error) {
       console.error(error);
@@ -84,7 +84,7 @@ export default function AdminLoginPage() {
 
         <div className="flex flex-col gap-2 text-sm text-[rgba(37,37,37,0.72)]">
           <Link
-            href="/admin/register"
+            href="/silencekeepsitgoingtalentoprecious/register"
             className="font-semibold text-primary underline"
           >
             Create an admin account
