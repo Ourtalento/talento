@@ -161,11 +161,11 @@ export default function StudentOverviewPage() {
 
   return (
     <div className="space-y-7">
-      <section className="relative overflow-hidden rounded-[36px] bg-primary px-7 py-20 text-white sm:px-12">
+      <section className="relative flex items-center justify-between flex-row-reverse overflow-hidden rounded-[36px] bg-primary px-7 py-20 text-white sm:px-12">
         <img
-          src="/images/dashboard/globe.GIF"
+          src="/images/dashboard/globe.png"
           alt="Rotating globe"
-          className="pointer-events-none absolute -right-16 top-1/2 hidden w-64 -translate-y-1/2 opacity-90 md:block lg:w-80"
+          className="pointer-events-none hidden w-64 opacity-90 md:block lg:w-80"
         />
 
         <div className="relative z-10">
@@ -194,8 +194,8 @@ export default function StudentOverviewPage() {
         </div>
       </section>
 
-      <section className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 rounded-2xl border border-primary/25 px-5 py-4">
-        <p className="text-sm md:text-base font-semibold">
+      <section className="flex items-center justify-between gap-4 rounded-2xl border border-primary/25 px-5 py-4">
+        <p className="text-xs md:text-base font-semibold">
           Click here to join our <br className="md:hidden" /> {paid ? "Core Program" : "Open"} Community
         </p>
         <a

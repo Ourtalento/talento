@@ -238,12 +238,12 @@ export default function StudentOnboardingPage() {
   return (
     <div className="space-y-6">
       <section className="rounded-[28px] bg-primary p-6 text-white sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/70">
+        <p className="text-XS font-semibold uppercase tracking-[0.18em] text-white/70">
           Talento Core Onboarding
         </p>
-        <h1 className="mt-3 text-3xl font-bold">Complete your application</h1>
-        <p className="mt-2 max-w-2xl text-white/80">
-          This final onboarding step helps us review free Core Program applications for Nigerian undergraduates.
+        <h1 className="mt-3 text-2xl font-bold">Complete your application</h1>
+        <p className="mt-2 text-xs max-w-2xl text-white/80">
+          This final onboarding step helps us review free Core Program applications for Nigerian undergraduates and fresh graduates.
         </p>
       </section>
 
