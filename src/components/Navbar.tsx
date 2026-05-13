@@ -251,7 +251,7 @@ export default function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", stiffness: 360, damping: 34 }}
-              className="ml-auto flex h-dvh w-[min(86vw,360px)] flex-col overflow-y-auto border-l border-primary/15 bg-white-soft px-6 py-8 shadow-[-18px_0_45px_rgba(0,0,0,0.16)]"
+              className="ml-auto flex h-dvh max-h-dvh w-[min(86vw,360px)] flex-col overflow-y-auto overscroll-contain border-l border-primary/15 bg-white-soft px-6 py-8 shadow-[-18px_0_45px_rgba(0,0,0,0.16)]"
               onClick={(event) => event.stopPropagation()}
             >
               <div className="flex items-center justify-between gap-4">

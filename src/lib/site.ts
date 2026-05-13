@@ -2,5 +2,5 @@ export const SITE = {
   name: "Talento",
   title: "Talento | Live Intentionally, Grow Deliberately",
   description:
-    "Talento helps students rediscover identity, grow ethically, and live with purpose through clarity, structure, and intentional learning.",
+    "A space for young people to discover their path & build valuable skills. Built on purpose, identity & influence.",
 };

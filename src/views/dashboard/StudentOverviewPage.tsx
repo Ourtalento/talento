@@ -183,7 +183,7 @@ export default function StudentOverviewPage() {
 
   return (
     <div className="space-y-7">
-      <section className="relative min-h-65 overflow-hidden rounded-[32px] bg-primary px-7 py-10 text-white sm:px-12 md:min-h-[320px]">
+      <section className="relative min-h-65 md:flex md:items-center overflow-hidden rounded-[32px] bg-primary px-7 py-10 text-white sm:px-12 md:min-h-[320px]">
         <img
           src="/images/dashboard/half-globe.png"
           alt="Half globe"
