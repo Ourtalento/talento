@@ -15,13 +15,19 @@ type UserPayload = {
   requiresCoreOnboarding: boolean;
   hasDashboardAccess: boolean;
   onboardingStatus: string;
-  program: { name: string; price: number } | null;
+  program: { code: string; name: string; price: number } | null;
 };
 
 type LessonsPayload = {
   paymentStatus: boolean;
   continueWatching: DashboardVideo[];
   payment: { amount: string; programName: string } | null;
+};
+
+const communityLinks: Record<string, string> = {
+  core: "https://chat.whatsapp.com/GCduH8r7gZS96NhikEL0eA?mode=gi_t",
+  private: "https://chat.whatsapp.com/GmeFycLzbDIJEVGW8zVxms?mode=gi_t",
+  elite: "https://chat.whatsapp.com/Kmlg0mTEXfE8z7GOCg9tjl?mode=gi_t",
 };
 
 export default function StudentOverviewPage() {
@@ -132,6 +138,10 @@ export default function StudentOverviewPage() {
   const onboardingLocked = Boolean(
     user?.requiresCoreOnboarding && !user.hasDashboardAccess
   );
+  const communityUrl =
+    communityLinks[user?.program?.code ?? ""] ??
+    process.env.NEXT_PUBLIC_COMMUNITY_URL ??
+    "#";
 
   if (onboardingLocked) {
     const submitted = user?.onboardingStatus === "submitted";
@@ -173,29 +183,21 @@ export default function StudentOverviewPage() {
 
   return (
     <div className="space-y-7">
-      <section className="relative min-h-[260px] overflow-hidden rounded-[32px] bg-black px-7 py-10 text-white sm:px-12 md:min-h-[320px]">
-        <div
-          className="absolute inset-0 opacity-25"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.28) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.28) 1px, transparent 1px)",
-            backgroundSize: "58px 58px",
-          }}
-        />
+      <section className="relative min-h-65 overflow-hidden rounded-[32px] bg-primary px-7 py-10 text-white sm:px-12 md:min-h-[320px]">
         <img
           src="/images/dashboard/half-globe.png"
           alt="Half globe"
-          className="pointer-events-none absolute -bottom-10 left-1/2 w-[520px] max-w-none -translate-x-1/2 translate-y-[38%] opacity-95 sm:w-[680px] md:w-[760px]"
+          className="pointer-events-none absolute -bottom-12 right-[-190px] w-[520px] max-w-none translate-y-[30%] opacity-95 sm:right-[-160px] sm:w-[660px] md:right-[-110px] md:w-[760px] lg:right-[-40px]"
         />
 
-        <div className="relative z-10 mx-auto max-w-xl text-center">
+        <div className="relative z-10 max-w-xl pr-20 sm:pr-56 md:pr-0">
           <h1 className="text-2xl font-bold leading-tight md:text-3xl">
             {paid
               ? "Your Dreams Are Valid :)"
               : `${user?.firstName ?? "Student"}, Welcome to talento get ready for your cohort.`}
           </h1>
 
-          <p className="mx-auto mt-3 max-w-sm text-sm text-white/90 md:text-base">
+          <p className="mt-3 max-w-sm text-sm text-white/90 md:text-base">
             {paid
               ? `Keep going, ${user?.firstName ?? "Student"}. Catch up with your colleagues.`
               : "Kindly, complete your enrollment to get access to classes"}
@@ -219,7 +221,7 @@ export default function StudentOverviewPage() {
           Click here to join our <br className="md:hidden" /> {paid ? "Core Program" : "Open"} Community
         </p>
         <a
-          href={process.env.NEXT_PUBLIC_COMMUNITY_URL ?? "#"}
+          href={communityUrl}
           className="w-24 md:w-auto rounded-[10px] bg-primary px-5 py-3 text-xs md:text-sm font-semibold text-white"
         >
           Join Now

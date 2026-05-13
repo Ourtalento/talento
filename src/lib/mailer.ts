@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 
-type MailChannel = "default" | "welcome" | "contact" | "support";
+type MailChannel = "default" | "welcome" | "contact" | "support" | "growth";
 
 type SendMailInput = {
   to: string;
@@ -24,12 +24,16 @@ function getEnvForChannel(channel: MailChannel, key: string) {
     return process.env[`SMTP_SUPPORT_${key}`];
   }
 
+  if (channel === "growth") {
+    return process.env[`SMTP_GROWTH_${key}`];
+  }
+
   return process.env[`SMTP_${key}`];
 }
 
 function getTransporter(channel: MailChannel = "default") {
   const host = getEnvForChannel(channel, "HOST");
-  const port = Number(getEnvForChannel(channel, "PORT") ?? 587);
+  const port = Number(getEnvForChannel(channel, "PORT") || 587);
   const user = getEnvForChannel(channel, "USER");
   const pass = getEnvForChannel(channel, "PASS");
 
@@ -204,6 +208,19 @@ function orderedList(items: string[]) {
     .join("")}</ol>`;
 }
 
+function dashedList(items: string[]) {
+  return `<div style="margin:0 0 18px;">${items
+    .map((item) => `<p style="margin:0 0 8px;">- ${item}</p>`)
+    .join("")}</div>`;
+}
+
+function textToHtml(value: string) {
+  return escapeHtml(value)
+    .replace(/\r\n/g, "\n")
+    .replace(/\n{2,}/g, "</p><p style=\"margin:0 0 16px;\">")
+    .replace(/\n/g, "<br />");
+}
+
 function getSignupEmail({
   firstName,
   dashboardUrl,
@@ -358,6 +375,67 @@ export async function sendSignupWelcomeEmail({
   });
 }
 
+export async function sendGrowthEmail({
+  email,
+  firstName,
+  subject,
+  message,
+}: {
+  email: string;
+  firstName: string;
+  subject: string;
+  message: string;
+}) {
+  const greeting = `<p style="margin:0 0 16px;">Hi ${escapeHtml(firstName || "there")},</p>`;
+
+  await sendMail({
+    to: email,
+    subject,
+    html: emailShell({
+      preheader: subject,
+      children: `
+        ${greeting}
+        <p style="margin:0 0 16px;">${textToHtml(message)}</p>
+        ${paragraph("Smile<br />Programs Manager, Talento")}
+      `,
+    }),
+    channel: "growth",
+  });
+}
+
+export async function sendOnboardingSubmissionEmail({
+  email,
+  firstName,
+}: {
+  email: string;
+  firstName: string;
+}) {
+  await sendMail({
+    to: email,
+    subject: "We've received your application. Here's what happens next.",
+    html: emailShell({
+      preheader: "We've received your Talento Core Programme application.",
+      children: `
+        ${paragraph(`Hi ${escapeHtml(firstName || "there")},`)}
+        ${paragraph("We've received your Talento Core Programme application.")}
+        ${paragraph("First - thank you for taking the time to answer honestly. We read every application personally, and the effort you put in here matters more than you might think.")}
+        ${paragraph("Here's what happens next:")}
+        ${paragraph("Our team will review your application over the next 5-7 business days. We're looking for people who are genuinely ready - not perfect, not already successful, but honest about where they are and serious about where they want to go.")}
+        ${paragraph("A few things while you wait:")}
+        ${orderedList([
+          "Do not submit another application. One submission per person.",
+          "Keep an eye on this inbox. Our response will come here.",
+          "Use this time well. Go back to the question we asked you about your 3-year vision. Sit with it. The people who arrive at Talento with even a rough answer to that question move the fastest.",
+        ])}
+        ${paragraph('Kindly, click this link to join the open community <a href="https://chat.whatsapp.com/FJkgJDxZBwlDhDNqTwtEng" style="color:#0b5cab;font-weight:700;">https://chat.whatsapp.com/FJkgJDxZBwlDhDNqTwtEng</a>')}
+        ${paragraph("We will be in touch.")}
+        ${paragraph("Smile<br />Programs Manager, Talento")}
+      `,
+    }),
+    channel: "welcome",
+  });
+}
+
 export async function sendContactRequestEmail({
   fullName,
   email,
@@ -443,27 +521,58 @@ export async function sendOnboardingDecisionEmail({
   email,
   firstName,
   accepted,
+  dashboardUrl,
 }: {
   email: string;
   firstName: string;
   accepted: boolean;
+  dashboardUrl?: string;
 }) {
   await sendMail({
     to: email,
     subject: accepted
-      ? "Your Talento Core application has been accepted"
+      ? "You've been selected. Welcome to Talento."
       : "Your Talento Core application update",
-    html: `
-      <div style="font-family: Arial, Helvetica, sans-serif; color: #252525;">
-        <h2>${accepted ? "Application accepted" : "Application update"}</h2>
-        <p>Hi ${firstName || "there"},</p>
-        ${
-          accepted
-            ? "<p>Your Talento Core Program application has been accepted. You now have access to your student dashboard.</p>"
-            : "<p>Thank you for applying to the Talento Core Program. Your application was not selected at this time.</p>"
-        }
-        <p>Talento Team</p>
-      </div>
-    `,
+    html: accepted
+      ? emailShell({
+          preheader: "You've been selected for the Talento Core Programme.",
+          children: `
+            ${paragraph(`Hi ${escapeHtml(firstName || "there")},`)}
+            ${paragraph("We've reviewed your application.")}
+            ${paragraph("You've been selected for the Talento Core Programme.")}
+            ${paragraph("Out of everyone who applied, your answers stood out - not because they were the most polished, but because they were honest, self-aware, and showed us someone who is genuinely ready to do the work.")}
+            ${paragraph("That's exactly who Talento is built for.")}
+            ${paragraph("Here's what to do right now:")}
+            ${orderedList([
+              `Log in to your Talento dashboard: ${
+                dashboardUrl
+                  ? `<a href="${dashboardUrl}" style="color:#0b5cab;font-weight:700;">${dashboardUrl}</a>`
+                  : "your Talento dashboard"
+              }`,
+              "Join your cohort community platform through your dashboard",
+              "Expect the date for your first session",
+            ])}
+            ${paragraph("What to expect in your first week:")}
+            ${dashedList([
+              "A welcome session where you'll meet your cohort and understand exactly how the programme works",
+              "Your first personal development session",
+              "Your first execution challenge",
+            ])}
+            ${paragraph("Come ready to be honest. Come ready to be challenged. Come ready to move.")}
+            ${paragraph("This is not a programme where you sit and absorb. It is a programme where you show up, do the work, and hold yourself - and your peers - accountable to real results.")}
+            ${paragraph("You earned your spot. Now use it.")}
+            ${paragraph("Welcome to the ecosystem.")}
+            ${paragraph("Smile<br />Programs Manager, Talento")}
+          `,
+        })
+      : emailShell({
+          preheader: "Your Talento Core application update.",
+          children: `
+            ${paragraph(`Hi ${escapeHtml(firstName || "there")},`)}
+            ${paragraph("Thank you for applying to the Talento Core Programme. Your application was not selected at this time.")}
+            ${paragraph("Smile<br />Programs Manager, Talento")}
+          `,
+        }),
+    channel: "welcome",
   });
 }

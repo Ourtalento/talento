@@ -35,10 +35,12 @@ export async function PATCH(
     await user.save();
 
     try {
+      const origin = new URL(request.url).origin;
       await sendOnboardingDecisionEmail({
         email: user.email,
         firstName: user.firstName,
         accepted: decision === "approved",
+        dashboardUrl: `${origin}/dashboard`,
       });
     } catch (mailError) {
       console.error("Failed to send onboarding decision email", mailError);

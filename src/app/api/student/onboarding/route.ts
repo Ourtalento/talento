@@ -1,5 +1,6 @@
 import { connectToDatabase } from "../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../lib/http";
+import { sendOnboardingSubmissionEmail } from "../../../../lib/mailer";
 import { requiresCoreOnboarding } from "../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../lib/server-auth";
 import { OnboardingApplication } from "../../../../models/OnboardingApplication";
@@ -174,6 +175,15 @@ export async function POST(request: Request) {
     );
 
     await User.findByIdAndUpdate(user._id, { onboardingStatus: "submitted" });
+
+    try {
+      await sendOnboardingSubmissionEmail({
+        email: user.email,
+        firstName: user.firstName,
+      });
+    } catch (mailError) {
+      console.error("Failed to send onboarding submission email", mailError);
+    }
 
     return ok({ application: serializeApplication(application) }, 201);
   } catch (error) {

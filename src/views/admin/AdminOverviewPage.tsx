@@ -155,7 +155,7 @@ export default function AdminOverviewPage() {
         />
       </section>
 
-      <section className="grid gap-5 lg:grid-cols-3">
+      <section className="grid gap-5 lg:grid-cols-4">
         <Link
           href="/silencekeepsitgoingtalentoprecious/dashboard/users"
           className="border-2 border-primary bg-primary p-6 text-white shadow-[8px_8px_0_0_rgba(37,37,37,0.12)]"
@@ -174,6 +174,16 @@ export default function AdminOverviewPage() {
             Lessons
           </p>
           <h2 className="mt-3 text-3xl text-primary">Upload and manage videos</h2>
+        </Link>
+
+        <Link
+          href="/silencekeepsitgoingtalentoprecious/dashboard/growth-emails"
+          className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)]"
+        >
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+            Growth Emails
+          </p>
+          <h2 className="mt-3 text-3xl text-primary">Send bulk student emails</h2>
         </Link>
 
         <Link

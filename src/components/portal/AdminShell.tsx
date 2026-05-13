@@ -16,6 +16,7 @@ import {
   ClipboardCheck,
   LayoutDashboard,
   LogOut,
+  Mail,
   Menu,
   Search,
   Shield,
@@ -29,6 +30,7 @@ const ITEMS = [
   { href: "/silencekeepsitgoingtalentoprecious/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/silencekeepsitgoingtalentoprecious/dashboard/users", label: "Users", icon: Users },
   { href: "/silencekeepsitgoingtalentoprecious/dashboard/onboarding", label: "Core Applications", icon: ClipboardCheck },
+  { href: "/silencekeepsitgoingtalentoprecious/dashboard/growth-emails", label: "Growth Emails", icon: Mail },
   { href: "/silencekeepsitgoingtalentoprecious/dashboard/lessons", label: "Lessons", icon: BookOpen },
   { href: "/silencekeepsitgoingtalentoprecious/dashboard/admin-manager", label: "Admin Manager", icon: UserCog },
 ];
