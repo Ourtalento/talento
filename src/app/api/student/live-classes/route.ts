@@ -22,14 +22,19 @@ export async function GET() {
             country: user.country,
             paymentStatus: user.paymentStatus,
             onboardingStatus: user.onboardingStatus,
-          }) && liveClass.accessPrograms.includes(user.program);
+            accessStatus: user.accessStatus,
+            accessEndDate: user.accessEndDate,
+            subscriptionExpiresAt: user.subscriptionExpiresAt,
+          }) &&
+          (liveClass.accessPrograms.includes(user.program) ||
+            liveClass.accessPrograms.includes(user.selectedPlanType));
         return {
           id: liveClass._id.toString(),
           title: liveClass.title,
           description: liveClass.description,
           startsAt: liveClass.startsAt,
           meetingUrl: hasAccess ? liveClass.meetingUrl : "",
-          bookingUrl: liveClass.bookingUrl,
+          bookingUrl: hasAccess ? liveClass.bookingUrl : "",
           accessPrograms: liveClass.accessPrograms,
           hasAccess,
         };

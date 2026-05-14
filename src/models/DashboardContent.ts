@@ -1,7 +1,7 @@
 import { Schema, model, models, type InferSchemaType } from "mongoose";
-import { PROGRAMS } from "../lib/programs";
+import { PROGRAM_CODES } from "../lib/programs";
 
-const programCodes = PROGRAMS.map((program) => program.code);
+const programCodes = PROGRAM_CODES;
 
 const liveClassSchema = new Schema(
   {
@@ -13,7 +13,7 @@ const liveClassSchema = new Schema(
     accessPrograms: {
       type: [String],
       enum: programCodes,
-      default: ["private", "elite"],
+      default: ["monthly", "three_months"],
     },
     isPublished: { type: Boolean, default: true },
   },
@@ -59,7 +59,7 @@ const notificationSchema = new Schema(
     audiencePrograms: {
       type: [String],
       enum: programCodes,
-      default: ["core", "private", "elite"],
+      default: ["monthly", "three_months"],
     },
     isPublished: { type: Boolean, default: true },
   },

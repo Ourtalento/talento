@@ -6,7 +6,10 @@ import {
   serializeMonth,
 } from "../../../../../../lib/dashboard-content";
 import { fail, ok, handleRouteError } from "../../../../../../lib/http";
-import { hasSelfPacedLearningAccess } from "../../../../../../lib/programs";
+import {
+  canAccessLessonScope,
+  hasSelfPacedLearningAccess,
+} from "../../../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../../../lib/server-auth";
 import { LessonMonth } from "../../../../../../models/Lesson";
 
@@ -24,6 +27,10 @@ export async function GET(
         country: user.country,
         paymentStatus: user.paymentStatus,
         onboardingStatus: user.onboardingStatus,
+        accessStatus: user.accessStatus,
+        selectedPlanType: user.selectedPlanType,
+        accessEndDate: user.accessEndDate,
+        subscriptionExpiresAt: user.subscriptionExpiresAt,
       })
     ) {
       return fail("Payment required.", 402);
@@ -41,6 +48,9 @@ export async function GET(
     const week = month?.weeks.find((item) => item.id === weekId);
 
     if (!month || !week) return fail("Week not found.", 404);
+    if (!canAccessLessonScope(user, month.monthNumber, week.weekNumber)) {
+      return fail("Payment required.", 402);
+    }
 
     const [videoProgress, taskProgress] = await Promise.all([
       getStudentVideoProgress(user._id.toString()),

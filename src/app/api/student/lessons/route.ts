@@ -6,9 +6,13 @@ import {
 } from "../../../../lib/dashboard-content";
 import { fail, ok, handleRouteError } from "../../../../lib/http";
 import {
-  PROGRAM_MAP,
+  canAccessLessonScope,
+  getAccessStatus,
+  getEffectivePricingCountry,
+  getProgramByCode,
   getProgramPriceForCountry,
   hasSelfPacedLearningAccess,
+  hasFullProgramAccess,
 } from "../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../lib/server-auth";
 import { LessonMonth, LessonProgress } from "../../../../models/Lesson";
@@ -20,25 +24,35 @@ export async function GET() {
 
     if (user.role !== "student") return fail("Forbidden", 403);
 
-    const program = PROGRAM_MAP[user.program as keyof typeof PROGRAM_MAP];
+    const program = getProgramByCode(user.selectedPlanType ?? user.program);
+    const accessStatus = getAccessStatus(user);
 
     const hasLessonAccess = hasSelfPacedLearningAccess({
       program: user.program,
       country: user.country,
       paymentStatus: user.paymentStatus,
       onboardingStatus: user.onboardingStatus,
+      accessStatus: user.accessStatus,
+      selectedPlanType: user.selectedPlanType,
+      accessEndDate: user.accessEndDate,
+      subscriptionExpiresAt: user.subscriptionExpiresAt,
     });
 
     if (!hasLessonAccess) {
       return ok({
         paymentStatus: false,
+        hasLessonAccess: false,
         months: [],
         continueWatching: [],
+        accessStatus,
         payment: {
           amount:
-            getProgramPriceForCountry(program.code, user.country)?.formatted ??
-            program.label,
-          programName: program.name,
+            getProgramPriceForCountry(
+              user.selectedPlanType ?? user.program,
+              getEffectivePricingCountry(user),
+              user.subscriptionStage
+            )?.formatted ?? program?.label ?? "selected plan",
+          programName: program?.name ?? "selected plan",
         },
       });
     }
@@ -55,7 +69,18 @@ export async function GET() {
       .sort({ lastWatchedAt: -1 })
       .limit(6);
 
-    const serializedMonths = months.map(serializeMonth);
+    const serializedMonths = months.map(serializeMonth).flatMap((month) => {
+      if (hasFullProgramAccess(user)) return [month];
+      if (!canAccessLessonScope(user, month.monthNumber)) return [];
+      return [
+        {
+          ...month,
+          weeks: month.weeks.filter((week) =>
+            canAccessLessonScope(user, month.monthNumber, week.weekNumber)
+          ),
+        },
+      ];
+    });
     const videos = serializedMonths.flatMap((month) =>
       month.weeks.flatMap((week) =>
         week.videos.map((video) => ({
@@ -71,7 +96,9 @@ export async function GET() {
     const videoMap = new Map(videos.map((video) => [video.id, video]));
 
     return ok({
-      paymentStatus: true,
+      paymentStatus: Boolean(user.paymentStatus),
+      hasLessonAccess,
+      accessStatus,
       months: serializedMonths.map((month) => ({
         ...month,
         weeks: month.weeks.map((week) => ({

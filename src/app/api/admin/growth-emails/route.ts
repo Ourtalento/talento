@@ -25,6 +25,9 @@ export async function POST(request: Request) {
     const recipients = await User.find({
       role: "student",
       email: { $ne: "" },
+      paymentStatus: true,
+      accessStatus: "active",
+      accessEndDate: { $gt: new Date() },
     })
       .select("email firstName")
       .lean<Recipient[]>();

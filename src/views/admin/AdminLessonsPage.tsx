@@ -25,7 +25,7 @@ export default function AdminLessonsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [openDialog, setOpenDialog] = useState<
-    "month" | "week" | "video" | "task" | null
+    "module" | "week" | "video" | "task" | null
   >(null);
   const [months, setMonths] = useState<DashboardMonth[]>([]);
   const [monthForm, setMonthForm] = useState({ title: "", monthNumber: "" });
@@ -180,7 +180,7 @@ export default function AdminLessonsPage() {
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
           Lessons
         </p>
-        <h1 className="mt-3 text-4xl text-primary">Manage months, weeks, videos, and tasks</h1>
+        <h1 className="mt-3 text-4xl text-primary">Manage modules, weeks, videos, and tasks</h1>
         <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
           Upload lesson videos and thumbnails directly to Bunny Storage. The
           generated Pull Zone CDN URLs are saved on each video record.
@@ -188,8 +188,8 @@ export default function AdminLessonsPage() {
       </section>
 
       <section className="grid gap-3 rounded-[24px] border-2 border-primary bg-white-soft p-5 sm:grid-cols-2 xl:grid-cols-4">
-        <Button variant="contained" onClick={() => setOpenDialog("month")}>
-          Create Month
+        <Button variant="contained" onClick={() => setOpenDialog("module")}>
+          Create Module
         </Button>
         <Button variant="contained" onClick={() => setOpenDialog("week")}>
           Create Week
@@ -207,14 +207,14 @@ export default function AdminLessonsPage() {
           <article key={month.id} className="rounded-[28px] border-2 border-primary bg-white-soft p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-neutral">Month {month.monthNumber}</p>
+                <p className="text-sm font-semibold text-neutral">Module {month.monthNumber}</p>
                 <h2 className="text-3xl font-bold">{month.title}</h2>
               </div>
               <Button
                 color="error"
-                onClick={() => deleteCourse({ action: "delete_month", monthId: month.id }, "Month deleted.")}
+                onClick={() => deleteCourse({ action: "delete_month", monthId: month.id }, "Module deleted.")}
               >
-                Delete Month
+                Delete Module
               </Button>
             </div>
             <div className="mt-5 grid gap-4">
@@ -321,7 +321,7 @@ export default function AdminLessonsPage() {
       </section>
 
       <Dialog
-        open={openDialog === "month"}
+        open={openDialog === "module"}
         onClose={() => {
           if (!saving) setOpenDialog(null);
         }}
@@ -337,7 +337,7 @@ export default function AdminLessonsPage() {
                 title: monthForm.title,
                 monthNumber: Number(monthForm.monthNumber),
               },
-              "Month created."
+              "Module created."
             );
             if (saved) {
               setMonthForm({ title: "", monthNumber: "" });
@@ -345,11 +345,11 @@ export default function AdminLessonsPage() {
             }
           }}
         >
-          <DialogTitle>Create Month</DialogTitle>
+          <DialogTitle>Create Module</DialogTitle>
           <DialogContent dividers>
             <div className="grid gap-4 pt-2">
               <TextField
-                label="Month title"
+                label="Module title"
                 value={monthForm.title}
                 onChange={(event) =>
                   setMonthForm({ ...monthForm, title: event.target.value })
@@ -358,7 +358,7 @@ export default function AdminLessonsPage() {
                 sx={inputStyles}
               />
               <TextField
-                label="Month number"
+                label="Module number"
                 type="number"
                 value={monthForm.monthNumber}
                 onChange={(event) =>
@@ -374,7 +374,7 @@ export default function AdminLessonsPage() {
               Cancel
             </Button>
             <Button type="submit" variant="contained" disabled={saving}>
-              {saving ? <CircularProgress size={20} color="inherit" /> : "Add Month"}
+              {saving ? <CircularProgress size={20} color="inherit" /> : "Add Module"}
             </Button>
           </DialogActions>
         </form>
@@ -406,7 +406,7 @@ export default function AdminLessonsPage() {
             <div className="grid gap-4 pt-2">
               <TextField
                 select
-                label="Month"
+                label="Module"
                 value={weekForm.monthId}
                 onChange={(event) =>
                   setWeekForm({ ...weekForm, monthId: event.target.value })
@@ -472,7 +472,7 @@ export default function AdminLessonsPage() {
             <div className="grid gap-4 pt-2">
               <TextField
                 select
-                label="Month"
+                label="Module"
                 value={videoForm.monthId}
                 onChange={(event) =>
                   setVideoForm({
@@ -609,7 +609,7 @@ export default function AdminLessonsPage() {
             <div className="grid gap-4 pt-2">
               <TextField
                 select
-                label="Month"
+                label="Module"
                 value={taskForm.monthId}
                 onChange={(event) =>
                   setTaskForm({

@@ -7,13 +7,13 @@ const AUDIENCES = [
     title: "Starters: Clarity Seekers",
     description:
       "You don't know what to do with your life. You feel like everyone around you is moving and you're standing still. You have energy but no direction. You've tried things and they haven't worked. You're not lazy, you're just unclear.",
-    bestFit: "Talento Core Program",
+    bestFit: "Talento Full Access",
   },
   {
     title: "Builders: Growth Seekers",
     description:
       "You're already doing something but it's not growing fast enough. You want to build a personal brand, increase your income, or turn what you know into something that pays. You're ready to invest seriously in your next level.",
-    bestFit: "Private Program or Strategy Session",
+    bestFit: "Module 1 Trial Access",
   },
 ];
 

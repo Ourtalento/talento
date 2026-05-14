@@ -1,5 +1,5 @@
 import { Schema, model, models, type InferSchemaType } from "mongoose";
-import { PROGRAMS } from "../lib/programs";
+import { PROGRAM_CODES } from "../lib/programs";
 
 const verificationSchema = new Schema(
   {
@@ -32,8 +32,47 @@ const userSchema = new Schema(
     state: { type: String, default: "" },
     program: {
       type: String,
-      enum: PROGRAMS.map((program) => program.code),
-      default: "core",
+      enum: PROGRAM_CODES,
+      default: "monthly",
+    },
+    selectedPlanType: {
+      type: String,
+      enum: ["monthly", "three_months", null],
+      default: null,
+    },
+    selectedCurrency: {
+      type: String,
+      enum: ["NGN", "USD", null],
+      default: null,
+    },
+    selectedCountry: { type: String, default: "" },
+    selectedAmount: { type: Number, default: 0 },
+    selectedInitialAmount: { type: Number, default: 0 },
+    selectedRenewalAmount: { type: Number, default: 0 },
+    billingCycle: {
+      type: String,
+      enum: ["monthly", "three_months", null],
+      default: null,
+    },
+    initialAccessMonths: { type: Number, default: 0 },
+    paidMonthsCount: { type: Number, default: 0 },
+    monthlySubscriptionAmount: { type: Number, default: null },
+    subscriptionExpiresAt: { type: Date, default: null },
+    subscriptionReminderSent: { type: [String], default: [] },
+    accessStartDate: { type: Date, default: null },
+    accessEndDate: { type: Date, default: null },
+    nextPaymentDueDate: { type: Date, default: null },
+    subscriptionStage: {
+      type: String,
+      enum: ["initial_3_months", "renewal", null],
+      default: "initial_3_months",
+    },
+    trialStartDate: { type: Date, default: null },
+    trialEndDate: { type: Date, default: null },
+    accessStatus: {
+      type: String,
+      enum: ["overview_only", "active", "expired", "locked", "trial_module_1", "trial_expired", "paid"],
+      default: "overview_only",
     },
     occupation: { type: String, default: "" },
     referral: { type: String, default: "" },
@@ -55,8 +94,11 @@ const userSchema = new Schema(
 
 userSchema.index({ role: 1 });
 userSchema.index({ program: 1 });
+userSchema.index({ selectedPlanType: 1 });
 userSchema.index({ paymentStatus: 1 });
+userSchema.index({ accessStatus: 1 });
 userSchema.index({ onboardingStatus: 1 });
+userSchema.index({ subscriptionExpiresAt: 1 });
 
 export type UserDocument = InferSchemaType<typeof userSchema> & {
   _id: string;

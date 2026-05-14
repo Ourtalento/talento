@@ -27,7 +27,6 @@ import {
   OCCUPATIONS,
   PROGRAMS,
   REFERRALS,
-  isFreeProgram,
 } from "../../lib/programs";
 import { showError, showSuccess } from "../../lib/toast";
 
@@ -44,6 +43,10 @@ type StudentRecord = {
   about: string;
   emailVerified: boolean;
   paymentStatus: boolean;
+  accessStatus: string;
+  selectedPriceFormatted: string;
+  monthlySubscriptionFormatted: string | null;
+  accessEndDate: string | null;
   program: {
     code: string;
     name: string;
@@ -88,7 +91,7 @@ const emptyForm: UserFormState = {
   phone: "",
   country: "",
   state: "",
-  program: "core",
+  program: "monthly",
   occupation: OCCUPATIONS[0],
   referral: REFERRALS[0],
   about: "",
@@ -108,6 +111,7 @@ function formatDate(value: string | null) {
 export default function AdminUsersPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [clearingUsers, setClearingUsers] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [users, setUsers] = useState<StudentRecord[]>([]);
   const [open, setOpen] = useState(false);
@@ -115,11 +119,7 @@ export default function AdminUsersPage() {
   const [form, setForm] = useState<UserFormState>(emptyForm);
 
   const totalPendingPayments = useMemo(
-    () =>
-      users.filter(
-        (user) =>
-          !isFreeProgram(user.program?.code, user.country) && !user.paymentStatus
-      ).length,
+    () => users.filter((user) => !(user.paymentStatus && user.accessStatus === "active")).length,
     [users]
   );
 
@@ -167,7 +167,7 @@ export default function AdminUsersPage() {
       phone: user.phone,
       country: user.country,
       state: user.state,
-      program: user.program?.code ?? "core",
+      program: user.program?.code ?? "monthly",
       occupation: user.occupation || OCCUPATIONS[0],
       referral: user.referral || REFERRALS[0],
       about: user.about,
@@ -246,6 +246,44 @@ export default function AdminUsersPage() {
     }
   }
 
+  async function clearAllUsers() {
+    if (!users.length) {
+      showError("There are no student accounts to clear.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Delete all ${users.length} student account${users.length === 1 ? "" : "s"}? This cannot be undone. Admin accounts will not be deleted.`
+    );
+    if (!confirmed) return;
+
+    const finalConfirmed = window.confirm(
+      "Please confirm again. This will permanently remove all student accounts from the database."
+    );
+    if (!finalConfirmed) return;
+
+    setClearingUsers(true);
+
+    try {
+      const response = await fetch("/api/admin/users", {
+        method: "DELETE",
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message ?? "Could not clear users.");
+      }
+
+      showSuccess(`Deleted ${result.data.deleted} student account${result.data.deleted === 1 ? "" : "s"}.`);
+      setUsers([]);
+    } catch (error) {
+      console.error(error);
+      showError(error instanceof Error ? error.message : "Could not clear users.");
+    } finally {
+      setClearingUsers(false);
+    }
+  }
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -270,20 +308,38 @@ export default function AdminUsersPage() {
           </p>
         </div>
 
-        <Button
-          variant="contained"
-          onClick={openCreateDialog}
-          sx={{
-            backgroundColor: "#252525",
-            textTransform: "none",
-            fontWeight: 600,
-            px: 3,
-            py: 1.5,
-            "&:hover": { backgroundColor: "#111" },
-          }}
-        >
-          Create Student
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="outlined"
+            color="error"
+            disabled={clearingUsers || !users.length}
+            onClick={clearAllUsers}
+            sx={{
+              borderRadius: "12px",
+              textTransform: "none",
+              fontWeight: 700,
+              px: 3,
+              py: 1.5,
+            }}
+          >
+            {clearingUsers ? "Clearing..." : "Clear All Students"}
+          </Button>
+
+          <Button
+            variant="contained"
+            onClick={openCreateDialog}
+            sx={{
+              backgroundColor: "#252525",
+              textTransform: "none",
+              fontWeight: 600,
+              px: 3,
+              py: 1.5,
+              "&:hover": { backgroundColor: "#111" },
+            }}
+          >
+            Create Student
+          </Button>
+        </div>
       </section>
 
       <section className="grid gap-5 md:grid-cols-3">
@@ -349,20 +405,28 @@ export default function AdminUsersPage() {
                     <Chip
                       size="small"
                       label={
-                        isFreeProgram(user.program?.code, user.country)
-                          ? "Free"
-                          : user.paymentStatus
+                        user.paymentStatus && user.accessStatus === "active"
                             ? "Paid"
-                            : "Unpaid"
+                            : user.accessStatus === "expired"
+                              ? "Expired"
+                              : "Unpaid"
                       }
                       color={
-                        isFreeProgram(user.program?.code, user.country)
-                          ? "info"
-                          : user.paymentStatus
+                        user.paymentStatus && user.accessStatus === "active"
                             ? "success"
-                            : "default"
+                            : user.accessStatus === "expired"
+                              ? "warning"
+                              : "default"
                       }
                     />
+                    {user.selectedPriceFormatted ? (
+                      <p className="mt-1 text-xs text-neutral">
+                        {user.selectedPriceFormatted}
+                        {user.monthlySubscriptionFormatted
+                          ? `, then ${user.monthlySubscriptionFormatted}/month`
+                          : ""}
+                      </p>
+                    ) : null}
                   </TableCell>
                   <TableCell>{formatDate(user.createdAt)}</TableCell>
                   <TableCell align="right">

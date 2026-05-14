@@ -2,48 +2,74 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+
+type PlanPrice = {
+  formatted: string;
+  renewalFormatted: string | null;
+  pricingRegion: "NG" | "USD";
+};
 
 const PROGRAMS = [
   {
-    title: "Talento Core Program",
-    price: "NG: Free / Intl: $30",
+    code: "monthly",
+    title: "Monthly Plan",
+    fallbackPrice: "$25",
     image: "/images/programs/t1.png",
     description:
-      "The starting point. A structured cohort experience for young people who need clarity, direction, and a community that holds them accountable to real growth.",
-    benefits: [
-      "Weekly guided sessions and teachings",
-      "Execution challenges and reflection prompts",
-      "Community-based accountability and peer support",
+      "Pay monthly for the first three months, then continue at the lower renewal rate once the initial period is completed.",
+    getBenefits: (price?: PlanPrice) => [
+      `${price?.formatted ?? "$25"}/month for the first 3 months`,
+      `Renews at ${price?.renewalFormatted ?? "$10"}/month after month 3`,
+      "Book a call access after payment",
     ],
   },
   {
-    title: "Talento Private Program",
-    price: "NG: N200,000 / Intl: $150",
+    code: "three_months",
+    title: "Three-Month Plan",
+    fallbackPrice: "$65",
     image: "/images/programs/t2.png",
     featured: true,
     description:
-      "A more personalised path for those ready to go deeper. Closer guidance, tighter accountability, and a focused growth process built around your specific context and goals.",
-    benefits: [
-      "Private and tailored individual support",
-      "Higher-touch accountability and check-ins",
-      "Advanced skill building and personal branding strategy",
-    ],
-  },
-  {
-    title: "Talento Elite Program",
-    price: "NG: N750,000 / Intl: $500",
-    image: "/images/programs/t3.png",
-    description:
-      "This is not a class. A premium one-on-one strategy experience with Precious Evans - built entirely around who you are, what you've built, and where you're going.",
-    benefits: [
-      "Private one-on-one sessions with Precious Evans",
-      "Personalised brand and income strategy",
-      "Intensive support for serious, accelerated growth",
+      "Pay upfront for three months of Talento access, then continue on the lower monthly renewal rate after the access period.",
+    getBenefits: (price?: PlanPrice) => [
+      `${price?.formatted ?? "$65"} upfront for 3 months`,
+      "Access unlocks after payment is confirmed",
+      `Renews at ${price?.renewalFormatted ?? "$10"}/month after 3 months`,
     ],
   },
 ];
 
 export default function ProgramsSection() {
+  const [prices, setPrices] = useState<Record<string, PlanPrice>>({});
+
+  useEffect(() => {
+    fetch("/api/pricing", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((result) => {
+        if (!result.success) return;
+        setPrices(
+          Object.fromEntries(
+            result.data.plans.map(
+              (plan: {
+                code: string;
+                formatted: string;
+                renewalFormatted: string | null;
+              }) => [
+                plan.code,
+                {
+                  formatted: plan.formatted,
+                  renewalFormatted: plan.renewalFormatted,
+                  pricingRegion: result.data.pricingRegion,
+                },
+              ]
+            )
+          )
+        );
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <section className="bg-white-soft">
       <div className="mx-auto max-w-7xl lg:max-w-[80%] px-4 py-10 sm:px-10 sm:py-16 lg:px-12 lg:py-10">
@@ -77,15 +103,16 @@ export default function ProgramsSection() {
             transition={{ duration: 0.35, delay: 0.1 }}
             className="mx-auto mt-2 max-w-2xl text-sm font-medium leading-relaxed text-neutral sm:mt-2 sm:text-lg"
           >
-            Three levels. Each one designed for a specific stage of your growth
-            journey. Pick the one that fits where you are, not where you wish
-            you were.
+            Two clear ways to start. Pay monthly for the first three months, or
+            pay upfront for three months and renew monthly after that.
           </motion.p>
         </div>
 
-        <div className="mt-8 grid gap-5 sm:mt-12 lg:grid-cols-3 xl:gap-6">
+        <div className="mx-auto mt-8 grid max-w-5xl gap-5 sm:mt-12 lg:grid-cols-2 xl:gap-6">
           {PROGRAMS.map((program, index) => {
             const featured = Boolean(program.featured);
+            const price = prices[program.code];
+            const benefits = program.getBenefits(price);
 
             return (
               <motion.article
@@ -112,11 +139,11 @@ export default function ProgramsSection() {
                 <div className="flex flex-1 flex-col px-1 pt-5 sm:px-0">
                   <p
                     className={[
-                      "mb-4 w-52 text-center inline-flex rounded-full px-4 py-2 text-xs font-extrabold sm:text-sm",
+                      "mb-4 inline-flex w-fit min-w-24 max-w-full items-center justify-center rounded-full px-5 py-2 text-lg md:text-xl font-extrabold sm:text-sm",
                       featured ? "bg-white text-primary" : "bg-primary text-white",
                     ].join(" ")}
                   >
-                    {program.price}
+                    {price?.formatted ?? program.fallbackPrice}
                   </p>
 
                   <h3 className="text-2xl font-extrabold leading-tight sm:text-[1.65rem]">
@@ -133,7 +160,7 @@ export default function ProgramsSection() {
                   </p>
 
                   <div className="mt-5 space-y-2.5">
-                    {program.benefits.map((benefit) => (
+                    {benefits.map((benefit) => (
                       <div key={benefit} className="flex items-start gap-2.5">
                         <span
                           className={[
@@ -156,7 +183,7 @@ export default function ProgramsSection() {
 
                 <div className="mt-auto pb-1 pt-6">
                   <Link
-                    href={`/register?program=${program.title.includes("Private") ? "private" : program.title.includes("Elite") ? "elite" : "core"}`}
+                    href={`/register?program=${program.code}`}
                     className={[
                       "flex w-full items-center justify-center rounded-full px-7 py-4 text-sm font-semibold transition",
                       featured

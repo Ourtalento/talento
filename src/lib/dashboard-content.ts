@@ -50,7 +50,7 @@ export async function ensureDefaultLessonMonths() {
 
   await LessonMonth.insertMany(
     DEFAULT_MONTHS.map((title, index) => ({
-      title: `Month ${index + 1}: ${title}`,
+      title: `Module ${index + 1}: ${title}`,
       description: "",
       monthNumber: index + 1,
       weeks: [],
@@ -92,7 +92,7 @@ export function serializeWeek(week: SerializedWeekSource) {
 export function serializeMonth(month: SerializedMonthSource) {
   return {
     id: month._id.toString(),
-    title: month.title,
+    title: month.title.replace(/^Month\s+(\d+)/i, "Module $1"),
     description: month.description ?? "",
     monthNumber: month.monthNumber,
     weeks: (month.weeks ?? [])

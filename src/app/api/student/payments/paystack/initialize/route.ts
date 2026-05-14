@@ -5,9 +5,9 @@ import {
   isPaystackEnabled,
 } from "../../../../../../lib/paystack";
 import {
-  PROGRAM_MAP,
-  getProgramPriceForCountry,
-  isFreeProgram,
+  getBillablePlan,
+  getSelectedPlanType,
+  hasActivePaidAccess,
 } from "../../../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../../../lib/server-auth";
 
@@ -16,19 +16,18 @@ export async function POST(request: Request) {
     await connectToDatabase();
     const user = await requireAuthenticatedUser();
     if (user.role !== "student") return fail("Forbidden", 403);
-    if (user.paymentStatus) return ok({ alreadyPaid: true });
-    if (isFreeProgram(user.program, user.country)) {
-      return ok({ alreadyPaid: true, freePlan: true });
-    }
+    if (hasActivePaidAccess(user)) return ok({ alreadyPaid: true });
     if (!isPaystackEnabled()) {
       return fail("Manual payment is currently required.", 503, {
         manualPaymentRequired: true,
       });
     }
 
-    const program = PROGRAM_MAP[user.program as keyof typeof PROGRAM_MAP];
-    const pricing = getProgramPriceForCountry(program.code, user.country);
-    if (!pricing || pricing.amount <= 0) {
+    const planType = getSelectedPlanType(user);
+    if (!planType) return fail("Selected plan cannot be paid for.", 400);
+
+    const billable = getBillablePlan(user);
+    if (billable.amount <= 0) {
       return fail("Selected program cannot be paid for.", 400);
     }
 
@@ -36,14 +35,18 @@ export async function POST(request: Request) {
     const reference = `talento-${user._id}-${Date.now()}`;
     const payment = await initializePaystackPayment({
       email: user.email,
-      amount: pricing.amount,
-      currency: pricing.currency,
+      amount: billable.amount,
+      currency: billable.plan.currency,
       reference,
       callbackUrl: `${origin}/dashboard?payment_reference=${reference}`,
       metadata: {
         userId: user._id.toString(),
-        program: program.code,
-        currency: pricing.currency,
+        program: planType,
+        planType,
+        currency: billable.plan.currency,
+        amount: String(billable.amount),
+        selectedCountry: billable.country,
+        subscriptionStage: user.subscriptionStage ?? "initial_3_months",
       },
     });
 

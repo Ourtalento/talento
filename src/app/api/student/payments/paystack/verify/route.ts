@@ -1,7 +1,11 @@
 import { connectToDatabase } from "../../../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../../../lib/http";
 import { verifyPaystackPayment } from "../../../../../../lib/paystack";
-import { getProgramPriceForCountry } from "../../../../../../lib/programs";
+import {
+  buildPaymentActivation,
+  getBillablePlan,
+  getSelectedPlanType,
+} from "../../../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../../../lib/server-auth";
 import { User } from "../../../../../../models/User";
 
@@ -17,26 +21,27 @@ export async function POST(request: Request) {
 
     const transaction = await verifyPaystackPayment(reference);
     const metadataUserId = transaction.metadata?.userId;
-    const metadataProgram = transaction.metadata?.program;
+    const metadataPlanType = transaction.metadata?.planType ?? transaction.metadata?.program;
     const email = transaction.customer?.email?.toLowerCase();
     const matchesUser =
       metadataUserId === user._id.toString() || email === user.email.toLowerCase();
-    const expectedPricing = getProgramPriceForCountry(user.program, user.country);
+    const planType = getSelectedPlanType(user);
+    const expectedPricing = getBillablePlan(user);
     const amountMatches =
       expectedPricing &&
-      transaction.currency === expectedPricing.currency &&
+      transaction.currency === expectedPricing.plan.currency &&
       transaction.amount === expectedPricing.amount * 100;
 
     if (
       transaction.status !== "success" ||
       !matchesUser ||
-      metadataProgram !== user.program ||
+      metadataPlanType !== planType ||
       !amountMatches
     ) {
       return fail("Payment could not be verified.", 400);
     }
 
-    await User.findByIdAndUpdate(user._id, { paymentStatus: true });
+    await User.findByIdAndUpdate(user._id, buildPaymentActivation(user));
     return ok({ paymentStatus: true });
   } catch (error) {
     if (error instanceof Error) {

@@ -236,51 +236,46 @@ function getSignupEmail({
   const greeting = `<p style="margin:0 0 16px;">Hi ${firstName || "there"},</p>`;
   const signature = `${paragraph("Welcome to the ecosystem.")}${paragraph("Smile<br />Programs Manager, Talento")}`;
 
-  if (program === "core" && isNigeria) {
+  if (program === "monthly") {
     return {
-      subject: "Your Talento application - here's what to do next.",
+      subject: "You're in. Complete payment to unlock Talento.",
       html: emailShell({
-        preheader: "Complete your Talento application.",
+        preheader: "Complete your Talento Monthly Plan payment.",
         children: `
           ${greeting}
           ${paragraph("Welcome to Talento.")}
-          ${paragraph("We've received your sign-up for the Talento Core Programme - currently free for Nigerian undergraduates. We're glad you're here.")}
-          ${paragraph("Before your spot can be considered, you need to complete your application. We review every application manually, and we select based on genuine readiness, self-awareness, and commitment - not grades or background.")}
+          ${paragraph(`You've selected the Monthly Plan at ${isNigeria ? "₦15,000/month" : "$25/month"} for the first three months. Your dashboard overview is ready, but lessons unlock after payment is completed.`)}
+          ${paragraph(`After three paid months, your renewal becomes ${isNigeria ? "₦7,000/month" : "$10/month"}.`)}
           ${paragraph("Here's what to do right now:")}
           ${orderedList([
             "Log in to your Talento dashboard",
-            "Complete your application in full - take your time and answer honestly",
-            "Submit before the deadline - incomplete applications are not reviewed",
+            "Complete your payment",
+            "Return to the dashboard once payment is verified",
           ])}
-          ${paragraph("A few things to know:<br />- Spots are competitive. We receive more applications than we can accept per cohort.<br />- Low-effort answers will not be considered. We can tell the difference.<br />- You will receive a response within 5-7 business days of submitting.")}
-          ${cta(dashboardUrl, "Log in and complete your application")}
-          ${paragraph("This is your first test of execution. Don't put it off.")}
-          ${paragraph("We're rooting for you.")}
-          ${paragraph("Smile<br />Programs Manager, Talento")}
+          ${cta(dashboardUrl, "Log in and complete payment")}
+          ${signature}
         `,
       }),
     };
   }
 
-  if (program === "core") {
+  if (program === "three_months") {
     return {
-      subject: "You're in. Here's what happens next.",
+      subject: "You're in. Complete payment to unlock Talento.",
       html: emailShell({
-        preheader: "Complete your Talento Core Programme payment.",
+        preheader: "Complete your Talento Three-Month Plan payment.",
         children: `
           ${greeting}
           ${paragraph("Welcome to Talento.")}
-          ${paragraph("You just took the first step toward building the clarity, skills, and income you've been working toward - and we're glad you're here.")}
-          ${paragraph("You've signed up for the Talento Core Programme at $30. Your spot is not yet confirmed until payment is completed.")}
+          ${paragraph(`You've selected the Three-Month Plan at ${isNigeria ? "₦30,000" : "$65"} for three months. Your dashboard overview is ready, but lessons unlock after payment is completed.`)}
+          ${paragraph(`After the three-month access period, your renewal becomes ${isNigeria ? "₦7,000/month" : "$10/month"}.`)}
           ${paragraph("Here's what to do right now:")}
           ${orderedList([
             "Log in to your Talento dashboard",
-            "Complete your payment to secure your cohort spot",
-            "Watch your inbox for onboarding details once you're confirmed",
+            "Complete your payment",
+            "Return to the dashboard once payment is verified",
           ])}
-          ${paragraph("Spots are limited per cohort, so don't wait.")}
           ${cta(dashboardUrl, "Log in and complete payment")}
-          ${paragraph("If you run into any issues, reply to this email directly and we'll sort it out.")}
           ${signature}
         `,
       }),
@@ -305,7 +300,7 @@ function getSignupEmail({
           ${paragraph("Here's what to do right now:")}
           ${orderedList([
             "Log in to your Talento dashboard",
-            `Complete your payment of ${ngn ? "N200,000" : "$150"} (or choose the installment option) to lock in your spot`,
+            "Complete your payment from your dashboard to lock in your spot",
             "Watch your inbox - once confirmed, you'll receive your onboarding details and a short intake form so we can personalise your experience from day one",
           ])}
           ${paragraph(ngn ? "Private Programme cohorts are intentionally small. Once spots are filled, we close the intake until the next cohort." : "Private Programme cohorts are small by design. Spots go quickly.")}
@@ -338,7 +333,7 @@ function getSignupEmail({
         ${paragraph(ngn ? "Your engagement is reserved but not confirmed until payment is completed." : "Here's what to do right now:")}
         ${orderedList([
           "Log in to your Talento dashboard",
-          `Complete your payment of ${ngn ? "N750,000" : "$500"} (or choose the installment option) to ${ngn ? "confirm your engagement" : "confirm your engagement"}`,
+          "Complete your payment from your dashboard to continue",
           ngn
             ? "Once payment is received, I will reach out to you personally to schedule your first session and align on where we're starting"
             : "Once payment is received, I'll be in touch personally to schedule your first session and discuss exactly where we're starting",
@@ -396,6 +391,41 @@ export async function sendGrowthEmail({
       children: `
         ${greeting}
         <p style="margin:0 0 16px;">${textToHtml(message)}</p>
+        ${paragraph("Smile<br />Programs Manager, Talento")}
+      `,
+    }),
+    channel: "growth",
+  });
+}
+
+export async function sendSubscriptionReminderEmail({
+  email,
+  firstName,
+  expiresAt,
+  amount,
+  cadence,
+}: {
+  email: string;
+  firstName: string;
+  expiresAt: Date;
+  amount: string;
+  cadence: "7_days" | "3_days" | "expires_today";
+}) {
+  const subject =
+    cadence === "expires_today"
+      ? "Your Talento subscription expires today"
+      : `Your Talento subscription expires in ${cadence === "7_days" ? "1 week" : "3 days"}`;
+
+  await sendMail({
+    to: email,
+    subject,
+    html: emailShell({
+      preheader: subject,
+      children: `
+        ${paragraph(`Hi ${escapeHtml(firstName || "there")},`)}
+        ${paragraph(`Your Talento subscription expires on ${expiresAt.toLocaleDateString("en-NG")}.`)}
+        ${paragraph(`Renewal amount: ${amount}.`)}
+        ${paragraph("Please renew before expiration to keep your paid-student access active.")}
         ${paragraph("Smile<br />Programs Manager, Talento")}
       `,
     }),

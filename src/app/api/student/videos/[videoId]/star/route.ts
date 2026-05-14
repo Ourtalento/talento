@@ -1,7 +1,10 @@
 import { connectToDatabase } from "../../../../../../lib/db";
 import { ensureDefaultLessonMonths, findVideoById } from "../../../../../../lib/dashboard-content";
 import { fail, ok, handleRouteError } from "../../../../../../lib/http";
-import { hasSelfPacedLearningAccess } from "../../../../../../lib/programs";
+import {
+  canAccessLessonScope,
+  hasSelfPacedLearningAccess,
+} from "../../../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../../../lib/server-auth";
 import { LessonMonth, LessonProgress } from "../../../../../../models/Lesson";
 
@@ -19,6 +22,10 @@ export async function PATCH(
         country: user.country,
         paymentStatus: user.paymentStatus,
         onboardingStatus: user.onboardingStatus,
+        accessStatus: user.accessStatus,
+        selectedPlanType: user.selectedPlanType,
+        accessEndDate: user.accessEndDate,
+        subscriptionExpiresAt: user.subscriptionExpiresAt,
       })
     ) {
       return fail("Payment required.", 402);
@@ -32,6 +39,9 @@ export async function PATCH(
     const months = await LessonMonth.find({ isPublished: true });
     const match = findVideoById(months, videoId);
     if (!match) return fail("Video not found.", 404);
+    if (!canAccessLessonScope(user, match.month.monthNumber, match.week.weekNumber)) {
+      return fail("Payment required.", 402);
+    }
 
     await LessonProgress.findOneAndUpdate(
       { userId: user._id, videoId },

@@ -1,4 +1,9 @@
-export type ProgramCode = "core" | "private" | "elite";
+export type PlanType = "monthly" | "three_months";
+export type ProgramCode = PlanType | "core" | "private" | "elite";
+export type CurrencyCode = "NGN" | "USD";
+export type PricingRegion = "NG" | "USD";
+export type AccessStatus = "overview_only" | "active" | "expired";
+export type SubscriptionStage = "initial_3_months" | "renewal";
 
 export type ProgramOption = {
   code: ProgramCode;
@@ -8,35 +13,108 @@ export type ProgramOption = {
   internationalPrice: number;
 };
 
+export type PlanConfig = {
+  currency: CurrencyCode;
+  initialAmount: number;
+  initialCycleMonths: number;
+  initialRequiredPaidMonths: number;
+  renewalAmount: number;
+  renewalCycleMonths: number;
+};
+
 export type ProgramPricing = {
   amount: number;
-  currency: "NGN" | "USD";
+  currency: CurrencyCode;
   formatted: string;
+  renewalAmount: number | null;
+  formattedRenewalAmount: string | null;
+  cycleMonths: number;
+};
+
+export const PLAN_TYPES = ["monthly", "three_months"] as const;
+
+export const PLANS: Record<PricingRegion, Record<PlanType, PlanConfig>> = {
+  NG: {
+    monthly: {
+      currency: "NGN",
+      initialAmount: 15000,
+      initialCycleMonths: 1,
+      initialRequiredPaidMonths: 3,
+      renewalAmount: 7000,
+      renewalCycleMonths: 1,
+    },
+    three_months: {
+      currency: "NGN",
+      initialAmount: 30000,
+      initialCycleMonths: 3,
+      initialRequiredPaidMonths: 3,
+      renewalAmount: 7000,
+      renewalCycleMonths: 1,
+    },
+  },
+  USD: {
+    monthly: {
+      currency: "USD",
+      initialAmount: 25,
+      initialCycleMonths: 1,
+      initialRequiredPaidMonths: 3,
+      renewalAmount: 10,
+      renewalCycleMonths: 1,
+    },
+    three_months: {
+      currency: "USD",
+      initialAmount: 65,
+      initialCycleMonths: 3,
+      initialRequiredPaidMonths: 3,
+      renewalAmount: 10,
+      renewalCycleMonths: 1,
+    },
+  },
 };
 
 export const PROGRAMS: ProgramOption[] = [
   {
+    code: "monthly",
+    name: "Monthly Plan",
+    label: "Monthly Plan",
+    price: PLANS.NG.monthly.initialAmount,
+    internationalPrice: PLANS.USD.monthly.initialAmount,
+  },
+  {
+    code: "three_months",
+    name: "Three-Month Plan",
+    label: "Three-Month Plan",
+    price: PLANS.NG.three_months.initialAmount,
+    internationalPrice: PLANS.USD.three_months.initialAmount,
+  },
+];
+
+const LEGACY_PROGRAMS: ProgramOption[] = [
+  {
     code: "core",
     name: "Talento Core Program",
-    label: "Talento Core Program (Free)",
+    label: "Talento Core Program (Legacy)",
     price: 0,
     internationalPrice: 30,
   },
   {
     code: "private",
     name: "Talento Private Program",
-    label: "Talento Private Program (N200,000)",
+    label: "Talento Private Program (Legacy)",
     price: 200000,
     internationalPrice: 150,
   },
   {
     code: "elite",
     name: "Talento Elite Program",
-    label: "Talento Elite Program (N750,000)",
+    label: "Talento Elite Program (Legacy)",
     price: 750000,
     internationalPrice: 500,
   },
 ];
+
+export const ALL_PROGRAMS = [...PROGRAMS, ...LEGACY_PROGRAMS];
+export const PROGRAM_CODES = ALL_PROGRAMS.map((program) => program.code);
 
 export const OCCUPATIONS = [
   "Undergraduate",
@@ -49,21 +127,29 @@ export const OCCUPATIONS = [
 export const REFERRALS = ["Social Media", "Friend", "Google", "Event"] as const;
 
 export const PROGRAM_MAP = Object.fromEntries(
-  PROGRAMS.map((program) => [program.code, program])
+  ALL_PROGRAMS.map((program) => [program.code, program])
 ) as Record<ProgramCode, ProgramOption>;
+
+export function isPlanType(value: string | null | undefined): value is PlanType {
+  return PLAN_TYPES.includes(value as PlanType);
+}
 
 export function getProgramByCode(code: string | null | undefined) {
   if (!code) return null;
-  return PROGRAMS.find((program) => program.code === code) ?? null;
+  return ALL_PROGRAMS.find((program) => program.code === code) ?? null;
 }
 
 export function formatNaira(amount: number) {
   if (amount <= 0) return "Free";
-  return `N${amount.toLocaleString("en-NG")}`;
+  return `₦${amount.toLocaleString("en-NG")}`;
 }
 
 export function formatUsd(amount: number) {
   return `$${amount.toLocaleString("en-US")}`;
+}
+
+export function formatMoney(amount: number, currency: CurrencyCode) {
+  return currency === "NGN" ? formatNaira(amount) : formatUsd(amount);
 }
 
 export function isNigerianCountry(country: string | null | undefined) {
@@ -71,25 +157,101 @@ export function isNigerianCountry(country: string | null | undefined) {
   return normalized === "nigeria" || normalized === "ng";
 }
 
-function usesNairaPricing(country: string | null | undefined) {
-  return !String(country ?? "").trim() || isNigerianCountry(country);
+export function getPricingRegion(country: string | null | undefined): PricingRegion {
+  return isNigerianCountry(country) ? "NG" : "USD";
+}
+
+export function getCountryFromHeaders(headers: Headers) {
+  return headers.get("x-vercel-ip-country") || "DEFAULT";
+}
+
+export function getPricingCountryFromRequest(
+  request: Request,
+  fallbackCountry?: string | null
+) {
+  const country = getCountryFromHeaders(request.headers);
+  if (country !== "DEFAULT") return country;
+  if (fallbackCountry && isNigerianCountry(fallbackCountry)) return "NG";
+  return "DEFAULT";
+}
+
+export function getEffectivePricingCountry(user: {
+  selectedCountry?: string | null;
+  country?: string | null;
+}) {
+  const selectedCountry = String(user.selectedCountry ?? "").trim();
+  if (selectedCountry && selectedCountry !== "DEFAULT") return selectedCountry;
+
+  const country = String(user.country ?? "").trim();
+  return country || "DEFAULT";
+}
+
+export function getPlanConfig(
+  planType: string | null | undefined,
+  country: string | null | undefined
+) {
+  if (!isPlanType(planType)) return null;
+  return PLANS[getPricingRegion(country)][planType];
+}
+
+export function getSelectedPlanType(user: {
+  selectedPlanType?: string | null;
+  program?: string | null;
+}) {
+  if (isPlanType(user.selectedPlanType)) return user.selectedPlanType;
+  if (isPlanType(user.program)) return user.program;
+  return null;
+}
+
+export function getBillablePlan(user: {
+  selectedPlanType?: string | null;
+  program?: string | null;
+  selectedCountry?: string | null;
+  country?: string | null;
+  subscriptionStage?: string | null;
+}) {
+  const planType = getSelectedPlanType(user) ?? "monthly";
+  const country = getEffectivePricingCountry(user);
+  const plan = getPlanConfig(planType, country) ?? PLANS.USD.monthly;
+  const inRenewal = user.subscriptionStage === "renewal";
+  const amount = inRenewal ? plan.renewalAmount : plan.initialAmount;
+  const cycleMonths = inRenewal ? plan.renewalCycleMonths : plan.initialCycleMonths;
+
+  return { planType, country, plan, amount, cycleMonths };
 }
 
 export function getProgramPriceForCountry(
   code: string | null | undefined,
-  country: string | null | undefined
+  country: string | null | undefined,
+  subscriptionStage?: string | null
 ): ProgramPricing | null {
+  if (isPlanType(code)) {
+    const plan = getPlanConfig(code, country);
+    if (!plan) return null;
+    const inRenewal = subscriptionStage === "renewal";
+    const amount = inRenewal ? plan.renewalAmount : plan.initialAmount;
+    return {
+      amount,
+      currency: plan.currency,
+      formatted: formatMoney(amount, plan.currency),
+      renewalAmount: plan.renewalAmount,
+      formattedRenewalAmount: formatMoney(plan.renewalAmount, plan.currency),
+      cycleMonths: inRenewal ? plan.renewalCycleMonths : plan.initialCycleMonths,
+    };
+  }
+
   const program = getProgramByCode(code);
   if (!program) return null;
-
-  const useNaira = usesNairaPricing(country);
+  const useNaira = getPricingRegion(country) === "NG";
   const currency = useNaira ? "NGN" : "USD";
+  const amount = useNaira ? program.price : program.internationalPrice;
   return {
-    amount: useNaira ? program.price : program.internationalPrice,
+    amount,
     currency,
-    formatted: useNaira
-      ? formatNaira(program.price)
-      : formatUsd(program.internationalPrice),
+    formatted: formatMoney(amount, currency),
+    renewalAmount: null,
+    formattedRenewalAmount: null,
+    cycleMonths: 1,
   };
 }
 
@@ -98,6 +260,12 @@ export function getProgramLabelForCountry(
   country: string | null | undefined
 ) {
   const pricing = getProgramPriceForCountry(program.code, country);
+  if (program.code === "monthly") {
+    return `${program.name} (${pricing?.formatted ?? program.label}/month for first 3 months, then ${pricing?.formattedRenewalAmount}/month)`;
+  }
+  if (program.code === "three_months") {
+    return `${program.name} (${pricing?.formatted ?? program.label} for 3 months, then ${pricing?.formattedRenewalAmount}/month)`;
+  }
   return `${program.name} (${pricing?.formatted ?? program.label})`;
 }
 
@@ -105,10 +273,6 @@ export function isFreeProgram(
   code: string | null | undefined,
   country?: string | null
 ) {
-  const program = getProgramByCode(code);
-  if (!program) return false;
-  if (country === undefined) return program.price <= 0;
-
   const pricing = getProgramPriceForCountry(code, country);
   return Boolean(pricing && pricing.amount <= 0);
 }
@@ -120,21 +284,38 @@ export function requiresPayment(
   return !isFreeProgram(code, country);
 }
 
-export function requiresCoreOnboarding(user: {
-  program?: string | null;
-  country?: string | null;
-}) {
-  return user.program === "core" && isNigerianCountry(user.country);
+export function requiresCoreOnboarding(_user?: unknown) {
+  void _user;
+  return false;
 }
 
-export function hasCompletedRequiredOnboarding(user: {
-  program?: string | null;
-  country?: string | null;
-  onboardingStatus?: string | null;
+export function hasCompletedRequiredOnboarding(_user?: unknown) {
+  void _user;
+  return true;
+}
+
+export function getAccessStatus(user: {
+  paymentStatus?: boolean | null;
+  accessStatus?: string | null;
+  accessEndDate?: Date | string | null;
+  subscriptionExpiresAt?: Date | string | null;
 }) {
-  return (
-    !requiresCoreOnboarding(user) || user.onboardingStatus === "approved"
-  );
+  if (!user.paymentStatus) return "overview_only" as AccessStatus;
+  if (user.accessStatus === "expired") return "expired" as AccessStatus;
+  const endDate = user.accessEndDate ?? user.subscriptionExpiresAt;
+  if (endDate && new Date(endDate).getTime() < Date.now()) {
+    return "expired" as AccessStatus;
+  }
+  return "active" as AccessStatus;
+}
+
+export function hasActivePaidAccess(user: {
+  paymentStatus?: boolean | null;
+  accessStatus?: string | null;
+  accessEndDate?: Date | string | null;
+  subscriptionExpiresAt?: Date | string | null;
+}) {
+  return user.paymentStatus === true && getAccessStatus(user) === "active";
 }
 
 export function hasSelfPacedLearningAccess(user: {
@@ -142,9 +323,49 @@ export function hasSelfPacedLearningAccess(user: {
   country?: string | null;
   paymentStatus?: boolean | null;
   onboardingStatus?: string | null;
+  accessStatus?: string | null;
+  selectedPlanType?: string | null;
+  accessEndDate?: Date | string | null;
+  subscriptionExpiresAt?: Date | string | null;
 }) {
-  if (!hasCompletedRequiredOnboarding(user)) return false;
-  return isFreeProgram(user.program, user.country) || Boolean(user.paymentStatus);
+  if (getSelectedPlanType(user)) return hasActivePaidAccess(user);
+  return isFreeProgram(user.program, user.country) || hasActivePaidAccess(user);
+}
+
+export function hasFullProgramAccess(user: {
+  paymentStatus?: boolean | null;
+  accessStatus?: string | null;
+  accessEndDate?: Date | string | null;
+  subscriptionExpiresAt?: Date | string | null;
+}) {
+  return hasActivePaidAccess(user);
+}
+
+export function canAccessBookCall(user: {
+  paymentStatus?: boolean | null;
+  accessStatus?: string | null;
+  accessEndDate?: Date | string | null;
+  subscriptionExpiresAt?: Date | string | null;
+}) {
+  return hasActivePaidAccess(user);
+}
+
+export function canAccessLessonScope(
+  user: {
+    program?: string | null;
+    country?: string | null;
+    paymentStatus?: boolean | null;
+    accessStatus?: string | null;
+    selectedPlanType?: string | null;
+    accessEndDate?: Date | string | null;
+    subscriptionExpiresAt?: Date | string | null;
+  },
+  _moduleNumber: number,
+  _weekNumber?: number
+) {
+  void _moduleNumber;
+  void _weekNumber;
+  return hasSelfPacedLearningAccess(user);
 }
 
 export function hasLiveClassAccess(user: {
@@ -152,9 +373,58 @@ export function hasLiveClassAccess(user: {
   country?: string | null;
   paymentStatus?: boolean | null;
   onboardingStatus?: string | null;
+  accessStatus?: string | null;
+  accessEndDate?: Date | string | null;
+  subscriptionExpiresAt?: Date | string | null;
 }) {
-  if (!hasCompletedRequiredOnboarding(user)) return false;
-  return requiresPayment(user.program, user.country) && Boolean(user.paymentStatus);
+  return hasActivePaidAccess(user);
+}
+
+export function addMonths(date: Date, months: number) {
+  const next = new Date(date);
+  next.setMonth(next.getMonth() + months);
+  return next;
+}
+
+export function buildPaymentActivation(user: {
+  selectedPlanType?: string | null;
+  program?: string | null;
+  selectedCountry?: string | null;
+  country?: string | null;
+  paidMonthsCount?: number | null;
+  subscriptionStage?: string | null;
+  accessEndDate?: Date | string | null;
+  subscriptionExpiresAt?: Date | string | null;
+}) {
+  const billable = getBillablePlan(user);
+  const now = new Date();
+  const currentEnd = user.accessEndDate ?? user.subscriptionExpiresAt;
+  const startDate =
+    currentEnd && new Date(currentEnd).getTime() > now.getTime()
+      ? new Date(currentEnd)
+      : now;
+  const paidMonthsCount =
+    (user.paidMonthsCount ?? 0) +
+    (billable.planType === "three_months" && user.subscriptionStage !== "renewal"
+      ? 3
+      : 1);
+  const subscriptionStage: SubscriptionStage =
+    paidMonthsCount >= billable.plan.initialRequiredPaidMonths
+      ? "renewal"
+      : "initial_3_months";
+  const accessEndDate = addMonths(startDate, billable.cycleMonths);
+
+  return {
+    paymentStatus: true,
+    accessStatus: "active" as AccessStatus,
+    accessStartDate: now,
+    accessEndDate,
+    nextPaymentDueDate: accessEndDate,
+    subscriptionExpiresAt: accessEndDate,
+    paidMonthsCount,
+    subscriptionStage,
+    subscriptionReminderSent: [],
+  };
 }
 
 export const PAYMENT_DETAILS = {

@@ -1,6 +1,7 @@
 import { connectToDatabase } from "../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../lib/http";
 import { hashPassword } from "../../../../lib/password";
+import { buildPaymentActivation, getPlanConfig, isPlanType } from "../../../../lib/programs";
 import { requireAdminUser } from "../../../../lib/server-auth";
 import { sanitizeUser } from "../../../../lib/users";
 import { User } from "../../../../models/User";
@@ -39,6 +40,21 @@ export async function POST(request: Request) {
       return fail("An account with this email already exists.", 409);
     }
 
+    const program = String(body.program ?? "monthly").trim();
+    if (!isPlanType(program)) return fail("Selected plan is invalid.");
+    const selectedCountry = String(body.selectedCountry || body.country || "DEFAULT").trim();
+    const plan = getPlanConfig(program, selectedCountry);
+    if (!plan) return fail("Selected plan is invalid.");
+    const paymentStatus = Boolean(body.paymentStatus ?? false);
+    const paymentActivation = paymentStatus
+      ? buildPaymentActivation({
+          selectedPlanType: program,
+          selectedCountry,
+          paidMonthsCount: 0,
+          subscriptionStage: "initial_3_months",
+        })
+      : {};
+
     const user = await User.create({
       role: "student",
       firstName: String(body.firstName).trim(),
@@ -50,15 +66,48 @@ export async function POST(request: Request) {
       phone: String(body.phone ?? "").trim(),
       country: String(body.country ?? "").trim(),
       state: String(body.state ?? "").trim(),
-      program: String(body.program ?? "core").trim(),
+      program,
+      selectedPlanType: program,
+      selectedCurrency: plan.currency,
+      selectedCountry,
+      selectedAmount: plan.initialAmount,
+      selectedInitialAmount: plan.initialAmount,
+      selectedRenewalAmount: plan.renewalAmount,
+      billingCycle: program,
+      initialAccessMonths: plan.initialCycleMonths,
+      paidMonthsCount: 0,
+      monthlySubscriptionAmount: plan.renewalAmount,
+      subscriptionStage: "initial_3_months",
+      accessStatus: "overview_only",
+      ...paymentActivation,
       occupation: String(body.occupation ?? "").trim(),
       referral: String(body.referral ?? "").trim(),
       about: String(body.about ?? "").trim(),
       emailVerified: Boolean(body.emailVerified ?? false),
-      paymentStatus: Boolean(body.paymentStatus ?? false),
+      paymentStatus,
     });
 
     return ok({ user: sanitizeUser(user.toObject()) }, 201);
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "Unauthorized") return fail("Unauthorized", 401);
+      if (error.message === "Forbidden") return fail("Forbidden", 403);
+    }
+
+    return handleRouteError(error);
+  }
+}
+
+export async function DELETE() {
+  try {
+    await connectToDatabase();
+    await requireAdminUser();
+
+    const result = await User.deleteMany({ role: "student" });
+
+    return ok({
+      deleted: result.deletedCount ?? 0,
+    });
   } catch (error) {
     if (error instanceof Error) {
       if (error.message === "Unauthorized") return fail("Unauthorized", 401);

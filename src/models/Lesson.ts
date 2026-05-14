@@ -1,5 +1,5 @@
 import { Schema, model, models, type InferSchemaType } from "mongoose";
-import { PROGRAMS } from "../lib/programs";
+import { PROGRAM_CODES } from "../lib/programs";
 
 const taskSchema = new Schema(
   {
@@ -107,8 +107,8 @@ const legacyLessonSchema = new Schema(
     cloudinaryPublicId: { type: String, default: "" },
     programs: {
       type: [String],
-      enum: PROGRAMS.map((program) => program.code),
-      default: ["core"],
+      enum: PROGRAM_CODES,
+      default: ["monthly"],
     },
     uploadedBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
     isPublished: { type: Boolean, default: true },

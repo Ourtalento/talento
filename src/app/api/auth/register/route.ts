@@ -6,11 +6,11 @@ import {
   OCCUPATIONS,
   PROGRAM_MAP,
   REFERRALS,
-  isNigerianCountry,
+  getPlanConfig,
+  isPlanType,
 } from "../../../../lib/programs";
 import { hashPassword } from "../../../../lib/password";
 import { setSessionCookie } from "../../../../lib/session";
-import { getSiteSettings } from "../../../../lib/site-settings";
 import { toSessionUser } from "../../../../lib/users";
 import { User } from "../../../../models/User";
 
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     const phone = String(body.phone ?? "").trim();
     const country = String(body.country ?? "").trim();
     const state = String(body.state ?? "").trim();
-    const program = String(body.program ?? "").trim();
+    const program = String(body.program ?? body.selectedPlanType ?? "").trim();
     const occupation = String(body.occupation ?? "").trim();
     const referral = String(body.referral ?? "").trim();
     const about = String(body.about ?? "").trim();
@@ -45,8 +45,8 @@ export async function POST(request: Request) {
       return fail("Please fill all required fields.");
     }
 
-    if (!PROGRAM_MAP[program as keyof typeof PROGRAM_MAP]) {
-      return fail("Selected program is invalid.");
+    if (!isPlanType(program) || !PROGRAM_MAP[program as keyof typeof PROGRAM_MAP]) {
+      return fail("Selected plan is invalid.");
     }
 
     if (!OCCUPATIONS.includes(occupation as (typeof OCCUPATIONS)[number])) {
@@ -62,15 +62,6 @@ export async function POST(request: Request) {
     }
 
     await connectToDatabase();
-    const settings = await getSiteSettings();
-
-    if (
-      program === "core" &&
-      isNigerianCountry(country) &&
-      !settings.nigerianFreeProgramEnabled
-    ) {
-      return fail("The free program is not currently available in Nigeria.");
-    }
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -78,8 +69,10 @@ export async function POST(request: Request) {
     }
 
     const otp = generateOtp();
-    const onboardingStatus =
-      program === "core" && isNigerianCountry(country) ? "pending" : "not_required";
+    const selectedCountry = country;
+    const selectedPlan = getPlanConfig(program, selectedCountry);
+    if (!selectedPlan) return fail("Selected plan is invalid.");
+
     const user = await User.create({
       role: "student",
       firstName,
@@ -90,12 +83,24 @@ export async function POST(request: Request) {
       country,
       state,
       program,
+      selectedPlanType: program,
+      selectedCurrency: selectedPlan.currency,
+      selectedCountry,
+      selectedAmount: selectedPlan.initialAmount,
+      selectedInitialAmount: selectedPlan.initialAmount,
+      selectedRenewalAmount: selectedPlan.renewalAmount,
+      billingCycle: program,
+      initialAccessMonths: selectedPlan.initialCycleMonths,
+      paidMonthsCount: 0,
+      monthlySubscriptionAmount: selectedPlan.renewalAmount,
+      subscriptionStage: "initial_3_months",
       occupation,
       referral,
       about,
       emailVerified: false,
       paymentStatus: false,
-      onboardingStatus,
+      accessStatus: "overview_only",
+      onboardingStatus: "not_required",
       verificationOtp: {
         codeHash: hashToken(otp),
         expiresAt: getOtpExpiry(),

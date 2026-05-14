@@ -250,7 +250,7 @@ export default function StudentAccountSettingsPage() {
             fullWidth
           />
           <TextField
-            label="Program"
+            label="Plan"
             value={form.program?.name ?? ""}
             sx={softInputStyles}
             fullWidth

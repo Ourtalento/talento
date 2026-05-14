@@ -15,20 +15,52 @@ type UserPayload = {
   requiresCoreOnboarding: boolean;
   hasDashboardAccess: boolean;
   onboardingStatus: string;
+  country: string;
+  selectedCountry: string;
   program: { code: string; name: string; price: number } | null;
+  accessStatus: "overview_only" | "active" | "expired";
+  selectedPriceFormatted: string;
+  nextPaymentDueDate: string | null;
 };
 
 type LessonsPayload = {
   paymentStatus: boolean;
+  hasLessonAccess: boolean;
+  accessStatus: "overview_only" | "active" | "expired";
   continueWatching: DashboardVideo[];
   payment: { amount: string; programName: string } | null;
 };
 
-const communityLinks: Record<string, string> = {
-  core: "https://chat.whatsapp.com/GCduH8r7gZS96NhikEL0eA?mode=gi_t",
-  private: "https://chat.whatsapp.com/GmeFycLzbDIJEVGW8zVxms?mode=gi_t",
-  elite: "https://chat.whatsapp.com/Kmlg0mTEXfE8z7GOCg9tjl?mode=gi_t",
+const COMMUNITY_LINKS = {
+  nigeriaFree:
+    process.env.NEXT_PUBLIC_NIGERIAN_FREE_COMMUNITY_URL ??
+    "https://chat.whatsapp.com/GCduH8r7gZS96NhikEL0eA?mode=gi_t",
+  nigeriaPaid:
+    process.env.NEXT_PUBLIC_NIGERIAN_PAID_COMMUNITY_URL ??
+    "https://chat.whatsapp.com/GmeFycLzbDIJEVGW8zVxms?mode=gi_t",
+  europeFree:
+    process.env.NEXT_PUBLIC_EUROPE_FREE_COMMUNITY_URL ??
+    process.env.NEXT_PUBLIC_COMMUNITY_URL ??
+    "#",
+  europePaid:
+    process.env.NEXT_PUBLIC_EUROPE_PAID_COMMUNITY_URL ??
+    "https://chat.whatsapp.com/Kmlg0mTEXfE8z7GOCg9tjl?mode=gi_t",
 };
+
+function isNigerianCountry(country: string | null | undefined) {
+  const normalized = String(country ?? "").trim().toLowerCase();
+  return normalized === "nigeria" || normalized === "ng";
+}
+
+function getCommunityLink(user: UserPayload | null, activePaid: boolean) {
+  const country = user?.selectedCountry || user?.country;
+  const nigerian = isNigerianCountry(country);
+
+  if (nigerian && activePaid) return COMMUNITY_LINKS.nigeriaPaid;
+  if (nigerian) return COMMUNITY_LINKS.nigeriaFree;
+  if (activePaid) return COMMUNITY_LINKS.europePaid;
+  return COMMUNITY_LINKS.europeFree;
+}
 
 export default function StudentOverviewPage() {
   const searchParams = useSearchParams();
@@ -134,14 +166,15 @@ export default function StudentOverviewPage() {
     );
   }
 
-  const paid = Boolean(user?.paymentStatus || lessons?.paymentStatus);
+  const activePaid = Boolean(
+    (user?.paymentStatus || lessons?.paymentStatus) &&
+      (user?.accessStatus === "active" || lessons?.accessStatus === "active")
+  );
+  const expired = user?.accessStatus === "expired" || lessons?.accessStatus === "expired";
   const onboardingLocked = Boolean(
     user?.requiresCoreOnboarding && !user.hasDashboardAccess
   );
-  const communityUrl =
-    communityLinks[user?.program?.code ?? ""] ??
-    process.env.NEXT_PUBLIC_COMMUNITY_URL ??
-    "#";
+  const communityUrl = getCommunityLink(user, activePaid);
 
   if (onboardingLocked) {
     const submitted = user?.onboardingStatus === "submitted";
@@ -151,7 +184,7 @@ export default function StudentOverviewPage() {
       <div className="space-y-7">
         <section className="relative overflow-visible rounded-[36px] bg-primary px-7 py-16 text-white sm:px-12">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/70">
-            Talento Core Program
+            Talento
           </p>
           <h1 className="mt-3 max-w-2xl text-2xl font-bold leading-tight md:text-4xl">
             {submitted
@@ -165,7 +198,7 @@ export default function StudentOverviewPage() {
               ? "You will be notified once an admin reviews your Talento Core application. Your dashboard will unlock after approval."
               : rejected
                 ? "Your dashboard remains limited to overview and settings. Please contact Talento support if you need clarification."
-                : "Because you selected the free Nigeria Core Program, we need a final application review before your lessons and resources can be unlocked."}
+                : "Onboarding is currently paused, so your dashboard access is not blocked by an application review."}
           </p>
 
           {!submitted && !rejected ? (
@@ -192,18 +225,22 @@ export default function StudentOverviewPage() {
 
         <div className="relative z-10 max-w-xl pr-20 sm:pr-56 md:pr-0">
           <h1 className="text-2xl font-bold leading-tight md:text-3xl">
-            {paid
+            {activePaid
               ? "Your Dreams Are Valid :)"
-              : `${user?.firstName ?? "Student"}, Welcome to talento get ready for your cohort.`}
+              : expired
+                ? "Your access has expired."
+                : `${user?.firstName ?? "Student"}, complete payment to unlock Talento.`}
           </h1>
 
           <p className="mt-3 max-w-sm text-sm text-white/90 md:text-base">
-            {paid
+            {activePaid
               ? `Keep going, ${user?.firstName ?? "Student"}. Catch up with your colleagues.`
-              : "Kindly, complete your enrollment to get access to classes"}
+              : expired
+                ? "Renew your access to continue lessons and paid student features."
+                : "Payment is required before lessons and paid student features can be unlocked."}
           </p>
 
-          {!paid ? (
+          {!activePaid ? (
             <button
               type="button"
               onClick={payNow}
@@ -218,7 +255,7 @@ export default function StudentOverviewPage() {
 
       <section className="flex items-center justify-between gap-4 rounded-2xl border border-primary/25 px-5 py-4">
         <p className="text-xs md:text-base font-semibold">
-          Click here to join our <br className="md:hidden" /> {paid ? "Core Program" : "Open"} Community
+          Click here to join our <br className="md:hidden" /> {activePaid ? "Paid" : "Open"} Community
         </p>
         <a
           href={communityUrl}
@@ -228,7 +265,7 @@ export default function StudentOverviewPage() {
         </a>
       </section>
 
-      {paid ? (
+      {activePaid ? (
         <section>
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg md:text-xl font-bold">Continue Watching</h2>

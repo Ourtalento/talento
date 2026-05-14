@@ -20,7 +20,9 @@ import { showError, showSuccess } from "../../lib/toast";
 
 export default function StudentLessonsPage() {
   const [loading, setLoading] = useState(true);
-  const [paymentStatus, setPaymentStatus] = useState(false);
+  const [hasLessonAccess, setHasLessonAccess] = useState(false);
+  const [paymentAmount, setPaymentAmount] = useState("");
+  const [accessStatus, setAccessStatus] = useState("");
   const [months, setMonths] = useState<DashboardMonth[]>([]);
   const [requestOpen, setRequestOpen] = useState(false);
   const [requestTitle, setRequestTitle] = useState("");
@@ -36,7 +38,9 @@ export default function StudentLessonsPage() {
           throw new Error(result.message ?? "Could not load lessons.");
         }
 
-        setPaymentStatus(result.data.paymentStatus);
+        setHasLessonAccess(Boolean(result.data.hasLessonAccess || result.data.paymentStatus));
+        setPaymentAmount(result.data.payment?.amount ?? "");
+        setAccessStatus(result.data.accessStatus ?? "");
         setMonths(result.data.months);
       } catch (error) {
         showError(error instanceof Error ? error.message : "Could not load lessons.");
@@ -80,11 +84,15 @@ export default function StudentLessonsPage() {
     );
   }
 
-  if (!paymentStatus) {
+  if (!hasLessonAccess) {
     return (
       <EmptyState
-        title="Complete payment to unlock lessons"
-        description="Once your Paystack payment is verified, every lesson in the Talento library becomes available no matter which program tier you selected."
+        title={accessStatus === "expired" ? "Your access has expired" : "Complete payment to unlock lessons"}
+        description={
+          accessStatus === "expired"
+            ? `Your account is still active and your progress is saved. Pay ${paymentAmount || "for your selected plan"} to continue.`
+            : `Pay ${paymentAmount || "for your selected plan"} to unlock program content.`
+        }
       />
     );
   }
@@ -134,7 +142,7 @@ export default function StudentLessonsPage() {
             Welcome to Talento
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-neutral">
-            Watch this orientation before opening the month folders.
+            Watch this orientation before opening the module folders.
           </p>
         </div>
       </section>
@@ -153,7 +161,7 @@ export default function StudentLessonsPage() {
           ) : (
             <EmptyState
               title="No videos yet"
-              description="Videos for this month will appear here once available."
+              description="Videos for this module will appear here once available."
             />
           )}
         </section>

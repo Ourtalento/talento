@@ -12,7 +12,12 @@ export async function GET() {
     const [students, paidStudents, verifiedStudents, admins, lessons] =
       await Promise.all([
         User.countDocuments({ role: "student" }),
-        User.countDocuments({ role: "student", paymentStatus: true }),
+        User.countDocuments({
+          role: "student",
+          paymentStatus: true,
+          accessStatus: "active",
+          accessEndDate: { $gt: new Date() },
+        }),
         User.countDocuments({ role: "student", emailVerified: true }),
         User.countDocuments({ role: "admin" }),
         Lesson.countDocuments(),

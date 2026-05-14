@@ -1,5 +1,9 @@
 import { PROGRAM_MAP } from "./programs";
 import {
+  canAccessBookCall,
+  getAccessStatus,
+  getEffectivePricingCountry,
+  getProgramPriceForCountry,
   hasCompletedRequiredOnboarding,
   requiresCoreOnboarding,
 } from "./programs";
@@ -15,6 +19,22 @@ type SafeUserInput = {
   country?: string;
   state?: string;
   program?: keyof typeof PROGRAM_MAP;
+  selectedPlanType?: string | null;
+  selectedCurrency?: "NGN" | "USD" | null;
+  selectedCountry?: string;
+  selectedAmount?: number;
+  selectedInitialAmount?: number;
+  selectedRenewalAmount?: number;
+  billingCycle?: string | null;
+  initialAccessMonths?: number | null;
+  paidMonthsCount?: number | null;
+  monthlySubscriptionAmount?: number | null;
+  subscriptionExpiresAt?: Date | string | null;
+  accessStartDate?: Date | string | null;
+  accessEndDate?: Date | string | null;
+  nextPaymentDueDate?: Date | string | null;
+  subscriptionStage?: string | null;
+  accessStatus?: string | null;
   occupation?: string;
   referral?: string;
   about?: string;
@@ -40,6 +60,13 @@ export function toSessionUser(user: SafeUserInput): SessionPayload {
 
 export function sanitizeUser(user: SafeUserInput) {
   const program = user.program ? PROGRAM_MAP[user.program] : null;
+  const pricingCountry = getEffectivePricingCountry(user);
+  const effectiveAccessStatus = getAccessStatus(user);
+  const pricing = getProgramPriceForCountry(
+    user.selectedPlanType ?? user.program,
+    pricingCountry,
+    user.subscriptionStage
+  );
 
   return {
     id: user._id.toString(),
@@ -58,6 +85,25 @@ export function sanitizeUser(user: SafeUserInput) {
           price: program.price,
         }
       : null,
+    selectedPlanType: user.selectedPlanType ?? user.program ?? null,
+    selectedCurrency: user.selectedCurrency ?? pricing?.currency ?? null,
+    selectedCountry: pricingCountry,
+    selectedAmount: user.selectedAmount ?? pricing?.amount ?? 0,
+    selectedInitialAmount: user.selectedInitialAmount ?? user.selectedAmount ?? pricing?.amount ?? 0,
+    selectedRenewalAmount: user.selectedRenewalAmount ?? pricing?.renewalAmount ?? 0,
+    selectedPriceFormatted: pricing?.formatted ?? "",
+    billingCycle: user.billingCycle ?? user.selectedPlanType ?? user.program ?? null,
+    initialAccessMonths: user.initialAccessMonths ?? pricing?.cycleMonths ?? 1,
+    paidMonthsCount: user.paidMonthsCount ?? 0,
+    monthlySubscriptionAmount: user.monthlySubscriptionAmount ?? pricing?.renewalAmount ?? null,
+    monthlySubscriptionFormatted: pricing?.formattedRenewalAmount ?? null,
+    subscriptionExpiresAt: user.subscriptionExpiresAt ?? null,
+    accessStartDate: user.accessStartDate ?? null,
+    accessEndDate: user.accessEndDate ?? user.subscriptionExpiresAt ?? null,
+    nextPaymentDueDate: user.nextPaymentDueDate ?? user.accessEndDate ?? user.subscriptionExpiresAt ?? null,
+    subscriptionStage: user.subscriptionStage ?? "initial_3_months",
+    accessStatus: effectiveAccessStatus,
+    canAccessBookCall: canAccessBookCall(user),
     occupation: user.occupation ?? "",
     referral: user.referral ?? "",
     about: user.about ?? "",

@@ -56,7 +56,7 @@ export async function POST(request: Request) {
       const title = getStringValue(body, "title");
       const description = getStringValue(body, "description");
       const monthNumber = Number(body.monthNumber ?? 0);
-      if (!title || !monthNumber) return fail("Month title and number are required.");
+      if (!title || !monthNumber) return fail("Module title and number are required.");
 
       const month = await LessonMonth.create({
         title,
@@ -74,11 +74,11 @@ export async function POST(request: Request) {
       const description = getStringValue(body, "description");
       const weekNumber = Number(body.weekNumber ?? 0);
       if (!monthId || !title || !weekNumber) {
-        return fail("Month, week title, and week number are required.");
+        return fail("Module, week title, and week number are required.");
       }
 
       const month = await LessonMonth.findById(monthId);
-      if (!month) return fail("Month not found.", 404);
+      if (!month) return fail("Module not found.", 404);
       month.weeks.push({ title, description, weekNumber, videos: [], tasks: [] });
       await month.save();
       return ok({ month: serializeMonth(month) }, 201);
@@ -178,7 +178,7 @@ export async function PATCH(request: Request) {
     await requireAdminUser();
     const body = await request.json();
     const month = await LessonMonth.findById(String(body.monthId ?? ""));
-    if (!month) return fail("Month not found.", 404);
+    if (!month) return fail("Module not found.", 404);
 
     if (body.weekId) {
       const week = month.weeks.id(String(body.weekId));
@@ -213,7 +213,7 @@ export async function DELETE(request: Request) {
     const body = await request.json();
     const action = String(body.action ?? "");
     const month = await LessonMonth.findById(String(body.monthId ?? ""));
-    if (!month) return fail("Month not found.", 404);
+    if (!month) return fail("Module not found.", 404);
 
     if (action === "delete_month") {
       await month.deleteOne();

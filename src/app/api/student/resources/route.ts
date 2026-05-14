@@ -15,6 +15,10 @@ export async function GET() {
         country: user.country,
         paymentStatus: user.paymentStatus,
         onboardingStatus: user.onboardingStatus,
+        accessStatus: user.accessStatus,
+        selectedPlanType: user.selectedPlanType,
+        accessEndDate: user.accessEndDate,
+        subscriptionExpiresAt: user.subscriptionExpiresAt,
       })
     ) {
       return fail("Payment required.", 402);

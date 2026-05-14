@@ -28,16 +28,13 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-const CALENDLY_URL =
-  process.env.NEXT_PUBLIC_CALENDLY_URL ?? "https://calendly.com/";
-
 const ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/lessons", label: "Lessons", icon: Folder },
   { href: "/dashboard/resources", label: "Resources", icon: Grid2X2 },
   { href: "/dashboard/live-classes", label: "Live Classes", icon: CalendarDays },
   { href: "/dashboard/starred-lessons", label: "Starred Lessons", icon: Star },
-  { href: CALENDLY_URL, label: "Book A Free Call", icon: Phone, external: true },
+  { href: "/api/student/book-call", label: "Book A Free Call", icon: Phone, external: true },
   // { href: "/dashboard/notifications", label: "Notifications", icon: Bell },
   { href: "/dashboard/account-settings", label: "Settings", icon: Settings },
 ];
@@ -49,6 +46,7 @@ type UserPayload = {
   hasDashboardAccess?: boolean;
   requiresCoreOnboarding?: boolean;
   onboardingStatus?: string;
+  canAccessBookCall?: boolean;
 };
 
 export default function StudentShell({
@@ -113,6 +111,10 @@ export default function StudentShell({
         {ITEMS.filter((item) => {
           if (user?.requiresCoreOnboarding && !user.hasDashboardAccess) {
             return ["/dashboard", "/dashboard/account-settings"].includes(item.href);
+          }
+
+          if (item.external && item.label === "Book A Free Call") {
+            return Boolean(user?.canAccessBookCall);
           }
 
           return true;

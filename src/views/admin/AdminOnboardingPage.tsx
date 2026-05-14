@@ -165,7 +165,7 @@ export default function AdminOnboardingPage() {
           </p>
           <h1 className="mt-3 text-4xl text-primary">Review onboarding submissions</h1>
           <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
-            Accept or reject Nigerian Core Program applications and export submitted data.
+            Onboarding is currently paused. Existing submissions remain available for review and export.
           </p>
         </div>
 

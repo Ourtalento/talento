@@ -11,7 +11,7 @@ export async function GET() {
 
     const notifications = await NotificationItem.find({
       isPublished: true,
-      audiencePrograms: { $in: [user.program] },
+      audiencePrograms: { $in: [user.program, user.selectedPlanType].filter(Boolean) },
     })
       .sort({ createdAt: -1 })
       .limit(50);

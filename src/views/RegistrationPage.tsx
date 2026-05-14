@@ -14,7 +14,6 @@ import {
   PROGRAMS,
   REFERRALS,
   getProgramLabelForCountry,
-  isNigerianCountry,
 } from "../lib/programs";
 
 type CountryOption = {
@@ -51,8 +50,7 @@ export default function RegistrationPage() {
   const [geoLoading, setGeoLoading] = useState(true);
   const [statesLoading, setStatesLoading] = useState(false);
   const [form, setForm] = useState(initialForm);
-  const [nigerianFreeProgramEnabled, setNigerianFreeProgramEnabled] =
-    useState(true);
+  const [detectedPricingCountry, setDetectedPricingCountry] = useState("DEFAULT");
 
   useEffect(() => {
     async function loadCountries() {
@@ -84,24 +82,22 @@ export default function RegistrationPage() {
   }, [searchParams]);
 
   useEffect(() => {
-    async function loadSettings() {
+    async function loadPricing() {
       try {
-        const response = await fetch("/api/settings");
+        const response = await fetch("/api/pricing");
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-          throw new Error(result.message ?? "Failed to load settings.");
+          throw new Error(result.message ?? "Failed to load pricing.");
         }
 
-        setNigerianFreeProgramEnabled(
-          Boolean(result.data.nigerianFreeProgramEnabled)
-        );
+        setDetectedPricingCountry(result.data.country ?? "DEFAULT");
       } catch (error) {
         console.error(error);
       }
     }
 
-    loadSettings();
+    loadPricing();
   }, []);
 
   const selectedCountryCode = useMemo(
@@ -155,16 +151,8 @@ export default function RegistrationPage() {
     setForm((current) => ({ ...current, [name]: value }));
   }
 
-  const availablePrograms = useMemo(
-    () =>
-      PROGRAMS.filter(
-        (program) =>
-          program.code !== "core" ||
-          !isNigerianCountry(form.country) ||
-          nigerianFreeProgramEnabled
-      ),
-    [form.country, nigerianFreeProgramEnabled]
-  );
+  const availablePrograms = PROGRAMS;
+  const pricingCountry = form.country || detectedPricingCountry;
 
   useEffect(() => {
     if (
@@ -372,7 +360,7 @@ export default function RegistrationPage() {
 
             <TextField
               select
-              label="Choose Program"
+              label="Choose Plan"
               value={form.program}
               onChange={(event) => updateField("program", event.target.value)}
               fullWidth
@@ -380,7 +368,7 @@ export default function RegistrationPage() {
             >
               {availablePrograms.map((program) => (
                 <MenuItem key={program.code} value={program.code}>
-                  {getProgramLabelForCountry(program, form.country)}
+                  {getProgramLabelForCountry(program, pricingCountry)}
                 </MenuItem>
               ))}
             </TextField>

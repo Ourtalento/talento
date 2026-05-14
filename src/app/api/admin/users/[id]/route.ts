@@ -1,6 +1,11 @@
 import { connectToDatabase } from "../../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../../lib/http";
 import { hashPassword } from "../../../../../lib/password";
+import {
+  buildPaymentActivation,
+  getPlanConfig,
+  isPlanType,
+} from "../../../../../lib/programs";
 import { requireAdminUser } from "../../../../../lib/server-auth";
 import { sanitizeUser } from "../../../../../lib/users";
 import { User } from "../../../../../models/User";
@@ -26,7 +31,6 @@ export async function PATCH(
       "phone",
       "country",
       "state",
-      "program",
       "occupation",
       "referral",
       "about",
@@ -38,12 +42,38 @@ export async function PATCH(
       }
     }
 
+    if ("program" in body) {
+      const planType = String(body.program ?? "").trim();
+      if (!isPlanType(planType)) return fail("Selected plan is invalid.");
+      const selectedCountry = String(body.selectedCountry || body.country || user.country || "DEFAULT").trim();
+      const plan = getPlanConfig(planType, selectedCountry);
+      if (!plan) return fail("Selected plan is invalid.");
+      user.program = planType;
+      user.selectedPlanType = planType;
+      user.selectedCurrency = plan.currency;
+      user.selectedCountry = selectedCountry;
+      user.selectedAmount = plan.initialAmount;
+      user.selectedInitialAmount = plan.initialAmount;
+      user.selectedRenewalAmount = plan.renewalAmount;
+      user.billingCycle = planType;
+      user.initialAccessMonths = plan.initialCycleMonths;
+      user.monthlySubscriptionAmount = plan.renewalAmount;
+      user.subscriptionStage = user.subscriptionStage ?? "initial_3_months";
+      if (!user.paymentStatus) user.accessStatus = "overview_only";
+    }
+
     if ("emailVerified" in body) {
       user.emailVerified = Boolean(body.emailVerified);
     }
 
     if ("paymentStatus" in body) {
-      user.paymentStatus = Boolean(body.paymentStatus);
+      const nextPaymentStatus = Boolean(body.paymentStatus);
+      if (nextPaymentStatus) {
+        user.set(buildPaymentActivation(user));
+      } else {
+        user.paymentStatus = false;
+        user.accessStatus = "overview_only";
+      }
     }
 
     if (body.password) {
