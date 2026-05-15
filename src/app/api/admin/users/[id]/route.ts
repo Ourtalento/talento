@@ -1,5 +1,6 @@
 import { connectToDatabase } from "../../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../../lib/http";
+import { sendPaymentConfirmationEmail } from "../../../../../lib/mailer";
 import { hashPassword } from "../../../../../lib/password";
 import {
   buildPaymentActivation,
@@ -24,6 +25,7 @@ export async function PATCH(
     if (!user) {
       return fail("User not found.", 404);
     }
+    const wasPaymentActive = Boolean(user.paymentStatus);
 
     const updates = [
       "firstName",
@@ -81,6 +83,17 @@ export async function PATCH(
     }
 
     await user.save();
+
+    if ("paymentStatus" in body && Boolean(body.paymentStatus) && !wasPaymentActive) {
+      const origin = new URL(request.url).origin;
+      await sendPaymentConfirmationEmail({
+        email: user.email,
+        firstName: user.firstName,
+        program: user.selectedPlanType || user.program || "monthly",
+        country: user.selectedCountry || user.country || "DEFAULT",
+        dashboardUrl: `${origin}/dashboard`,
+      });
+    }
 
     return ok({ user: sanitizeUser(user.toObject()) });
   } catch (error) {

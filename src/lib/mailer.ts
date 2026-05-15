@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { getProgramPriceForCountry } from "./programs";
 
 type MailChannel = "default" | "welcome" | "contact" | "support" | "growth";
 
@@ -208,6 +209,12 @@ function orderedList(items: string[]) {
     .join("")}</ol>`;
 }
 
+function unorderedList(items: string[]) {
+  return `<ul style="margin:0 0 18px 20px;padding:0;">${items
+    .map((item) => `<li style="margin:0 0 8px;">${item}</li>`)
+    .join("")}</ul>`;
+}
+
 function dashedList(items: string[]) {
   return `<div style="margin:0 0 18px;">${items
     .map((item) => `<p style="margin:0 0 8px;">- ${item}</p>`)
@@ -232,28 +239,43 @@ function getSignupEmail({
   program: string;
   country: string;
 }) {
-  const isNigeria = ["nigeria", "ng"].includes(country.trim().toLowerCase());
   const greeting = `<p style="margin:0 0 16px;">Hi ${firstName || "there"},</p>`;
+  const monthlyPrice =
+    getProgramPriceForCountry("monthly", country)?.formatted ?? "$20";
+  const threeMonthPrice =
+    getProgramPriceForCountry("three_months", country)?.formatted ?? "$45";
+  const manualPaymentUrl = "https://wa.link/4qdzk0";
   const signature = `${paragraph("Welcome to the ecosystem.")}${paragraph("Smile<br />Programs Manager, Talento")}`;
 
   if (program === "monthly") {
     return {
-      subject: "You're in. Complete payment to unlock Talento.",
+      subject: "Welcome to Talento - Your Next Phase Starts Here",
       html: emailShell({
-        preheader: "Complete your Talento Monthly Plan payment.",
+        preheader: "Welcome to Talento. Complete your membership payment.",
         children: `
           ${greeting}
           ${paragraph("Welcome to Talento.")}
-          ${paragraph(`You've selected the Monthly Plan at ${isNigeria ? "₦15,000/month" : "$20/month"} for the first three months. Your dashboard overview is ready, but lessons unlock after payment is completed.`)}
-          ${paragraph(`After three paid months, your renewal becomes ${isNigeria ? "₦7,000/month" : "$10/month"}.`)}
-          ${paragraph("Here's what to do right now:")}
-          ${orderedList([
-            "Log in to your Talento dashboard",
-            "Complete your payment",
-            "Return to the dashboard once payment is verified",
+          ${paragraph("You have taken a significant step and I want to acknowledge that.")}
+          ${paragraph("Talento is a growth community built to help you gain practical exposure, clarity, accountability, and real-world understanding as you enter deeper career and business responsibilities.")}
+          ${paragraph("Over your first 3 months, you'll gain access to:")}
+          ${unorderedList([
+            "Weekly practical case-study sessions",
+            "Consultation & accountability calls",
+            "Real-world business and career teachings",
+            "Constant follow-up and growth support",
+            "Access to paid Talento events",
+            "Access bi-weekly newsletters",
+            "Lifetime access to teachings on your dashboard",
           ])}
-          ${cta(dashboardUrl, "Log in and complete payment")}
-          ${signature}
+          ${paragraph("To activate your membership, complete your payment using the option you selected:")}
+          ${unorderedList([
+            `Monthly Plan - ${monthlyPrice}/month for the first 3 months`,
+            `3-Month Upfront Plan - ${threeMonthPrice} for the first 3 months`,
+          ])}
+          ${cta(dashboardUrl, "Log into your dashboard to complete payment")}
+          ${cta(manualPaymentUrl, "Click here to pay manually")}
+          ${paragraph("I am more than excited to have you join us.")}
+          ${paragraph("Smile<br />Programs Manager, Talento")}
         `,
       }),
     };
@@ -261,28 +283,40 @@ function getSignupEmail({
 
   if (program === "three_months") {
     return {
-      subject: "You're in. Complete payment to unlock Talento.",
+      subject: "Welcome to Talento - Your Next Phase Starts Here",
       html: emailShell({
-        preheader: "Complete your Talento Three-Month Plan payment.",
+        preheader: "Welcome to Talento. Complete your membership payment.",
         children: `
           ${greeting}
           ${paragraph("Welcome to Talento.")}
-          ${paragraph(`You've selected the Three-Month Plan at ${isNigeria ? "₦30,000" : "$45"} for three months. Your dashboard overview is ready, but lessons unlock after payment is completed.`)}
-          ${paragraph(`After the three-month access period, your renewal becomes ${isNigeria ? "₦7,000/month" : "$10/month"}.`)}
-          ${paragraph("Here's what to do right now:")}
-          ${orderedList([
-            "Log in to your Talento dashboard",
-            "Complete your payment",
-            "Return to the dashboard once payment is verified",
+          ${paragraph("You have taken a significant step and I want to acknowledge that.")}
+          ${paragraph("Talento is a growth community built to help you gain practical exposure, clarity, accountability, and real-world understanding as you enter deeper career and business responsibilities.")}
+          ${paragraph("Over your first 3 months, you'll gain access to:")}
+          ${unorderedList([
+            "Weekly practical case-study sessions",
+            "Consultation & accountability calls",
+            "Real-world business and career teachings",
+            "Constant follow-up and growth support",
+            "Access to paid Talento events",
+            "Access bi-weekly newsletters",
+            "Lifetime access to teachings on your dashboard",
           ])}
-          ${cta(dashboardUrl, "Log in and complete payment")}
-          ${signature}
+          ${paragraph("To activate your membership, complete your payment using the option you selected:")}
+          ${unorderedList([
+            `Monthly Plan - ${monthlyPrice}/month for the first 3 months`,
+            `3-Month Upfront Plan - ${threeMonthPrice} for the first 3 months`,
+          ])}
+          ${cta(dashboardUrl, "Log into your dashboard to complete payment")}
+          ${cta(manualPaymentUrl, "Click here to pay manually")}
+          ${paragraph("I am more than excited to have you join us.")}
+          ${paragraph("Smile<br />Programs Manager, Talento")}
         `,
       }),
     };
   }
 
   if (program === "private") {
+    const isNigeria = ["nigeria", "ng"].includes(country.trim().toLowerCase());
     const ngn = isNigeria;
     return {
       subject: "You're in. Here's what happens next.",
@@ -312,6 +346,7 @@ function getSignupEmail({
     };
   }
 
+  const isNigeria = ["nigeria", "ng"].includes(country.trim().toLowerCase());
   const ngn = isNigeria;
   return {
     subject: "Your Strategy Session request - next steps.",
@@ -346,6 +381,86 @@ function getSignupEmail({
       `,
     }),
   };
+}
+
+export async function sendPaymentConfirmationEmail({
+  email,
+  firstName,
+  program,
+  country,
+  dashboardUrl,
+}: {
+  email: string;
+  firstName: string;
+  program: string;
+  country: string;
+  dashboardUrl: string;
+}) {
+  const renewalPrice =
+    getProgramPriceForCountry("monthly", country)?.formattedRenewalAmount ??
+    "$10";
+  const greeting = `<p style="margin:0 0 16px;">Hi ${escapeHtml(firstName || "there")},</p>`;
+  const isUpfront = program === "three_months";
+
+  const message = isUpfront
+    ? {
+        subject: "You're Fully In - Welcome to Talento",
+        preheader: "Your Talento 3-month membership access is confirmed.",
+        children: `
+          ${greeting}
+          ${paragraph("Your Talento membership access has been confirmed successfully.")}
+          ${paragraph("You've officially secured your full 3-month foundational membership experience inside Talento.")}
+          ${paragraph("This phase is designed to help you build practical understanding, exposure, discipline, and direction for life beyond school and early professional growth.")}
+          ${paragraph("Inside Talento, you now have access to:")}
+          ${unorderedList([
+            "Weekly consultation & accountability calls",
+            "Practical case-study learning sessions",
+            "Growth-focused community support",
+            "Bi-weekly newsletters",
+            "Access to paid Talento events",
+            "Real-world teachings and implementation systems",
+            "Lifetime access to teachings added to your dashboard during the program",
+          ])}
+          ${cta(dashboardUrl, "Log into your dashboard to join your group for faster communication")}
+          ${paragraph(`After your 3-month foundational period, your membership continues at the community renewal rate of ${renewalPrice}/month to help you stay connected, accountable, and growing consistently.`)}
+          ${paragraph("More details about onboarding, schedules, and community access will be sent shortly.")}
+          ${paragraph("Welcome to Talento.")}
+          ${paragraph("Smile<br />Programs Manager, Talento")}
+        `,
+      }
+    : {
+        subject: "Your Talento Membership Is Now Active",
+        preheader: "Your Talento monthly membership is active.",
+        children: `
+          ${greeting}
+          ${paragraph("Your Talento membership has officially been activated.")}
+          ${paragraph("Welcome to a community focused on helping students and young professionals build direction, practical knowledge, and real-world confidence before and after school life begins to demand more from them.")}
+          ${paragraph("Your first 3 months are designed to give you strong foundational exposure through:")}
+          ${unorderedList([
+            "Weekly consultation and accountability calls",
+            "Practical case-study teachings",
+            "Community networking and support",
+            "Action-based growth systems and follow-ups",
+            "Lifetime access to all teachings released during the period",
+          ])}
+          ${cta(dashboardUrl, "Log into your dashboard to join your group for faster communication")}
+          ${paragraph("Your next monthly payment will be due in 30 days as part of your 3-month foundational access.")}
+          ${paragraph(`After your initial 3 months, your membership automatically moves to the standard ${renewalPrice}/month community access plan so you can continue receiving support, accountability, opportunities, and member access.`)}
+          ${paragraph("Watch your email closely for onboarding details, community access, and session schedules.")}
+          ${paragraph("Welcome to Talento.")}
+          ${paragraph("Smile<br />Programs Manager, Talento")}
+        `,
+      };
+
+  await sendMail({
+    to: email,
+    subject: message.subject,
+    html: emailShell({
+      preheader: message.preheader,
+      children: message.children,
+    }),
+    channel: "welcome",
+  });
 }
 
 export async function sendSignupWelcomeEmail({

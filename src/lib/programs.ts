@@ -82,7 +82,7 @@ export const PROGRAMS: ProgramOption[] = [
   },
   {
     code: "three_months",
-    name: "Three-Month Plan",
+    name: "Starter Plan",
     label: "Three-Month Plan",
     price: PLANS.NG.three_months.initialAmount,
     internationalPrice: PLANS.USD.three_months.initialAmount,

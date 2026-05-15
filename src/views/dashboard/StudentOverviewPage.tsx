@@ -32,19 +32,10 @@ type LessonsPayload = {
 };
 
 const COMMUNITY_LINKS = {
-  nigeriaFree:
-    process.env.NEXT_PUBLIC_NIGERIAN_FREE_COMMUNITY_URL ??
-    "https://chat.whatsapp.com/GCduH8r7gZS96NhikEL0eA?mode=gi_t",
-  nigeriaPaid:
-    process.env.NEXT_PUBLIC_NIGERIAN_PAID_COMMUNITY_URL ??
-    "https://chat.whatsapp.com/GmeFycLzbDIJEVGW8zVxms?mode=gi_t",
-  europeFree:
-    process.env.NEXT_PUBLIC_EUROPE_FREE_COMMUNITY_URL ??
-    process.env.NEXT_PUBLIC_COMMUNITY_URL ??
-    "#",
-  europePaid:
-    process.env.NEXT_PUBLIC_EUROPE_PAID_COMMUNITY_URL ??
-    "https://chat.whatsapp.com/Kmlg0mTEXfE8z7GOCg9tjl?mode=gi_t",
+  nigeriaFree: "https://chat.whatsapp.com/FJkgJDxZBwlDhDNqTwtEng?mode=gi_t",
+  nigeriaPaid: "https://chat.whatsapp.com/GCduH8r7gZS96NhikEL0eA?mode=gi_t",
+  europeFree: "https://chat.whatsapp.com/Hn2hWo6ElP08XXNT8ow8R2?mode=gi_t",
+  europePaid: "https://chat.whatsapp.com/GmeFycLzbDIJEVGW8zVxms?mode=gi_t",
 };
 
 function isNigerianCountry(country: string | null | undefined) {

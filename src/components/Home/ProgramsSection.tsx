@@ -20,6 +20,7 @@ const PROGRAMS = [
       "Pay monthly for the first three months, then continue at the lower renewal rate once the initial period is completed. You will get access to:",
     getBenefits: () => [
       "Personal bi-weekly consultation calls",
+      "Bi-weekly newsletters",
       "Intensive weekly teaching",
       "Case study practical sessions",
       "Accountability & follow-up",
@@ -38,6 +39,7 @@ const PROGRAMS = [
       "Pay upfront for the first three months, then continue at the lower renewal rate once the initial period is completed. You will get access to:",
     getBenefits: () => [
       "Personal bi-weekly consultation calls",
+      "Bi-weekly newsletters",
       "Intensive weekly teaching",
       "Case study practical sessions",
       "Accountability & follow-up",
@@ -129,13 +131,13 @@ export default function ProgramsSection() {
                 viewport={{ once: true, margin: "-80px" }}
                 transition={{ duration: 0.35, delay: index * 0.08 }}
                 className={[
-                  "flex h-full flex-col rounded-[2rem] border-2 p-4 sm:p-5",
+                  "flex h-full flex-col rounded-4xl border-2 p-4 sm:p-5",
                   featured
                     ? "border-primary bg-primary text-white"
                     : "border-primary bg-white-soft text-primary",
                 ].join(" ")}
               >
-                <div className="h-40 overflow-hidden rounded-[1.5rem] bg-[#D9D9D9] sm:h-48">
+                <div className="h-40 overflow-hidden rounded-3xl bg-[#D9D9D9] sm:h-48">
                   <img
                     src={program.image}
                     alt={program.title}
@@ -144,18 +146,20 @@ export default function ProgramsSection() {
                 </div>
 
                 <div className="flex flex-1 flex-col px-1 pt-5 sm:px-0">
-                  <div className="flex gap-1">
+                  <div className="mb-4 flex flex-wrap items-center gap-3">
                     <p
                       className={[
-                        "mb-4 inline-flex w-fit min-w-24 max-w-full items-center justify-center rounded-full px-5 py-2 text-xl md:text-2xl font-extrabold",
+                        "inline-flex w-fit min-w-24 max-w-full items-center justify-center rounded-full px-5 py-2 text-xl font-extrabold md:text-2xl",
                         featured ? "bg-white text-primary" : "bg-primary text-white",
                       ].join(" ")}
                     >
                       {price?.formatted ?? program.fallbackPrice}
                     </p>
+
                     {featured && (
-                      <span className="mt-3">
-                        {`Save ${price ? price.pricingRegion === "USD" ? "$15" : "₦15,000" : ""} with upfront payment`}
+                      <span className="inline-flex items-center rounded-full bg-emerald-100 px-3.5 py-1.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200 sm:text-sm">
+                        {`Save ${price ? (price.pricingRegion === "USD" ? "$15" : "₦15,000") : ""
+                          } with upfront payment`}
                       </span>
                     )}
                   </div>

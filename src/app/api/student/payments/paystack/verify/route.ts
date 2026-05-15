@@ -1,5 +1,6 @@
 import { connectToDatabase } from "../../../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../../../lib/http";
+import { sendPaymentConfirmationEmail } from "../../../../../../lib/mailer";
 import { verifyPaystackPayment } from "../../../../../../lib/paystack";
 import {
   buildPaymentActivation,
@@ -42,6 +43,16 @@ export async function POST(request: Request) {
     }
 
     await User.findByIdAndUpdate(user._id, buildPaymentActivation(user));
+
+    const origin = new URL(request.url).origin;
+    await sendPaymentConfirmationEmail({
+      email: user.email,
+      firstName: user.firstName,
+      program: planType ?? "monthly",
+      country: user.selectedCountry || user.country || "DEFAULT",
+      dashboardUrl: `${origin}/dashboard`,
+    });
+
     return ok({ paymentStatus: true });
   } catch (error) {
     if (error instanceof Error) {
