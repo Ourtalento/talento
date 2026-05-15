@@ -170,10 +170,10 @@ function emailShell({
                 <td style="padding:0 24px 24px;">
                   <div style="background:#202124;color:#f8f8f8;border-radius:18px;padding:22px;">
                     <p style="margin:0 0 12px;font-size:14px;"><strong>Book an Appointment</strong><br />Need assistance? Schedule a convenient time to connect with the Talento team. <a href="${calendlyUrl}" style="color:#9fc3ff;">Click here</a> to book an appointment.</p>
-                    <p style="margin:18px 0 0;font-size:18px;font-weight:700;">Talento Success Team</p>
+                    <p style="margin:18px 0 0;font-size:18px;font-weight:700;">Talento Support Team</p>
                     <p style="margin:6px 0 0;font-size:14px;line-height:1.55;">
-                      Raise a Ticket: support@ourtalento.com<br />
-                      Email: contact@ourtalento.com<br />
+                      Raise a Issue: support@ourtalento.com<br />
+                      Send a Request: contact@ourtalento.com<br />
                       Website: ourtalento.com
                     </p>
                     <p style="margin:18px 0 0;font-size:14px;font-weight:700;line-height:1.45;">Our Purpose: To help young people find their path and fulfil purpose.</p>

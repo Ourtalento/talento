@@ -133,7 +133,7 @@ export default function StudentLessonsPage() {
       ) : null} */}
 
       <section className="grid gap-5 rounded-[28px] border border-primary/15 bg-white-soft p-5 md:grid-cols-[minmax(0,1fr)_300px] md:p-6">
-        <ShakaVideoPlayer src="https://www.youtube.com/watch?v=dQw4w9WgXcQ" />
+        <ShakaVideoPlayer src="" />
         <div className="flex flex-col justify-center">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
             Start Here
