@@ -244,7 +244,7 @@ function getSignupEmail({
         children: `
           ${greeting}
           ${paragraph("Welcome to Talento.")}
-          ${paragraph(`You've selected the Monthly Plan at ${isNigeria ? "₦15,000/month" : "$25/month"} for the first three months. Your dashboard overview is ready, but lessons unlock after payment is completed.`)}
+          ${paragraph(`You've selected the Monthly Plan at ${isNigeria ? "₦15,000/month" : "$20/month"} for the first three months. Your dashboard overview is ready, but lessons unlock after payment is completed.`)}
           ${paragraph(`After three paid months, your renewal becomes ${isNigeria ? "₦7,000/month" : "$10/month"}.`)}
           ${paragraph("Here's what to do right now:")}
           ${orderedList([
@@ -267,7 +267,7 @@ function getSignupEmail({
         children: `
           ${greeting}
           ${paragraph("Welcome to Talento.")}
-          ${paragraph(`You've selected the Three-Month Plan at ${isNigeria ? "₦30,000" : "$65"} for three months. Your dashboard overview is ready, but lessons unlock after payment is completed.`)}
+          ${paragraph(`You've selected the Three-Month Plan at ${isNigeria ? "₦30,000" : "$45"} for three months. Your dashboard overview is ready, but lessons unlock after payment is completed.`)}
           ${paragraph(`After the three-month access period, your renewal becomes ${isNigeria ? "₦7,000/month" : "$10/month"}.`)}
           ${paragraph("Here's what to do right now:")}
           ${orderedList([

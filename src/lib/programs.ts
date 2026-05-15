@@ -55,7 +55,7 @@ export const PLANS: Record<PricingRegion, Record<PlanType, PlanConfig>> = {
   USD: {
     monthly: {
       currency: "USD",
-      initialAmount: 25,
+      initialAmount: 20,
       initialCycleMonths: 1,
       initialRequiredPaidMonths: 3,
       renewalAmount: 10,
@@ -63,7 +63,7 @@ export const PLANS: Record<PricingRegion, Record<PlanType, PlanConfig>> = {
     },
     three_months: {
       currency: "USD",
-      initialAmount: 65,
+      initialAmount: 45,
       initialCycleMonths: 3,
       initialRequiredPaidMonths: 3,
       renewalAmount: 10,

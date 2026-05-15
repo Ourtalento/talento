@@ -2,16 +2,15 @@ import AboutHeroSection from "../components/About/AboutHeroSection";
 import AboutStatementSection from "../components/About/AboutStatementSection";
 import FaqSection from "../components/Home/FaqSection";
 import ContactSection from "../components/About/ContactSection";
-import WhoForSection from "../components/Home/WhoForSection";
-import AboutAudienceFitSection from "../components/About/AboutAudienceFitSection";
 import AboutFounderSection from "../components/About/AboutFounderSection";
+import InsideTalento from "../components/About/InsideTalento";
 
 export default function About() {
   return (
     <div className="">
       <AboutHeroSection />
-      <WhoForSection />
-      <AboutAudienceFitSection />
+      <InsideTalento />
+      {/* <AboutAudienceFitSection /> */}
       <AboutFounderSection />
       {/* <AboutPillarsSection /> */}
       {/* <AboutWhoForSection /> */}

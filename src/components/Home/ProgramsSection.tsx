@@ -14,28 +14,36 @@ const PROGRAMS = [
   {
     code: "monthly",
     title: "Monthly Plan",
-    fallbackPrice: "$25",
+    fallbackPrice: "$20",
     image: "/images/programs/t1.png",
     description:
-      "Pay monthly for the first three months, then continue at the lower renewal rate once the initial period is completed.",
-    getBenefits: (price?: PlanPrice) => [
-      `${price?.formatted ?? "$25"}/month for the first 3 months`,
-      `Renews at ${price?.renewalFormatted ?? "$10"}/month after month 3`,
-      "Book a call access after payment",
+      "Pay monthly for the first three months, then continue at the lower renewal rate once the initial period is completed. You will get access to:",
+    getBenefits: () => [
+      "Personal bi-weekly consultation calls",
+      "Intensive weekly teaching",
+      "Case study practical sessions",
+      "Accountability & follow-up",
+      "Access to paid events",
+      "Personal Dashboard",
+      "Community of like minds",
     ],
   },
   {
     code: "three_months",
-    title: "Three-Month Plan",
-    fallbackPrice: "$65",
+    title: "Starter Plan",
+    fallbackPrice: "$45",
     image: "/images/programs/t2.png",
     featured: true,
     description:
-      "Pay upfront for three months of Talento access, then continue on the lower monthly renewal rate after the access period.",
-    getBenefits: (price?: PlanPrice) => [
-      `${price?.formatted ?? "$65"} upfront for 3 months`,
-      "Access unlocks after payment is confirmed",
-      `Renews at ${price?.renewalFormatted ?? "$10"}/month after 3 months`,
+      "Pay upfront for the first three months, then continue at the lower renewal rate once the initial period is completed. You will get access to:",
+    getBenefits: () => [
+      "Personal bi-weekly consultation calls",
+      "Intensive weekly teaching",
+      "Case study practical sessions",
+      "Accountability & follow-up",
+      "Access to paid events",
+      "Personal Dashboard",
+      "Community of like minds",
     ],
   },
 ];
@@ -56,18 +64,18 @@ export default function ProgramsSection() {
                 formatted: string;
                 renewalFormatted: string | null;
               }) => [
-                plan.code,
-                {
-                  formatted: plan.formatted,
-                  renewalFormatted: plan.renewalFormatted,
-                  pricingRegion: result.data.pricingRegion,
-                },
-              ]
+                  plan.code,
+                  {
+                    formatted: plan.formatted,
+                    renewalFormatted: plan.renewalFormatted,
+                    pricingRegion: result.data.pricingRegion,
+                  },
+                ]
             )
           )
         );
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   return (
@@ -81,7 +89,7 @@ export default function ProgramsSection() {
             transition={{ duration: 0.35 }}
             className="text-xs font-medium leading-none text-neutral sm:text-sm"
           >
-            Our Programmes
+            Our Memberships
           </motion.p>
 
           <motion.h2
@@ -91,9 +99,9 @@ export default function ProgramsSection() {
             transition={{ duration: 0.35, delay: 0.05 }}
             className="mt-3 text-[24px] font-extrabold leading-tight text-primary sm:mt-6 sm:text-3xl lg:text-[2.4rem]"
           >
-            Choose the Path That Matches
+            Choose a Suitable
             <br />
-            Where You Are Right Now.
+            Membership Plan for You.
           </motion.h2>
 
           <motion.p
@@ -103,8 +111,7 @@ export default function ProgramsSection() {
             transition={{ duration: 0.35, delay: 0.1 }}
             className="mx-auto mt-2 max-w-2xl text-sm font-medium leading-relaxed text-neutral sm:mt-2 sm:text-lg"
           >
-            Two clear ways to start. Pay monthly for the first three months, or
-            pay upfront for three months and renew monthly after that.
+            Pay a membership fee for the first 3 months to figure your path, build a strong foundational knowledge and skill for what's ahead.
           </motion.p>
         </div>
 
@@ -112,7 +119,7 @@ export default function ProgramsSection() {
           {PROGRAMS.map((program, index) => {
             const featured = Boolean(program.featured);
             const price = prices[program.code];
-            const benefits = program.getBenefits(price);
+            const benefits = program.getBenefits();
 
             return (
               <motion.article
@@ -137,14 +144,23 @@ export default function ProgramsSection() {
                 </div>
 
                 <div className="flex flex-1 flex-col px-1 pt-5 sm:px-0">
-                  <p
-                    className={[
-                      "mb-4 inline-flex w-fit min-w-24 max-w-full items-center justify-center rounded-full px-5 py-2 text-lg md:text-xl font-extrabold sm:text-sm",
-                      featured ? "bg-white text-primary" : "bg-primary text-white",
-                    ].join(" ")}
-                  >
-                    {price?.formatted ?? program.fallbackPrice}
-                  </p>
+                  <div className="flex gap-1">
+                    <p
+                      className={[
+                        "mb-4 inline-flex w-fit min-w-24 max-w-full items-center justify-center rounded-full px-5 py-2 text-xl md:text-2xl font-extrabold",
+                        featured ? "bg-white text-primary" : "bg-primary text-white",
+                      ].join(" ")}
+                    >
+                      {price?.formatted ?? program.fallbackPrice}
+                    </p>
+                    {featured && (
+                      <span className="mt-3">
+                        {`Save ${price ? price.pricingRegion === "USD" ? "$15" : "₦15,000" : ""} with upfront payment`}
+                      </span>
+                    )}
+                  </div>
+
+
 
                   <h3 className="text-2xl font-extrabold leading-tight sm:text-[1.65rem]">
                     {program.title}

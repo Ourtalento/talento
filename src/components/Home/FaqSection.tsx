@@ -13,36 +13,13 @@ import { styled } from "@mui/material/styles";
 
 type FaqItem = {
   q: string;
-  a?: string;
+  a?: React.ReactNode;
 };
 
-const FAQS: FaqItem[] = [
-  {
-    q: "Who is Talento for?",
-    a: "Talento is for students and young adults who want clarity about who they are, how they show up, and where they are going — beyond grades, pressure, or societal expectations.",
-  },
-  {
-    q: "Will I get a certificate after completing the program?",
-    a: "Yes. Participants who complete the program and meet the basic requirements (attendance and assigned reflections) receive a certificate of completion from Talento.",
-  },
-  {
-    q: "How does the 3-month program work?",
-    a: "The program runs in cohorts for 3 months. You’ll have weekly guided sessions, reflection prompts and assignments, and structured community conversations. Everything is designed to help you build identity clarity, values, and intentional decision-making step by step.",
-  },
-  {
-    q: "Do I need prior experience or skills to join?",
-    a: "No. Talento isn’t about prior achievements or technical skills. If you’re willing to show up, reflect honestly, and do the work, you’re ready.",
-  },
-  {
-    q: "How is Talento different from other programs or communities?",
-    a: "Most spaces focus on hype, productivity, or quick motivation. Talento is built around clarity, structure, and accountability. It’s a guided environment that helps you develop identity, influence with integrity, and purpose-driven direction, not just temporary inspiration.",
-  },
-  {
-    q: "How does the three-month pricing work?",
-    a: "You can pay monthly for the first three months or pay upfront for three months. After the initial three months, renewal switches to the lower monthly rate.",
-  },
-];
-
+type PlanPrice = {
+  formatted: string;
+  renewalFormatted: string | null;
+};
 
 const CardAccordion = styled(Accordion)(() => ({
   borderRadius: 0,
@@ -68,7 +45,7 @@ function IconBox({ expanded }: { expanded: boolean }) {
       }}
     >
       {expanded ? (
-        <span style={{ color: "var(--color-block-green)" }}>—</span>
+        <span style={{ color: "var(--color-block-green)" }}>-</span>
       ) : (
         <span>+</span>
       )}
@@ -114,6 +91,7 @@ function FaqCard({
       {item.a && (
         <AccordionDetails sx={{ px: 7.5, pb: 2.5, pt: 0 }}>
           <Typography
+            component="div"
             sx={{
               color: "rgba(37,37,37,0.6)",
               fontSize: "0.95rem",
@@ -131,6 +109,75 @@ function FaqCard({
 
 export default function FaqSection() {
   const [openKey, setOpenKey] = React.useState<string>("");
+  const [prices, setPrices] = React.useState<Record<string, PlanPrice>>({});
+
+  React.useEffect(() => {
+    fetch("/api/pricing", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((result) => {
+        if (!result.success) return;
+        setPrices(
+          Object.fromEntries(
+            result.data.plans.map(
+              (plan: {
+                code: string;
+                formatted: string;
+                renewalFormatted: string | null;
+              }) => [
+                plan.code,
+                {
+                  formatted: plan.formatted,
+                  renewalFormatted: plan.renewalFormatted,
+                },
+              ]
+            )
+          )
+        );
+      })
+      .catch(() => {});
+  }, []);
+
+  const monthlyPrice = prices.monthly?.formatted ?? "$20";
+  const threeMonthPrice = prices.three_months?.formatted ?? "$45";
+  const renewalPrice = prices.monthly?.renewalFormatted ?? "$10";
+
+  const faqs: FaqItem[] = [
+    {
+      q: "What exactly is Talento?",
+      a: "Talento is a community membership for young people aged 18-30 who want to build direction, develop a skill, and create income - with structure and accountability. It is not a course, a motivational group, or a chat community. It is an active, weekly, accountable environment that produces real results.",
+    },
+    {
+      q: "How does the pricing work?",
+      a: `Your first three months are available at ${threeMonthPrice} as a one-time payment, or ${monthlyPrice}/month for three months. This covers the intensive foundation phase where teaching is heavier and more structured. After month three, membership costs ${renewalPrice}/month and you keep access to everything - calls, accountability, case studies, events, and your full teaching dashboard.`,
+    },
+    {
+      q: "What do I get every week as a member?",
+      a: "Every week you get access to live consultation calls with Precious Evans, case study practical teachings, accountability check-ins and follow-up, and access to paid community events. Your teaching dashboard is always available and all content from your first three months is saved permanently.",
+    },
+    {
+      q: "What happens after the first three months?",
+      a: `The intensive teaching phase ends, but you keep everything. Weekly calls, accountability, case studies, events, and your dashboard all continue at ${renewalPrice}/month. The difference is the pace of new foundational teaching slows - because by then you have what you need to build.`,
+    },
+    {
+      q: "I'm still in school. Is this right for me?",
+      a: "Yes - and honestly, being in school is the best time to start. The members who move fastest after graduation are the ones who started building during it. Talento is designed to fit alongside your academics, not compete with them.",
+    },
+    {
+      q: "I already have a job. Will this still be relevant?",
+      a: "Absolutely. Many of our members are young professionals who want to build a personal brand, develop a skill that earns beyond their salary, or start working toward financial independence. Talento fits around your career - not instead of it.",
+    },
+    {
+      q: "Can I cancel anytime?",
+      a: `Yes. After your first three months, your ${renewalPrice}/month membership is flexible. You can pause or cancel at any time. We'd rather have members who are here because they want to be than members who feel locked in.`,
+    },
+    {
+      q: "What makes Talento different from other communities?",
+      a: "Most communities give you access to content. Talento gives you accountability, consistency, and a community that holds you to a standard. The difference between someone who transforms and someone who just consumes content is almost always the accountability layer. That's what we're built around.",
+    },
+  ];
+
+  const leftFaqs = faqs.filter((_, index) => index % 2 === 0);
+  const rightFaqs = faqs.filter((_, index) => index % 2 === 1);
 
   return (
     <section>
@@ -138,11 +185,13 @@ export default function FaqSection() {
         <h2 className="text-center text-[24px] font-extrabold text-primary sm:text-5xl md:text-[2.4rem]">
           Frequently Asked Questions
         </h2>
+        <p className="mx-auto mt-4 max-w-2xl text-center text-sm font-medium leading-relaxed text-neutral sm:text-base">
+          Everything you need to know before joining
+        </p>
 
         <div className="mt-8 grid gap-4 sm:mt-12 sm:gap-6 md:grid-cols-2">
-          {/* LEFT COLUMN */}
           <div className="flex flex-col gap-6">
-            {[FAQS[0], FAQS[2], FAQS[4]].map((item) => (
+            {leftFaqs.map((item) => (
               <FaqCard
                 key={item.q}
                 item={item}
@@ -154,9 +203,8 @@ export default function FaqSection() {
             ))}
           </div>
 
-          {/* RIGHT COLUMN */}
           <div className="flex flex-col gap-6">
-            {[FAQS[1], FAQS[3], FAQS[5]].map((item) => (
+            {rightFaqs.map((item) => (
               <FaqCard
                 key={item.q}
                 item={item}

@@ -39,9 +39,9 @@ export default function AboutHeroSection() {
             >
               A Growth Ecosystem Built
               <br />
-              to Take You From Confusion
+              to Help You Consistenly
               <br />
-              to Clarity to Income.
+              Build the Life You Desire
             </motion.h1>
 
             <motion.p
@@ -50,7 +50,7 @@ export default function AboutHeroSection() {
               transition={{ duration: 0.45, delay: 0.12 }}
               className="mx-auto mt-2 max-w-5xl text-xs font-medium leading-relaxed text-neutral sm:text-sm md:text-lg"
             >
-              Talento is not a course. It is not a motivation group. It is not another community where nothing happens. It is a structured transformation system that works on four levels simultaneously - direction, capability, income, and accountability, because real growth requires all four at once. We don't just teach you skills. <br /> <span className="font-semibold text-primary">We build the person behind the brand.</span>
+              Talento is a community membership for young people aged 18 to 30. <br /> When you join, you don't just get access to content but a system built to keep you consistent.
             </motion.p>
 
             <motion.div

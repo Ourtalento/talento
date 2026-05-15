@@ -38,9 +38,9 @@ export default function HeroSection() {
             >
               You Have the Potential.
               <br />
-              What You&apos;re Missing Is the Path,
+              What You Lack is the right Path,
               <br />
-              the Skill, and the People.
+              Skillset & Accountability.
             </motion.h1>
 
             <motion.p
@@ -49,9 +49,7 @@ export default function HeroSection() {
               transition={{ duration: 0.45, delay: 0.12 }}
               className="mx-auto mt-2 max-w-2xl text-sm font-medium leading-relaxed text-neutral md:text-lg"
             >
-              Talento is a growth ecosystem for young people aged 18-30 who are done
-              drifting and ready to build. We give you clarity, high-income skills,
-              income systems, and the accountability to actually follow through.
+              Talento is a community membership for young people who feel stuck about what to do in life and how to go about building their dreams. We give you the skills, structure, accountability and community to build a purposeful life.
             </motion.p>
 
             <motion.div
@@ -64,7 +62,7 @@ export default function HeroSection() {
                 href="/register"
                 className="inline-flex items-center gap-3 rounded-full bg-primary px-4 md:px-8 py-4 md:py-5 text-sm font-semibold text-white transition hover:bg-black sm:text-base"
               >
-                Apply to join Talento
+                Join the Community
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
             </motion.div>

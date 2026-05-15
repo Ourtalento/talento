@@ -21,7 +21,7 @@ const STEPS: ProcessStep[] = [
   },
   {
     step: "Step 2",
-    title: "Join the Cohort:",
+    title: "Intensive 3months Learning:",
     description: "Learn inside guided sessions with a community moving in the same direction.",
     badgeSide: "right",
   },
@@ -121,7 +121,7 @@ export default function HowItWorksSection() {
             href="/register"
             className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-4 text-sm font-semibold text-white transition hover:bg-black"
           >
-            Apply to join Talento
+            Join the Community
             <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </Link>
         </motion.div>
