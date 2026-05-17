@@ -92,7 +92,7 @@ export default function StudentShell({
   }
 
   const sidebar = (
-    <aside className="flex h-dvh min-h-dvh w-[280px] shrink-0 flex-col overflow-y-auto overscroll-contain border-r border-[#252525]/20 bg-white-soft px-8 py-10 lg:sticky lg:top-0">
+    <aside className="flex h-dvh min-h-dvh w-70 shrink-0 flex-col overflow-y-auto overscroll-contain border-r border-[#252525]/20 bg-white-soft px-8 py-10 lg:sticky lg:top-0">
       <div className="flex items-center justify-between">
         <Link href="/dashboard" className="flex items-center gap-2">
           <Image src="/logo.png" alt="Talento" width={118} height={36} />

@@ -151,7 +151,7 @@ export default function TestimonialsSection() {
                   key={`${testimonial.name}-${testimonial.role}`}
                   className="min-w-0 flex-[0_0_92%] pl-5 sm:flex-[0_0_70%] lg:flex-[0_0_50%]"
                 >
-                  <article className="flex h-full max-h-[360px] flex-col overflow-y-auto rounded-[1.5rem] border-2 border-primary bg-white-soft/90 p-4 sm:max-h-none sm:rounded-[2rem] sm:p-8">
+                  <article className="flex h-full max-h-90 flex-col overflow-y-auto rounded-3xl border-2 border-primary bg-white-soft/90 p-4 sm:max-h-none sm:rounded-4xl sm:p-8">
                     <div className="flex items-center justify-between gap-4">
                       <span
                         className={[
@@ -161,7 +161,7 @@ export default function TestimonialsSection() {
                       >
                         Testimonial
                       </span>
-                      <div className="flex gap-1 text-base leading-none text-primary sm:text-xl">
+                      <div className="flex gap-1 text-base leading-none text-[#FFD700] sm:text-xl">
                         <span>★</span>
                         <span>★</span>
                         <span>★</span>
