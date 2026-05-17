@@ -113,7 +113,7 @@ export default function TestimonialsSection() {
               About The Talento Experience.
             </h2>
             <p className="mt-2 text-sm md:text-base leading-relaxed text-[rgba(37,37,37,0.68)]">
-              Stories from young people building clarity, skills, confidence, and a better future we have encountered Talento.
+              Stories from young people building clarity, skills, confidence, and a better future who have encountered Talento.
             </p>
           </div>
 

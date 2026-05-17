@@ -38,7 +38,7 @@ export default function HeroSection() {
             >
               You Have the Potential.
               <br />
-              What You Lack is the right Path,
+              What You Lack is the Right Path,
               <br />
               Skillset & Accountability.
             </motion.h1>
