@@ -86,3 +86,15 @@ export async function verifyPaystackPayment(reference: string) {
     customer?: { email?: string };
   };
 }
+
+export type PaystackWebhookEvent = {
+  event: string;
+  data?: {
+    status?: string;
+    amount?: number;
+    currency?: string;
+    reference?: string;
+    metadata?: Record<string, string>;
+    customer?: { email?: string };
+  };
+};
