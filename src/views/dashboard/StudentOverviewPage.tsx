@@ -207,11 +207,11 @@ export default function StudentOverviewPage() {
 
   return (
     <div className="space-y-7">
-      <section className="relative min-h-65 md:flex md:items-center overflow-hidden rounded-[32px] bg-primary px-7 py-10 text-white sm:px-12 md:min-h-[320px]">
+      <section className="relative min-h-65 md:flex md:items-center overflow-hidden rounded-4xl bg-primary px-7 py-10 text-white sm:px-12 md:min-h-80">
         <img
           src="/images/dashboard/half-globe.png"
           alt="Half globe"
-          className="pointer-events-none absolute -bottom-12 right-[-190px] w-[520px] max-w-none translate-y-[30%] opacity-95 sm:right-[-160px] sm:w-[660px] md:right-[-110px] md:w-[760px] lg:right-[-40px]"
+          className="pointer-events-none absolute -bottom-12 -right-47.5 w-130 max-w-none translate-y-[30%] opacity-95 sm:-right-40 sm:w-165 md:-right-27.5 md:w-190 lg:-right-10"
         />
 
         <div className="relative z-10 max-w-xl pr-20 sm:pr-56 md:pr-0">
@@ -285,11 +285,11 @@ export default function StudentOverviewPage() {
       <Dialog
         open={manualPaymentOpen}
         onClose={() => setManualPaymentOpen(false)}
-        className="relative z-[100]"
+        className="relative z-100"
       >
         <div className="fixed inset-0 bg-black/40" aria-hidden="true" />
         <div className="fixed inset-0 grid place-items-center px-4">
-          <DialogPanel className="w-full max-w-md rounded-[24px] bg-white-soft p-7 shadow-xl">
+          <DialogPanel className="w-full max-w-md rounded-3xl bg-white-soft p-7 shadow-xl">
             <DialogTitle className="text-2xl font-bold text-primary">
               Manual payment required
             </DialogTitle>
