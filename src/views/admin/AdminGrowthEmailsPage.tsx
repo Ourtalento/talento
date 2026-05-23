@@ -5,6 +5,8 @@ import { Button, CircularProgress, TextField } from "@mui/material";
 import { Send } from "lucide-react";
 import { showError, showSuccess } from "../../lib/toast";
 
+type RecipientScope = "paid" | "all";
+
 const inputStyles = {
   mt: 1,
   "& .MuiOutlinedInput-root": {
@@ -17,19 +19,23 @@ const inputStyles = {
 };
 
 export default function AdminGrowthEmailsPage() {
-  const [sending, setSending] = useState(false);
+  const [sendingScope, setSendingScope] = useState<RecipientScope | null>(null);
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
 
-  async function sendGrowthEmail(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSending(true);
+  async function sendGrowthEmail(recipientScope: RecipientScope) {
+    if (!subject.trim() || !message.trim()) {
+      showError("Subject and message are required.");
+      return;
+    }
+
+    setSendingScope(recipientScope);
 
     try {
       const response = await fetch("/api/admin/growth-emails", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subject, message }),
+        body: JSON.stringify({ subject, message, recipientScope }),
       });
       const result = await response.json();
 
@@ -37,17 +43,26 @@ export default function AdminGrowthEmailsPage() {
         throw new Error(result.message ?? "Could not send growth email.");
       }
 
+      const audience =
+        recipientScope === "all" ? "all student users" : "active paid students";
       showSuccess(
-        `Growth email sent to ${result.data.sent} of ${result.data.attempted} students.`
+        `Newsletter sent to ${result.data.sent} of ${result.data.attempted} ${audience}.`
       );
       setSubject("");
       setMessage("");
     } catch (error) {
-      showError(error instanceof Error ? error.message : "Could not send growth email.");
+      showError(error instanceof Error ? error.message : "Could not send newsletter.");
     } finally {
-      setSending(false);
+      setSendingScope(null);
     }
   }
+
+  function submitPaidGrowthEmail(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void sendGrowthEmail("paid");
+  }
+
+  const sending = sendingScope !== null;
 
   return (
     <div className="space-y-6">
@@ -57,12 +72,12 @@ export default function AdminGrowthEmailsPage() {
         </p>
         <h1 className="mt-3 text-4xl text-primary">Send bulk growth email</h1>
         <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
-          Send a growth message to every student account using the Talento email template and the SMTP_GROWTH mail channel.
+          Send growth newsletters through the Talento email template and the SMTP_GROWTH mail channel.
         </p>
       </section>
 
       <form
-        onSubmit={sendGrowthEmail}
+        onSubmit={submitPaidGrowthEmail}
         className="space-y-5 border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.08)] sm:p-8"
       >
         <TextField
@@ -85,22 +100,58 @@ export default function AdminGrowthEmailsPage() {
           sx={inputStyles}
         />
 
-        <Button
-          type="submit"
-          variant="contained"
-          startIcon={sending ? undefined : <Send className="h-4 w-4" />}
-          disabled={sending}
-          sx={{
-            backgroundColor: "#252525",
-            textTransform: "none",
-            fontWeight: 700,
-            px: 3,
-            py: 1.5,
-            "&:hover": { backgroundColor: "#111" },
-          }}
-        >
-          {sending ? <CircularProgress size={20} color="inherit" /> : "Send to All Students"}
-        </Button>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button
+            type="submit"
+            variant="contained"
+            startIcon={
+              sendingScope === "paid" ? undefined : <Send className="h-4 w-4" />
+            }
+            disabled={sending}
+            sx={{
+              backgroundColor: "#252525",
+              textTransform: "none",
+              fontWeight: 700,
+              px: 3,
+              py: 1.5,
+              "&:hover": { backgroundColor: "#111" },
+            }}
+          >
+            {sendingScope === "paid" ? (
+              <CircularProgress size={20} color="inherit" />
+            ) : (
+              "Send to Paid Students"
+            )}
+          </Button>
+
+          <Button
+            type="button"
+            variant="outlined"
+            startIcon={
+              sendingScope === "all" ? undefined : <Send className="h-4 w-4" />
+            }
+            disabled={sending}
+            onClick={() => void sendGrowthEmail("all")}
+            sx={{
+              borderColor: "#252525",
+              color: "#252525",
+              textTransform: "none",
+              fontWeight: 700,
+              px: 3,
+              py: 1.5,
+              "&:hover": {
+                borderColor: "#111",
+                backgroundColor: "rgba(37,37,37,0.06)",
+              },
+            }}
+          >
+            {sendingScope === "all" ? (
+              <CircularProgress size={20} color="inherit" />
+            ) : (
+              "Send to All Students"
+            )}
+          </Button>
+        </div>
       </form>
     </div>
   );

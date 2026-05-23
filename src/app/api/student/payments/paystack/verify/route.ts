@@ -4,7 +4,7 @@ import { sendPaymentConfirmationEmail } from "../../../../../../lib/mailer";
 import { verifyPaystackPayment } from "../../../../../../lib/paystack";
 import {
   buildPaymentActivation,
-  getBillablePlan,
+  getPaystackBillablePlan,
   getSelectedPlanType,
 } from "../../../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../../../lib/server-auth";
@@ -27,11 +27,11 @@ export async function POST(request: Request) {
     const matchesUser =
       metadataUserId === user._id.toString() || email === user.email.toLowerCase();
     const planType = getSelectedPlanType(user);
-    const expectedPricing = getBillablePlan(user);
+    const expectedPricing = getPaystackBillablePlan(user);
     const amountMatches =
       expectedPricing &&
-      transaction.currency === expectedPricing.plan.currency &&
-      transaction.amount === expectedPricing.amount * 100;
+      transaction.currency === expectedPricing.chargeCurrency &&
+      transaction.amount === expectedPricing.chargeAmount * 100;
 
     if (
       transaction.status !== "success" ||

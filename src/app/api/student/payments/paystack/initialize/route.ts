@@ -5,7 +5,7 @@ import {
   isPaystackEnabled,
 } from "../../../../../../lib/paystack";
 import {
-  getBillablePlan,
+  getPaystackBillablePlan,
   getSelectedPlanType,
   hasActivePaidAccess,
 } from "../../../../../../lib/programs";
@@ -26,8 +26,8 @@ export async function POST(request: Request) {
     const planType = getSelectedPlanType(user);
     if (!planType) return fail("Selected plan cannot be paid for.", 400);
 
-    const billable = getBillablePlan(user);
-    if (billable.amount <= 0) {
+    const billable = getPaystackBillablePlan(user);
+    if (billable.chargeAmount <= 0) {
       return fail("Selected program cannot be paid for.", 400);
     }
 
@@ -35,16 +35,18 @@ export async function POST(request: Request) {
     const reference = `talento-${user._id}-${Date.now()}`;
     const payment = await initializePaystackPayment({
       email: user.email,
-      amount: billable.amount,
-      currency: billable.plan.currency,
+      amount: billable.chargeAmount,
+      currency: billable.chargeCurrency,
       reference,
       callbackUrl: `${origin}/dashboard?payment_reference=${reference}`,
       metadata: {
         userId: user._id.toString(),
         program: planType,
         planType,
-        currency: billable.plan.currency,
-        amount: String(billable.amount),
+        currency: billable.chargeCurrency,
+        amount: String(billable.chargeAmount),
+        displayCurrency: billable.displayCurrency,
+        displayAmount: String(billable.displayAmount),
         selectedCountry: billable.country,
         subscriptionStage: user.subscriptionStage ?? "initial_3_months",
       },

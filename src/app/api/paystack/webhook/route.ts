@@ -5,7 +5,7 @@ import { sendPaymentConfirmationEmail } from "../../../../lib/mailer";
 import type { PaystackWebhookEvent } from "../../../../lib/paystack";
 import {
   buildPaymentActivation,
-  getBillablePlan,
+  getPaystackBillablePlan,
   getSelectedPlanType,
 } from "../../../../lib/programs";
 import { User } from "../../../../models/User";
@@ -65,10 +65,10 @@ export async function POST(request: Request) {
   }
 
   const planType = getSelectedPlanType(user);
-  const expectedPricing = getBillablePlan(user);
+  const expectedPricing = getPaystackBillablePlan(user);
   const amountMatches =
-    transaction.currency === expectedPricing.plan.currency &&
-    transaction.amount === expectedPricing.amount * 100;
+    transaction.currency === expectedPricing.chargeCurrency &&
+    transaction.amount === expectedPricing.chargeAmount * 100;
 
   if (metadataPlanType !== planType || !amountMatches) {
     return NextResponse.json(

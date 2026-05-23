@@ -72,6 +72,22 @@ export const PLANS: Record<PricingRegion, Record<PlanType, PlanConfig>> = {
   },
 };
 
+export const INTERNATIONAL_PAYSTACK_NGN_PLANS: Record<
+  PlanType,
+  Pick<PlanConfig, "currency" | "initialAmount" | "renewalAmount">
+> = {
+  monthly: {
+    currency: "NGN",
+    initialAmount: 28000,
+    renewalAmount: 14000,
+  },
+  three_months: {
+    currency: "NGN",
+    initialAmount: 63000,
+    renewalAmount: 14000,
+  },
+};
+
 export const PROGRAMS: ProgramOption[] = [
   {
     code: "monthly",
@@ -218,6 +234,38 @@ export function getBillablePlan(user: {
   const cycleMonths = inRenewal ? plan.renewalCycleMonths : plan.initialCycleMonths;
 
   return { planType, country, plan, amount, cycleMonths };
+}
+
+export function getPaystackBillablePlan(user: {
+  selectedPlanType?: string | null;
+  program?: string | null;
+  selectedCountry?: string | null;
+  country?: string | null;
+  subscriptionStage?: string | null;
+}) {
+  const billable = getBillablePlan(user);
+  const inRenewal = user.subscriptionStage === "renewal";
+
+  if (getPricingRegion(billable.country) === "NG") {
+    return {
+      ...billable,
+      chargeAmount: billable.amount,
+      chargeCurrency: billable.plan.currency,
+      displayAmount: billable.amount,
+      displayCurrency: billable.plan.currency,
+    };
+  }
+
+  const paystackPlan = INTERNATIONAL_PAYSTACK_NGN_PLANS[billable.planType];
+  return {
+    ...billable,
+    chargeAmount: inRenewal
+      ? paystackPlan.renewalAmount
+      : paystackPlan.initialAmount,
+    chargeCurrency: paystackPlan.currency,
+    displayAmount: billable.amount,
+    displayCurrency: billable.plan.currency,
+  };
 }
 
 export function getProgramPriceForCountry(
