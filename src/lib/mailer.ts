@@ -93,10 +93,10 @@ function contactAcknowledgementEmail(firstName: string) {
   return `
     <div style="font-family: Arial, Helvetica, sans-serif; color: #252525; line-height: 1.65;">
       <p>Hi ${escapeHtml(firstName || "there")},</p>
-      <p>Thank you for reaching out to Talento.<br />We’ve successfully received your request and our team is currently reviewing it.</p>
+      <p>Thank you for reaching out to Ourtalento.<br />We’ve successfully received your request and our team is currently reviewing it.</p>
       <p>You can expect a response from us shortly with the next steps or any additional information we may need.</p>
-      <p>We appreciate your interest in Talento and look forward to speaking with you.</p>
-      <p>Best regards,<br />The Talento Team</p>
+      <p>We appreciate your interest in Ourtalento and look forward to speaking with you.</p>
+      <p>Best regards,<br />The Ourtalento Team</p>
     </div>
   `;
 }
@@ -126,11 +126,11 @@ function requestNotificationEmail({
 export async function sendVerificationOtpEmail(email: string, otp: string) {
   await sendMail({
     to: email,
-    subject: "Verify your Talento account",
+    subject: "Verify your Ourtalento account",
     html: `
       <div style="font-family: Arial, Helvetica, sans-serif; color: #252525;">
         <h2>Verify your email</h2>
-        <p>Your Talento verification code is:</p>
+        <p>Your Ourtalento verification code is:</p>
         <p style="font-size: 28px; font-weight: 700; letter-spacing: 6px;">${otp}</p>
         <p>This code expires in 10 minutes.</p>
       </div>
@@ -169,7 +169,7 @@ function emailShell({
               <tr>
                 <td style="padding:0 24px 24px;">
                   <div style="background:#202124;color:#f8f8f8;border-radius:18px;padding:22px;">
-                    <p style="margin:0 0 12px;font-size:14px;"><strong>Book an Appointment</strong><br />Need assistance? Schedule a convenient time to connect with the Talento team. <a href="${calendlyUrl}" style="color:#9fc3ff;">Click here</a> to book an appointment.</p>
+                    <p style="margin:0 0 12px;font-size:14px;"><strong>Book an Appointment</strong><br />Need assistance? Schedule a convenient time to connect with the Ourtalento team. <a href="${calendlyUrl}" style="color:#9fc3ff;">Click here</a> to book an appointment.</p>
                     <p style="margin:18px 0 0;font-size:18px;font-weight:700;">Talento Support Team</p>
                     <p style="margin:6px 0 0;font-size:14px;line-height:1.55;">
                       Raise a Issue: support@ourtalento.com<br />
@@ -245,16 +245,16 @@ function getSignupEmail({
   const threeMonthPrice =
     getProgramPriceForCountry("three_months", country)?.formatted ?? "$45";
   const manualPaymentUrl = "https://wa.link/4qdzk0";
-  const signature = `${paragraph("Welcome to the ecosystem.")}${paragraph("Smile<br />Programs Manager, Talento")}`;
+  const signature = `${paragraph("Welcome to the ecosystem.")}${paragraph("Smile<br />Programs Manager, Ourtalento")}`;
 
   if (program === "monthly") {
     return {
-      subject: "Welcome to Talento - Your Next Phase Starts Here",
+      subject: "Welcome to Ourtalento - Your Next Phase Starts Here",
       html: emailShell({
-        preheader: "Welcome to Talento. Complete your membership payment.",
+        preheader: "Welcome to Ourtalento. Complete your membership payment.",
         children: `
           ${greeting}
-          ${paragraph("Welcome to Talento.")}
+          ${paragraph("Welcome to Ourtalento.")}
           ${paragraph("You have taken a significant step and I want to acknowledge that.")}
           ${paragraph("Talento is a growth community built to help you gain practical exposure, clarity, accountability, and real-world understanding as you enter deeper career and business responsibilities.")}
           ${paragraph("Over your first 3 months, you'll gain access to:")}
@@ -263,7 +263,7 @@ function getSignupEmail({
             "Consultation & accountability calls",
             "Real-world business and career teachings",
             "Constant follow-up and growth support",
-            "Access to paid Talento events",
+            "Access to paid Ourtalento events",
             "Access bi-weekly newsletters",
             "Lifetime access to teachings on your dashboard",
           ])}
@@ -275,7 +275,7 @@ function getSignupEmail({
           ${cta(dashboardUrl, "Log into your dashboard to complete payment")}
           ${cta(manualPaymentUrl, "Click here to pay manually")}
           ${paragraph("I am more than excited to have you join us.")}
-          ${paragraph("Smile<br />Programs Manager, Talento")}
+          ${paragraph("Smile<br />Programs Manager, Ourtalento")}
         `,
       }),
     };
@@ -283,12 +283,12 @@ function getSignupEmail({
 
   if (program === "three_months") {
     return {
-      subject: "Welcome to Talento - Your Next Phase Starts Here",
+      subject: "Welcome to Ourtalento - Your Next Phase Starts Here",
       html: emailShell({
-        preheader: "Welcome to Talento. Complete your membership payment.",
+        preheader: "Welcome to Ourtalento. Complete your membership payment.",
         children: `
           ${greeting}
-          ${paragraph("Welcome to Talento.")}
+          ${paragraph("Welcome to Ourtalento.")}
           ${paragraph("You have taken a significant step and I want to acknowledge that.")}
           ${paragraph("Talento is a growth community built to help you gain practical exposure, clarity, accountability, and real-world understanding as you enter deeper career and business responsibilities.")}
           ${paragraph("Over your first 3 months, you'll gain access to:")}
@@ -297,7 +297,7 @@ function getSignupEmail({
             "Consultation & accountability calls",
             "Real-world business and career teachings",
             "Constant follow-up and growth support",
-            "Access to paid Talento events",
+            "Access to paid Ourtalento events",
             "Access bi-weekly newsletters",
             "Lifetime access to teachings on your dashboard",
           ])}
@@ -309,7 +309,7 @@ function getSignupEmail({
           ${cta(dashboardUrl, "Log into your dashboard to complete payment")}
           ${cta(manualPaymentUrl, "Click here to pay manually")}
           ${paragraph("I am more than excited to have you join us.")}
-          ${paragraph("Smile<br />Programs Manager, Talento")}
+          ${paragraph("Smile<br />Programs Manager, Ourtalento")}
         `,
       }),
     };
@@ -321,19 +321,19 @@ function getSignupEmail({
     return {
       subject: "You're in. Here's what happens next.",
       html: emailShell({
-        preheader: "Complete your Talento Private Programme payment.",
+        preheader: "Complete your Ourtalento Private Programme payment.",
         children: `
           ${greeting}
-          ${paragraph("Welcome to Talento.")}
+          ${paragraph("Welcome to Ourtalento.")}
           ${paragraph(
             ngn
-              ? "You've signed up for the Talento Private Programme - the more personalised path to building your brand, your skills, and your income. We're glad you chose to go deeper."
-              : "You've signed up for the Talento Private Programme - the more personalised path. This is a serious commitment and we don't take that lightly."
+              ? "You've signed up for the Ourtalento Private Programme - the more personalised path to building your brand, your skills, and your income. We're glad you chose to go deeper."
+              : "You've signed up for the Ourtalento Private Programme - the more personalised path. This is a serious commitment and we don't take that lightly."
           )}
           ${paragraph("Your cohort spot is reserved but not confirmed until payment is completed.")}
           ${paragraph("Here's what to do right now:")}
           ${orderedList([
-            "Log in to your Talento dashboard",
+            "Log in to your Ourtalento dashboard",
             "Complete your payment from your dashboard to lock in your spot",
             "Watch your inbox - once confirmed, you'll receive your onboarding details and a short intake form so we can personalise your experience from day one",
           ])}
@@ -351,23 +351,23 @@ function getSignupEmail({
   return {
     subject: "Your Strategy Session request - next steps.",
     html: emailShell({
-      preheader: "Secure your Talento Elite Strategy Sessions.",
+      preheader: "Secure your Ourtalento Elite Strategy Sessions.",
       children: `
         ${greeting}
-        ${paragraph("Welcome to Talento.")}
+        ${paragraph("Welcome to Ourtalento.")}
         ${paragraph(
           ngn
             ? "You've taken a significant step - and I want to acknowledge that."
-            : "You've expressed interest in the Talento Elite Strategy Sessions - private, one-on-one work on your personal brand. I'm glad you're here."
+            : "You've expressed interest in the Ourtalento Elite Strategy Sessions - private, one-on-one work on your personal brand. I'm glad you're here."
         )}
         ${paragraph(
           ngn
-            ? "The Talento Elite Strategy Sessions are private, one-on-one work with me directly. No cohorts, no group sessions. Just focused, high-level strategic work built entirely around you."
+            ? "The Ourtalento Elite Strategy Sessions are private, one-on-one work with me directly. No cohorts, no group sessions. Just focused, high-level strategic work built entirely around you."
             : "Before we go further, your spot needs to be secured."
         )}
         ${paragraph(ngn ? "Your engagement is reserved but not confirmed until payment is completed." : "Here's what to do right now:")}
         ${orderedList([
-          "Log in to your Talento dashboard",
+          "Log in to your Ourtalento dashboard",
           "Complete your payment from your dashboard to continue",
           ngn
             ? "Once payment is received, I will reach out to you personally to schedule your first session and align on where we're starting"
@@ -377,7 +377,7 @@ function getSignupEmail({
         ${cta(dashboardUrl, "Log in and complete payment")}
         ${paragraph("If you will prefer making a manual payment, please kindly respond to this email and I will provide you the details. Also, if you have any questions before completing payment, reply to this email and I'll respond directly.")}
         ${paragraph("I and the entire team will be looking forward to working with you.")}
-        ${paragraph("Smile<br />Programs Manager, Talento")}
+        ${paragraph("Smile<br />Programs Manager, Ourtalento")}
       `,
     }),
   };
@@ -404,36 +404,36 @@ export async function sendPaymentConfirmationEmail({
 
   const message = isUpfront
     ? {
-        subject: "You're Fully In - Welcome to Talento",
-        preheader: "Your Talento 3-month membership access is confirmed.",
+        subject: "You're Fully In - Welcome to Ourtalento",
+        preheader: "Your Ourtalento 3-month membership access is confirmed.",
         children: `
           ${greeting}
-          ${paragraph("Your Talento membership access has been confirmed successfully.")}
-          ${paragraph("You've officially secured your full 3-month foundational membership experience inside Talento.")}
+          ${paragraph("Your Ourtalento membership access has been confirmed successfully.")}
+          ${paragraph("You've officially secured your full 3-month foundational membership experience inside Ourtalento.")}
           ${paragraph("This phase is designed to help you build practical understanding, exposure, discipline, and direction for life beyond school and early professional growth.")}
-          ${paragraph("Inside Talento, you now have access to:")}
+          ${paragraph("Inside Ourtalento, you now have access to:")}
           ${unorderedList([
             "Weekly consultation & accountability calls",
             "Practical case-study learning sessions",
             "Growth-focused community support",
             "Bi-weekly newsletters",
-            "Access to paid Talento events",
+            "Access to paid Ourtalento events",
             "Real-world teachings and implementation systems",
             "Lifetime access to teachings added to your dashboard during the program",
           ])}
           ${cta(dashboardUrl, "Log into your dashboard to join your group for faster communication")}
           ${paragraph(`After your 3-month foundational period, your membership continues at the community renewal rate of ${renewalPrice}/month to help you stay connected, accountable, and growing consistently.`)}
           ${paragraph("More details about onboarding, schedules, and community access will be sent shortly.")}
-          ${paragraph("Welcome to Talento.")}
-          ${paragraph("Smile<br />Programs Manager, Talento")}
+          ${paragraph("Welcome to Ourtalento.")}
+          ${paragraph("Smile<br />Programs Manager, Ourtalento")}
         `,
       }
     : {
-        subject: "Your Talento Membership Is Now Active",
-        preheader: "Your Talento monthly membership is active.",
+        subject: "Your Ourtalento Membership Is Now Active",
+        preheader: "Your Ourtalento monthly membership is active.",
         children: `
           ${greeting}
-          ${paragraph("Your Talento membership has officially been activated.")}
+          ${paragraph("Your Ourtalento membership has officially been activated.")}
           ${paragraph("Welcome to a community focused on helping students and young professionals build direction, practical knowledge, and real-world confidence before and after school life begins to demand more from them.")}
           ${paragraph("Your first 3 months are designed to give you strong foundational exposure through:")}
           ${unorderedList([
@@ -447,8 +447,8 @@ export async function sendPaymentConfirmationEmail({
           ${paragraph("Your next monthly payment will be due in 30 days as part of your 3-month foundational access.")}
           ${paragraph(`After your initial 3 months, your membership automatically moves to the standard ${renewalPrice}/month community access plan so you can continue receiving support, accountability, opportunities, and member access.`)}
           ${paragraph("Watch your email closely for onboarding details, community access, and session schedules.")}
-          ${paragraph("Welcome to Talento.")}
-          ${paragraph("Smile<br />Programs Manager, Talento")}
+          ${paragraph("Welcome to Ourtalento.")}
+          ${paragraph("Smile<br />Programs Manager, Ourtalento")}
         `,
       };
 
@@ -506,7 +506,7 @@ export async function sendGrowthEmail({
       children: `
         ${greeting}
         <p style="margin:0 0 16px;">${textToHtml(message)}</p>
-        ${paragraph("Smile<br />Programs Manager, Talento")}
+        ${paragraph("Smile<br />Programs Manager, Ourtalento")}
       `,
     }),
     channel: "growth",
@@ -528,8 +528,8 @@ export async function sendSubscriptionReminderEmail({
 }) {
   const subject =
     cadence === "expires_today"
-      ? "Your Talento subscription expires today"
-      : `Your Talento subscription expires in ${cadence === "7_days" ? "1 week" : "3 days"}`;
+      ? "Your Ourtalento subscription expires today"
+      : `Your Ourtalento subscription expires in ${cadence === "7_days" ? "1 week" : "3 days"}`;
 
   await sendMail({
     to: email,
@@ -538,10 +538,10 @@ export async function sendSubscriptionReminderEmail({
       preheader: subject,
       children: `
         ${paragraph(`Hi ${escapeHtml(firstName || "there")},`)}
-        ${paragraph(`Your Talento subscription expires on ${expiresAt.toLocaleDateString("en-NG")}.`)}
+        ${paragraph(`Your Ourtalento subscription expires on ${expiresAt.toLocaleDateString("en-NG")}.`)}
         ${paragraph(`Renewal amount: ${amount}.`)}
         ${paragraph("Please renew before expiration to keep your paid-student access active.")}
-        ${paragraph("Smile<br />Programs Manager, Talento")}
+        ${paragraph("Smile<br />Programs Manager, Ourtalento")}
       `,
     }),
     channel: "growth",
@@ -559,10 +559,10 @@ export async function sendOnboardingSubmissionEmail({
     to: email,
     subject: "We've received your application. Here's what happens next.",
     html: emailShell({
-      preheader: "We've received your Talento Core Programme application.",
+      preheader: "We've received your Ourtalento Core Programme application.",
       children: `
         ${paragraph(`Hi ${escapeHtml(firstName || "there")},`)}
-        ${paragraph("We've received your Talento Core Programme application.")}
+        ${paragraph("We've received your Ourtalento Core Programme application.")}
         ${paragraph("First - thank you for taking the time to answer honestly. We read every application personally, and the effort you put in here matters more than you might think.")}
         ${paragraph("Here's what happens next:")}
         ${paragraph("Our team will review your application over the next 5-7 business days. We're looking for people who are genuinely ready - not perfect, not already successful, but honest about where they are and serious about where they want to go.")}
@@ -570,11 +570,11 @@ export async function sendOnboardingSubmissionEmail({
         ${orderedList([
           "Do not submit another application. One submission per person.",
           "Keep an eye on this inbox. Our response will come here.",
-          "Use this time well. Go back to the question we asked you about your 3-year vision. Sit with it. The people who arrive at Talento with even a rough answer to that question move the fastest.",
+          "Use this time well. Go back to the question we asked you about your 3-year vision. Sit with it. The people who arrive at Ourtalento with even a rough answer to that question move the fastest.",
         ])}
         ${paragraph('Kindly, click this link to join the open community <a href="https://chat.whatsapp.com/FJkgJDxZBwlDhDNqTwtEng" style="color:#0b5cab;font-weight:700;">https://chat.whatsapp.com/FJkgJDxZBwlDhDNqTwtEng</a>')}
         ${paragraph("We will be in touch.")}
-        ${paragraph("Smile<br />Programs Manager, Talento")}
+        ${paragraph("Smile<br />Programs Manager, Ourtalento")}
       `,
     }),
     channel: "welcome",
@@ -607,7 +607,7 @@ export async function sendContactRequestEmail({
     }),
     sendMail({
       to: email,
-      subject: "We’ve Received Your Request — Talento",
+      subject: "We’ve Received Your Request — Ourtalento",
       html: contactAcknowledgementEmail(firstName),
       channel: "contact",
     }),
@@ -640,7 +640,7 @@ export async function sendSupportRequestEmail({
     }),
     sendMail({
       to: email,
-      subject: "We’ve Received Your Request — Talento",
+      subject: "We’ve Received Your Request — Ourtalento",
       html: contactAcknowledgementEmail(firstName),
       channel: "support",
     }),
@@ -650,7 +650,7 @@ export async function sendSupportRequestEmail({
 export async function sendPasswordResetOtpEmail(email: string, otp: string) {
   await sendMail({
     to: email,
-    subject: "Reset your Talento password",
+    subject: "Reset your Ourtalento password",
     html: `
       <div style="font-family: Arial, Helvetica, sans-serif; color: #252525;">
         <h2>Reset your password</h2>
@@ -676,23 +676,23 @@ export async function sendOnboardingDecisionEmail({
   await sendMail({
     to: email,
     subject: accepted
-      ? "You've been selected. Welcome to Talento."
-      : "Your Talento Core application update",
+      ? "You've been selected. Welcome to Ourtalento."
+      : "Your Ourtalento Core application update",
     html: accepted
       ? emailShell({
-          preheader: "You've been selected for the Talento Core Programme.",
+          preheader: "You've been selected for the Ourtalento Core Programme.",
           children: `
             ${paragraph(`Hi ${escapeHtml(firstName || "there")},`)}
             ${paragraph("We've reviewed your application.")}
-            ${paragraph("You've been selected for the Talento Core Programme.")}
+            ${paragraph("You've been selected for the Ourtalento Core Programme.")}
             ${paragraph("Out of everyone who applied, your answers stood out - not because they were the most polished, but because they were honest, self-aware, and showed us someone who is genuinely ready to do the work.")}
-            ${paragraph("That's exactly who Talento is built for.")}
+            ${paragraph("That's exactly who Ourtalento is built for.")}
             ${paragraph("Here's what to do right now:")}
             ${orderedList([
-              `Log in to your Talento dashboard: ${
+              `Log in to your Ourtalento dashboard: ${
                 dashboardUrl
                   ? `<a href="${dashboardUrl}" style="color:#0b5cab;font-weight:700;">${dashboardUrl}</a>`
-                  : "your Talento dashboard"
+                  : "your Ourtalento dashboard"
               }`,
               "Join your cohort community platform through your dashboard",
               "Expect the date for your first session",
@@ -707,15 +707,15 @@ export async function sendOnboardingDecisionEmail({
             ${paragraph("This is not a programme where you sit and absorb. It is a programme where you show up, do the work, and hold yourself - and your peers - accountable to real results.")}
             ${paragraph("You earned your spot. Now use it.")}
             ${paragraph("Welcome to the ecosystem.")}
-            ${paragraph("Smile<br />Programs Manager, Talento")}
+            ${paragraph("Smile<br />Programs Manager, Ourtalento")}
           `,
         })
       : emailShell({
-          preheader: "Your Talento Core application update.",
+          preheader: "Your Ourtalento Core application update.",
           children: `
             ${paragraph(`Hi ${escapeHtml(firstName || "there")},`)}
-            ${paragraph("Thank you for applying to the Talento Core Programme. Your application was not selected at this time.")}
-            ${paragraph("Smile<br />Programs Manager, Talento")}
+            ${paragraph("Thank you for applying to the Ourtalento Core Programme. Your application was not selected at this time.")}
+            ${paragraph("Smile<br />Programs Manager, Ourtalento")}
           `,
         }),
     channel: "welcome",

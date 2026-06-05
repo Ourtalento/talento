@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     }>((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
         {
-          folder: "talento/profile-pictures",
+          folder: "Ourtalento/profile-pictures",
           resource_type: "image",
         },
         (error, result) => {

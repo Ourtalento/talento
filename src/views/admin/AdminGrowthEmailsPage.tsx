@@ -72,7 +72,7 @@ export default function AdminGrowthEmailsPage() {
         </p>
         <h1 className="mt-3 text-4xl text-primary">Send bulk growth email</h1>
         <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
-          Send growth newsletters through the Talento email template and the SMTP_GROWTH mail channel.
+          Send growth newsletters through the Ourtalento email template and the SMTP_GROWTH mail channel.
         </p>
       </section>
 

@@ -488,7 +488,7 @@ export const PAYMENT_DETAILS = {
 export function getPaymentWhatsappLink(programName: string) {
   const sanitized = PAYMENT_DETAILS.whatsappNumber.replace(/[^\d]/g, "");
   const message = encodeURIComponent(
-    `Hello Talento, I have made payment for ${programName}. I am sending my proof of payment for confirmation.`
+    `Hello Ourtalento, I have made payment for ${programName}. I am sending my proof of payment for confirmation.`
   );
 
   return `https://wa.me/${sanitized}?text=${message}`;

@@ -87,7 +87,7 @@ export default function CommunitySliderSection() {
               Join A School Community.
             </h2>
             <p className="mt-2 text-xs leading-relaxed text-[rgba(37,37,37,0.68)] md:text-sm">
-              Connect with Talento students in your school community.
+              Connect with Ourtalento students in your school community.
             </p>
           </div>
 

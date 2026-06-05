@@ -139,7 +139,7 @@ export default function StudentLessonsPage() {
             Start Here
           </p>
           <h2 className="mt-2 text-2xl font-bold text-primary">
-            Welcome to Talento
+            Welcome to Ourtalento
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-neutral">
             Watch this orientation before opening the module folders.

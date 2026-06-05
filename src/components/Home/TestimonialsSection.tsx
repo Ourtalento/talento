@@ -21,9 +21,9 @@ const TESTIMONIALS: Testimonial[] = [
   },
   {
     quote:
-      "I’m blessed to be the first person to experience Talento. I met Precious in an event last year and we spoke for a while. Later this year, I felt stuck and reached out and from the very first session, it really felt therapeutic.\n\nYou should be part of this community!",
+      "I’m blessed to be the first person to experience Ourtalento. I met Precious in an event last year and we spoke for a while. Later this year, I felt stuck and reached out and from the very first session, it really felt therapeutic.\n\nYou should be part of this community!",
     name: "Joyous Joy",
-    role: "Talento Participant",
+    role: "Ourtalento Participant",
     accentClass: "bg-block-blue",
   },
   {
@@ -37,28 +37,28 @@ const TESTIMONIALS: Testimonial[] = [
     quote:
       "Thank you for the insightful sessions and teachings, I have literally figured out how to start.",
     name: "Abibat",
-    role: "Talento Participant",
+    role: "Ourtalento Participant",
     accentClass: "bg-primary",
   },
   {
     quote:
-      "Hiii, I really loved the last Talento session that was hosted in Abraka. It was really an impactful experience and would really love to know when you guys are doing the next one fr fr 🫡❤️❤️",
+      "Hiii, I really loved the last Ourtalento session that was hosted in Abraka. It was really an impactful experience and would really love to know when you guys are doing the next one fr fr 🫡❤️❤️",
     name: "Tejiri O.",
-    role: "Talento Participant",
+    role: "Ourtalento Participant",
     accentClass: "bg-block-orange",
   },
   {
     quote:
       "I loved how this session was thoughtfully structured and packed with insights I could immediately apply. One key thing the host kept insisting on was understanding your why, and though the context was on personal branding and choosing a career path, I noticed it has cut across to other aspects of my life.",
     name: "Ehis",
-    role: "Talento Participant",
+    role: "Ourtalento Participant",
     accentClass: "bg-block-blue",
   },
   {
     quote:
-      "For me, Talento was an open conversation between people from different places. Everyone would allow you speak to your heart content. All we talked about was focused on a subject that brought out points, questions were asked as well, making it more productive.",
+      "For me, Ourtalento was an open conversation between people from different places. Everyone would allow you speak to your heart content. All we talked about was focused on a subject that brought out points, questions were asked as well, making it more productive.",
     name: "Austin",
-    role: "Talento Participant",
+    role: "Ourtalento Participant",
     accentClass: "bg-block-green",
   },
 ];
@@ -110,10 +110,10 @@ export default function TestimonialsSection() {
             <h2 className="mt-4 text-[24px] text-primary md:text-[2.4rem]">
               What People Say
               <br />
-              About The Talento Experience.
+              About The Ourtalento Experience.
             </h2>
             <p className="mt-2 text-sm md:text-base leading-relaxed text-[rgba(37,37,37,0.68)]">
-              Stories from young people building clarity, skills, confidence, and a better future who have encountered Talento.
+              Stories from young people building clarity, skills, confidence, and a better future who have encountered Ourtalento.
             </p>
           </div>
 

@@ -54,7 +54,7 @@ export default function LoginPage() {
       backFallbackHref="/"
       eyebrow="Student Login"
       title="Log back in and continue your growth journey."
-      description="Access your Talento dashboard, lessons, and account settings with your email and password."
+      description="Access your Ourtalento dashboard, lessons, and account settings with your email and password."
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <TextField

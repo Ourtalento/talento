@@ -28,7 +28,7 @@ export default function AboutHeroSection() {
               transition={{ duration: 0.45 }}
               className="mb-4 text-xs font-medium leading-none text-neutral sm:text-sm"
             >
-              What is Talento?
+              What is Ourtalento?
             </motion.p>
 
             <motion.h1
@@ -50,7 +50,7 @@ export default function AboutHeroSection() {
               transition={{ duration: 0.45, delay: 0.12 }}
               className="mx-auto mt-2 max-w-5xl text-xs font-medium leading-relaxed text-neutral sm:text-sm md:text-lg"
             >
-              Talento is a community membership for young people aged 18 to 30. <br /> When you join, you don't just get access to content but a system built to keep you consistent.
+              Ourtalento is a community membership for young people aged 18 to 30. <br /> When you join, you don't just get access to content but a system built to keep you consistent.
             </motion.p>
 
             <motion.div
@@ -63,7 +63,7 @@ export default function AboutHeroSection() {
                 href="/register"
                 className="inline-flex items-center gap-3 rounded-full bg-primary px-8 py-5 text-sm font-semibold text-white shadow-[0_12px_24px_rgba(0,0,0,0.10)] transition hover:bg-black sm:text-base"
               >
-                Apply to join Talento
+                Apply to join Ourtalento
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
             </motion.div>

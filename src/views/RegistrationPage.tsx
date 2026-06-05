@@ -257,7 +257,7 @@ export default function RegistrationPage() {
         <div className="w-full max-w-3xl rounded-md bg-[#F4F0ED] px-4 py-8 shadow-sm md:p-10">
           <div className="mb-6">
             <span className="mb-4 inline-block bg-primary px-4 py-2 text-xs font-semibold text-white">
-              Join Talento Today
+              Join Ourtalento Today
             </span>
 
             <h1 className="text-2xl font-bold leading-snug text-gray-800 md:text-3xl">

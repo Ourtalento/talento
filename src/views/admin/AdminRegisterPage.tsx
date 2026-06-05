@@ -57,7 +57,7 @@ export default function AdminRegisterPage() {
   return (
     <AuthShell
       eyebrow="Admin Setup"
-      title="Create a secured Talento admin account."
+      title="Create a secured Ourtalento admin account."
       description="Use the admin bootstrap key to create an internal account for managing users, lessons, and payment confirmations."
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">

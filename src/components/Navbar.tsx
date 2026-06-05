@@ -126,7 +126,7 @@ export default function Navbar() {
             {/* Left */}
             <div className="flex items-center">
               <Link href="/" className="flex items-center gap-2 -ml-4 md:ml-0">
-                <img src="/logo.png" alt="Talento" className="h-16 w-auto md:h-24" />
+                <img src="/logo.svg" alt="Talento" className="w-16 h-auto md:w-24" />
               </Link>
             </div>
 

@@ -52,7 +52,7 @@ export default function ComingSoonPage({
                   href="/about"
                   className="inline-flex items-center justify-center rounded-full border-2 border-primary px-7 py-4 text-sm font-semibold text-primary"
                 >
-                  Learn More About Talento
+                  Learn More About Ourtalento
                 </Link>
               </div>
             </div>

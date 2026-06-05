@@ -3,7 +3,7 @@
 // src/components/WhyJoinSection.tsx
 import { motion } from "framer-motion";
 
-export default function WhyTalentoExists() {
+export default function WhyOurtalentoExists() {
   return (
     <section>
       <div className="mx-auto max-w-7xl lg:max-w-[80%] px-4 py-10 sm:py-14 md:py-16">
@@ -17,7 +17,7 @@ export default function WhyTalentoExists() {
               transition={{ duration: 0.35 }}
               className="text-4xl font-extrabold leading-tight text-primary sm:text-5xl"
             >
-              Why Talento Exists
+              Why Ourtalento Exists
             </motion.h2>
 
             <motion.div
@@ -38,7 +38,7 @@ export default function WhyTalentoExists() {
               </p>
 
               <div className="max-w-xl text-lg leading-relaxed">
-                <p>Talento exists to help students:</p>
+                <p>Ourtalento exists to help students:</p>
                 <ul className="mt-3 list-disc pl-6">
                   <li>Reclaim awareness of their identity</li>
                   <li>Develop ethically and consciously</li>
@@ -60,8 +60,8 @@ export default function WhyTalentoExists() {
             <div className="w-full max-w-xl shadow-lg">
               {/* Use whichever image you want here */}
               <img
-                src="/images/talento.png"
-                alt="Talento session"
+                src="/images/Ourtalento.png"
+                alt="Ourtalento session"
                 className="h-80 w-full object-cover sm:h-90 md:h-140"
               />
             </div>

@@ -143,8 +143,8 @@ export default function FaqSection() {
 
   const faqs: FaqItem[] = [
     {
-      q: "What exactly is Talento?",
-      a: "Talento is a community membership for young people aged 18-30 who want to build direction, develop a skill, and create income - with structure and accountability. It is not a course, a motivational group, or a chat community. It is an active, weekly, accountable environment that produces real results.",
+      q: "What exactly is Ourtalento?",
+      a: "Ourtalento is a community membership for young people aged 18-30 who want to build direction, develop a skill, and create income - with structure and accountability. It is not a course, a motivational group, or a chat community. It is an active, weekly, accountable environment that produces real results.",
     },
     {
       q: "How does the pricing work?",
@@ -160,19 +160,19 @@ export default function FaqSection() {
     },
     {
       q: "I'm still in school. Is this right for me?",
-      a: "Yes - and honestly, being in school is the best time to start. The members who move fastest after graduation are the ones who started building during it. Talento is designed to fit alongside your academics, not compete with them.",
+      a: "Yes - and honestly, being in school is the best time to start. The members who move fastest after graduation are the ones who started building during it. Ourtalento is designed to fit alongside your academics, not compete with them.",
     },
     {
       q: "I already have a job. Will this still be relevant?",
-      a: "Absolutely. Many of our members are young professionals who want to build a personal brand, develop a skill that earns beyond their salary, or start working toward financial independence. Talento fits around your career - not instead of it.",
+      a: "Absolutely. Many of our members are young professionals who want to build a personal brand, develop a skill that earns beyond their salary, or start working toward financial independence. Ourtalento fits around your career - not instead of it.",
     },
     {
       q: "Can I cancel anytime?",
       a: `Yes. After your first three months, your ${renewalPrice}/month membership is flexible. You can pause or cancel at any time. We'd rather have members who are here because they want to be than members who feel locked in.`,
     },
     {
-      q: "What makes Talento different from other communities?",
-      a: "Most communities give you access to content. Talento gives you accountability, consistency, and a community that holds you to a standard. The difference between someone who transforms and someone who just consumes content is almost always the accountability layer. That's what we're built around.",
+      q: "What makes Ourtalento different from other communities?",
+      a: "Most communities give you access to content. Ourtalento gives you accountability, consistency, and a community that holds you to a standard. The difference between someone who transforms and someone who just consumes content is almost always the accountability layer. That's what we're built around.",
     },
   ];
 

@@ -51,7 +51,7 @@ export default function FutureSection() {
             <p className="mt-6 max-w-2xl text-lg font-semibold leading-relaxed text-white/90 sm:text-xl">
               At the end of your journey with
               <br />
-              Talento, you will:
+              Ourtalento, you will:
             </p>
 
             <div className="mt-8 grid gap-6 sm:mt-12 md:grid-cols-2 md:gap-10">

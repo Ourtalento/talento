@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     }
 
     const origin = new URL(request.url).origin;
-    const reference = `talento-${user._id}-${Date.now()}`;
+    const reference = `Ourtalento-${user._id}-${Date.now()}`;
     const payment = await initializePaystackPayment({
       email: user.email,
       amount: billable.chargeAmount,

@@ -175,7 +175,7 @@ export default function StudentOverviewPage() {
       <div className="space-y-7">
         <section className="relative overflow-visible rounded-[36px] bg-primary px-7 py-16 text-white sm:px-12">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/70">
-            Talento
+            Ourtalento
           </p>
           <h1 className="mt-3 max-w-2xl text-2xl font-bold leading-tight md:text-4xl">
             {submitted
@@ -186,9 +186,9 @@ export default function StudentOverviewPage() {
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/85 md:text-base">
             {submitted
-              ? "You will be notified once an admin reviews your Talento Core application. Your dashboard will unlock after approval."
+              ? "You will be notified once an admin reviews your Ourtalento Core application. Your dashboard will unlock after approval."
               : rejected
-                ? "Your dashboard remains limited to overview and settings. Please contact Talento support if you need clarification."
+                ? "Your dashboard remains limited to overview and settings. Please contact Ourtalento support if you need clarification."
                 : "Onboarding is currently paused, so your dashboard access is not blocked by an application review."}
           </p>
 
@@ -220,7 +220,7 @@ export default function StudentOverviewPage() {
               ? "Your Dreams Are Valid :)"
               : expired
                 ? "Your access has expired."
-                : `${user?.firstName ?? "Student"}, complete payment to unlock Talento.`}
+                : `${user?.firstName ?? "Student"}, complete payment to unlock Ourtalento.`}
           </h1>
 
           <p className="mt-3 max-w-sm text-sm text-white/90 md:text-base">

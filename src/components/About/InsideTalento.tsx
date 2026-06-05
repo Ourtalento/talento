@@ -33,7 +33,7 @@ const STEPS: FrameworkStep[] = [
     },
     {
         title: "Access to Paid Events:",
-        description: "Community members get access to Talento events workshops, bootcamps, and experiences designed to accelerate what you're building.",
+        description: "Community members get access to Ourtalento events workshops, bootcamps, and experiences designed to accelerate what you're building.",
         badgeSide: "left",
     },
     {
@@ -77,7 +77,7 @@ function FrameworkCard({ title, description, badgeSide, index }: FrameworkStep &
     );
 }
 
-export default function InsideTalento() {
+export default function InsideOurtalento() {
     return (
         <section className="bg-white-soft">
             <div className="mx-auto max-w-7xl lg:max-w-[80%] px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-10">
@@ -89,7 +89,7 @@ export default function InsideTalento() {
                         transition={{ duration: 0.35 }}
                         className="text-xs font-medium leading-none text-neutral sm:text-sm"
                     >
-                        What's Inside Talento
+                        What's Inside Ourtalento
                     </motion.p>
 
                     <motion.h2

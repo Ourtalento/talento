@@ -221,15 +221,15 @@ export default function StudentOnboardingPage() {
     return (
       <div className="rounded-[28px] border border-primary/15 bg-white-soft p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
-          Talento Core Application
+          Ourtalento Core Application
         </p>
         <h1 className="mt-3 text-3xl font-bold">
           {status === "submitted" ? "Your application is being reviewed" : "Application not selected"}
         </h1>
         <p className="mt-3 max-w-2xl text-neutral">
           {status === "submitted"
-            ? "You will be notified once an admin reviews your Talento Core application."
-            : "Your current application was not selected. Please contact Talento support if you need clarification."}
+            ? "You will be notified once an admin reviews your Ourtalento Core application."
+            : "Your current application was not selected. Please contact Ourtalento support if you need clarification."}
         </p>
       </div>
     );
@@ -239,7 +239,7 @@ export default function StudentOnboardingPage() {
     <div className="space-y-6">
       <section className="rounded-[28px] bg-primary p-6 text-white sm:p-8">
         <p className="text-XS font-semibold uppercase tracking-[0.18em] text-white/70">
-          Talento Core Onboarding
+          Ourtalento Core Onboarding
         </p>
         <h1 className="mt-3 text-2xl font-bold">Complete your application</h1>
         <p className="mt-2 text-xs max-w-2xl text-white/80">
@@ -316,7 +316,7 @@ export default function StudentOnboardingPage() {
 
           {activeStep === 3 ? (
             <>
-              <TextField label="Why are you applying for Talento Core Program specifically?" placeholder="I've been consuming content about personal branding for months, but I keep starting and stopping alone. I need structured environment with accountability." value={form.commitment.whyCore} onChange={(event) => updateSection("commitment", "whyCore", event.target.value)} fullWidth multiline minRows={4} sx={softInputStyles} className="md:col-span-2" />
+              <TextField label="Why are you applying for Ourtalento Core Program specifically?" placeholder="I've been consuming content about personal branding for months, but I keep starting and stopping alone. I need structured environment with accountability." value={form.commitment.whyCore} onChange={(event) => updateSection("commitment", "whyCore", event.target.value)} fullWidth multiline minRows={4} sx={softInputStyles} className="md:col-span-2" />
               <TextField select label="How many hours per week can you realistically commit?" value={form.commitment.hoursPerWeek} onChange={(event) => updateSection("commitment", "hoursPerWeek", event.target.value)} fullWidth sx={softInputStyles}>
                 {["Less than 2 hours", "2 to 4 hours", "4 to 6 hours", "6+ hours"].map((option) => <MenuItem key={option} value={option}>{option}</MenuItem>)}
               </TextField>

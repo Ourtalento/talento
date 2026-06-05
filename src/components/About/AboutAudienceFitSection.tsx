@@ -7,7 +7,7 @@ const AUDIENCES = [
     title: "Starters: Clarity Seekers",
     description:
       "You don't know what to do with your life. You feel like everyone around you is moving and you're standing still. You have energy but no direction. You've tried things and they haven't worked. You're not lazy, you're just unclear.",
-    bestFit: "Talento Full Access",
+    bestFit: "Ourtalento Full Access",
   },
   {
     title: "Builders: Growth Seekers",
@@ -29,7 +29,7 @@ export default function AboutAudienceFitSection() {
             transition={{ duration: 0.35 }}
             className="text-xs font-medium leading-none text-neutral sm:text-sm"
           >
-            Who Talento Is For?
+            Who Ourtalento Is For?
           </motion.p>
 
           <motion.h2

@@ -49,7 +49,7 @@ export default function HeroSection() {
               transition={{ duration: 0.45, delay: 0.12 }}
               className="mx-auto mt-2 max-w-2xl text-sm font-medium leading-relaxed text-neutral md:text-lg"
             >
-              Talento is a community membership for young people who feel stuck about what to do in life and how to go about building their dreams. We give you the skills, structure, accountability and community to build a purposeful life.
+              Ourtalento is a community membership for young people who feel stuck about what to do in life and how to go about building their dreams. We give you the skills, structure, accountability and community to build a purposeful life.
             </motion.p>
 
             <motion.div

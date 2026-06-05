@@ -4,7 +4,7 @@ import About from "../../../views/About";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Learn about Talento's mission to help students grow consciously, build character, and live intentionally.",
+    "Learn about Ourtalento's mission to help students grow consciously, build character, and live intentionally.",
 };
 
 export default function Page() {

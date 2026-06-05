@@ -52,7 +52,7 @@ export default function AboutWhoForSection() {
             transition={{ duration: 0.35 }}
             className="text-xs font-extrabold text-primary sm:text-sm"
           >
-            Who is Talento for?
+            Who is Ourtalento for?
           </motion.h2>
 
           {/* Scribble underline (inline svg so you don’t need another asset) */}
@@ -79,7 +79,7 @@ export default function AboutWhoForSection() {
             transition={{ duration: 0.35, delay: 0.06 }}
             className="mx-auto mt-4 max-w-xl text-sm text-[rgba(37,37,37,0.65)]"
           >
-            Talento is for students and
+            Ourtalento is for students and
             <br className="hidden sm:block" />
             young adults who:
           </motion.p>

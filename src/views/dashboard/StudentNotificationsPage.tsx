@@ -81,7 +81,7 @@ export default function StudentNotificationsPage() {
       ) : (
         <EmptyState
           title="No notifications yet"
-          description="Updates from Talento will appear here."
+          description="Updates from Ourtalento will appear here."
         />
       )}
     </div>

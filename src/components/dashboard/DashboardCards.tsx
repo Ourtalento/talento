@@ -100,7 +100,7 @@ export function LessonVideoCard({
           <div className="h-full w-2/3 rounded-full bg-primary" />
         </div>
         <p className="mt-3 text-xs text-neutral">
-          {video.weekTitle ?? "Talento Lesson"}
+          {video.weekTitle ?? "Ourtalento Lesson"}
         </p>
       </div>
     </article>

@@ -45,7 +45,7 @@ export default function AdminLoginPage() {
   return (
     <AuthShell
       eyebrow="Admin Login"
-      title="Access the Talento admin workspace."
+      title="Access the Ourtalento admin workspace."
       description="Manage students, upload lessons, confirm payments, and maintain the learning platform from one dashboard."
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">

@@ -32,7 +32,7 @@ export default function AboutFounderSection() {
           className="lg:pl-5"
         >
           <p className="text-xs font-medium leading-none text-neutral sm:text-sm">
-            The Person Behind Talento
+            The Person Behind Ourtalento
           </p>
 
           <h2 className="mt-3 max-w-2xl text-2xl font-extrabold leading-tight text-primary sm:text-5xl md:text-[2.4rem]">
@@ -49,16 +49,16 @@ export default function AboutFounderSection() {
 
           <div className="mt-8 max-w-2xl space-y-8 text-sm md:text-lg font-medium leading-relaxed text-neutral">
             <p>
-              Talento wasn&apos;t born from theory. It was born from failure,
+              Ourtalento wasn&apos;t born from theory. It was born from failure,
               confusion, and the hard lessons that come from starting over more
               than once. Precious built and lost communities, co-founded a
               startup that didn&apos;t survive, and spent years figuring out what
-              actually works before building the system that Talento is today.
+              actually works before building the system that Ourtalento is today.
             </p>
 
             <p>
-              That experience is exactly why Talento works. Every framework,
-              every session, every challenge inside Talento was built by someone
+              That experience is exactly why Ourtalento works. Every framework,
+              every session, every challenge inside Ourtalento was built by someone
               who needed it first.
             </p>
           </div>

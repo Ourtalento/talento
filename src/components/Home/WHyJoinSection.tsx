@@ -57,7 +57,7 @@ export default function WhyJoinSection() {
               </ul>
 
               <p className="mt-10 max-w-lg text-base font-bold leading-relaxed sm:text-lg">
-                Talento exists to break this cycle. Not with motivation. With a
+                Ourtalento exists to break this cycle. Not with motivation. With a
                 System.
               </p>
             </div>

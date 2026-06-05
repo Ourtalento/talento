@@ -9,7 +9,7 @@ File: `email-templates/registration-template.html`
 Suggested subject:
 
 ```text
-New Talento Application: {{first_name}} {{last_name}} - {{program}}
+New Ourtalento Application: {{first_name}} {{last_name}} - {{program}}
 ```
 
 Variables used by the current registration form:

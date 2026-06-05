@@ -3,7 +3,7 @@ import AdminLoginPage from "../../../views/admin/AdminLoginPage";
 
 export const metadata: Metadata = {
   title: "Admin Login",
-  description: "Log in to the Talento admin dashboard.",
+  description: "Log in to the Ourtalento admin dashboard.",
 };
 
 export default function Page() {

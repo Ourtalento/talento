@@ -4,12 +4,12 @@ const supportAreas = [
   {
     title: "Student Support",
     description:
-      "Ask questions about programs, enrollment, payments, and how the Talento journey works.",
+      "Ask questions about programs, enrollment, payments, and how the Ourtalento journey works.",
   },
   {
     title: "Partnerships",
     description:
-      "Reach out if you want to collaborate, sponsor a program, or support the Talento mission.",
+      "Reach out if you want to collaborate, sponsor a program, or support the Ourtalento mission.",
   },
   {
     title: "General Enquiries",
@@ -29,7 +29,7 @@ export default function ContactPage() {
         <div className="mt-6 grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <div>
             <h1 className="text-2xl leading-tight text-primary sm:text-5xl md:text-[2.4rem]">
-              Start a conversation with the Talento team.
+              Start a conversation with the Ourtalento team.
             </h1>
             <p className="mt-5 max-w-2xl text-sm md:text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
               Whether you need help choosing a program, following up on your

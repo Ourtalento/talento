@@ -99,7 +99,7 @@ export default function WhoForSection() {
             transition={{ duration: 0.35, delay: 0.05 }}
             className="text-[24px] font-extrabold leading-tight text-primary sm:text-5xl md:text-[2.4rem]"
           >
-            Talento&apos;s Framework Design
+            Ourtalento&apos;s Framework Design
           </motion.h2>
         </div>
 

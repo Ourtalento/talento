@@ -45,7 +45,7 @@ const EVENTS: EventItem[] = [
     image: "/images/events/e3.png",
     recordingUrl: "https://www.youtube.com/results?search_query=Talento+Who+Am+I",
     description:
-      "A clarity event hosted by Ifeanyichukwu, Talento UNILAG Community Manager. This was the first series of Birth Pangs and served as a clarity session for the community managers in the University of Lagos, helping them better understand who they are and their identity.",
+      "A clarity event hosted by Ifeanyichukwu, Ourtalento UNILAG Community Manager. This was the first series of Birth Pangs and served as a clarity session for the community managers in the University of Lagos, helping them better understand who they are and their identity.",
   },
 ];
 
@@ -92,7 +92,7 @@ export default function EventsSliderSection() {
               And What Already Happened.
             </h2>
             <p className="mt-2 text-xs md:text-sm leading-relaxed text-[rgba(37,37,37,0.68)]">
-              What's coming next? See upcoming sessions and past experiences from the Talento community.
+              What's coming next? See upcoming sessions and past experiences from the Ourtalento community.
             </p>
           </div>
 

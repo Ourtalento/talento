@@ -1,6 +1,6 @@
-# Talento
+# Ourtalento
 
-Talento is a Next.js application for the Talento website and registration flow.
+Talento is a Next.js application for the Ourtalento website and registration flow.
 
 ## Scripts
 

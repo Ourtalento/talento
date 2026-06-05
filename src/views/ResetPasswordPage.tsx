@@ -62,7 +62,7 @@ export default function ResetPasswordPage() {
     <AuthShell
       eyebrow="Reset Password"
       title="Enter the reset code and choose a new password."
-      description="Use the OTP sent to your email, then set a new password for your Talento account."
+      description="Use the OTP sent to your email, then set a new password for your Ourtalento account."
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <TextField

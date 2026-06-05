@@ -11,7 +11,7 @@ const FOOTER_CONFIG: Record<
   }
 > = {
   site: {
-    primaryAction: { href: "/register", label: "Apply to Join Talento" },
+    primaryAction: { href: "/register", label: "Apply to Join Ourtalento" },
     secondaryAction: { href: "/contact", label: "Contact Us" },
     links: [
       { href: "/", label: "Home" },
@@ -93,7 +93,7 @@ export default function Footer({ variant = "site" }: FooterProps) {
             </div>
 
             <p className="text-sm text-[rgba(37,37,37,0.7)]">
-              Copyright © 2026 Talento | All Rights Reserved
+              Copyright © 2026 Ourtalento | All Rights Reserved
             </p>
           </div>
         </div>
