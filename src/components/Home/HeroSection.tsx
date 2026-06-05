@@ -8,13 +8,13 @@ import { motion } from "framer-motion";
 export default function HeroSection() {
   return (
     <section className="relative">
-      <div className="absolute top-[20%] left-[3%] hidden md:block  ">
+      <div className="absolute top-[20%] left-[3%] hidden lg:block  ">
         <img src="/images/Yellow curve.png" alt="" className="floating w-[80%] cursor-pointer" />
       </div>
-      <div className="absolute top-[30%] right-[15%] hidden md:block ">
+      <div className="absolute top-[30%] right-[15%] hidden lg:block ">
         <img src="/images/Blue spring.png" alt="" className="floating w-[80%] cursor-pointer" />
       </div>
-      <div className="absolute top-[70%] right-[13%] hidden md:block">
+      <div className="absolute top-[70%] right-[13%] hidden lg:block">
         <img src="/images/Patrick Star.png" alt="" className="floating w-[80%] cursor-pointer" />
       </div>
 
@@ -34,7 +34,7 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.06 }}
-              className="font-league-spartan text-[24px] font-extrabold leading-[1.08] sm:text-5xl sm:leading-[1.05] md:text-6xl md:leading-[1.05]"
+              className="font-league-spartan text-[24px] font-extrabold leading-[1.08] md:text-5xl sm:leading-[1.05] lg:text-6xl md:leading-[1.05]"
             >
               You Have the Potential.
               <br />

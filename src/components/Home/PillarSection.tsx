@@ -35,16 +35,16 @@ function Card({
       className={[
         "relative w-full",
         "overflow-hidden rounded-[1.25rem] sm:rounded-4xl",
-        "min-h-36 sm:min-h-95 md:min-h-110",
+        "min-h-36 md:min-h-44 lg:min-h-110",
         bg,
       ].join(" ")}
     >
-      <div className="flex min-h-36 flex-col items-center justify-center gap-3 p-3 text-center sm:min-h-95 sm:gap-8 sm:p-8 md:min-h-110">
+      <div className="flex min-h-36 flex-col items-center justify-center gap-3 p-3 text-center md:min-h-44 lg:min-h-110 sm:gap-8 sm:p-8">
         <div className="rounded-full border border-white/30 bg-white/10 p-3 backdrop-blur-[2px] sm:p-5">
-          <Icon className="h-10 w-10 text-white sm:h-28 sm:w-28 md:h-32 md:w-32" strokeWidth={2.2} />
+          <Icon className="h-10 w-10 text-white md:h-14 md:w-14 lg:h-32 lg:w-32" strokeWidth={2.2} />
         </div>
 
-        <span className="font-gluten text-sm font-bold tracking-wide text-white sm:text-4xl">
+        <span className="font-gluten text-sm font-bold tracking-wide text-white lg:text-4xl">
           {title}
         </span>
       </div>
