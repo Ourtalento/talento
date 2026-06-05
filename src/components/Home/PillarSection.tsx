@@ -34,7 +34,7 @@ function Card({
       transition={{ duration: 0.35, delay: index * 0.06 }}
       className={[
         "relative w-full",
-        "overflow-hidden rounded-[1.25rem] sm:rounded-[2rem]",
+        "overflow-hidden rounded-[1.25rem] sm:rounded-4xl",
         "min-h-36 sm:min-h-95 md:min-h-110",
         bg,
       ].join(" ")}

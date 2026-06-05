@@ -125,13 +125,13 @@ export default function Navbar() {
           <div className="grid grid-cols-2 items-center gap-3 px-1 py-3 md:grid-cols-[auto_1fr_auto] md:px-2 md:py-4">
             {/* Left */}
             <div className="flex items-center">
-              <Link href="/" className="flex items-center gap-2 -ml-4 md:ml-0">
-                <img src="/logo.svg" alt="Talento" className="w-16 h-auto md:w-24" />
+              <Link href="/" className="flex items-center gap-2 -ml-3 md:ml-0">
+                <img src="/logo.svg" alt="Talento" className="w-28 h-auto md:w-40" />
               </Link>
             </div>
 
             {/* Center (desktop only) */}
-            <div className="hidden min-w-0 justify-center md:flex">
+            <div className="hidden min-w-0 justify-center lg:flex">
               <div className="relative flex w-max items-center gap-2 rounded-full bg-[#E9E9E9] px-5 py-4">
                 {NAV_ITEMS.map((item) => (
                   <Link
@@ -173,7 +173,7 @@ export default function Navbar() {
 
             {/* Right */}
             <div className="flex items-center justify-end gap-3">
-              <div className="hidden items-center gap-3 md:flex">
+              <div className="hidden items-center gap-3 lg:flex">
                 {authLoading ? (
                   <>
                     <Skeleton className="h-11 w-28" />
@@ -216,7 +216,7 @@ export default function Navbar() {
               {/* Mobile hamburger */}
               <button
                 type="button"
-                className="inline-flex size-10 items-center justify-center rounded-full bg-primary md:hidden"
+                className="inline-flex size-10 items-center justify-center rounded-full bg-primary lg:hidden"
                 onClick={() => setOpen(true)}
                 aria-label="Open menu"
                 aria-expanded={open}
@@ -243,7 +243,7 @@ export default function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-80 bg-black/35 md:hidden"
+            className="fixed inset-0 z-80 bg-black/35 lg:hidden"
             onClick={() => setOpen(false)}
           >
             <motion.aside
