@@ -556,7 +556,6 @@ export async function sendGrowthEmail({
   subject: string;
   message: string;
 }) {
-  const greeting = `<p style="margin:0 0 16px;">Hi ${escapeHtml(firstName || "there")},</p>`;
 
   await sendMail({
     to: email,
