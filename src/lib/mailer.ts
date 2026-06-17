@@ -204,6 +204,9 @@ function newsletterEmailShell({
   subject: string;
   children: string;
 }) {
+
+  const calendlyUrl =
+    process.env.NEXT_PUBLIC_CALENDLY_URL ?? "https://calendly.com/";
   return `
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preheader)}</div>
     <div style="margin:0;padding:0;background:#f7f1eb;font-family:Arial,Helvetica,sans-serif;color:#252525;">
@@ -220,6 +223,27 @@ function newsletterEmailShell({
               <tr>
                 <td style="padding:30px 28px;font-size:15px;line-height:1.7;">
                   ${children}
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:0 24px 24px;">
+                  <div style="background:#202124;color:#f8f8f8;border-radius:18px;padding:22px;">
+                    <p style="margin:0 0 12px;font-size:14px;"><strong>Book an Appointment</strong><br />Need assistance? Schedule a convenient time to connect with the Ourtalento team. <a href="${calendlyUrl}" style="color:#9fc3ff;">Click here</a> to book an appointment.</p>
+                    <p style="margin:18px 0 0;font-size:18px;font-weight:700;">Ourtalento Support Team</p>
+                    <p style="margin:6px 0 0;font-size:14px;line-height:1.55;">
+                      Raise a Issue: support@ourtalento.com<br />
+                      Send a Request: contact@ourtalento.com<br />
+                      Website: ourtalento.com
+                    </p>
+                    <p style="margin:18px 0 0;font-size:14px;font-weight:700;line-height:1.45;">Our Purpose: To help young people find their path and fulfil purpose.</p>
+                    <p style="margin:18px 0 0;">
+                      <a href="https://www.tiktok.com/@ourtalento?_r=1&_t=ZS-96IzpXfjVQ4" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">Tiktok</a>
+                      <a href="https://www.instagram.com/our_talento?igsh=OGx1Y2I3ZTFmczVp" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">IG</a>
+                      <a href="https://x.com/ourtalento?s=21" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">X</a>
+                      <a href="https://www.linkedin.com/company/ourtalento/" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">In</a>
+                    </p>
+                    <div style="margin-top:22px;height:48px;border-radius:14px;background:#0b3d5b;"></div>
+                  </div>
                 </td>
               </tr>
             </table>
