@@ -157,7 +157,7 @@ function emailShell({
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;background:#fffaf5;border:1px solid #eadfd4;border-radius:20px;overflow:hidden;">
               <tr>
                 <td style="padding:30px 28px 18px;background:#252525;color:#ffffff;">
-                  <div style="font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#d7cec4;">Talento</div>
+                  <div style="font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#d7cec4;">Ourtalento</div>
                   <h1 style="margin:10px 0 0;font-size:28px;line-height:1.15;">Welcome to the ecosystem.</h1>
                 </td>
               </tr>
@@ -170,7 +170,7 @@ function emailShell({
                 <td style="padding:0 24px 24px;">
                   <div style="background:#202124;color:#f8f8f8;border-radius:18px;padding:22px;">
                     <p style="margin:0 0 12px;font-size:14px;"><strong>Book an Appointment</strong><br />Need assistance? Schedule a convenient time to connect with the Ourtalento team. <a href="${calendlyUrl}" style="color:#9fc3ff;">Click here</a> to book an appointment.</p>
-                    <p style="margin:18px 0 0;font-size:18px;font-weight:700;">Talento Support Team</p>
+                    <p style="margin:18px 0 0;font-size:18px;font-weight:700;">Ourtalento Support Team</p>
                     <p style="margin:6px 0 0;font-size:14px;line-height:1.55;">
                       Raise a Issue: support@ourtalento.com<br />
                       Send a Request: contact@ourtalento.com<br />
@@ -185,6 +185,41 @@ function emailShell({
                     </p>
                     <div style="margin-top:22px;height:48px;border-radius:14px;background:#0b3d5b;"></div>
                   </div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </div>
+  `;
+}
+
+function newsletterEmailShell({
+  preheader,
+  subject,
+  children,
+}: {
+  preheader: string;
+  subject: string;
+  children: string;
+}) {
+  return `
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preheader)}</div>
+    <div style="margin:0;padding:0;background:#f7f1eb;font-family:Arial,Helvetica,sans-serif;color:#252525;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f7f1eb;padding:28px 12px;">
+        <tr>
+          <td align="center">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;background:#fffaf5;border:1px solid #eadfd4;border-radius:20px;overflow:hidden;">
+              <tr>
+                <td style="padding:30px 28px 18px;background:#252525;color:#ffffff;">
+                  <div style="font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#d7cec4;">Ourtalento Newsletter</div>
+                  <h1 style="margin:10px 0 0;font-size:28px;line-height:1.15;">${escapeHtml(subject)}</h1>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:30px 28px;font-size:15px;line-height:1.7;">
+                  ${children}
                 </td>
               </tr>
             </table>
@@ -224,8 +259,9 @@ function dashedList(items: string[]) {
 function textToHtml(value: string) {
   return escapeHtml(value)
     .replace(/\r\n/g, "\n")
-    .replace(/\n{2,}/g, "</p><p style=\"margin:0 0 16px;\">")
-    .replace(/\n/g, "<br />");
+    .split(/\n{2,}/)
+    .map((block) => paragraph(block.replace(/\n/g, "<br />")))
+    .join("");
 }
 
 function getSignupEmail({
@@ -501,12 +537,11 @@ export async function sendGrowthEmail({
   await sendMail({
     to: email,
     subject,
-    html: emailShell({
+    html: newsletterEmailShell({
       preheader: subject,
+      subject,
       children: `
-        ${greeting}
-        <p style="margin:0 0 16px;">${textToHtml(message)}</p>
-        ${paragraph("Smile<br />Programs Manager, Ourtalento")}
+        ${textToHtml(message)}
       `,
     }),
     channel: "growth",
