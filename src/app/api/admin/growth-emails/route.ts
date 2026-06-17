@@ -71,7 +71,6 @@ export async function POST(request: Request) {
       try {
         await sendGrowthEmail({
           email: recipient.email,
-          firstName: recipient.firstName,
           subject,
           message,
         });
