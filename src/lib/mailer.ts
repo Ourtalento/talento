@@ -547,12 +547,10 @@ export async function sendSignupWelcomeEmail({
 
 export async function sendGrowthEmail({
   email,
-  firstName,
   subject,
   message,
 }: {
   email: string;
-  firstName: string;
   subject: string;
   message: string;
 }) {
