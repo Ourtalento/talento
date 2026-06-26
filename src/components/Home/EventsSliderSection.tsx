@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
 import { motion } from "framer-motion";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
@@ -12,10 +13,23 @@ type EventItem = {
   location: string;
   image: string;
   description: string;
-  recordingUrl: string;
+  recordingUrl?: string;
+  detailsUrl?: string;
+  ctaLabel?: string;
 };
 
 const EVENTS: EventItem[] = [
+  {
+    title: "Command the Room",
+    type: "Upcoming",
+    date: "Upcoming",
+    location: "Virtual Event",
+    image: "/images/events/ctr.jpg",
+    detailsUrl: "/communicationmasterclass",
+    ctaLabel: "View Event Details",
+    description:
+      "Command the Room is a 4-week live virtual practical masterclass for people who are ready to turn communication into their most powerful career and business asset.",
+  },
   {
     title: "Passion to Identity",
     type: "Past",
@@ -171,13 +185,22 @@ export default function EventsSliderSection() {
                       </p>
 
                       <div className="mt-auto pt-4 sm:pt-6">
-                        <button
-                          type="button"
-                          onClick={() => setRecordingModalOpen(true)}
-                          className="inline-flex w-fit items-center justify-center rounded-full border-2 border-primary px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white sm:px-6 sm:py-3"
-                        >
-                          Access Recording
-                        </button>
+                        {event.detailsUrl ? (
+                          <Link
+                            href={event.detailsUrl}
+                            className="inline-flex w-fit items-center justify-center rounded-full border-2 border-primary px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white sm:px-6 sm:py-3"
+                          >
+                            {event.ctaLabel ?? "View Event Details"}
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setRecordingModalOpen(true)}
+                            className="inline-flex w-fit items-center justify-center rounded-full border-2 border-primary px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white sm:px-6 sm:py-3"
+                          >
+                            Access Recording
+                          </button>
+                        )}
                       </div>
                     </div>
                   </article>

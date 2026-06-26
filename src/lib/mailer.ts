@@ -569,6 +569,38 @@ export async function sendGrowthEmail({
   });
 }
 
+export async function sendEventRegistrationConfirmationEmail({
+  email,
+  firstName,
+  eventTitle,
+  amount,
+  eventUrl,
+}: {
+  email: string;
+  firstName: string;
+  eventTitle: string;
+  amount: string;
+  eventUrl: string;
+}) {
+  await sendMail({
+    to: email,
+    subject: `${eventTitle} payment confirmed`,
+    html: newsletterEmailShell({
+      preheader: `Your ${eventTitle} registration is confirmed.`,
+      subject: "Your payment was successful",
+      children: `
+        ${paragraph(`Hi ${escapeHtml(firstName || "there")},`)}
+        ${paragraph(`Your payment of ${escapeHtml(amount)} for ${escapeHtml(eventTitle)} was successful.`)}
+        ${paragraph("Your spot has been secured. Session access details, workbook information, and community instructions will be sent to this email before the series begins.")}
+        ${paragraph("Keep this email as your payment confirmation.")}
+        ${cta(eventUrl, "View event details")}
+        ${paragraph("Smile<br />Programs Manager, Ourtalento")}
+      `,
+    }),
+    channel: "growth",
+  });
+}
+
 export async function sendSubscriptionReminderEmail({
   email,
   firstName,

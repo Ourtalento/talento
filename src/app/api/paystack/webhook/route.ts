@@ -1,6 +1,10 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "../../../../lib/db";
+import {
+  COMMAND_THE_ROOM_EVENT,
+  markEventRegistrationPaid,
+} from "../../../../lib/event-registration";
 import { sendPaymentConfirmationEmail } from "../../../../lib/mailer";
 import type { PaystackWebhookEvent } from "../../../../lib/paystack";
 import {
@@ -46,6 +50,7 @@ export async function POST(request: Request) {
   }
 
   const transaction = event.data;
+  const metadataEventSlug = transaction?.metadata?.eventSlug;
   const metadataUserId = transaction?.metadata?.userId;
   const metadataPlanType = transaction?.metadata?.planType ?? transaction?.metadata?.program;
   const customerEmail = transaction?.customer?.email?.toLowerCase();
@@ -55,6 +60,26 @@ export async function POST(request: Request) {
   }
 
   await connectToDatabase();
+
+  if (metadataEventSlug === COMMAND_THE_ROOM_EVENT.slug) {
+    const amountMatches =
+      transaction.currency === COMMAND_THE_ROOM_EVENT.currency &&
+      transaction.amount === COMMAND_THE_ROOM_EVENT.amount * 100;
+
+    if (!amountMatches || !transaction.reference) {
+      return NextResponse.json(
+        { success: false, message: "Event payment details do not match." },
+        { status: 400 }
+      );
+    }
+
+    await markEventRegistrationPaid({
+      reference: transaction.reference,
+      origin: new URL(request.url).origin,
+    });
+
+    return NextResponse.json({ success: true });
+  }
 
   const user = metadataUserId
     ? await User.findById(metadataUserId)

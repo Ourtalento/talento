@@ -107,11 +107,21 @@ function FaqCard({
   );
 }
 
-export default function FaqSection() {
+export default function FaqSection({
+  items,
+  eyebrow = "Frequently Asked Questions",
+  subtitle = "Everything you need to know before joining",
+}: {
+  items?: FaqItem[];
+  eyebrow?: string;
+  subtitle?: string;
+}) {
   const [openKey, setOpenKey] = React.useState<string>("");
   const [prices, setPrices] = React.useState<Record<string, PlanPrice>>({});
 
   React.useEffect(() => {
+    if (items) return;
+
     fetch("/api/pricing", { cache: "no-store" })
       .then((response) => response.json())
       .then((result) => {
@@ -135,13 +145,13 @@ export default function FaqSection() {
         );
       })
       .catch(() => {});
-  }, []);
+  }, [items]);
 
   const monthlyPrice = prices.monthly?.formatted ?? "$20";
   const threeMonthPrice = prices.three_months?.formatted ?? "$45";
   const renewalPrice = prices.monthly?.renewalFormatted ?? "$10";
 
-  const faqs: FaqItem[] = [
+  const defaultFaqs: FaqItem[] = [
     {
       q: "What exactly is Ourtalento?",
       a: "Ourtalento is a community membership for young people aged 18-30 who want to build direction, develop a skill, and create income - with structure and accountability. It is not a course, a motivational group, or a chat community. It is an active, weekly, accountable environment that produces real results.",
@@ -176,6 +186,7 @@ export default function FaqSection() {
     },
   ];
 
+  const faqs = items ?? defaultFaqs;
   const leftFaqs = faqs.filter((_, index) => index % 2 === 0);
   const rightFaqs = faqs.filter((_, index) => index % 2 === 1);
 
@@ -183,10 +194,10 @@ export default function FaqSection() {
     <section>
       <div className="mx-auto max-w-6xl lg:max-w-[75%] px-4 py-8 sm:py-10">
         <h2 className="text-center text-[24px] font-extrabold text-primary sm:text-5xl md:text-[2.4rem]">
-          Frequently Asked Questions
+          {eyebrow}
         </h2>
         <p className="mx-auto mt-4 max-w-2xl text-center text-sm font-medium leading-relaxed text-neutral sm:text-base">
-          Everything you need to know before joining
+          {subtitle}
         </p>
 
         <div className="mt-8 grid gap-4 sm:mt-12 sm:gap-6 md:grid-cols-2">
