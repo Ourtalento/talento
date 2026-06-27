@@ -75,7 +75,6 @@ export async function POST(request: Request) {
 
     await markEventRegistrationPaid({
       reference: transaction.reference,
-      origin: new URL(request.url).origin,
     });
 
     return NextResponse.json({ success: true });

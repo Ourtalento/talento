@@ -2,6 +2,7 @@ import { connectToDatabase } from "../../../../../lib/db";
 import {
   COMMAND_THE_ROOM_EVENT,
   sanitizeEventRegistration,
+  sendEventRegistrationConfirmationIfNeeded,
 } from "../../../../../lib/event-registration";
 import { fail, handleRouteError, ok } from "../../../../../lib/http";
 import {
@@ -49,6 +50,8 @@ export async function POST(request: Request) {
     });
 
     if (existingPaid) {
+      await sendEventRegistrationConfirmationIfNeeded(existingPaid);
+
       return ok({
         alreadyPaid: true,
         registration: sanitizeEventRegistration(existingPaid),

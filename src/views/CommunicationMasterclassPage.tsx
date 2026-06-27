@@ -185,8 +185,8 @@ function RegisterModal({
   }
 
   return (
-    <Dialog open={open} onClose={submitting ? () => {} : onClose} className="relative z-[120]">
-      <div className="fixed inset-0 bg-[#252525]/45 backdrop-blur-sm" aria-hidden="true" />
+    <Dialog open={open} onClose={submitting ? () => {} : onClose} className="relative z-120">
+      <div className="fixed inset-0 bg-primary/45 backdrop-blur-sm" aria-hidden="true" />
       <div className="fixed inset-0 overflow-y-auto px-4 py-6">
         <div className="flex min-h-full items-center justify-center">
           <DialogPanel className="w-full max-w-xl border-2 border-primary bg-white-soft p-5 shadow-[10px_10px_0_0_rgba(37,37,37,0.16)] sm:p-7">
@@ -233,7 +233,7 @@ function RegisterModal({
                       "mt-2 h-12 w-full rounded-2xl border bg-white px-4 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10",
                       errors[field as keyof FormState]
                         ? "border-block-orange"
-                        : "border-[#252525]/15",
+                        : "border-primary/15",
                     ].join(" ")}
                     autoComplete={field}
                   />
@@ -283,7 +283,7 @@ export default function CommunicationMasterclassPage() {
       </Suspense>
 
       <main className="overflow-hidden">
-        <section className="relative border-b border-[#252525]/10">
+        <section className="relative border-b border-primary/10">
           {/* <div className="absolute inset-x-0 top-0 h-64 bg-[linear-gradient(180deg,rgba(235,135,21,0.18),rgba(255,251,248,0))]" /> */}
           <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:py-20 lg:max-w-[82%] lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
             <motion.div
@@ -327,9 +327,9 @@ export default function CommunicationMasterclassPage() {
               <div className="absolute -inset-4 rounded-[2.5rem] border border-white/70 bg-white/35 backdrop-blur-xl" />
               <div className="relative overflow-hidden border-2 border-primary bg-white-soft shadow-[14px_14px_0_0_rgba(37,37,37,0.12)]">
                 <img
-                  src="/images/events/ctr.png"
+                  src="/images/events/ctr.jpg"
                   alt="Command the Room"
-                  className="h-full min-h-[340px] w-full object-cover"
+                  className="h-full min-h-85 w-full object-cover"
                 />
               </div>
             </motion.div>
@@ -370,7 +370,7 @@ export default function CommunicationMasterclassPage() {
           </div>
         </section>
 
-        <section className="bg-[#252525] text-white">
+        <section className="bg-primary text-white">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20 lg:max-w-[78%]">
             <div className="max-w-3xl">
               <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#d7cec4]">
@@ -384,7 +384,7 @@ export default function CommunicationMasterclassPage() {
               {weeks.map((item) => (
                 <article
                   key={item.week}
-                  className="border border-white/15 bg-white/[0.06] p-6 backdrop-blur sm:p-7"
+                  className="border border-white/15 bg-white/6 p-6 backdrop-blur sm:p-7"
                 >
                   <p className="text-xs font-bold uppercase tracking-[0.22em] text-block-orange">
                     {item.week}
@@ -432,7 +432,7 @@ export default function CommunicationMasterclassPage() {
           </div>
         </section>
 
-        <section className="border-y border-[#252525]/10 bg-[#f8f0e8]">
+        <section className="border-y border-primary/10 bg-[#f8f0e8]">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:py-20 lg:max-w-[75%] lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             <div className="border-2 border-primary bg-white-soft p-7 shadow-[8px_8px_0_0_rgba(37,37,37,0.1)]">
               <p className="text-xs font-bold uppercase tracking-[0.24em] text-neutral">
@@ -447,7 +447,7 @@ export default function CommunicationMasterclassPage() {
             </div>
             <div className="space-y-6 text-lg leading-9 text-[rgba(37,37,37,0.72)]">
               <p>
-                He built Talento - a growth ecosystem for young people aged
+                He built Ourtalento - a growth ecosystem for young people aged
                 18-30 from the lessons he learned building, failing, and
                 rebuilding. Everything he teaches, he has lived.
               </p>
@@ -482,7 +482,7 @@ export default function CommunicationMasterclassPage() {
                 {included.map((item) => (
                   <div
                     key={item}
-                    className="border border-[#252525]/15 bg-white p-5"
+                    className="border border-primary/15 bg-white p-5"
                   >
                     <CheckCircle2 className="h-5 w-5 text-block-green" />
                     <p className="mt-3 font-semibold leading-7 text-primary">

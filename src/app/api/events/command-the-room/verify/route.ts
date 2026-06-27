@@ -3,6 +3,7 @@ import {
   COMMAND_THE_ROOM_EVENT,
   markEventRegistrationPaid,
   sanitizeEventRegistration,
+  sendEventRegistrationConfirmationIfNeeded,
 } from "../../../../../lib/event-registration";
 import { fail, handleRouteError, ok } from "../../../../../lib/http";
 import { verifyPaystackPayment } from "../../../../../lib/paystack";
@@ -24,6 +25,8 @@ export async function POST(request: Request) {
     if (!registration) return fail("Registration was not found.", 404);
 
     if (registration.paymentStatus === "paid") {
+      await sendEventRegistrationConfirmationIfNeeded(registration);
+
       return ok({
         paymentStatus: "paid",
         registration: sanitizeEventRegistration(registration),
@@ -51,8 +54,7 @@ export async function POST(request: Request) {
       return fail("Payment could not be verified.", 400);
     }
 
-    const origin = new URL(request.url).origin;
-    const result = await markEventRegistrationPaid({ reference, origin });
+    const result = await markEventRegistrationPaid({ reference });
 
     return ok({
       paymentStatus: "paid",

@@ -572,28 +572,44 @@ export async function sendGrowthEmail({
 export async function sendEventRegistrationConfirmationEmail({
   email,
   firstName,
-  eventTitle,
-  amount,
-  eventUrl,
 }: {
   email: string;
   firstName: string;
-  eventTitle: string;
-  amount: string;
-  eventUrl: string;
 }) {
   await sendMail({
     to: email,
-    subject: `${eventTitle} payment confirmed`,
+    subject: "You're in. Here's everything you need for Speak Like You Mean It.",
     html: newsletterEmailShell({
-      preheader: `Your ${eventTitle} registration is confirmed.`,
-      subject: "Your payment was successful",
+      preheader: "Your Command the Room payment has been received and your spot is confirmed.",
+      subject: "You're in. Here's everything you need for Speak Like You Mean It.",
       children: `
         ${paragraph(`Hi ${escapeHtml(firstName || "there")},`)}
-        ${paragraph(`Your payment of ${escapeHtml(amount)} for ${escapeHtml(eventTitle)} was successful.`)}
-        ${paragraph("Your spot has been secured. Session access details, workbook information, and community instructions will be sent to this email before the series begins.")}
-        ${paragraph("Keep this email as your payment confirmation.")}
-        ${cta(eventUrl, "View event details")}
+        ${paragraph("Your payment has been received and your spot is confirmed.")}
+        ${paragraph("Welcome to Command the Room, 4 weeks that will change how you show up in every room, conversation, and opportunity that matters.")}
+        ${paragraph("Here's everything you need to know before we begin:")}
+        ${paragraph("📅 Start Date: 3rd August")}
+        ${paragraph("📍 Platform: Meet & WhatsApp")}
+        ${paragraph("Every session is live and the experience is built around you showing up.")}
+        <h2 style="margin:26px 0 12px;font-size:18px;line-height:1.3;letter-spacing:1.8px;text-transform:uppercase;">WHAT TO EXPECT</h2>
+        ${paragraph("Each session runs for approximately 90mins to 120mins and is fully interactive.")}
+        ${paragraph("Come with your camera on, your questions ready, and the willingness to be challenged.")}
+        ${paragraph("You'll receive:")}
+        ${dashedList([
+          "A workbook before each session to prepare you",
+          "A recording within 48 hours if you miss or want to review",
+          "Access to a private community space for all series participants",
+        ])}
+        ${paragraph("I want you to do one thing before we begin.")}
+        ${paragraph("Write down the answer to this question and keep it somewhere you'll see it:")}
+        ${paragraph("\"What is the one communication situation where I most want to show up better?\"")}
+        ${paragraph("A pitch. A meeting. An introduction. A stage. A DM that needs to convert.")}
+        ${paragraph("Hold that answer. We're going to work on it across these four weeks.")}
+        <h2 style="margin:26px 0 12px;font-size:18px;line-height:1.3;letter-spacing:1.8px;text-transform:uppercase;">JOIN THE PARTICIPANT COMMUNITY</h2>
+        ${paragraph("All registered participants have access to a private group for the duration of the series. This is where we'll share resources, continue conversations between sessions, and hold each other accountable.")}
+        ${paragraph('🔗 Join here: <a href="https://chat.whatsapp.com/GJysWCjTPpY25TliruBjSJ?mode=gi_t" style="color:#252525;font-weight:700;">https://chat.whatsapp.com/GJysWCjTPpY25TliruBjSJ?mode=gi_t</a>')}
+        ${paragraph("If you have any questions before we begin, reply to this email directly. I read every response.")}
+        ${paragraph("I'll see you in Week 1.")}
+        ${paragraph("Let's build.")}
         ${paragraph("Smile<br />Programs Manager, Ourtalento")}
       `,
     }),

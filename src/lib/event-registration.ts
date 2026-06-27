@@ -28,6 +28,14 @@ type EventRegistrationRecord = {
   lastEmailSentAt?: Date | string | null;
 };
 
+type EventRegistrationEmailTarget = {
+  email: string;
+  firstName: string;
+  confirmationEmailSent?: boolean;
+  lastEmailSentAt?: Date | null;
+  save: () => Promise<unknown>;
+};
+
 function stringifyId(value: unknown) {
   if (!value) return undefined;
   return String(value);
@@ -54,12 +62,25 @@ export function sanitizeEventRegistration(registration: EventRegistrationRecord)
   };
 }
 
+export async function sendEventRegistrationConfirmationIfNeeded(
+  registration: EventRegistrationEmailTarget
+) {
+  if (registration.confirmationEmailSent) return;
+
+  await sendEventRegistrationConfirmationEmail({
+    email: registration.email,
+    firstName: registration.firstName,
+  });
+
+  registration.confirmationEmailSent = true;
+  registration.lastEmailSentAt = new Date();
+  await registration.save();
+}
+
 export async function markEventRegistrationPaid({
   reference,
-  origin,
 }: {
   reference: string;
-  origin: string;
 }) {
   const registration = await EventRegistration.findOne({
     paymentReference: reference,
@@ -69,20 +90,15 @@ export async function markEventRegistrationPaid({
   if (!registration) return null;
 
   const wasAlreadyPaid = registration.paymentStatus === "paid";
+  const hadPaidAt = Boolean(registration.paidAt);
   registration.paymentStatus = "paid";
   registration.paidAt = registration.paidAt ?? new Date();
 
-  if (!registration.confirmationEmailSent) {
-    await sendEventRegistrationConfirmationEmail({
-      email: registration.email,
-      firstName: registration.firstName,
-      eventTitle: registration.eventTitle,
-      amount: `₦${registration.amount.toLocaleString("en-NG")}`,
-      eventUrl: `${origin}/communicationmasterclass`,
-    });
-    registration.confirmationEmailSent = true;
+  if (!wasAlreadyPaid || !hadPaidAt) {
+    await registration.save();
   }
 
-  await registration.save();
+  await sendEventRegistrationConfirmationIfNeeded(registration);
+
   return { registration, wasAlreadyPaid };
 }
