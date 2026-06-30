@@ -10,9 +10,9 @@ export const metadata: Metadata = {
   },
   description: SITE.description,
   icons: {
-    icon: "/images/favicon.jpg",
-    shortcut: "/images/favicon.jpg",
-    apple: "/images/favicon.jpg",
+    icon: "/ourtalento-favicon.png",
+    shortcut: "/ourtalento-favicon.png",
+    apple: "/ourtalento-favicon.png",
   },
 };
 

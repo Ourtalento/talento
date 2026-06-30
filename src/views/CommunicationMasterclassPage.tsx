@@ -66,7 +66,7 @@ const included = [
 const faqs = [
   {
     q: "Can I attend if I'm not a Ourtalento member?",
-    a: "Yes. This series is open to everyone. It is a standalone programme separate from the Ourtalento community membership but you get to pay N18,000 instead of N25,000.",
+    a: "Yes. This series is open to everyone. It is a standalone programme separate from the Ourtalento community membership but you get to pay N18,000 instead of N25,000 if you are already a member of Ourtalento.",
   },
   {
     q: "What if I miss a session?",
@@ -327,7 +327,7 @@ export default function CommunicationMasterclassPage() {
               <div className="absolute -inset-4 bg-white/35" />
               <div className="relative overflow-hidden">
                 <img
-                  src="/images/events/ctr2.png"
+                  src="/images/events/ctr22.svg"
                   alt="Command the Room"
                   className="h-full min-h-85 w-full object-cover"
                 />
