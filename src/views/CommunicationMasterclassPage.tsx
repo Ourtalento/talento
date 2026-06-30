@@ -285,7 +285,7 @@ export default function CommunicationMasterclassPage() {
       <main className="overflow-hidden">
         <section className="relative border-b border-primary/10">
           {/* <div className="absolute inset-x-0 top-0 h-64 bg-[linear-gradient(180deg,rgba(235,135,21,0.18),rgba(255,251,248,0))]" /> */}
-          <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:py-20 lg:max-w-[82%] lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+          <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:py-20 lg:max-w-[82%] lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -324,10 +324,10 @@ export default function CommunicationMasterclassPage() {
               transition={{ duration: 0.45, delay: 0.08 }}
               className="relative"
             >
-              <div className="absolute -inset-4 rounded-[2.5rem] border border-white/70 bg-white/35 backdrop-blur-xl" />
-              <div className="relative overflow-hidden border-2 border-primary bg-white-soft shadow-[14px_14px_0_0_rgba(37,37,37,0.12)]">
+              <div className="absolute -inset-4 bg-white/35" />
+              <div className="relative overflow-hidden">
                 <img
-                  src="/images/events/ctr.jpg"
+                  src="/images/events/ctr2.png"
                   alt="Command the Room"
                   className="h-full min-h-85 w-full object-cover"
                 />
