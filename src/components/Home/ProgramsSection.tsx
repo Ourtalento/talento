@@ -7,17 +7,16 @@ import { useEffect, useState } from "react";
 type PlanPrice = {
   formatted: string;
   renewalFormatted: string | null;
-  pricingRegion: "NG" | "USD";
 };
 
 const PROGRAMS = [
   {
     code: "monthly",
     title: "Monthly Plan",
-    fallbackPrice: "$20",
+    fallbackPrice: "$10",
     image: "/images/programs/t1.png",
     description:
-      "Pay monthly for the first three months, then continue at the lower renewal rate once the initial period is completed. You will get access to:",
+      "Pay monthly for ongoing access to the Ourtalento membership experience. You will get access to:",
     getBenefits: () => [
       "Personal bi-weekly consultation calls",
       "Bi-weekly newsletters",
@@ -70,7 +69,6 @@ export default function ProgramsSection() {
                   {
                     formatted: plan.formatted,
                     renewalFormatted: plan.renewalFormatted,
-                    pricingRegion: result.data.pricingRegion,
                   },
                 ]
             )
@@ -158,8 +156,7 @@ export default function ProgramsSection() {
 
                     {featured && (
                       <span className="inline-flex items-center rounded-full bg-emerald-100 px-3.5 py-1.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200 sm:text-sm">
-                        {`Save ${price ? (price.pricingRegion === "USD" ? "$15" : "₦15,000") : ""
-                          } with upfront payment`}
+                        3-month upfront access
                       </span>
                     )}
                   </div>

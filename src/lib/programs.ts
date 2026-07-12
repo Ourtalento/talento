@@ -37,9 +37,9 @@ export const PLANS: Record<PricingRegion, Record<PlanType, PlanConfig>> = {
   NG: {
     monthly: {
       currency: "NGN",
-      initialAmount: 15000,
+      initialAmount: 7000,
       initialCycleMonths: 1,
-      initialRequiredPaidMonths: 3,
+      initialRequiredPaidMonths: 1,
       renewalAmount: 7000,
       renewalCycleMonths: 1,
     },
@@ -55,9 +55,9 @@ export const PLANS: Record<PricingRegion, Record<PlanType, PlanConfig>> = {
   USD: {
     monthly: {
       currency: "USD",
-      initialAmount: 20,
+      initialAmount: 10,
       initialCycleMonths: 1,
-      initialRequiredPaidMonths: 3,
+      initialRequiredPaidMonths: 1,
       renewalAmount: 10,
       renewalCycleMonths: 1,
     },
@@ -78,7 +78,7 @@ export const INTERNATIONAL_PAYSTACK_NGN_PLANS: Record<
 > = {
   monthly: {
     currency: "NGN",
-    initialAmount: 28000,
+    initialAmount: 14000,
     renewalAmount: 14000,
   },
   three_months: {
@@ -309,7 +309,7 @@ export function getProgramLabelForCountry(
 ) {
   const pricing = getProgramPriceForCountry(program.code, country);
   if (program.code === "monthly") {
-    return `${program.name} (${pricing?.formatted ?? program.label}/month for first 3 months, then ${pricing?.formattedRenewalAmount}/month)`;
+    return `${program.name} (${pricing?.formatted ?? program.label}/month)`;
   }
   if (program.code === "three_months") {
     return `${program.name} (${pricing?.formatted ?? program.label} for 3 months, then ${pricing?.formattedRenewalAmount}/month)`;

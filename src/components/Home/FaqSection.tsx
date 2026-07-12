@@ -147,7 +147,7 @@ export default function FaqSection({
       .catch(() => {});
   }, [items]);
 
-  const monthlyPrice = prices.monthly?.formatted ?? "$20";
+  const monthlyPrice = prices.monthly?.formatted ?? "$10";
   const threeMonthPrice = prices.three_months?.formatted ?? "$45";
   const renewalPrice = prices.monthly?.renewalFormatted ?? "$10";
 
@@ -158,7 +158,7 @@ export default function FaqSection({
     },
     {
       q: "How does the pricing work?",
-      a: `Your first three months are available at ${threeMonthPrice} as a one-time payment, or ${monthlyPrice}/month for three months. This covers the intensive foundation phase where teaching is heavier and more structured. After month three, membership costs ${renewalPrice}/month and you keep access to everything - calls, accountability, case studies, events, and your full teaching dashboard.`,
+      a: `You can join on the Monthly Plan at ${monthlyPrice}/month, or choose the Starter Plan at ${threeMonthPrice} as a one-time payment for your first three months. After the Starter Plan period, membership continues at ${renewalPrice}/month and you keep access to everything - calls, accountability, case studies, events, and your full teaching dashboard.`,
     },
     {
       q: "What do I get every week as a member?",
@@ -166,7 +166,7 @@ export default function FaqSection({
     },
     {
       q: "What happens after the first three months?",
-      a: `The intensive teaching phase ends, but you keep everything. Weekly calls, accountability, case studies, events, and your dashboard all continue at ${renewalPrice}/month. The difference is the pace of new foundational teaching slows - because by then you have what you need to build.`,
+      a: `If you joined through the Starter Plan, your membership continues at ${renewalPrice}/month after the first three months. Weekly calls, accountability, case studies, events, and your dashboard all continue. Monthly Plan members simply continue on their existing monthly access.`,
     },
     {
       q: "I'm still in school. Is this right for me?",
@@ -178,7 +178,7 @@ export default function FaqSection({
     },
     {
       q: "Can I cancel anytime?",
-      a: `Yes. After your first three months, your ${renewalPrice}/month membership is flexible. You can pause or cancel at any time. We'd rather have members who are here because they want to be than members who feel locked in.`,
+      a: `Yes. Your monthly membership is flexible at ${renewalPrice}/month. You can pause or cancel at any time. We'd rather have members who are here because they want to be than members who feel locked in.`,
     },
     {
       q: "What makes Ourtalento different from other communities?",

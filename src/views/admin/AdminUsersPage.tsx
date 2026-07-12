@@ -422,7 +422,8 @@ export default function AdminUsersPage() {
                     {user.selectedPriceFormatted ? (
                       <p className="mt-1 text-xs text-neutral">
                         {user.selectedPriceFormatted}
-                        {user.monthlySubscriptionFormatted
+                        {user.monthlySubscriptionFormatted &&
+                        user.monthlySubscriptionFormatted !== user.selectedPriceFormatted
                           ? `, then ${user.monthlySubscriptionFormatted}/month`
                           : ""}
                       </p>
