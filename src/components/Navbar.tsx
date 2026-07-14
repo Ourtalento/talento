@@ -256,7 +256,7 @@ export default function Navbar() {
             >
               <div className="flex items-center justify-between gap-4">
                 <Link href="/" onClick={() => setOpen(false)}>
-                  <img src="/logo.png" alt="Talento" className="h-14 w-auto" />
+                  <img src="/logo.svg" alt="Talento" className="h-14 w-auto" />
                 </Link>
                 <button
                   type="button"

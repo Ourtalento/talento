@@ -148,8 +148,7 @@ export default function FaqSection({
   }, [items]);
 
   const monthlyPrice = prices.monthly?.formatted ?? "$10";
-  const threeMonthPrice = prices.three_months?.formatted ?? "$45";
-  const renewalPrice = prices.monthly?.renewalFormatted ?? "$10";
+  const starterPrice = prices.three_months?.formatted ?? "$35";
 
   const defaultFaqs: FaqItem[] = [
     {
@@ -158,15 +157,15 @@ export default function FaqSection({
     },
     {
       q: "How does the pricing work?",
-      a: `You can join on the Monthly Plan at ${monthlyPrice}/month, or choose the Starter Plan at ${threeMonthPrice} as a one-time payment for your first three months. After the Starter Plan period, membership continues at ${renewalPrice}/month and you keep access to everything - calls, accountability, case studies, events, and your full teaching dashboard.`,
+      a: `You can join on the Monthly Plan at ${monthlyPrice}/month, or choose the Starter Plan for Founders at ${starterPrice}/month. Both plans are monthly, with no separate renewal price, and you keep access to calls, accountability, case studies, events, and your full teaching dashboard while your membership is active.`,
     },
     {
       q: "What do I get every week as a member?",
-      a: "Every week you get access to live consultation calls with Precious Evans, case study practical teachings, accountability check-ins and follow-up, and access to paid community events. Your teaching dashboard is always available and all content from your first three months is saved permanently.",
+      a: "Every week you get access to live consultation calls with Precious Evans, case study practical teachings, accountability check-ins and follow-up, and access to paid community events. Your teaching dashboard is always available and your member content stays saved while your access is active.",
     },
     {
-      q: "What happens after the first three months?",
-      a: `If you joined through the Starter Plan, your membership continues at ${renewalPrice}/month after the first three months. Weekly calls, accountability, case studies, events, and your dashboard all continue. Monthly Plan members simply continue on their existing monthly access.`,
+      q: "What happens after I join?",
+      a: "Your membership continues monthly on the plan you selected, and weekly calls, accountability, case studies, events, and your dashboard all continue while your access is active.",
     },
     {
       q: "I'm still in school. Is this right for me?",
@@ -178,7 +177,7 @@ export default function FaqSection({
     },
     {
       q: "Can I cancel anytime?",
-      a: `Yes. Your monthly membership is flexible at ${renewalPrice}/month. You can pause or cancel at any time. We'd rather have members who are here because they want to be than members who feel locked in.`,
+      a: "Yes. Your monthly membership is flexible. You can pause or cancel at any time. We'd rather have members who are here because they want to be than members who feel locked in.",
     },
     {
       q: "What makes Ourtalento different from other communities?",

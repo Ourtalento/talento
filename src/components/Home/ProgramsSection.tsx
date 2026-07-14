@@ -30,12 +30,12 @@ const PROGRAMS = [
   },
   {
     code: "three_months",
-    title: "Starter Plan",
-    fallbackPrice: "$45",
+    title: "Starter Plan for Founders",
+    fallbackPrice: "$35",
     image: "/images/programs/t2.png",
     featured: true,
     description:
-      "Pay upfront for the first three months, then continue at the lower renewal rate once the initial period is completed. You will get access to:",
+      "Pay monthly for founder-focused support, accountability, and practical business growth guidance. You will get access to:",
     getBenefits: () => [
       "Personal bi-weekly consultation calls",
       "Bi-weekly newsletters",
@@ -111,7 +111,7 @@ export default function ProgramsSection() {
             transition={{ duration: 0.35, delay: 0.1 }}
             className="mx-auto mt-2 max-w-2xl text-sm font-medium leading-relaxed text-neutral sm:mt-2 sm:text-lg"
           >
-            Pay a membership fee for the first 3 months to figure your path, build a strong foundational knowledge and skill for what's ahead.
+            Choose the monthly membership path that fits your current stage and growth goals.
           </motion.p>
         </div>
 
@@ -156,7 +156,7 @@ export default function ProgramsSection() {
 
                     {featured && (
                       <span className="inline-flex items-center rounded-full bg-emerald-100 px-3.5 py-1.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200 sm:text-sm">
-                        3-month upfront access
+                        For founders
                       </span>
                     )}
                   </div>

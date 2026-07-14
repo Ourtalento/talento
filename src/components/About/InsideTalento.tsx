@@ -28,7 +28,7 @@ const STEPS: FrameworkStep[] = [
     },
     {
         title: "Your Teaching Dashboard:",
-        description: "Every teaching from your first three months lives permanently on your personal dashboard. Your foundation doesn't disappear. It compounds.",
+        description: "Your member teachings live on your personal dashboard while your access is active. Your foundation doesn't disappear. It compounds.",
         badgeSide: "right",
     },
     {

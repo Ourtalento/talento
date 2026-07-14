@@ -46,9 +46,9 @@ export const PLANS: Record<PricingRegion, Record<PlanType, PlanConfig>> = {
     three_months: {
       currency: "NGN",
       initialAmount: 30000,
-      initialCycleMonths: 3,
-      initialRequiredPaidMonths: 3,
-      renewalAmount: 7000,
+      initialCycleMonths: 1,
+      initialRequiredPaidMonths: 1,
+      renewalAmount: 30000,
       renewalCycleMonths: 1,
     },
   },
@@ -63,10 +63,10 @@ export const PLANS: Record<PricingRegion, Record<PlanType, PlanConfig>> = {
     },
     three_months: {
       currency: "USD",
-      initialAmount: 45,
-      initialCycleMonths: 3,
-      initialRequiredPaidMonths: 3,
-      renewalAmount: 10,
+      initialAmount: 35,
+      initialCycleMonths: 1,
+      initialRequiredPaidMonths: 1,
+      renewalAmount: 35,
       renewalCycleMonths: 1,
     },
   },
@@ -83,8 +83,8 @@ export const INTERNATIONAL_PAYSTACK_NGN_PLANS: Record<
   },
   three_months: {
     currency: "NGN",
-    initialAmount: 63000,
-    renewalAmount: 14000,
+    initialAmount: 49000,
+    renewalAmount: 49000,
   },
 };
 
@@ -98,8 +98,8 @@ export const PROGRAMS: ProgramOption[] = [
   },
   {
     code: "three_months",
-    name: "Starter Plan",
-    label: "Three-Month Plan",
+    name: "Starter Plan for Founders",
+    label: "Starter Plan for Founders",
     price: PLANS.NG.three_months.initialAmount,
     internationalPrice: PLANS.USD.three_months.initialAmount,
   },
@@ -312,7 +312,7 @@ export function getProgramLabelForCountry(
     return `${program.name} (${pricing?.formatted ?? program.label}/month)`;
   }
   if (program.code === "three_months") {
-    return `${program.name} (${pricing?.formatted ?? program.label} for 3 months, then ${pricing?.formattedRenewalAmount}/month)`;
+    return `${program.name} (${pricing?.formatted ?? program.label}/month)`;
   }
   return `${program.name} (${pricing?.formatted ?? program.label})`;
 }
@@ -453,9 +453,7 @@ export function buildPaymentActivation(user: {
       : now;
   const paidMonthsCount =
     (user.paidMonthsCount ?? 0) +
-    (billable.planType === "three_months" && user.subscriptionStage !== "renewal"
-      ? 3
-      : 1);
+    billable.cycleMonths;
   const subscriptionStage: SubscriptionStage =
     paidMonthsCount >= billable.plan.initialRequiredPaidMonths
       ? "renewal"
