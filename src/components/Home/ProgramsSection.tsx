@@ -12,39 +12,39 @@ type PlanPrice = {
 const PROGRAMS = [
   {
     code: "monthly",
-    title: "Monthly Plan",
+    title: "Growth Circle",
     fallbackPrice: "$10",
     image: "/images/programs/t1.png",
     description:
-      "Pay monthly for ongoing access to the Ourtalento membership experience. You will get access to:",
+      "Pay monthly for ongoing access to the Ourtalento membership experience. You'll get access to:",
     getBenefits: () => [
-      "Personal bi-weekly consultation calls",
+      "Bi-weekly group consultation calls",
       "Bi-weekly newsletters",
-      "Intensive weekly teaching",
-      "Case study practical sessions",
-      "Accountability & follow-up",
+      "Weekly teaching sessions",
+      "Case study breakdowns",
+      "Community accountability check-ins",
       "Access to paid events",
-      "Personal Dashboard",
+      "Personal dashboard",
       "Community of like minds",
     ],
   },
   {
     code: "three_months",
-    title: "Starter Plan for Founders",
+    title: "Founders Room",
     fallbackPrice: "$35",
     image: "/images/programs/t2.png",
     featured: true,
     description:
-      "Pay monthly for founder-focused support, accountability, and practical business growth guidance. You will get access to:",
+      "Pay monthly for founder-focused support, accountability, and practical business growth guidance. You'll get access to:",
     getBenefits: () => [
-      "Personal bi-weekly consultation calls",
+      "1-on-1 bi-weekly consultation calls (not group)",
+      "Weekly personalized teaching + strategy sessions",
+      "Real case study sessions applied directly to your business",
+      "Dedicated accountability partner & follow-up",
+      "Priority access to paid events (early bird + discounted)",
+      "Personal dashboard with growth tracking",
+      "Founders-only community + networking",
       "Bi-weekly newsletters",
-      "Intensive weekly teaching",
-      "Case study practical sessions",
-      "Accountability & follow-up",
-      "Access to paid events",
-      "Personal Dashboard",
-      "Community of like minds",
     ],
   },
 ];
@@ -208,7 +208,7 @@ export default function ProgramsSection() {
                         : "bg-primary text-white hover:bg-black",
                     ].join(" ")}
                   >
-                    Apply Now
+                    Start Now
                   </Link>
                 </div>
               </motion.article>
