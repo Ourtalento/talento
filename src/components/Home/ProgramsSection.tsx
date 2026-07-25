@@ -32,7 +32,7 @@ const PROGRAMS = [
     code: "three_months",
     title: "Founders Room",
     fallbackPrice: "$35",
-    image: "/images/programs/t2.png",
+    image: "/images/programs/t3.jpg",
     featured: true,
     description:
       "Pay monthly for founder-focused support, accountability, and practical business growth guidance. You'll get access to:",
