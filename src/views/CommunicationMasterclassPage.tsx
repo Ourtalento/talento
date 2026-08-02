@@ -1,26 +1,12 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { motion } from "framer-motion";
-import { ArrowRight, CheckCircle2, Loader2, LockKeyhole, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import FaqSection from "../components/Home/FaqSection";
 import { showError, showSuccess } from "../lib/toast";
-
-type FormState = {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-};
-
-const initialForm: FormState = {
-  firstName: "",
-  lastName: "",
-  email: "",
-  phone: "",
-};
 
 const weeks = [
   {
@@ -86,19 +72,6 @@ const faqs = [
   },
 ];
 
-function validateForm(form: FormState) {
-  const errors: Partial<Record<keyof FormState, string>> = {};
-  if (form.firstName.trim().length < 2) errors.firstName = "Enter your first name.";
-  if (form.lastName.trim().length < 2) errors.lastName = "Enter your last name.";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-    errors.email = "Enter a valid email address.";
-  }
-  if (form.phone.replace(/\D/g, "").length < 7) {
-    errors.phone = "Enter a valid phone number.";
-  }
-  return errors;
-}
-
 function RegistrationStatusVerifier() {
   const searchParams = useSearchParams();
   const reference = searchParams.get("event_reference");
@@ -132,139 +105,47 @@ function RegistrationStatusVerifier() {
   return null;
 }
 
-function RegisterModal({
+function SoldOutModal({
   open,
   onClose,
 }: {
   open: boolean;
   onClose: () => void;
 }) {
-  const [form, setForm] = useState<FormState>(initialForm);
-  const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>(
-    {}
-  );
-  const [submitting, setSubmitting] = useState(false);
-
-  const canSubmit = useMemo(() => !submitting, [submitting]);
-
-  function updateField(field: keyof FormState, value: string) {
-    setForm((current) => ({ ...current, [field]: value }));
-    setErrors((current) => ({ ...current, [field]: undefined }));
-  }
-
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const nextErrors = validateForm(form);
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length) return;
-
-    setSubmitting(true);
-    try {
-      const response = await fetch("/api/events/command-the-room/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      const result = await response.json();
-      if (!response.ok || !result.success) {
-        throw new Error(result.message ?? "Could not start payment.");
-      }
-
-      if (result.data.alreadyPaid) {
-        showSuccess("You are already registered for this event.");
-        onClose();
-        return;
-      }
-
-      window.location.href = result.data.authorizationUrl;
-    } catch (error) {
-      showError(error instanceof Error ? error.message : "Could not start payment.");
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
   return (
-    <Dialog open={open} onClose={submitting ? () => {} : onClose} className="relative z-120">
+    <Dialog open={open} onClose={onClose} className="relative z-120">
       <div className="fixed inset-0 bg-primary/45 backdrop-blur-sm" aria-hidden="true" />
       <div className="fixed inset-0 overflow-y-auto px-4 py-6">
         <div className="flex min-h-full items-center justify-center">
-          <DialogPanel className="w-full max-w-xl border-2 border-primary bg-white-soft p-5 shadow-[10px_10px_0_0_rgba(37,37,37,0.16)] sm:p-7">
+          <DialogPanel className="w-full max-w-md border-2 border-primary bg-white-soft p-5 shadow-[10px_10px_0_0_rgba(37,37,37,0.16)] sm:p-7">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-neutral">
-                  Secure your spot
+                  Command the Room
                 </p>
                 <DialogTitle className="mt-2 text-3xl text-primary">
-                  Register for Command the Room
+                  Sold out
                 </DialogTitle>
                 <p className="mt-2 text-sm leading-relaxed text-[rgba(37,37,37,0.68)]">
-                  Fill in your details. Paystack will open next for the ₦25,000
-                  payment.
+                  Sales for the communication masterclass are now closed.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                disabled={submitting}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-primary text-primary disabled:opacity-50"
-                aria-label="Close registration modal"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-primary text-primary"
+                aria-label="Close sold out modal"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-
-            <form onSubmit={submit} className="mt-6 grid gap-4 sm:grid-cols-2">
-              {[
-                ["firstName", "First name"],
-                ["lastName", "Last name"],
-                ["email", "Email address"],
-                ["phone", "Phone number"],
-              ].map(([field, label]) => (
-                <label key={field} className="block">
-                  <span className="text-sm font-semibold text-primary">{label}</span>
-                  <input
-                    value={form[field as keyof FormState]}
-                    onChange={(event) =>
-                      updateField(field as keyof FormState, event.target.value)
-                    }
-                    type={field === "email" ? "email" : "text"}
-                    className={[
-                      "mt-2 h-12 w-full rounded-2xl border bg-white px-4 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10",
-                      errors[field as keyof FormState]
-                        ? "border-block-orange"
-                        : "border-primary/15",
-                    ].join(" ")}
-                    autoComplete={field}
-                  />
-                  {errors[field as keyof FormState] ? (
-                    <span className="mt-1 block text-xs font-semibold text-block-orange">
-                      {errors[field as keyof FormState]}
-                    </span>
-                  ) : null}
-                </label>
-              ))}
-
-              <div className="sm:col-span-2">
-                <button
-                  type="submit"
-                  disabled={!canSubmit}
-                  className="inline-flex w-full items-center justify-center gap-3 rounded-full bg-primary px-6 py-4 font-semibold text-white transition hover:bg-black disabled:opacity-60"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="h-5 w-5 animate-spin" />
-                      Opening Paystack...
-                    </>
-                  ) : (
-                    <>
-                      Continue to Paystack
-                      <LockKeyhole className="h-5 w-5" />
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
+            <button
+              type="button"
+              onClick={onClose}
+              className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-4 font-semibold text-white transition hover:bg-black"
+            >
+              Close
+            </button>
           </DialogPanel>
         </div>
       </div>
@@ -273,8 +154,8 @@ function RegisterModal({
 }
 
 export default function CommunicationMasterclassPage() {
-  const [registerOpen, setRegisterOpen] = useState(false);
-  const openRegister = () => setRegisterOpen(true);
+  const [soldOutOpen, setSoldOutOpen] = useState(false);
+  const openSoldOut = () => setSoldOutOpen(true);
 
   return (
     <>
@@ -306,14 +187,14 @@ export default function CommunicationMasterclassPage() {
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <button
                   type="button"
-                  onClick={openRegister}
+                  onClick={openSoldOut}
                   className="inline-flex w-fit items-center gap-3 rounded-full bg-primary px-7 py-4 font-semibold text-white transition hover:bg-black"
                 >
-                  Register Now
+                  Sold Out
                   <ArrowRight className="h-5 w-5" />
                 </button>
                 <span className="text-sm font-semibold text-neutral">
-                  ₦25,000 · Virtual · Limited spots
+                  Sales closed · Virtual masterclass
                 </span>
               </div>
             </motion.div>
@@ -401,10 +282,10 @@ export default function CommunicationMasterclassPage() {
             </div>
             <button
               type="button"
-              onClick={openRegister}
+              onClick={openSoldOut}
               className="mt-10 inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 font-semibold text-primary transition hover:bg-[#f4ebe2]"
             >
-              Register Now
+              Sold Out
               <ArrowRight className="h-5 w-5" />
             </button>
           </div>
@@ -469,10 +350,10 @@ export default function CommunicationMasterclassPage() {
               <p className="mt-3 text-white/75">For all four live sessions</p>
               <button
                 type="button"
-                onClick={openRegister}
+                onClick={openSoldOut}
                 className="mt-7 inline-flex items-center gap-3 rounded-full bg-white px-6 py-4 font-semibold text-primary transition hover:bg-[#f4ebe2]"
               >
-                Secure Your Spot - ₦25,000
+                Sold Out
                 <ArrowRight className="h-5 w-5" />
               </button>
             </div>
@@ -510,7 +391,7 @@ export default function CommunicationMasterclassPage() {
         />
       </main>
 
-      <RegisterModal open={registerOpen} onClose={() => setRegisterOpen(false)} />
+      <SoldOutModal open={soldOutOpen} onClose={() => setSoldOutOpen(false)} />
     </>
   );
 }
