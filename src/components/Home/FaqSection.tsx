@@ -147,8 +147,8 @@ export default function FaqSection({
       .catch(() => {});
   }, [items]);
 
-  const monthlyPrice = prices.monthly?.formatted ?? "$10";
-  const starterPrice = prices.three_months?.formatted ?? "$35";
+  const monthlyPrice = prices.monthly?.formatted ?? "$15";
+  const starterPrice = prices.three_months?.formatted ?? "$45";
 
   const defaultFaqs: FaqItem[] = [
     {

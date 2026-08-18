@@ -42,7 +42,7 @@ const userSchema = new Schema(
     },
     selectedCurrency: {
       type: String,
-      enum: ["NGN", "USD", null],
+      enum: ["NGN", "USD", "EUR", null],
       default: null,
     },
     selectedCountry: { type: String, default: "" },

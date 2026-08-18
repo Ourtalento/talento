@@ -3,6 +3,7 @@ import {
   PROGRAMS,
   getCountryFromHeaders,
   getProgramPriceForCountry,
+  getPricingRegion,
 } from "../../../lib/programs";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +14,7 @@ export async function GET(request: Request) {
 
   return ok({
     country,
-    pricingRegion: country === "NG" ? "NG" : "USD",
+    pricingRegion: getPricingRegion(country),
     plans: PROGRAMS.map((program) => {
       const pricing = getProgramPriceForCountry(program.code, country);
       return {

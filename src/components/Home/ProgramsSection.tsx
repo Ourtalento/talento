@@ -13,7 +13,7 @@ const PROGRAMS = [
   {
     code: "monthly",
     title: "Growth Circle",
-    fallbackPrice: "$10",
+    fallbackPrice: "$15",
     image: "/images/programs/t1.png",
     description:
       "Pay monthly for ongoing access to the Ourtalento membership experience. You'll get access to:",
@@ -31,7 +31,7 @@ const PROGRAMS = [
   {
     code: "three_months",
     title: "Founders Room",
-    fallbackPrice: "$35",
+    fallbackPrice: "$45",
     image: "/images/programs/t3.jpg",
     featured: true,
     description:

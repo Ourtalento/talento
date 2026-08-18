@@ -1,7 +1,7 @@
 export type PlanType = "monthly" | "three_months";
 export type ProgramCode = PlanType | "core" | "private" | "elite";
-export type CurrencyCode = "NGN" | "USD";
-export type PricingRegion = "NG" | "USD";
+export type CurrencyCode = "NGN" | "USD" | "EUR";
+export type PricingRegion = "NG" | "USD" | "EUR";
 export type AccessStatus = "overview_only" | "active" | "expired";
 export type SubscriptionStage = "initial_3_months" | "renewal";
 
@@ -31,6 +31,12 @@ export type ProgramPricing = {
   cycleMonths: number;
 };
 
+type InternationalPaystackPlan = {
+  currency: "NGN";
+  initialAmount: number;
+  renewalAmount: number;
+};
+
 export const PLAN_TYPES = ["monthly", "three_months"] as const;
 
 export const PLANS: Record<PricingRegion, Record<PlanType, PlanConfig>> = {
@@ -55,36 +61,68 @@ export const PLANS: Record<PricingRegion, Record<PlanType, PlanConfig>> = {
   USD: {
     monthly: {
       currency: "USD",
-      initialAmount: 10,
+      initialAmount: 15,
       initialCycleMonths: 1,
       initialRequiredPaidMonths: 1,
-      renewalAmount: 10,
+      renewalAmount: 15,
       renewalCycleMonths: 1,
     },
     three_months: {
       currency: "USD",
-      initialAmount: 35,
+      initialAmount: 45,
       initialCycleMonths: 1,
       initialRequiredPaidMonths: 1,
-      renewalAmount: 35,
+      renewalAmount: 45,
+      renewalCycleMonths: 1,
+    },
+  },
+  EUR: {
+    monthly: {
+      currency: "EUR",
+      initialAmount: 15,
+      initialCycleMonths: 1,
+      initialRequiredPaidMonths: 1,
+      renewalAmount: 15,
+      renewalCycleMonths: 1,
+    },
+    three_months: {
+      currency: "EUR",
+      initialAmount: 45,
+      initialCycleMonths: 1,
+      initialRequiredPaidMonths: 1,
+      renewalAmount: 45,
       renewalCycleMonths: 1,
     },
   },
 };
 
 export const INTERNATIONAL_PAYSTACK_NGN_PLANS: Record<
-  PlanType,
-  Pick<PlanConfig, "currency" | "initialAmount" | "renewalAmount">
+  Exclude<PricingRegion, "NG">,
+  Record<PlanType, InternationalPaystackPlan>
 > = {
-  monthly: {
-    currency: "NGN",
-    initialAmount: 14000,
-    renewalAmount: 14000,
+  USD: {
+    monthly: {
+      currency: "NGN",
+      initialAmount: 21000,
+      renewalAmount: 21000,
+    },
+    three_months: {
+      currency: "NGN",
+      initialAmount: 63000,
+      renewalAmount: 63000,
+    },
   },
-  three_months: {
-    currency: "NGN",
-    initialAmount: 49000,
-    renewalAmount: 49000,
+  EUR: {
+    monthly: {
+      currency: "NGN",
+      initialAmount: 23500,
+      renewalAmount: 23500,
+    },
+    three_months: {
+      currency: "NGN",
+      initialAmount: 70600,
+      renewalAmount: 70600,
+    },
   },
 };
 
@@ -164,8 +202,14 @@ export function formatUsd(amount: number) {
   return `$${amount.toLocaleString("en-US")}`;
 }
 
+export function formatEuro(amount: number) {
+  return `€${amount.toLocaleString("en-US")}`;
+}
+
 export function formatMoney(amount: number, currency: CurrencyCode) {
-  return currency === "NGN" ? formatNaira(amount) : formatUsd(amount);
+  if (currency === "NGN") return formatNaira(amount);
+  if (currency === "EUR") return formatEuro(amount);
+  return formatUsd(amount);
 }
 
 export function isNigerianCountry(country: string | null | undefined) {
@@ -173,8 +217,15 @@ export function isNigerianCountry(country: string | null | undefined) {
   return normalized === "nigeria" || normalized === "ng";
 }
 
+export function isSpanishCountry(country: string | null | undefined) {
+  const normalized = String(country ?? "").trim().toLowerCase();
+  return normalized === "spain" || normalized === "es" || normalized === "esp";
+}
+
 export function getPricingRegion(country: string | null | undefined): PricingRegion {
-  return isNigerianCountry(country) ? "NG" : "USD";
+  if (isNigerianCountry(country)) return "NG";
+  if (isSpanishCountry(country)) return "EUR";
+  return "USD";
 }
 
 export function getCountryFromHeaders(headers: Headers) {
@@ -246,17 +297,19 @@ export function getPaystackBillablePlan(user: {
   const billable = getBillablePlan(user);
   const inRenewal = user.subscriptionStage === "renewal";
 
-  if (getPricingRegion(billable.country) === "NG") {
+  const pricingRegion = getPricingRegion(billable.country);
+
+  if (pricingRegion === "NG") {
     return {
       ...billable,
       chargeAmount: billable.amount,
-      chargeCurrency: billable.plan.currency,
+      chargeCurrency: "NGN" as const,
       displayAmount: billable.amount,
-      displayCurrency: billable.plan.currency,
+      displayCurrency: "NGN" as const,
     };
   }
 
-  const paystackPlan = INTERNATIONAL_PAYSTACK_NGN_PLANS[billable.planType];
+  const paystackPlan = INTERNATIONAL_PAYSTACK_NGN_PLANS[pricingRegion][billable.planType];
   return {
     ...billable,
     chargeAmount: inRenewal

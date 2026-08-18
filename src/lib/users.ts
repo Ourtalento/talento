@@ -20,7 +20,7 @@ type SafeUserInput = {
   state?: string;
   program?: keyof typeof PROGRAM_MAP;
   selectedPlanType?: string | null;
-  selectedCurrency?: "NGN" | "USD" | null;
+  selectedCurrency?: "NGN" | "USD" | "EUR" | null;
   selectedCountry?: string;
   selectedAmount?: number;
   selectedInitialAmount?: number;
