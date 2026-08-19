@@ -301,9 +301,9 @@ function getSignupEmail({
 }) {
   const greeting = `<p style="margin:0 0 16px;">Hi ${firstName || "there"},</p>`;
   const monthlyPrice =
-    getProgramPriceForCountry("monthly", country)?.formatted ?? "$15";
+    getProgramPriceForCountry("monthly", country)?.formatted ?? "$18";
   const starterPrice =
-    getProgramPriceForCountry("three_months", country)?.formatted ?? "$45";
+    getProgramPriceForCountry("three_months", country)?.formatted ?? "$40";
   const manualPaymentUrl = "https://wa.link/4qdzk0";
   const signature = `${paragraph("Welcome to the ecosystem.")}${paragraph("Smile<br />Programs Manager, Ourtalento")}`;
 
@@ -459,7 +459,7 @@ export async function sendPaymentConfirmationEmail({
   const selectedPlanPrice =
     getProgramPriceForCountry(program, country)?.formatted ??
     getProgramPriceForCountry("monthly", country)?.formatted ??
-    "$15";
+    "$18";
   const greeting = `<p style="margin:0 0 16px;">Hi ${escapeHtml(firstName || "there")},</p>`;
   const message = {
     subject: "Your Ourtalento Membership Is Now Active",

@@ -9,8 +9,8 @@ import { sendPaymentConfirmationEmail } from "../../../../lib/mailer";
 import type { PaystackWebhookEvent } from "../../../../lib/paystack";
 import {
   buildPaymentActivation,
-  getPaystackBillablePlan,
   getSelectedPlanType,
+  verifyPaystackTransaction,
 } from "../../../../lib/programs";
 import { User } from "../../../../models/User";
 
@@ -89,12 +89,16 @@ export async function POST(request: Request) {
   }
 
   const planType = getSelectedPlanType(user);
-  const expectedPricing = getPaystackBillablePlan(user);
-  const amountMatches =
-    transaction.currency === expectedPricing.chargeCurrency &&
-    transaction.amount === expectedPricing.chargeAmount * 100;
+  const paymentValid = verifyPaystackTransaction(
+    {
+      amount: transaction.amount ?? 0,
+      currency: transaction.currency ?? "",
+      metadata: transaction.metadata,
+    },
+    user
+  );
 
-  if (metadataPlanType !== planType || !amountMatches) {
+  if (!paymentValid) {
     return NextResponse.json(
       { success: false, message: "Payment details do not match the student plan." },
       { status: 400 }

@@ -10,7 +10,6 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const country = getCountryFromHeaders(request.headers);
-  console.log("Determined country from headers:", country);
 
   return ok({
     country,

@@ -1,13 +1,14 @@
 import { connectToDatabase } from "../../../../../../lib/db";
+import { ExchangeRateUnavailableError } from "../../../../../../lib/exchange-rates";
 import { fail, ok, handleRouteError } from "../../../../../../lib/http";
 import {
   initializePaystackPayment,
   isPaystackEnabled,
 } from "../../../../../../lib/paystack";
 import {
-  getPaystackBillablePlan,
   getSelectedPlanType,
   hasActivePaidAccess,
+  resolvePaystackBillablePlan,
 } from "../../../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../../../lib/server-auth";
 
@@ -26,8 +27,8 @@ export async function POST(request: Request) {
     const planType = getSelectedPlanType(user);
     if (!planType) return fail("Selected plan cannot be paid for.", 400);
 
-    const billable = getPaystackBillablePlan(user);
-    if (billable.chargeAmount <= 0) {
+    const billable = await resolvePaystackBillablePlan(user);
+    if (!billable.chargeAmount || billable.chargeAmount <= 0) {
       return fail("Selected program cannot be paid for.", 400);
     }
 
@@ -49,16 +50,37 @@ export async function POST(request: Request) {
         displayAmount: String(billable.displayAmount),
         selectedCountry: billable.country,
         subscriptionStage: user.subscriptionStage ?? "initial_3_months",
+        ...(billable.exchangeRate
+          ? {
+              exchangeRate: String(billable.exchangeRate),
+              exchangeRateSource: billable.exchangeRateSource ?? "",
+              exchangeRateFetchedAt: billable.exchangeRateFetchedAt ?? "",
+            }
+          : {}),
       },
     });
 
-    return ok(payment);
+    return ok({
+      ...payment,
+      displayAmount: billable.displayAmount,
+      displayCurrency: billable.displayCurrency,
+      chargeAmount: billable.chargeAmount,
+      chargeCurrency: billable.chargeCurrency,
+    });
   } catch (error) {
     if (error instanceof Error) {
       if (error.message === "Unauthorized") return fail("Unauthorized", 401);
       if (error.message === "Paystack is not configured.") {
         return fail("Paystack is not configured.", 503);
       }
+    }
+
+    if (error instanceof ExchangeRateUnavailableError) {
+      return fail(
+        "Payments are temporarily unavailable while exchange rates are refreshed. Please try again shortly.",
+        503,
+        { exchangeRateUnavailable: true }
+      );
     }
 
     return handleRouteError(error);

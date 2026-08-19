@@ -4,8 +4,8 @@ import { sendPaymentConfirmationEmail } from "../../../../../../lib/mailer";
 import { verifyPaystackPayment } from "../../../../../../lib/paystack";
 import {
   buildPaymentActivation,
-  getPaystackBillablePlan,
   getSelectedPlanType,
+  verifyPaystackTransaction,
 } from "../../../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../../../lib/server-auth";
 import { User } from "../../../../../../models/User";
@@ -22,23 +22,13 @@ export async function POST(request: Request) {
 
     const transaction = await verifyPaystackPayment(reference);
     const metadataUserId = transaction.metadata?.userId;
-    const metadataPlanType = transaction.metadata?.planType ?? transaction.metadata?.program;
     const email = transaction.customer?.email?.toLowerCase();
     const matchesUser =
       metadataUserId === user._id.toString() || email === user.email.toLowerCase();
     const planType = getSelectedPlanType(user);
-    const expectedPricing = getPaystackBillablePlan(user);
-    const amountMatches =
-      expectedPricing &&
-      transaction.currency === expectedPricing.chargeCurrency &&
-      transaction.amount === expectedPricing.chargeAmount * 100;
+    const paymentValid = verifyPaystackTransaction(transaction, user);
 
-    if (
-      transaction.status !== "success" ||
-      !matchesUser ||
-      metadataPlanType !== planType ||
-      !amountMatches
-    ) {
+    if (transaction.status !== "success" || !matchesUser || !paymentValid) {
       return fail("Payment could not be verified.", 400);
     }
 
