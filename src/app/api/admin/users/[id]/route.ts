@@ -1,6 +1,6 @@
 import { connectToDatabase } from "../../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../../lib/http";
-import { sendPaymentConfirmationEmail } from "../../../../../lib/mailer";
+import { sendPaymentConfirmationEmailIfNeeded } from "../../../../../lib/payment-confirmation";
 import { hashPassword } from "../../../../../lib/password";
 import {
   buildPaymentActivation,
@@ -75,6 +75,8 @@ export async function PATCH(
       } else {
         user.paymentStatus = false;
         user.accessStatus = "overview_only";
+        user.paymentConfirmationEmailSent = false;
+        user.lastPaymentConfirmationEmailSentAt = null;
       }
     }
 
@@ -86,11 +88,8 @@ export async function PATCH(
 
     if ("paymentStatus" in body && Boolean(body.paymentStatus) && !wasPaymentActive) {
       const origin = new URL(request.url).origin;
-      await sendPaymentConfirmationEmail({
-        email: user.email,
-        firstName: user.firstName,
-        program: user.selectedPlanType || user.program || "monthly",
-        country: user.selectedCountry || user.country || "DEFAULT",
+      await sendPaymentConfirmationEmailIfNeeded({
+        user,
         dashboardUrl: `${origin}/dashboard`,
       });
     }

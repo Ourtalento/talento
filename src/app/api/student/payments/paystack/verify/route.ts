@@ -1,14 +1,12 @@
 import { connectToDatabase } from "../../../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../../../lib/http";
-import { sendPaymentConfirmationEmail } from "../../../../../../lib/mailer";
+import { sendPaymentConfirmationEmailIfNeeded } from "../../../../../../lib/payment-confirmation";
 import { verifyPaystackPayment } from "../../../../../../lib/paystack";
 import {
   buildPaymentActivation,
-  getSelectedPlanType,
   verifyPaystackTransaction,
 } from "../../../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../../../lib/server-auth";
-import { User } from "../../../../../../models/User";
 
 export async function POST(request: Request) {
   try {
@@ -25,25 +23,26 @@ export async function POST(request: Request) {
     const email = transaction.customer?.email?.toLowerCase();
     const matchesUser =
       metadataUserId === user._id.toString() || email === user.email.toLowerCase();
-    const planType = getSelectedPlanType(user);
     const paymentValid = verifyPaystackTransaction(transaction, user);
 
     if (transaction.status !== "success" || !matchesUser || !paymentValid) {
       return fail("Payment could not be verified.", 400);
     }
 
-    await User.findByIdAndUpdate(user._id, buildPaymentActivation(user));
+    user.set(buildPaymentActivation(user));
+    await user.save();
 
     const origin = new URL(request.url).origin;
-    await sendPaymentConfirmationEmail({
-      email: user.email,
-      firstName: user.firstName,
-      program: planType ?? "monthly",
-      country: user.selectedCountry || user.country || "DEFAULT",
+    const emailResult = await sendPaymentConfirmationEmailIfNeeded({
+      user,
       dashboardUrl: `${origin}/dashboard`,
     });
 
-    return ok({ paymentStatus: true });
+    return ok({
+      paymentStatus: true,
+      paymentConfirmationEmailSent: user.paymentConfirmationEmailSent ?? false,
+      paymentConfirmationEmailAttempted: !emailResult.skipped,
+    });
   } catch (error) {
     if (error instanceof Error) {
       if (error.message === "Unauthorized") return fail("Unauthorized", 401);

@@ -40,6 +40,8 @@ type SafeUserInput = {
   about?: string;
   emailVerified: boolean;
   paymentStatus?: boolean;
+  paymentConfirmationEmailSent?: boolean;
+  lastPaymentConfirmationEmailSentAt?: Date | string | null;
   onboardingStatus?: string;
   profileImageUrl?: string;
   createdAt?: Date | string;
@@ -109,6 +111,8 @@ export function sanitizeUser(user: SafeUserInput) {
     about: user.about ?? "",
     emailVerified: user.emailVerified,
     paymentStatus: user.paymentStatus ?? false,
+    paymentConfirmationEmailSent: user.paymentConfirmationEmailSent ?? false,
+    lastPaymentConfirmationEmailSentAt: user.lastPaymentConfirmationEmailSentAt ?? null,
     onboardingStatus: user.onboardingStatus ?? "not_required",
     requiresCoreOnboarding: requiresCoreOnboarding(user),
     hasDashboardAccess: hasCompletedRequiredOnboarding(user),

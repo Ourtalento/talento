@@ -5,11 +5,10 @@ import {
   COMMAND_THE_ROOM_EVENT,
   markEventRegistrationPaid,
 } from "../../../../lib/event-registration";
-import { sendPaymentConfirmationEmail } from "../../../../lib/mailer";
+import { sendPaymentConfirmationEmailIfNeeded } from "../../../../lib/payment-confirmation";
 import type { PaystackWebhookEvent } from "../../../../lib/paystack";
 import {
   buildPaymentActivation,
-  getSelectedPlanType,
   verifyPaystackTransaction,
 } from "../../../../lib/programs";
 import { User } from "../../../../models/User";
@@ -52,7 +51,6 @@ export async function POST(request: Request) {
   const transaction = event.data;
   const metadataEventSlug = transaction?.metadata?.eventSlug;
   const metadataUserId = transaction?.metadata?.userId;
-  const metadataPlanType = transaction?.metadata?.planType ?? transaction?.metadata?.program;
   const customerEmail = transaction?.customer?.email?.toLowerCase();
 
   if (!transaction || transaction.status !== "success" || (!metadataUserId && !customerEmail)) {
@@ -88,7 +86,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, ignored: true });
   }
 
-  const planType = getSelectedPlanType(user);
   const paymentValid = verifyPaystackTransaction(
     {
       amount: transaction.amount ?? 0,
@@ -108,13 +105,12 @@ export async function POST(request: Request) {
   if (!user.paymentStatus || user.accessStatus === "expired") {
     user.set(buildPaymentActivation(user));
     await user.save();
+  }
 
+  if (!user.paymentConfirmationEmailSent) {
     const origin = new URL(request.url).origin;
-    await sendPaymentConfirmationEmail({
-      email: user.email,
-      firstName: user.firstName,
-      program: planType ?? "monthly",
-      country: user.selectedCountry || user.country || "DEFAULT",
+    await sendPaymentConfirmationEmailIfNeeded({
+      user,
       dashboardUrl: `${origin}/dashboard`,
     });
   }

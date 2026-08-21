@@ -443,7 +443,6 @@ export function verifyPaystackTransaction(
 ) {
   const planType = getSelectedPlanType(user);
   const metadataPlanType = transaction.metadata?.planType ?? transaction.metadata?.program;
-  const metadataUserId = transaction.metadata?.userId;
   const metadataAmount = Number(transaction.metadata?.amount);
   const chargedAmount = transaction.amount / 100;
 

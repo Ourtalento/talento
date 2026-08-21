@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "../index.css";
 import AppToaster from "../components/AppToaster";
+import GoogleTranslateSwitcher from "../components/GoogleTranslateSwitcher";
 import { SITE } from "../lib/site";
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default function RootLayout({
       <body className="bg-white-soft text-primary">
         <AppToaster />
         {children}
+        <GoogleTranslateSwitcher />
       </body>
     </html>
   );

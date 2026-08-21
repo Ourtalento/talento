@@ -81,6 +81,8 @@ const userSchema = new Schema(
     profileImagePublicId: { type: String, default: "" },
     emailVerified: { type: Boolean, default: false },
     paymentStatus: { type: Boolean, default: false },
+    paymentConfirmationEmailSent: { type: Boolean, default: false },
+    lastPaymentConfirmationEmailSentAt: { type: Date, default: null },
     onboardingStatus: {
       type: String,
       enum: ["not_required", "pending", "submitted", "approved", "rejected"],
