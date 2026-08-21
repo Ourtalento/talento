@@ -102,48 +102,20 @@
   right: 1rem;
   bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   z-index: 70;
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  max-width: calc(100vw - 2rem);
-  min-height: 3rem;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid rgba(37, 37, 37, 0.16);
-  border-radius: 9999px;
-  background: rgba(255, 251, 248, 0.94);
-  box-shadow: 0 14px 35px rgba(37, 37, 37, 0.12);
-  backdrop-filter: blur(14px);
-}
-
-.google-translate-switcher__icon {
-  display: none;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-primary);
 }
 
 .google-translate-switcher__label {
-  flex: 0 0 auto;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--color-primary);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 .google-translate-switcher__select {
-  max-width: min(56vw, 12rem);
-  min-height: 2rem;
-  margin: 0;
-  padding: 0 1.9rem 0 0.85rem;
-  border: 1px solid rgba(37, 37, 37, 0.16);
-  border-radius: 9999px;
-  background: #ffffff;
-  color: var(--color-primary);
   font-family: var(--font-body);
-  font-size: 0.84rem;
-  font-weight: 700;
-  outline: none;
-  cursor: pointer;
 }
 
 .google-translate-engine {
@@ -167,42 +139,6 @@ body {
 @media (max-width: 640px) {
   .google-translate-switcher {
     right: max(0.85rem, env(safe-area-inset-right, 0px));
-    bottom: calc(4.65rem + env(safe-area-inset-bottom, 0px));
-    gap: 0.4rem;
-    min-height: 2.55rem;
-    max-width: calc(100vw - 1.7rem);
-    padding: 0.35rem 0.45rem 0.35rem 0.55rem;
-    border-color: rgba(37, 37, 37, 0.14);
-    background: rgba(255, 251, 248, 0.96);
-    box-shadow: 0 10px 28px rgba(37, 37, 37, 0.16);
-  }
-
-  .google-translate-switcher__icon {
-    display: inline-flex;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 9999px;
-    background: rgba(37, 37, 37, 0.08);
-  }
-
-  .google-translate-switcher__label {
-    display: none;
-  }
-
-  .google-translate-switcher__select {
-    width: 10.25rem;
-    max-width: calc(100vw - 5rem);
-    min-height: 1.85rem;
-    padding: 0 1.65rem 0 0.65rem;
-    border-color: transparent;
-    background-color: transparent;
-    font-size: 0.78rem;
-    font-weight: 800;
-  }
-}
-
-@media (max-width: 380px) {
-  .google-translate-switcher__select {
-    width: 9.25rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   }
 }

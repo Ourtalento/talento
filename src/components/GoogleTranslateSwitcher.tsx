@@ -1,7 +1,8 @@
 "use client";
 
 import Script from "next/script";
-import { Globe2 } from "lucide-react";
+import { ChevronDown, Globe2, X } from "lucide-react";
+import { useState } from "react";
 import type { CSSProperties } from "react";
 
 declare global {
@@ -44,31 +45,67 @@ const INCLUDED_LANGUAGES = LANGUAGES.map((language) => language.code).join(",");
 const switcherStyle: CSSProperties = {
   position: "fixed",
   right: "max(0.85rem, env(safe-area-inset-right, 0px))",
-  bottom: "calc(4.65rem + env(safe-area-inset-bottom, 0px))",
+  bottom: "calc(1rem + env(safe-area-inset-bottom, 0px))",
   zIndex: 9998,
+};
+
+const triggerStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
-  gap: "0.4rem",
-  maxWidth: "calc(100vw - 1.7rem)",
-  minHeight: "2.55rem",
-  padding: "0.35rem 0.45rem 0.35rem 0.55rem",
+  justifyContent: "center",
+  width: "2.85rem",
+  height: "2.85rem",
   border: "1px solid rgba(37, 37, 37, 0.14)",
   borderRadius: "9999px",
   background: "rgba(255, 251, 248, 0.96)",
   boxShadow: "0 10px 28px rgba(37, 37, 37, 0.16)",
   backdropFilter: "blur(14px)",
+  color: "#252525",
+  cursor: "pointer",
 };
 
-const iconStyle: CSSProperties = {
+const panelStyle: CSSProperties = {
+  position: "absolute",
+  right: 0,
+  bottom: "3.45rem",
+  display: "grid",
+  gap: "0.55rem",
+  width: "min(15.5rem, calc(100vw - 1.7rem))",
+  padding: "0.75rem",
+  border: "1px solid rgba(37, 37, 37, 0.14)",
+  borderRadius: "1rem",
+  background: "rgba(255, 251, 248, 0.98)",
+  boxShadow: "0 18px 45px rgba(37, 37, 37, 0.18)",
+  backdropFilter: "blur(16px)",
+};
+
+const panelHeaderStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: "0.75rem",
+};
+
+const panelTitleStyle: CSSProperties = {
   display: "inline-flex",
-  flex: "0 0 auto",
+  alignItems: "center",
+  gap: "0.45rem",
+  color: "#252525",
+  fontSize: "0.78rem",
+  fontWeight: 900,
+};
+
+const closeButtonStyle: CSSProperties = {
+  display: "inline-flex",
   alignItems: "center",
   justifyContent: "center",
   width: "1.75rem",
   height: "1.75rem",
+  border: 0,
   borderRadius: "9999px",
   background: "rgba(37, 37, 37, 0.08)",
   color: "#252525",
+  cursor: "pointer",
 };
 
 const labelStyle: CSSProperties = {
@@ -84,17 +121,16 @@ const labelStyle: CSSProperties = {
 };
 
 const selectStyle: CSSProperties = {
-  width: "10.25rem",
-  maxWidth: "calc(100vw - 5rem)",
-  minHeight: "1.85rem",
+  width: "100%",
+  minHeight: "2.45rem",
   margin: 0,
-  padding: "0 1.65rem 0 0.65rem",
-  border: 0,
-  borderRadius: "9999px",
-  background: "transparent",
+  padding: "0 2rem 0 0.8rem",
+  border: "1px solid rgba(37, 37, 37, 0.14)",
+  borderRadius: "0.75rem",
+  background: "#ffffff",
   color: "#252525",
   fontFamily: "var(--font-body)",
-  fontSize: "0.78rem",
+  fontSize: "0.85rem",
   fontWeight: 800,
   outline: "none",
   cursor: "pointer",
@@ -159,6 +195,8 @@ function setGoogleTranslateCookie(language: string) {
 }
 
 export default function GoogleTranslateSwitcher() {
+  const [open, setOpen] = useState(false);
+
   function handleLanguageChange(language: string) {
     setGoogleTranslateCookie(language);
     window.location.reload();
@@ -171,32 +209,59 @@ export default function GoogleTranslateSwitcher() {
         style={switcherStyle}
         aria-label="Choose site language"
       >
-        <span
-          className="google-translate-switcher__icon"
-          style={iconStyle}
-          aria-hidden="true"
+        {open ? (
+          <div className="google-translate-switcher__panel" style={panelStyle}>
+            <div style={panelHeaderStyle}>
+              <span style={panelTitleStyle}>
+                <Globe2 size={15} strokeWidth={2.4} aria-hidden="true" />
+                Language
+              </span>
+              <button
+                type="button"
+                style={closeButtonStyle}
+                onClick={() => setOpen(false)}
+                aria-label="Close language selector"
+              >
+                <X size={15} strokeWidth={2.5} />
+              </button>
+            </div>
+            <select
+              className="google-translate-switcher__select"
+              style={selectStyle}
+              defaultValue=""
+              onChange={(event) => handleLanguageChange(event.target.value)}
+              aria-label="Choose site language"
+            >
+              <option value="" disabled>
+                Choose language
+              </option>
+              {LANGUAGES.map((language) => (
+                <option key={language.code} value={language.code}>
+                  {language.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+
+        <button
+          type="button"
+          className="google-translate-switcher__trigger"
+          style={triggerStyle}
+          onClick={() => setOpen((current) => !current)}
+          aria-label={open ? "Close language selector" : "Open language selector"}
+          aria-expanded={open}
         >
-          <Globe2 size={16} strokeWidth={2.4} />
-        </span>
+          {open ? (
+            <ChevronDown size={19} strokeWidth={2.5} aria-hidden="true" />
+          ) : (
+            <Globe2 size={18} strokeWidth={2.4} aria-hidden="true" />
+          )}
+        </button>
+
         <span className="google-translate-switcher__label" style={labelStyle}>
           Language
         </span>
-        <select
-          className="google-translate-switcher__select"
-          style={selectStyle}
-          defaultValue=""
-          onChange={(event) => handleLanguageChange(event.target.value)}
-          aria-label="Choose site language"
-        >
-          <option value="" disabled>
-            Choose language
-          </option>
-          {LANGUAGES.map((language) => (
-            <option key={language.code} value={language.code}>
-              {language.label}
-            </option>
-          ))}
-        </select>
       </div>
 
       <div
