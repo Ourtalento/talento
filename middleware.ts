@@ -29,7 +29,10 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const studentProtectedRoutes = ["/dashboard"];
-  const adminProtectedRoutes = ["/admin/dashboard"];
+  const adminProtectedRoutes = [
+    "/admin/dashboard",
+    "/silencekeepsitgoingtalentoprecious/dashboard",
+  ];
   const studentAuthRoutes = [
     "/login",
     "/verify-email",
@@ -37,7 +40,10 @@ export async function middleware(request: NextRequest) {
     "/reset-password",
     "/register",
   ];
-  const adminAuthRoutes = ["/silencekeepsitgoingtalentoprecious/login", "/silencekeepsitgoingtalentoprecious/register"];
+  const adminAuthRoutes = [
+    "/silencekeepsitgoingtalentoprecious/login",
+    "/silencekeepsitgoingtalentoprecious/register",
+  ];
 
   if (studentProtectedRoutes.some((route) => pathname.startsWith(route))) {
     if (!session) {
@@ -45,7 +51,9 @@ export async function middleware(request: NextRequest) {
     }
 
     if (session.role !== "student") {
-      return NextResponse.redirect(new URL("/admin/dashboard", request.url));
+      return NextResponse.redirect(
+        new URL("/silencekeepsitgoingtalentoprecious/dashboard", request.url)
+      );
     }
 
     if (!session.emailVerified) {
@@ -57,7 +65,9 @@ export async function middleware(request: NextRequest) {
 
   if (adminProtectedRoutes.some((route) => pathname.startsWith(route))) {
     if (!session) {
-      return NextResponse.redirect(new URL("/silencekeepsitgoingtalentoprecious/login", request.url));
+      return NextResponse.redirect(
+        new URL("/silencekeepsitgoingtalentoprecious/login", request.url)
+      );
     }
 
     if (session.role !== "admin") {
@@ -74,7 +84,9 @@ export async function middleware(request: NextRequest) {
   }
 
   if (session?.role === "admin" && adminAuthRoutes.includes(pathname)) {
-    return NextResponse.redirect(new URL("/admin/dashboard", request.url));
+    return NextResponse.redirect(
+      new URL("/silencekeepsitgoingtalentoprecious/dashboard", request.url)
+    );
   }
 
   return NextResponse.next();

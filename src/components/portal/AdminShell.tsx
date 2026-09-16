@@ -21,6 +21,7 @@ import {
   Menu,
   Search,
   Shield,
+  TicketCheck,
   UserCog,
   Users,
   X,
@@ -28,13 +29,46 @@ import {
 import { useEffect, useState } from "react";
 
 const ITEMS = [
-  { href: "/silencekeepsitgoingtalentoprecious/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/silencekeepsitgoingtalentoprecious/dashboard/users", label: "Users", icon: Users },
-  { href: "/silencekeepsitgoingtalentoprecious/dashboard/onboarding", label: "Core Applications", icon: ClipboardCheck },
-  { href: "/silencekeepsitgoingtalentoprecious/dashboard/event-registrations", label: "Event Registrations", icon: CalendarCheck },
-  { href: "/silencekeepsitgoingtalentoprecious/dashboard/growth-emails", label: "Growth Emails", icon: Mail },
-  { href: "/silencekeepsitgoingtalentoprecious/dashboard/lessons", label: "Lessons", icon: BookOpen },
-  { href: "/silencekeepsitgoingtalentoprecious/dashboard/admin-manager", label: "Admin Manager", icon: UserCog },
+  {
+    href: "/silencekeepsitgoingtalentoprecious/dashboard",
+    label: "Overview",
+    icon: LayoutDashboard,
+  },
+  {
+    href: "/silencekeepsitgoingtalentoprecious/dashboard/users",
+    label: "Users",
+    icon: Users,
+  },
+  {
+    href: "/silencekeepsitgoingtalentoprecious/dashboard/onboarding",
+    label: "Core Applications",
+    icon: ClipboardCheck,
+  },
+  {
+    href: "/silencekeepsitgoingtalentoprecious/dashboard/event-tickets",
+    label: "Event Tickets",
+    icon: TicketCheck,
+  },
+  {
+    href: "/silencekeepsitgoingtalentoprecious/dashboard/event-registrations",
+    label: "Legacy Registrations",
+    icon: CalendarCheck,
+  },
+  {
+    href: "/silencekeepsitgoingtalentoprecious/dashboard/growth-emails",
+    label: "Growth Emails",
+    icon: Mail,
+  },
+  {
+    href: "/silencekeepsitgoingtalentoprecious/dashboard/lessons",
+    label: "Lessons",
+    icon: BookOpen,
+  },
+  {
+    href: "/silencekeepsitgoingtalentoprecious/dashboard/admin-manager",
+    label: "Admin Manager",
+    icon: UserCog,
+  },
 ];
 
 type UserPayload = {
@@ -62,7 +96,7 @@ export default function AdminShell({
       .then((result) => {
         if (mounted && result.success) setUser(result.data.user);
       })
-      .catch(() => { });
+      .catch(() => {});
 
     return () => {
       mounted = false;
@@ -88,7 +122,10 @@ export default function AdminShell({
   const sidebar = (
     <aside className="flex h-full min-h-screen w-[280px] shrink-0 flex-col border-r border-[#252525]/20 bg-white-soft px-8 py-10 lg:sticky lg:top-0">
       <div className="flex items-center justify-between">
-        <Link href="/silencekeepsitgoingtalentoprecious/dashboard" className="flex items-center gap-2">
+        <Link
+          href="/silencekeepsitgoingtalentoprecious/dashboard"
+          className="flex items-center gap-2"
+        >
           <Image src="/logo.svg" alt="Talento" width={118} height={36} />
         </Link>
         <button
@@ -115,7 +152,9 @@ export default function AdminShell({
               href={item.href}
               className={[
                 "flex items-center gap-4 rounded-[18px] px-5 py-4 text-lg transition",
-                active ? "bg-primary text-white" : "text-primary hover:bg-[#252525]/8",
+                active
+                  ? "bg-primary text-white"
+                  : "text-primary hover:bg-[#252525]/8",
               ].join(" ")}
               onClick={closeSidebar}
             >
