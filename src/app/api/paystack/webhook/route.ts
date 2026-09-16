@@ -1,10 +1,15 @@
 import { createHmac, timingSafeEqual } from "crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { connectToDatabase } from "../../../../lib/db";
 import {
   COMMAND_THE_ROOM_EVENT,
   markEventRegistrationPaid,
 } from "../../../../lib/event-registration";
+import {
+  markPersonalBrandingWorkshopTicketPaid,
+  sendPersonalBrandingWorkshopTicketConfirmationIfNeeded,
+} from "../../../../lib/event-ticketing";
+import { PERSONAL_BRANDING_WORKSHOP } from "../../../../lib/events/personal-branding-workshop";
 import { sendPaymentConfirmationEmailIfNeeded } from "../../../../lib/payment-confirmation";
 import type { PaystackWebhookEvent } from "../../../../lib/paystack";
 import {
@@ -34,14 +39,20 @@ export async function POST(request: Request) {
   const signature = request.headers.get("x-paystack-signature");
 
   if (!hasValidPaystackSignature(rawBody, signature)) {
-    return NextResponse.json({ success: false, message: "Invalid signature." }, { status: 401 });
+    return NextResponse.json(
+      { success: false, message: "Invalid signature." },
+      { status: 401 }
+    );
   }
 
   let event: PaystackWebhookEvent;
   try {
     event = JSON.parse(rawBody) as PaystackWebhookEvent;
   } catch {
-    return NextResponse.json({ success: false, message: "Invalid payload." }, { status: 400 });
+    return NextResponse.json(
+      { success: false, message: "Invalid payload." },
+      { status: 400 }
+    );
   }
 
   if (event.event !== "charge.success") {
@@ -53,11 +64,68 @@ export async function POST(request: Request) {
   const metadataUserId = transaction?.metadata?.userId;
   const customerEmail = transaction?.customer?.email?.toLowerCase();
 
-  if (!transaction || transaction.status !== "success" || (!metadataUserId && !customerEmail)) {
+  if (
+    !transaction ||
+    transaction.status !== "success" ||
+    (!metadataUserId && !customerEmail)
+  ) {
     return NextResponse.json({ success: true, ignored: true });
   }
 
   await connectToDatabase();
+
+  if (metadataEventSlug === PERSONAL_BRANDING_WORKSHOP.slug) {
+    const amountMatches =
+      transaction.currency === PERSONAL_BRANDING_WORKSHOP.currency &&
+      transaction.amount === PERSONAL_BRANDING_WORKSHOP.amount * 100;
+
+    if (!amountMatches || !transaction.reference || !customerEmail) {
+      return NextResponse.json(
+        { success: false, message: "Workshop payment details do not match." },
+        { status: 400 }
+      );
+    }
+
+    // Persist the paid state before acknowledging Paystack. QR rendering and
+    // SMTP delivery are intentionally deferred so a slow mail server cannot
+    // cause Paystack to retry an otherwise valid charge.success webhook.
+    const result = await markPersonalBrandingWorkshopTicketPaid({
+      reference: transaction.reference,
+      expectedEmail: customerEmail,
+      expectedTicketId: transaction.metadata?.ticketId,
+      sendEmail: false,
+    });
+
+    if (!result) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Workshop ticket registration was not found.",
+        },
+        { status: 404 }
+      );
+    }
+
+    const ticketId = String(result.ticket.ticketId);
+    if (!result.ticket.confirmationEmailSent) {
+      after(async () => {
+        try {
+          await sendPersonalBrandingWorkshopTicketConfirmationIfNeeded(ticketId);
+        } catch (error) {
+          console.error(
+            `Deferred workshop ticket email failed for ${ticketId}`,
+            error
+          );
+        }
+      });
+    }
+
+    return NextResponse.json({
+      success: true,
+      emailSent: Boolean(result.ticket.confirmationEmailSent),
+      emailQueued: !result.ticket.confirmationEmailSent,
+    });
+  }
 
   if (metadataEventSlug === COMMAND_THE_ROOM_EVENT.slug) {
     const amountMatches =
@@ -97,7 +165,10 @@ export async function POST(request: Request) {
 
   if (!paymentValid) {
     return NextResponse.json(
-      { success: false, message: "Payment details do not match the student plan." },
+      {
+        success: false,
+        message: "Payment details do not match the student plan.",
+      },
       { status: 400 }
     );
   }
