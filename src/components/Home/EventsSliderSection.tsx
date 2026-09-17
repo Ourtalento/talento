@@ -8,7 +8,7 @@ import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 
 type EventItem = {
   title: string;
-  type: "Upcoming" | "Past";
+  type: "Upcoming" | "Ongoing" | "Past";
   date: string;
   location: string;
   image: string;
@@ -32,8 +32,8 @@ const EVENTS: EventItem[] = [
   },
   {
     title: "Command the Room",
-    type: "Upcoming",
-    date: "Upcoming",
+    type: "Ongoing",
+    date: "Ongoing",
     location: "Virtual Event",
     image: "/images/events/ctr.jpg",
     detailsUrl: "/communicationmasterclass",
@@ -171,9 +171,11 @@ export default function EventsSliderSection() {
                         <span
                           className={[
                             "inline-flex rounded-full px-3 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] sm:px-4 sm:py-2 sm:text-xs",
-                            event.type === "Upcoming"
-                              ? "bg-block-green text-white"
-                              : "bg-block-orange text-white",
+                            event.type === "Past"
+                              ? "bg-block-orange text-white"
+                              : event.type === "Ongoing"
+                                ? "bg-primary text-white"
+                                : "bg-block-green text-white",
                           ].join(" ")}
                         >
                           {event.type}
