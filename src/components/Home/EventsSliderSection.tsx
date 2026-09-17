@@ -5,6 +5,7 @@ import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
 import { motion } from "framer-motion";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
+import { PERSONAL_BRANDING_WORKSHOP } from "../../lib/events/personal-branding-workshop";
 
 type EventItem = {
   title: string;
@@ -24,7 +25,7 @@ const EVENTS: EventItem[] = [
     type: "Upcoming",
     date: "October 2026",
     location: "Asaba, Delta State",
-    image: "/images/events/personal-branding-workshop.svg",
+    image: PERSONAL_BRANDING_WORKSHOP.image,
     detailsUrl: "/events/personal-branding-workshop",
     ctaLabel: "Buy Ticket",
     description:
