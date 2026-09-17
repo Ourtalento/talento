@@ -51,7 +51,7 @@ export default function PersonalBrandingWorkshopPage() {
           <div className="relative">
             <div className="absolute -inset-5 translate-x-3 translate-y-3 border-2 border-primary/15" />
             <img
-              src="/images/events/personal-branding-workshop.svg"
+              src={event.image}
               alt="The Personal Branding Workshop"
               className="relative w-full border-2 border-primary bg-white-soft object-cover shadow-[12px_12px_0_0_rgba(37,37,37,0.12)]"
             />
