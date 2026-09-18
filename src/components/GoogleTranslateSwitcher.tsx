@@ -272,9 +272,8 @@ export default function GoogleTranslateSwitcher() {
         ) : null}
 
         <span
-          className="google-translate-switcher__label"
+          className="google-translate-switcher__prompt"
           style={labelStyle}
-          aria-hidden="true"
         >
           Select language
         </span>
@@ -287,7 +286,12 @@ export default function GoogleTranslateSwitcher() {
           ]
             .filter(Boolean)
             .join(" ")}
-          style={triggerStyle}
+          style={{
+            ...triggerStyle,
+            animation: attention
+              ? "talento-language-nudge 1.25s cubic-bezier(0.2, 0.8, 0.2, 1)"
+              : "none",
+          }}
           onClick={() => setOpen((current) => !current)}
           aria-label={open ? "Close language selector" : "Open language selector"}
           aria-expanded={open}
@@ -305,27 +309,28 @@ export default function GoogleTranslateSwitcher() {
         @keyframes talento-language-nudge {
           0%, 100% {
             transform: translateY(0) rotate(0deg) scale(1);
+            box-shadow: 0 10px 28px rgba(37, 37, 37, 0.16);
           }
-          20% {
-            transform: translateY(-4px) rotate(-6deg) scale(1.08);
+          18% {
+            transform: translateY(-7px) rotate(-8deg) scale(1.13);
+            box-shadow: 0 14px 34px rgba(37, 37, 37, 0.28);
           }
-          40% {
-            transform: translateY(0) rotate(5deg) scale(1.05);
+          36% {
+            transform: translateY(1px) rotate(7deg) scale(1.08);
           }
-          60% {
-            transform: translateY(-2px) rotate(-3deg) scale(1.06);
+          54% {
+            transform: translateY(-5px) rotate(-5deg) scale(1.11);
           }
-          80% {
-            transform: translateY(0) rotate(2deg) scale(1.02);
+          72% {
+            transform: translateY(0) rotate(4deg) scale(1.06);
           }
-        }
-
-        .google-translate-switcher__trigger--attention {
-          animation: talento-language-nudge 1s ease-in-out;
+          88% {
+            transform: translateY(-2px) rotate(-2deg) scale(1.03);
+          }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .google-translate-switcher__trigger--attention {
+          .google-translate-switcher__trigger {
             animation: none !important;
           }
         }
