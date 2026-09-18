@@ -2,7 +2,7 @@
 
 import Script from "next/script";
 import { ChevronDown, Globe2, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 
 declare global {
@@ -47,6 +47,9 @@ const switcherStyle: CSSProperties = {
   right: "max(0.85rem, env(safe-area-inset-right, 0px))",
   bottom: "calc(1rem + env(safe-area-inset-bottom, 0px))",
   zIndex: 9998,
+  display: "flex",
+  alignItems: "center",
+  gap: "0.55rem",
 };
 
 const triggerStyle: CSSProperties = {
@@ -109,15 +112,20 @@ const closeButtonStyle: CSSProperties = {
 };
 
 const labelStyle: CSSProperties = {
-  position: "absolute",
-  width: 1,
-  height: 1,
-  padding: 0,
-  margin: -1,
-  overflow: "hidden",
-  clip: "rect(0, 0, 0, 0)",
+  display: "inline-flex",
+  alignItems: "center",
+  minHeight: "2.25rem",
+  padding: "0 0.8rem",
+  border: "1px solid rgba(37, 37, 37, 0.12)",
+  borderRadius: "9999px",
+  background: "rgba(255, 251, 248, 0.96)",
+  boxShadow: "0 8px 22px rgba(37, 37, 37, 0.12)",
+  backdropFilter: "blur(14px)",
+  color: "#252525",
+  fontSize: "0.72rem",
+  fontWeight: 900,
+  letterSpacing: "0.01em",
   whiteSpace: "nowrap",
-  border: 0,
 };
 
 const selectStyle: CSSProperties = {
@@ -196,6 +204,25 @@ function setGoogleTranslateCookie(language: string) {
 
 export default function GoogleTranslateSwitcher() {
   const [open, setOpen] = useState(false);
+  const [attention, setAttention] = useState(false);
+
+  useEffect(() => {
+    let animationTimer: number | undefined;
+
+    const interval = window.setInterval(() => {
+      if (open || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+
+      setAttention(true);
+      animationTimer = window.setTimeout(() => setAttention(false), 1100);
+    }, 10_000);
+
+    return () => {
+      window.clearInterval(interval);
+      if (animationTimer) window.clearTimeout(animationTimer);
+    };
+  }, [open]);
 
   function handleLanguageChange(language: string) {
     setGoogleTranslateCookie(language);
@@ -244,10 +271,27 @@ export default function GoogleTranslateSwitcher() {
           </div>
         ) : null}
 
+        <span
+          className="google-translate-switcher__prompt"
+          style={labelStyle}
+        >
+          Select language
+        </span>
+
         <button
           type="button"
-          className="google-translate-switcher__trigger"
-          style={triggerStyle}
+          className={[
+            "google-translate-switcher__trigger",
+            attention ? "google-translate-switcher__trigger--attention" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          style={{
+            ...triggerStyle,
+            animation: attention
+              ? "talento-language-nudge 1.25s cubic-bezier(0.2, 0.8, 0.2, 1)"
+              : "none",
+          }}
           onClick={() => setOpen((current) => !current)}
           aria-label={open ? "Close language selector" : "Open language selector"}
           aria-expanded={open}
@@ -259,10 +303,38 @@ export default function GoogleTranslateSwitcher() {
           )}
         </button>
 
-        <span className="google-translate-switcher__label" style={labelStyle}>
-          Language
-        </span>
       </div>
+
+      <style>{`
+        @keyframes talento-language-nudge {
+          0%, 100% {
+            transform: translateY(0) rotate(0deg) scale(1);
+            box-shadow: 0 10px 28px rgba(37, 37, 37, 0.16);
+          }
+          18% {
+            transform: translateY(-7px) rotate(-8deg) scale(1.13);
+            box-shadow: 0 14px 34px rgba(37, 37, 37, 0.28);
+          }
+          36% {
+            transform: translateY(1px) rotate(7deg) scale(1.08);
+          }
+          54% {
+            transform: translateY(-5px) rotate(-5deg) scale(1.11);
+          }
+          72% {
+            transform: translateY(0) rotate(4deg) scale(1.06);
+          }
+          88% {
+            transform: translateY(-2px) rotate(-2deg) scale(1.03);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .google-translate-switcher__trigger {
+            animation: none !important;
+          }
+        }
+      `}</style>
 
       <div
         id="google_translate_element"
