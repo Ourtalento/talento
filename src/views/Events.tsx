@@ -21,7 +21,7 @@ export default function Events() {
 
         <article className="mt-10 grid overflow-hidden border-2 border-primary bg-white-soft shadow-[10px_10px_0_0_rgba(37,37,37,0.09)] lg:grid-cols-[0.8fr_1.2fr]">
           <img
-            src="/images/events/personal-branding-workshop.svg"
+            src={event.image}
             alt={event.name}
             className="h-full min-h-72 w-full border-b-2 border-primary object-cover lg:border-b-0 lg:border-r-2"
           />

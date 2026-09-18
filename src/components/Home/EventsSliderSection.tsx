@@ -5,10 +5,11 @@ import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
 import { motion } from "framer-motion";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
+import { PERSONAL_BRANDING_WORKSHOP } from "../../lib/events/personal-branding-workshop";
 
 type EventItem = {
   title: string;
-  type: "Upcoming" | "Past";
+  type: "Upcoming" | "Ongoing" | "Past";
   date: string;
   location: string;
   image: string;
@@ -24,7 +25,7 @@ const EVENTS: EventItem[] = [
     type: "Upcoming",
     date: "October 2026",
     location: "Asaba, Delta State",
-    image: "/images/events/personal-branding-workshop.svg",
+    image: PERSONAL_BRANDING_WORKSHOP.image,
     detailsUrl: "/events/personal-branding-workshop",
     ctaLabel: "Buy Ticket",
     description:
@@ -32,8 +33,8 @@ const EVENTS: EventItem[] = [
   },
   {
     title: "Command the Room",
-    type: "Upcoming",
-    date: "Upcoming",
+    type: "Ongoing",
+    date: "Ongoing",
     location: "Virtual Event",
     image: "/images/events/ctr.jpg",
     detailsUrl: "/communicationmasterclass",
@@ -171,9 +172,11 @@ export default function EventsSliderSection() {
                         <span
                           className={[
                             "inline-flex rounded-full px-3 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] sm:px-4 sm:py-2 sm:text-xs",
-                            event.type === "Upcoming"
-                              ? "bg-block-green text-white"
-                              : "bg-block-orange text-white",
+                            event.type === "Past"
+                              ? "bg-block-orange text-white"
+                              : event.type === "Ongoing"
+                                ? "bg-primary text-white"
+                                : "bg-block-green text-white",
                           ].join(" ")}
                         >
                           {event.type}

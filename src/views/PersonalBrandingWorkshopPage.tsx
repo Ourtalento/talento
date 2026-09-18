@@ -3,8 +3,12 @@ import {
   ArrowRight,
   CalendarDays,
   CheckCircle2,
+  Clock3,
+  Coffee,
+  Hammer,
   MapPin,
   Smartphone,
+  SunMedium,
   Ticket,
 } from "lucide-react";
 import { PERSONAL_BRANDING_WORKSHOP } from "../lib/events/personal-branding-workshop";
@@ -51,10 +55,88 @@ export default function PersonalBrandingWorkshopPage() {
           <div className="relative">
             <div className="absolute -inset-5 translate-x-3 translate-y-3 border-2 border-primary/15" />
             <img
-              src="/images/events/personal-branding-workshop.svg"
+              src={event.image}
               alt="The Personal Branding Workshop"
               className="relative w-full border-2 border-primary bg-white-soft object-cover shadow-[12px_12px_0_0_rgba(37,37,37,0.12)]"
             />
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-primary/10 bg-white-soft">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20 lg:max-w-[75%]">
+          <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-end">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.24em] text-neutral">
+                Workshop format
+              </p>
+              <h2 className="mt-4 text-4xl text-primary sm:text-5xl">
+                A full day built around doing, not just listening.
+              </h2>
+              <p className="mt-5 max-w-xl text-base leading-8 text-[rgba(37,37,37,0.68)]">
+                The day is split into two focused working sessions with a short
+                reset in between. Every block is designed to move you from
+                learning into immediate practical application.
+              </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="border-2 border-primary bg-[#f8f0e8] p-5 shadow-[6px_6px_0_0_rgba(37,37,37,0.07)]">
+                <SunMedium className="h-6 w-6 text-block-orange" />
+                <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-neutral">
+                  Morning session
+                </p>
+                <p className="mt-2 text-3xl font-extrabold text-primary">
+                  3 Hours
+                </p>
+                <p className="mt-2 text-sm leading-6 text-[rgba(37,37,37,0.68)]">
+                  A focused practical block for clarity, positioning and guided
+                  brand-building work.
+                </p>
+              </div>
+
+              <div className="border-2 border-primary bg-white p-5 shadow-[6px_6px_0_0_rgba(37,37,37,0.07)]">
+                <Coffee className="h-6 w-6 text-block-green" />
+                <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-neutral">
+                  Break
+                </p>
+                <p className="mt-2 text-3xl font-extrabold text-primary">
+                  30 Minutes
+                </p>
+                <p className="mt-2 text-sm leading-6 text-[rgba(37,37,37,0.68)]">
+                  Time to reset, connect with other participants and prepare for
+                  the second working session.
+                </p>
+              </div>
+
+              <div className="border-2 border-primary bg-white p-5 shadow-[6px_6px_0_0_rgba(37,37,37,0.07)]">
+                <Clock3 className="h-6 w-6 text-primary" />
+                <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-neutral">
+                  Afternoon session
+                </p>
+                <p className="mt-2 text-3xl font-extrabold text-primary">
+                  3 Hours
+                </p>
+                <p className="mt-2 text-sm leading-6 text-[rgba(37,37,37,0.68)]">
+                  A second intensive block for content, profile improvement and
+                  turning the strategy into visible action.
+                </p>
+              </div>
+
+              <div className="border-2 border-primary bg-primary p-5 text-white shadow-[6px_6px_0_0_rgba(37,37,37,0.07)]">
+                <Hammer className="h-6 w-6 text-block-orange" />
+                <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-white/65">
+                  Throughout the day
+                </p>
+                <p className="mt-2 text-3xl font-extrabold">
+                  Fully Practical
+                </p>
+                <p className="mt-2 text-sm leading-6 text-white/75">
+                  You will work on your own brand during the workshop, create,
+                  refine and leave with work you can continue using afterward.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
