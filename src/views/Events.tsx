@@ -46,7 +46,7 @@ export default function Events() {
               </span>
               <span className="inline-flex items-center gap-2 border border-primary/15 px-3 py-2">
                 <Ticket className="h-4 w-4" />
-                ₦10,000
+                ₦{event.amount.toLocaleString("en-NG")}
               </span>
             </div>
             <Link
