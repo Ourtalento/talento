@@ -1,7 +1,7 @@
 export const PERSONAL_BRANDING_WORKSHOP = {
   slug: "personal-branding-workshop",
   name: "The Personal Branding Workshop",
-  amount: 10_000,
+  amount: 13_000,
   currency: "NGN" as const,
   dateLabel: "October 2026",
   location: "Asaba, Delta State, Nigeria",

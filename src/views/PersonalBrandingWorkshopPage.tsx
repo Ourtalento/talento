@@ -39,7 +39,7 @@ export default function PersonalBrandingWorkshopPage() {
                 <MapPin className="h-4 w-4" /> Asaba, Delta State
               </span>
               <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white-soft px-4 py-2">
-                <Ticket className="h-4 w-4" /> ₦10,000
+                <Ticket className="h-4 w-4" /> ₦{event.amount.toLocaleString("en-NG")}
               </span>
             </div>
 
@@ -216,7 +216,7 @@ export default function PersonalBrandingWorkshopPage() {
           href={`/events/${event.slug}/register`}
           className="mt-8 inline-flex items-center gap-3 rounded-full bg-primary px-8 py-4 font-semibold text-white transition hover:bg-black"
         >
-          Purchase Ticket for ₦10,000
+          Purchase Ticket for ₦{event.amount.toLocaleString("en-NG")}
           <ArrowRight className="h-5 w-5" />
         </Link>
       </section>

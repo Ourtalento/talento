@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@headlessui/react";
 import { ArrowRight, CalendarDays, MapPin, Ticket, X } from "lucide-react";
+import { PERSONAL_BRANDING_WORKSHOP } from "../lib/events/personal-branding-workshop";
 
 const STORAGE_KEY = "talento:personal-branding-workshop-promo:last-shown";
 const COOLDOWN_MS = 24 * 60 * 60 * 1000;
@@ -112,7 +113,7 @@ export default function PersonalBrandingWorkshopPromoModal({
               </div>
               <div className="flex items-center gap-2 rounded-xl bg-[#f7f1eb] px-3 py-3">
                 <Ticket className="h-4 w-4 shrink-0" />
-                ₦10,000
+                ₦{PERSONAL_BRANDING_WORKSHOP.amount.toLocaleString("en-NG")}
               </div>
             </div>
 
