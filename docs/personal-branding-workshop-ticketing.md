@@ -11,7 +11,7 @@ This implementation adds a standalone ticket purchase flow for **The Personal Br
 5. Paid ticket → QR code + confirmation email
 6. Admin dashboard → paid attendee list and search
 
-The workshop price is fixed server-side at **₦10,000**. Client-provided amounts are never trusted.
+The workshop price is fixed server-side at **₦13,000**. Client-provided amounts are never trusted.
 
 ## Routes
 
@@ -97,7 +97,7 @@ A payment can be confirmed by either the Paystack webhook or the success page's 
 Critical rules:
 
 - The webhook signature is verified before payload processing.
-- Amount must equal `10000 * 100` kobo.
+- Amount must equal `13000 * 100` kobo.
 - Currency must be `NGN`.
 - Paystack metadata must contain the workshop event slug.
 - The Paystack customer email must match the pending registration.
@@ -158,7 +158,7 @@ Before opening ticket sales:
 1. Confirm the exact October 2026 event day/time/venue once finalized. The current source document specifies only October 2026 and Asaba.
 2. Run one Paystack test-mode purchase end to end.
 3. Confirm the webhook receives `charge.success` and returns HTTP 200.
-4. Confirm the ticket record becomes `paid` with `amountPaid: 10000`.
+4. Confirm the ticket record becomes `paid` with `amountPaid: 13000`.
 5. Scan the emailed QR using at least two phone camera apps.
 6. Confirm the admin page can locate the registration by event name, ticket ID and email.
 7. Test a delayed verification response and a temporary SMTP failure to confirm retries do not duplicate tickets or emails.
