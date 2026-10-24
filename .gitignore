@@ -29,3 +29,8 @@ dist-ssr
 .next/
 
 .next/
+
+# Test output
+/test-results/
+/playwright-report/
+/playwright/.cache/

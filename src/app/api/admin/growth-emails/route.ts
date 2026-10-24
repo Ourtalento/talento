@@ -9,7 +9,38 @@ type Recipient = {
   firstName: string;
 };
 
-type RecipientScope = "paid" | "all";
+const RECIPIENT_SCOPES = ["all", "paid", "unpaid", "single"] as const;
+type RecipientScope = (typeof RECIPIENT_SCOPES)[number];
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function isRecipientScope(value: unknown): value is RecipientScope {
+  return RECIPIENT_SCOPES.includes(value as RecipientScope);
+}
+
+// A student counts as paid only while their paid access is still running, so
+// "paid" and "unpaid" together always cover every student.
+function activePaidFilter() {
+  return {
+    paymentStatus: true,
+    accessStatus: "active",
+    accessEndDate: { $gt: new Date() },
+  };
+}
+
+function recipientFilterFor(scope: Exclude<RecipientScope, "single">) {
+  const base = { role: "student", email: { $ne: "" } };
+
+  if (scope === "paid") return { ...base, ...activePaidFilter() };
+  if (scope === "unpaid") return { ...base, $nor: [activePaidFilter()] };
+  return base;
+}
+
+const EMPTY_AUDIENCE_MESSAGES: Record<Exclude<RecipientScope, "single">, string> = {
+  all: "No student users were found.",
+  paid: "No active paid student users were found.",
+  unpaid: "No unpaid student users were found.",
+};
 
 export async function POST(request: Request) {
   try {
@@ -19,38 +50,33 @@ export async function POST(request: Request) {
     const body = await request.json();
     const subject = String(body.subject ?? "").trim();
     const message = String(body.message ?? "").trim();
-    const recipientScope: RecipientScope =
-      body.recipientScope === "all" ? "all" : "paid";
+    const recipientScope = body.recipientScope ?? "paid";
+
+    if (!isRecipientScope(recipientScope)) {
+      return fail("Choose who should receive this newsletter.");
+    }
 
     if (!subject || !message) {
       return fail("Subject and message are required.");
     }
 
-    const recipientFilter =
-      recipientScope === "all"
-        ? {
-            role: "student",
-            email: { $ne: "" },
-          }
-        : {
-            role: "student",
-            email: { $ne: "" },
-            paymentStatus: true,
-            accessStatus: "active",
-            accessEndDate: { $gt: new Date() },
-          };
+    let recipients: Recipient[];
 
-    const recipients = await User.find(recipientFilter)
-      .select("email firstName")
-      .lean<Recipient[]>();
+    if (recipientScope === "single") {
+      const recipientEmail = String(body.recipientEmail ?? "").trim().toLowerCase();
+      if (!EMAIL_PATTERN.test(recipientEmail)) {
+        return fail("Enter a valid recipient email address.");
+      }
 
-    if (!recipients.length) {
-      return fail(
-        recipientScope === "all"
-          ? "No student users were found."
-          : "No active paid student users were found.",
-        404
-      );
+      recipients = [{ email: recipientEmail, firstName: "" }];
+    } else {
+      recipients = await User.find(recipientFilterFor(recipientScope))
+        .select("email firstName")
+        .lean<Recipient[]>();
+
+      if (!recipients.length) {
+        return fail(EMPTY_AUDIENCE_MESSAGES[recipientScope], 404);
+      }
     }
 
     const uniqueRecipients = Array.from(

@@ -207,6 +207,9 @@ export default function AdminUsersPage() {
       }
 
       showSuccess(editingUser ? "Student updated." : "Student created.");
+      if (result.data?.paymentConfirmationEmailFailed) {
+        showError("Payment was approved, but the confirmation email could not be sent.");
+      }
       closeDialog();
       setLoading(true);
       await loadUsers();
