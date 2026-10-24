@@ -11,7 +11,9 @@
     "start": "next start",
     "lint": "eslint .",
     "preview": "next start",
-    "deploy:bunny": "node scripts/deploy-bunny-storage.mjs"
+    "deploy:bunny": "node scripts/deploy-bunny-storage.mjs",
+    "test": "jest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -39,15 +41,23 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "@playwright/test": "^1.64.1",
     "@tailwindcss/postcss": "^4.2.4",
+    "@types/jest": "^30.0.0",
+    "@types/mailparser": "^3.9.0",
     "@types/node": "^24.10.1",
     "@types/nodemailer": "^7.0.11",
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
+    "@types/smtp-server": "^3.5.13",
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
+    "jest": "^30.5.2",
+    "mailparser": "^3.12.4",
+    "mongodb-memory-server": "^11.3.0",
+    "smtp-server": "^3.21.1",
     "tailwindcss": "^4.1.18",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4"

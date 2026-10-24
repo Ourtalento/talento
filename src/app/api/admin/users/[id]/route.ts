@@ -86,15 +86,17 @@ export async function PATCH(
 
     await user.save();
 
+    let paymentConfirmationEmailFailed = false;
     if ("paymentStatus" in body && Boolean(body.paymentStatus) && !wasPaymentActive) {
       const origin = new URL(request.url).origin;
-      await sendPaymentConfirmationEmailIfNeeded({
+      const emailResult = await sendPaymentConfirmationEmailIfNeeded({
         user,
         dashboardUrl: `${origin}/dashboard`,
       });
+      paymentConfirmationEmailFailed = Boolean(emailResult.error);
     }
 
-    return ok({ user: sanitizeUser(user.toObject()) });
+    return ok({ user: sanitizeUser(user.toObject()), paymentConfirmationEmailFailed });
   } catch (error) {
     if (error instanceof Error) {
       if (error.message === "Unauthorized") return fail("Unauthorized", 401);

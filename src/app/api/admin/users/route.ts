@@ -1,6 +1,7 @@
 import { connectToDatabase } from "../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../lib/http";
 import { hashPassword } from "../../../../lib/password";
+import { sendPaymentConfirmationEmailIfNeeded } from "../../../../lib/payment-confirmation";
 import { buildPaymentActivation, getPlanConfig, isPlanType } from "../../../../lib/programs";
 import { requireAdminUser } from "../../../../lib/server-auth";
 import { sanitizeUser } from "../../../../lib/users";
@@ -87,7 +88,20 @@ export async function POST(request: Request) {
       paymentStatus,
     });
 
-    return ok({ user: sanitizeUser(user.toObject()) }, 201);
+    let paymentConfirmationEmailFailed = false;
+    if (paymentStatus) {
+      const origin = new URL(request.url).origin;
+      const emailResult = await sendPaymentConfirmationEmailIfNeeded({
+        user,
+        dashboardUrl: `${origin}/dashboard`,
+      });
+      paymentConfirmationEmailFailed = Boolean(emailResult.error);
+    }
+
+    return ok(
+      { user: sanitizeUser(user.toObject()), paymentConfirmationEmailFailed },
+      201
+    );
   } catch (error) {
     if (error instanceof Error) {
       if (error.message === "Unauthorized") return fail("Unauthorized", 401);
