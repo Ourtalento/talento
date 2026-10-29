@@ -1,7 +1,11 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { CalendarCheck, RefreshCw, Search, TicketCheck } from "lucide-react";
+import { RefreshCw, Search } from "lucide-react";
+
+type PaymentStatus = "paid" | "pending" | "failed";
+type StatusFilter = PaymentStatus | "";
+type StatusCounts = Record<"all" | PaymentStatus, number>;
 
 type TicketRow = {
   id?: string;
@@ -13,7 +17,24 @@ type TicketRow = {
   ticketId?: string;
   amountPaid?: number;
   currency?: string;
+  paymentStatus?: PaymentStatus;
   paymentTimestamp?: string;
+  createdAt?: string;
+};
+
+const EMPTY_COUNTS: StatusCounts = { all: 0, paid: 0, pending: 0, failed: 0 };
+
+const STATUS_TABS: { value: StatusFilter; label: string; countKey: keyof StatusCounts }[] = [
+  { value: "", label: "All registrants", countKey: "all" },
+  { value: "paid", label: "Paid", countKey: "paid" },
+  { value: "pending", label: "Pending payment", countKey: "pending" },
+  { value: "failed", label: "Failed payment", countKey: "failed" },
+];
+
+const STATUS_BADGES: Record<PaymentStatus, { label: string; className: string }> = {
+  paid: { label: "Paid", className: "bg-green-50 text-green-800" },
+  pending: { label: "Pending", className: "bg-amber-50 text-amber-800" },
+  failed: { label: "Failed", className: "bg-red-50 text-red-800" },
 };
 
 function formatAmount(amount?: number) {
@@ -37,7 +58,9 @@ function formatDate(value?: string) {
 export default function AdminEventTicketsPage() {
   const [tickets, setTickets] = useState<TicketRow[]>([]);
   const [eventNames, setEventNames] = useState<string[]>([]);
+  const [counts, setCounts] = useState<StatusCounts>(EMPTY_COUNTS);
   const [eventFilter, setEventFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("");
   const [searchInput, setSearchInput] = useState("");
   const [activeSearch, setActiveSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -50,6 +73,7 @@ export default function AdminEventTicketsPage() {
     try {
       const params = new URLSearchParams();
       if (eventFilter) params.set("event", eventFilter);
+      if (statusFilter) params.set("status", statusFilter);
       if (activeSearch) params.set("search", activeSearch);
 
       const response = await fetch(
@@ -64,6 +88,7 @@ export default function AdminEventTicketsPage() {
 
       setTickets(result.data?.tickets ?? []);
       setEventNames(result.data?.eventNames ?? []);
+      setCounts(result.data?.counts ?? EMPTY_COUNTS);
     } catch (loadError) {
       setError(
         loadError instanceof Error
@@ -73,7 +98,7 @@ export default function AdminEventTicketsPage() {
     } finally {
       setLoading(false);
     }
-  }, [activeSearch, eventFilter]);
+  }, [activeSearch, eventFilter, statusFilter]);
 
   useEffect(() => {
     void loadTickets();
@@ -95,8 +120,8 @@ export default function AdminEventTicketsPage() {
             Event Ticket Management
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral">
-            View paid event attendees, search registrations, and filter by event
-            name.
+            View everyone who registered for an event, see who has paid, and
+            filter by event name or payment status.
           </p>
         </div>
 
@@ -132,7 +157,7 @@ export default function AdminEventTicketsPage() {
 
         <form onSubmit={search}>
           <span className="mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-neutral">
-            Search paid registrations
+            Search registrations
           </span>
           <div className="flex gap-2">
             <label className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-[12px] border border-primary/20 px-4">
@@ -154,37 +179,32 @@ export default function AdminEventTicketsPage() {
         </form>
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-[20px] border border-primary/15 bg-white p-5">
-          <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#f7f1eb]">
-              <TicketCheck className="h-5 w-5 text-primary" />
-            </span>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.12em] text-neutral">
-                Paid tickets shown
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {STATUS_TABS.map((tab) => {
+          const active = statusFilter === tab.value;
+          return (
+            <button
+              key={tab.countKey}
+              type="button"
+              onClick={() => setStatusFilter(tab.value)}
+              aria-pressed={active}
+              className={`rounded-[20px] border p-5 text-left transition ${
+                active
+                  ? "border-primary bg-primary text-white"
+                  : "border-primary/15 bg-white text-primary hover:border-primary/40"
+              }`}
+            >
+              <p
+                className={`text-xs font-bold uppercase tracking-[0.12em] ${
+                  active ? "text-white/80" : "text-neutral"
+                }`}
+              >
+                {tab.label}
               </p>
-              <p className="mt-1 text-2xl font-bold text-primary">
-                {tickets.length}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="rounded-[20px] border border-primary/15 bg-white p-5">
-          <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#f7f1eb]">
-              <CalendarCheck className="h-5 w-5 text-primary" />
-            </span>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.12em] text-neutral">
-                Event filter
-              </p>
-              <p className="mt-1 truncate text-base font-bold text-primary">
-                {eventFilter || "All events"}
-              </p>
-            </div>
-          </div>
-        </div>
+              <p className="mt-1 text-2xl font-bold">{counts[tab.countKey]}</p>
+            </button>
+          );
+        })}
       </div>
 
       {error ? (
@@ -195,7 +215,7 @@ export default function AdminEventTicketsPage() {
 
       <div className="mt-6 overflow-hidden rounded-[20px] border border-primary/15 bg-white">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1050px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[1250px] border-collapse text-left text-sm">
             <thead className="bg-[#f7f1eb] text-xs uppercase tracking-[0.1em] text-neutral">
               <tr>
                 <th className="px-5 py-4">Name</th>
@@ -203,7 +223,9 @@ export default function AdminEventTicketsPage() {
                 <th className="px-5 py-4">Phone</th>
                 <th className="px-5 py-4">Ticket ID</th>
                 <th className="px-5 py-4">Event</th>
+                <th className="px-5 py-4">Status</th>
                 <th className="px-5 py-4">Amount paid</th>
+                <th className="px-5 py-4">Registered</th>
                 <th className="px-5 py-4">Payment time</th>
               </tr>
             </thead>
@@ -211,10 +233,10 @@ export default function AdminEventTicketsPage() {
               {loading ? (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={9}
                     className="px-5 py-12 text-center text-neutral"
                   >
-                    Loading paid registrations...
+                    Loading registrations...
                   </td>
                 </tr>
               ) : tickets.length ? (
@@ -239,9 +261,23 @@ export default function AdminEventTicketsPage() {
                         {ticket.eventDate ?? ""}
                       </div>
                     </td>
+                    <td className="px-5 py-4">
+                      {ticket.paymentStatus ? (
+                        <span
+                          className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${
+                            STATUS_BADGES[ticket.paymentStatus].className
+                          }`}
+                        >
+                          {STATUS_BADGES[ticket.paymentStatus].label}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
                     <td className="px-5 py-4 font-semibold">
                       {formatAmount(ticket.amountPaid)}
                     </td>
+                    <td className="px-5 py-4">{formatDate(ticket.createdAt)}</td>
                     <td className="px-5 py-4">
                       {formatDate(ticket.paymentTimestamp)}
                     </td>
@@ -250,10 +286,10 @@ export default function AdminEventTicketsPage() {
               ) : (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={9}
                     className="px-5 py-12 text-center text-neutral"
                   >
-                    No paid registrations match the current filters.
+                    No registrations match the current filters.
                   </td>
                 </tr>
               )}

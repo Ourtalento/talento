@@ -9,7 +9,7 @@ This implementation adds a standalone ticket purchase flow for **The Personal Br
 3. Registration → Paystack checkout
 4. Paystack webhook and browser verification → paid ticket
 5. Paid ticket → QR code + confirmation email
-6. Admin dashboard → paid attendee list and search
+6. Admin dashboard → registrant list (paid, pending and failed) and search
 
 The workshop price is fixed server-side at **₦13,000**. Client-provided amounts are never trusted.
 
@@ -41,9 +41,10 @@ The workshop price is fixed server-side at **₦13,000**. Client-provided amount
 ### Admin
 
 - `/silencekeepsitgoingtalentoprecious/dashboard/event-tickets`
-- `GET /api/admin/event-tickets?event=...&search=...`
+- `GET /api/admin/event-tickets?event=...&status=...&search=...`
   - Requires an authenticated admin.
-  - Returns paid tickets only.
+  - Returns every registrant by default; `status` (`paid`, `pending`, `failed`) narrows the list.
+  - Includes per-status `counts` for the current event filter and search.
   - Event name filter supports future events.
   - Search covers attendee name, email, phone, ticket ID and event name.
 
