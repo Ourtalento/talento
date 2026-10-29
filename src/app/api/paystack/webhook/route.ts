@@ -6,6 +6,7 @@ import {
   markEventRegistrationPaid,
 } from "../../../../lib/event-registration";
 import {
+  isWorkshopPaymentAmountValid,
   markPersonalBrandingWorkshopTicketPaid,
   sendPersonalBrandingWorkshopTicketConfirmationIfNeeded,
 } from "../../../../lib/event-ticketing";
@@ -75,11 +76,11 @@ export async function POST(request: Request) {
   await connectToDatabase();
 
   if (metadataEventSlug === PERSONAL_BRANDING_WORKSHOP.slug) {
-    const amountMatches =
-      transaction.currency === PERSONAL_BRANDING_WORKSHOP.currency &&
-      transaction.amount === PERSONAL_BRANDING_WORKSHOP.amount * 100;
-
-    if (!amountMatches || !transaction.reference || !customerEmail) {
+    if (
+      !isWorkshopPaymentAmountValid(transaction) ||
+      !transaction.reference ||
+      !customerEmail
+    ) {
       return NextResponse.json(
         { success: false, message: "Workshop payment details do not match." },
         { status: 400 }

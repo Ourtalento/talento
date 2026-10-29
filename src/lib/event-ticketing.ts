@@ -78,6 +78,50 @@ export function createTicketPaymentReference() {
   return `PBW-${Date.now()}-${randomBytes(6).toString("hex")}`;
 }
 
+type WorkshopTransaction = {
+  amount?: number;
+  currency?: string;
+  metadata?: Record<string, string>;
+  customer?: { email?: string };
+};
+
+// When the Paystack account passes transaction fees to the customer, the
+// charged amount is the ticket price plus fees (e.g. ₦13,299.50 for a
+// ₦13,000 ticket), so the amount only has to cover the price, not equal it.
+export function isWorkshopPaymentAmountValid(transaction: WorkshopTransaction) {
+  return (
+    transaction.currency === PERSONAL_BRANDING_WORKSHOP.currency &&
+    typeof transaction.amount === "number" &&
+    transaction.amount >= PERSONAL_BRANDING_WORKSHOP.amount * 100
+  );
+}
+
+// Returns why a successful Paystack transaction cannot be applied to this
+// ticket, or null when it belongs to the ticket.
+export function getWorkshopTransactionMismatch(
+  ticket: { ticketId: string; email: string },
+  transaction: WorkshopTransaction
+) {
+  const metadata = transaction.metadata ?? {};
+
+  if (!isWorkshopPaymentAmountValid(transaction)) {
+    return "The amount paid does not cover the workshop ticket price.";
+  }
+  if (metadata.eventSlug !== PERSONAL_BRANDING_WORKSHOP.slug) {
+    return "The payment is not for this workshop.";
+  }
+  if (metadata.ticketId && metadata.ticketId !== ticket.ticketId) {
+    return "The payment belongs to a different ticket.";
+  }
+  if (
+    transaction.customer?.email?.toLowerCase() !== ticket.email.toLowerCase()
+  ) {
+    return "The payment email does not match the registration email.";
+  }
+
+  return null;
+}
+
 function stringifyId(value: unknown) {
   return value ? String(value) : undefined;
 }
