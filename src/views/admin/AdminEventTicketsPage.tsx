@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { RefreshCw, Search } from "lucide-react";
+import { showError, showSuccess } from "../../lib/toast";
 
 type PaymentStatus = "paid" | "pending" | "failed";
 type StatusFilter = PaymentStatus | "";
@@ -65,6 +66,7 @@ export default function AdminEventTicketsPage() {
   const [activeSearch, setActiveSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [recheckingTicketId, setRecheckingTicketId] = useState("");
 
   const loadTickets = useCallback(async () => {
     setLoading(true);
@@ -103,6 +105,38 @@ export default function AdminEventTicketsPage() {
   useEffect(() => {
     void loadTickets();
   }, [loadTickets]);
+
+  async function recheckPayment(ticketId: string) {
+    setRecheckingTicketId(ticketId);
+
+    try {
+      const response = await fetch("/api/admin/event-tickets/recheck", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticketId }),
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message ?? "Could not re-check this payment.");
+      }
+
+      showSuccess(
+        result.data?.emailSent
+          ? "Payment confirmed. Ticket marked paid and email sent."
+          : "Payment confirmed. Ticket marked paid."
+      );
+      await loadTickets();
+    } catch (recheckError) {
+      showError(
+        recheckError instanceof Error
+          ? recheckError.message
+          : "Could not re-check this payment."
+      );
+    } finally {
+      setRecheckingTicketId("");
+    }
+  }
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -215,7 +249,7 @@ export default function AdminEventTicketsPage() {
 
       <div className="mt-6 overflow-hidden rounded-[20px] border border-primary/15 bg-white">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1250px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[1400px] border-collapse text-left text-sm">
             <thead className="bg-[#f7f1eb] text-xs uppercase tracking-[0.1em] text-neutral">
               <tr>
                 <th className="px-5 py-4">Name</th>
@@ -227,13 +261,14 @@ export default function AdminEventTicketsPage() {
                 <th className="px-5 py-4">Amount paid</th>
                 <th className="px-5 py-4">Registered</th>
                 <th className="px-5 py-4">Payment time</th>
+                <th className="px-5 py-4">Action</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
                   <td
-                    colSpan={9}
+                    colSpan={10}
                     className="px-5 py-12 text-center text-neutral"
                   >
                     Loading registrations...
@@ -281,12 +316,28 @@ export default function AdminEventTicketsPage() {
                     <td className="px-5 py-4">
                       {formatDate(ticket.paymentTimestamp)}
                     </td>
+                    <td className="px-5 py-4">
+                      {ticket.paymentStatus !== "paid" && ticket.ticketId ? (
+                        <button
+                          type="button"
+                          onClick={() => void recheckPayment(ticket.ticketId!)}
+                          disabled={Boolean(recheckingTicketId)}
+                          className="whitespace-nowrap rounded-[10px] border border-primary/20 px-3 py-2 text-xs font-semibold text-primary hover:border-primary disabled:opacity-50"
+                        >
+                          {recheckingTicketId === ticket.ticketId
+                            ? "Checking..."
+                            : "Re-check payment"}
+                        </button>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
                   </tr>
                 ))
               ) : (
                 <tr>
                   <td
-                    colSpan={9}
+                    colSpan={10}
                     className="px-5 py-12 text-center text-neutral"
                   >
                     No registrations match the current filters.

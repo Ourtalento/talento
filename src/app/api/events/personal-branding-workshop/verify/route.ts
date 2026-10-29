@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { connectToDatabase } from "../../../../../lib/db";
 import {
   generateTicketQrDataUrl,
+  getWorkshopTransactionMismatch,
   markPersonalBrandingWorkshopTicketPaid,
   sanitizeEventTicket,
   sendPersonalBrandingWorkshopTicketConfirmationIfNeeded,
@@ -125,16 +126,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const metadata = transaction.metadata ?? {};
-    const amountMatches =
-      transaction.currency === PERSONAL_BRANDING_WORKSHOP.currency &&
-      transaction.amount === PERSONAL_BRANDING_WORKSHOP.amount * 100;
-    const eventMatches = metadata.eventSlug === PERSONAL_BRANDING_WORKSHOP.slug;
-    const ticketMatches =
-      !metadata.ticketId || metadata.ticketId === ticket.ticketId;
-    const emailMatches =
-      transaction.customer?.email?.toLowerCase() === ticket.email.toLowerCase();
-
     if (transaction.status !== "success") {
       if (["failed", "abandoned", "reversed"].includes(transaction.status)) {
         ticket.paymentStatus = "failed";
@@ -155,7 +146,9 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!amountMatches || !eventMatches || !ticketMatches || !emailMatches) {
+    const mismatch = getWorkshopTransactionMismatch(ticket, transaction);
+    if (mismatch) {
+      console.error(`Workshop payment mismatch for ${reference}: ${mismatch}`);
       ticket.paymentStatus = "failed";
       await ticket.save();
       return fail(
@@ -167,7 +160,7 @@ export async function POST(request: Request) {
     const result = await markPersonalBrandingWorkshopTicketPaid({
       reference,
       expectedEmail: transaction.customer?.email,
-      expectedTicketId: metadata.ticketId,
+      expectedTicketId: transaction.metadata?.ticketId,
       sendEmail: false,
     });
 
