@@ -5,6 +5,7 @@ export const PERSONAL_BRANDING_WORKSHOP = {
   currency: "NGN" as const,
   dateLabel: "October 2026",
   location: "Asaba, Delta State, Nigeria",
+  isCompleted: true,
   image: "/images/events/personal-branding-workshop.webp",
   description:
     "A one-day practical workshop for young entrepreneurs and creatives in Asaba to clarify their personal brand, position themselves clearly, improve their online presence, create useful content, and leave with a practical 30-day action plan.",

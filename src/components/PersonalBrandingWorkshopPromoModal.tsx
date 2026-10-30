@@ -21,6 +21,11 @@ type PersonalBrandingWorkshopPromoModalProps = {
 };
 
 function shouldShowPromo() {
+  // Don't show promo if the workshop has been completed
+  if (PERSONAL_BRANDING_WORKSHOP.isCompleted) {
+    return false;
+  }
+
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (!stored) return true;
