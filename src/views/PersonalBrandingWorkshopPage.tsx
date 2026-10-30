@@ -22,7 +22,7 @@ export default function PersonalBrandingWorkshopPage() {
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:py-20 lg:max-w-[82%] lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-neutral">
-              One-day practical workshop
+              {event.isCompleted ? "Workshop completed" : "One-day practical workshop"}
             </p>
             <h1 className="mt-5 max-w-4xl text-[2.6rem] font-extrabold leading-[1.02] text-primary sm:text-6xl lg:text-7xl">
               {event.name}
@@ -43,13 +43,15 @@ export default function PersonalBrandingWorkshopPage() {
               </span>
             </div>
 
-            <Link
-              href={`/events/${event.slug}/register`}
-              className="mt-8 inline-flex items-center gap-3 rounded-full bg-primary px-7 py-4 font-semibold text-white transition hover:bg-black"
-            >
-              Purchase Ticket
-              <ArrowRight className="h-5 w-5" />
-            </Link>
+            {!event.isCompleted && (
+              <Link
+                href={`/events/${event.slug}/register`}
+                className="mt-8 inline-flex items-center gap-3 rounded-full bg-primary px-7 py-4 font-semibold text-white transition hover:bg-black"
+              >
+                Purchase Ticket
+                <ArrowRight className="h-5 w-5" />
+              </Link>
+            )}
           </div>
 
           <div className="relative">
@@ -212,13 +214,15 @@ export default function PersonalBrandingWorkshopPage() {
           You will learn a concept, apply it immediately, receive guidance, and
           move to the next step. This is a workshop, not a passive conference.
         </p>
-        <Link
-          href={`/events/${event.slug}/register`}
-          className="mt-8 inline-flex items-center gap-3 rounded-full bg-primary px-8 py-4 font-semibold text-white transition hover:bg-black"
-        >
-          Purchase Ticket for ₦{event.amount.toLocaleString("en-NG")}
-          <ArrowRight className="h-5 w-5" />
-        </Link>
+        {!event.isCompleted && (
+          <Link
+            href={`/events/${event.slug}/register`}
+            className="mt-8 inline-flex items-center gap-3 rounded-full bg-primary px-8 py-4 font-semibold text-white transition hover:bg-black"
+          >
+            Purchase Ticket for ₦{event.amount.toLocaleString("en-NG")}
+            <ArrowRight className="h-5 w-5" />
+          </Link>
+        )}
       </section>
     </main>
   );

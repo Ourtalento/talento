@@ -12,11 +12,12 @@ export default function Events() {
           Events
         </p>
         <h1 className="mt-3 text-4xl text-primary sm:text-6xl">
-          Upcoming experiences.
+          {event.isCompleted ? "Past experiences." : "Upcoming experiences."}
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-8 text-[rgba(37,37,37,0.68)]">
-          Practical sessions designed to help you build clarity, capability and
-          visible progress.
+          {event.isCompleted
+            ? "Highlights and resources from events we've held."
+            : "Practical sessions designed to help you build clarity, capability and visible progress."}
         </p>
 
         <article className="mt-10 grid overflow-hidden border-2 border-primary bg-white-soft shadow-[10px_10px_0_0_rgba(37,37,37,0.09)] lg:grid-cols-[0.8fr_1.2fr]">
@@ -26,8 +27,8 @@ export default function Events() {
             className="h-full min-h-72 w-full border-b-2 border-primary object-cover lg:border-b-0 lg:border-r-2"
           />
           <div className="p-6 sm:p-8">
-            <span className="inline-flex rounded-full bg-block-green px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-white">
-              Upcoming
+            <span className={`inline-flex rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-white ${event.isCompleted ? "bg-neutral" : "bg-block-green"}`}>
+              {event.isCompleted ? "Completed" : "Upcoming"}
             </span>
             <h2 className="mt-5 text-3xl text-primary sm:text-4xl">
               {event.name}
@@ -53,7 +54,7 @@ export default function Events() {
               href={`/events/${event.slug}`}
               className="mt-7 inline-flex items-center gap-3 rounded-full bg-primary px-7 py-3.5 font-semibold text-white transition hover:bg-black"
             >
-              Buy Ticket <ArrowRight className="h-4 w-4" />
+              {event.isCompleted ? "View Details" : "Buy Ticket"} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </article>
