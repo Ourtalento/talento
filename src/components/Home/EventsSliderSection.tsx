@@ -22,19 +22,19 @@ type EventItem = {
 const EVENTS: EventItem[] = [
   {
     title: "The Personal Branding Workshop",
-    type: "Upcoming",
+    type: "Ongoing",
     date: "October 2026",
-    location: "Asaba, Delta State",
+    location: "Online",
     image: PERSONAL_BRANDING_WORKSHOP.image,
     detailsUrl: "/events/personal-branding-workshop",
-    ctaLabel: "Buy Ticket",
+    ctaLabel: "View Event Details",
     description:
       "A one-day practical workshop for young entrepreneurs and creatives to clarify their personal brand, improve their online positioning, create useful content, and leave with a practical 30-day action plan.",
   },
   {
     title: "Command the Room",
-    type: "Ongoing",
-    date: "Ongoing",
+    type: "Past",
+    date: "August 2026",
     location: "Virtual Event",
     image: "/images/events/ctr.jpg",
     detailsUrl: "/communicationmasterclass",
