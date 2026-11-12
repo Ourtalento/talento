@@ -28,3 +28,41 @@ test.each([
 test("legacy Founders Room keeps its billing term", () => {
   expect(getBillablePlan({ program: "three_months", country: "NG" })).toMatchObject({ amount: 30000, cycleMonths: 1 });
 });
+
+describe("Paystack fees passed to the customer", () => {
+  const user = { country: "NG", program: "monthly" };
+  const metadata = { planType: "monthly", amount: "3400" };
+
+  test("accepts a fee-inclusive charge using requested_amount", () => {
+    expect(
+      verifyPaystackTransaction(
+        { amount: 355330, requested_amount: 340000, currency: "NGN", metadata },
+        user
+      )
+    ).toBe(true);
+  });
+
+  test("accepts a fee-inclusive charge when requested_amount is missing", () => {
+    expect(
+      verifyPaystackTransaction({ amount: 355330, currency: "NGN", metadata }, user)
+    ).toBe(true);
+  });
+
+  test("still accepts an exact charge", () => {
+    expect(
+      verifyPaystackTransaction({ amount: 340000, currency: "NGN", metadata }, user)
+    ).toBe(true);
+  });
+
+  test("rejects underpayment and implausible overcharges", () => {
+    expect(
+      verifyPaystackTransaction({ amount: 300000, currency: "NGN", metadata }, user)
+    ).toBe(false);
+    expect(
+      verifyPaystackTransaction(
+        { amount: 340000, requested_amount: 100000, currency: "NGN", metadata },
+        user
+      )
+    ).toBe(false);
+  });
+});

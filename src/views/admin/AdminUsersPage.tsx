@@ -43,6 +43,7 @@ type StudentRecord = {
   about: string;
   emailVerified: boolean;
   paymentStatus: boolean;
+  paymentConfirmationEmailSent?: boolean;
   accessStatus: string;
   selectedPriceFormatted: string;
   monthlySubscriptionFormatted: string | null;
@@ -113,6 +114,7 @@ export default function AdminUsersPage() {
   const [saving, setSaving] = useState(false);
   const [clearingUsers, setClearingUsers] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [emailingId, setEmailingId] = useState<string | null>(null);
   const [users, setUsers] = useState<StudentRecord[]>([]);
   const [open, setOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<StudentRecord | null>(null);
@@ -218,6 +220,38 @@ export default function AdminUsersPage() {
       showError(error instanceof Error ? error.message : "Could not save user.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function resendPaymentEmail(user: StudentRecord) {
+    setEmailingId(user.id);
+
+    try {
+      const response = await fetch(
+        `/api/admin/users/${user.id}/resend-payment-email`,
+        { method: "POST" }
+      );
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message ?? "Could not send the payment email.");
+      }
+
+      showSuccess(`Payment email sent to ${user.email}.`);
+      setUsers((current) =>
+        current.map((item) =>
+          item.id === user.id
+            ? { ...item, paymentConfirmationEmailSent: true }
+            : item
+        )
+      );
+    } catch (error) {
+      console.error(error);
+      showError(
+        error instanceof Error ? error.message : "Could not send the payment email."
+      );
+    } finally {
+      setEmailingId(null);
     }
   }
 
@@ -437,6 +471,30 @@ export default function AdminUsersPage() {
                     <div className="flex justify-end gap-2">
                       <Button size="small" onClick={() => openEditDialog(user)}>
                         Edit
+                      </Button>
+                      <Button
+                        size="small"
+                        color="success"
+                        disabled={
+                          emailingId === user.id ||
+                          !(user.paymentStatus && user.accessStatus === "active")
+                        }
+                        title={
+                          user.paymentStatus && user.accessStatus === "active"
+                            ? user.paymentConfirmationEmailSent
+                              ? "Payment email already sent. Click to send again."
+                              : "Payment email not sent yet."
+                            : "Mark the student as paid first."
+                        }
+                        onClick={() => resendPaymentEmail(user)}
+                      >
+                        {emailingId === user.id
+                          ? "Sending..."
+                          : user.paymentStatus &&
+                              user.accessStatus === "active" &&
+                              !user.paymentConfirmationEmailSent
+                            ? "Send Email"
+                            : "Resend Email"}
                       </Button>
                       <Button
                         size="small"
