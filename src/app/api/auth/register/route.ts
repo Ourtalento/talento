@@ -4,7 +4,7 @@ import { sendVerificationOtpEmail } from "../../../../lib/mailer";
 import { generateOtp, getOtpExpiry, hashToken } from "../../../../lib/otp";
 import {
   OCCUPATIONS,
-  PROGRAM_MAP,
+  PROGRAMS,
   REFERRALS,
   getPlanConfig,
   isPlanType,
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
       return fail("Please fill all required fields.");
     }
 
-    if (!isPlanType(program) || !PROGRAM_MAP[program as keyof typeof PROGRAM_MAP]) {
+    if (!isPlanType(program) || !PROGRAMS.some((option) => option.code === program)) {
       return fail("Selected plan is invalid.");
     }
 

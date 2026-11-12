@@ -1,5 +1,5 @@
 import { Schema, model, models, type InferSchemaType } from "mongoose";
-import { PROGRAM_CODES } from "../lib/programs";
+import { PLAN_TYPES, PROGRAM_CODES } from "../lib/programs";
 
 const verificationSchema = new Schema(
   {
@@ -37,7 +37,7 @@ const userSchema = new Schema(
     },
     selectedPlanType: {
       type: String,
-      enum: ["monthly", "three_months", null],
+      enum: [...PLAN_TYPES, null],
       default: null,
     },
     selectedCurrency: {
@@ -51,7 +51,7 @@ const userSchema = new Schema(
     selectedRenewalAmount: { type: Number, default: 0 },
     billingCycle: {
       type: String,
-      enum: ["monthly", "three_months", null],
+      enum: [...PLAN_TYPES, null],
       default: null,
     },
     initialAccessMonths: { type: Number, default: 0 },

@@ -13,7 +13,7 @@ const liveClassSchema = new Schema(
     accessPrograms: {
       type: [String],
       enum: programCodes,
-      default: ["monthly", "three_months"],
+      default: ["monthly", "yearly", "three_months"],
     },
     isPublished: { type: Boolean, default: true },
   },
@@ -59,7 +59,7 @@ const notificationSchema = new Schema(
     audiencePrograms: {
       type: [String],
       enum: programCodes,
-      default: ["monthly", "three_months"],
+      default: ["monthly", "yearly", "three_months"],
     },
     isPublished: { type: Boolean, default: true },
   },

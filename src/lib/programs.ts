@@ -1,4 +1,4 @@
-export type PlanType = "monthly" | "three_months";
+export type PlanType = "monthly" | "three_months" | "yearly";
 export type ProgramCode = PlanType | "core" | "private" | "elite";
 export type CurrencyCode = "NGN" | "USD" | "EUR";
 export type PricingRegion = "NG" | "USD" | "EUR";
@@ -31,16 +31,25 @@ export type ProgramPricing = {
   cycleMonths: number;
 };
 
-export const PLAN_TYPES = ["monthly", "three_months"] as const;
+export const PLAN_TYPES = ["monthly", "yearly", "three_months"] as const;
 
+// International prices converted from NGN using open.er-api.com rates on 2026-11-12.
 export const PLANS: Record<PricingRegion, Record<PlanType, PlanConfig>> = {
   NG: {
+    yearly: {
+      currency: "NGN",
+      initialAmount: 40000,
+      initialCycleMonths: 12,
+      initialRequiredPaidMonths: 12,
+      renewalAmount: 40000,
+      renewalCycleMonths: 12,
+    },
     monthly: {
       currency: "NGN",
-      initialAmount: 7000,
+      initialAmount: 3400,
       initialCycleMonths: 1,
       initialRequiredPaidMonths: 1,
-      renewalAmount: 7000,
+      renewalAmount: 3400,
       renewalCycleMonths: 1,
     },
     three_months: {
@@ -53,12 +62,20 @@ export const PLANS: Record<PricingRegion, Record<PlanType, PlanConfig>> = {
     },
   },
   USD: {
+    yearly: {
+      currency: "USD",
+      initialAmount: 29.64,
+      initialCycleMonths: 12,
+      initialRequiredPaidMonths: 12,
+      renewalAmount: 29.64,
+      renewalCycleMonths: 12,
+    },
     monthly: {
       currency: "USD",
-      initialAmount: 18,
+      initialAmount: 2.52,
       initialCycleMonths: 1,
       initialRequiredPaidMonths: 1,
-      renewalAmount: 18,
+      renewalAmount: 2.52,
       renewalCycleMonths: 1,
     },
     three_months: {
@@ -71,12 +88,20 @@ export const PLANS: Record<PricingRegion, Record<PlanType, PlanConfig>> = {
     },
   },
   EUR: {
+    yearly: {
+      currency: "EUR",
+      initialAmount: 26.84,
+      initialCycleMonths: 12,
+      initialRequiredPaidMonths: 12,
+      renewalAmount: 26.84,
+      renewalCycleMonths: 12,
+    },
     monthly: {
       currency: "EUR",
-      initialAmount: 15,
+      initialAmount: 2.28,
       initialCycleMonths: 1,
       initialRequiredPaidMonths: 1,
-      renewalAmount: 15,
+      renewalAmount: 2.28,
       renewalCycleMonths: 1,
     },
     three_months: {
@@ -99,15 +124,22 @@ export const PROGRAMS: ProgramOption[] = [
     internationalPrice: PLANS.USD.monthly.initialAmount,
   },
   {
+    code: "yearly",
+    name: "Yearly Plan",
+    label: "Yearly Plan",
+    price: PLANS.NG.yearly.initialAmount,
+    internationalPrice: PLANS.USD.yearly.initialAmount,
+  },
+];
+
+const LEGACY_PROGRAMS: ProgramOption[] = [
+  {
     code: "three_months",
     name: "Starter Plan for Founders",
     label: "Starter Plan for Founders",
     price: PLANS.NG.three_months.initialAmount,
     internationalPrice: PLANS.USD.three_months.initialAmount,
   },
-];
-
-const LEGACY_PROGRAMS: ProgramOption[] = [
   {
     code: "core",
     name: "Talento Core Program",
@@ -462,7 +494,8 @@ export function verifyPaystackTransaction(
   const pricingRegion = getPricingRegion(billable.country);
 
   if (pricingRegion === "NG") {
-    return billable.amount === chargedAmount;
+    return billable.amount === chargedAmount ||
+      (planType === "monthly" && chargedAmount === 7000);
   }
 
   const metadataDisplayAmount = Number(transaction.metadata?.displayAmount);
@@ -519,6 +552,9 @@ export function getProgramLabelForCountry(
   country: string | null | undefined
 ) {
   const pricing = getProgramPriceForCountry(program.code, country);
+  if (program.code === "yearly") {
+    return `${program.name} (${pricing?.formatted ?? program.label}/year)`;
+  }
   if (program.code === "monthly") {
     return `${program.name} (${pricing?.formatted ?? program.label}/month)`;
   }

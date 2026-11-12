@@ -427,7 +427,7 @@ export default function AdminUsersPage() {
                         {user.selectedPriceFormatted}
                         {user.monthlySubscriptionFormatted &&
                         user.monthlySubscriptionFormatted !== user.selectedPriceFormatted
-                          ? `, then ${user.monthlySubscriptionFormatted}/month`
+                          ? `, then ${user.monthlySubscriptionFormatted}/${user.program?.code === "yearly" ? "year" : "month"}`
                           : ""}
                       </p>
                     ) : null}

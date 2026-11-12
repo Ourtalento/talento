@@ -43,7 +43,7 @@ export async function POST(request: Request) {
       type: String(body.type ?? "announcement"),
       audiencePrograms: Array.isArray(body.audiencePrograms)
         ? body.audiencePrograms
-        : ["monthly", "three_months"],
+        : ["monthly", "yearly", "three_months"],
       isPublished: true,
     });
     return ok({ id: notification._id.toString() }, 201);

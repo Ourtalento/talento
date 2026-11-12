@@ -9,43 +9,45 @@ type PlanPrice = {
   renewalFormatted: string | null;
 };
 
+const MEMBERSHIP_BENEFITS = [
+  "Bi-weekly group consultation calls",
+  "Bi-weekly newsletters",
+  "Weekly teaching sessions",
+  "Case study breakdowns",
+  "Community accountability check-ins",
+  "Access to paid events",
+  "Personal dashboard",
+  "Community of like minds",
+];
+
+const FOUNDERS_BENEFITS = [
+  "1-on-1 bi-weekly consultation calls",
+  "Weekly personalized teaching + strategy sessions",
+  "Real case study sessions applied directly to your business",
+  "Dedicated accountability partner & follow-up",
+  "Priority access to paid events (early bird + discounted)",
+  "Personal dashboard with growth tracking",
+  "Founders-only community + networking",
+  "Bi-weekly newsletters",
+];
+
 const PROGRAMS = [
   {
     code: "monthly",
-    title: "Growth Circle",
-    fallbackPrice: "$18",
+    title: "Monthly Plan",
+    fallbackPrice: "₦3,400",
     image: "/images/programs/t1.png",
     description:
       "Pay monthly for ongoing access to the Ourtalento membership experience. You'll get access to:",
-    getBenefits: () => [
-      "Bi-weekly group consultation calls",
-      "Bi-weekly newsletters",
-      "Weekly teaching sessions",
-      "Case study breakdowns",
-      "Community accountability check-ins",
-      "Access to paid events",
-      "Personal dashboard",
-      "Community of like minds",
-    ],
   },
   {
-    code: "three_months",
-    title: "Founders Room",
-    fallbackPrice: "$40",
+    code: "yearly",
+    title: "Yearly Plan",
+    fallbackPrice: "₦40,000",
     image: "/images/programs/t3.jpg",
     featured: true,
     description:
-      "Pay monthly for founder-focused support, accountability, and practical business growth guidance. You'll get access to:",
-    getBenefits: () => [
-      "1-on-1 bi-weekly consultation calls (not group)",
-      "Weekly personalized teaching + strategy sessions",
-      "Real case study sessions applied directly to your business",
-      "Dedicated accountability partner & follow-up",
-      "Priority access to paid events (early bird + discounted)",
-      "Personal dashboard with growth tracking",
-      "Founders-only community + networking",
-      "Bi-weekly newsletters",
-    ],
+      "Pay yearly for 12 months of access to the Ourtalento membership experience. You'll get access to:",
   },
 ];
 
@@ -111,7 +113,7 @@ export default function ProgramsSection() {
             transition={{ duration: 0.35, delay: 0.1 }}
             className="mx-auto mt-2 max-w-2xl text-sm font-medium leading-relaxed text-neutral sm:mt-2 sm:text-lg"
           >
-            Choose the monthly membership path that fits your current stage and growth goals.
+            Get the same membership benefits with monthly or yearly billing.
           </motion.p>
         </div>
 
@@ -119,7 +121,6 @@ export default function ProgramsSection() {
           {PROGRAMS.map((program, index) => {
             const featured = Boolean(program.featured);
             const price = prices[program.code];
-            const benefits = program.getBenefits();
 
             return (
               <motion.article
@@ -154,14 +155,10 @@ export default function ProgramsSection() {
                       {price?.formatted ?? program.fallbackPrice}
                     </p>
 
-                    {featured && (
-                      <span className="inline-flex items-center rounded-full bg-emerald-100 px-3.5 py-1.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200 sm:text-sm">
-                        For founders
-                      </span>
-                    )}
+                    <span className="text-sm font-semibold">
+                      {featured ? "per year" : "per month"}
+                    </span>
                   </div>
-
-
 
                   <h3 className="text-2xl font-extrabold leading-tight sm:text-[1.65rem]">
                     {program.title}
@@ -177,7 +174,7 @@ export default function ProgramsSection() {
                   </p>
 
                   <div className="mt-5 space-y-2.5">
-                    {benefits.map((benefit) => (
+                    {MEMBERSHIP_BENEFITS.map((benefit) => (
                       <div key={benefit} className="flex items-start gap-2.5">
                         <span
                           className={[
@@ -215,6 +212,32 @@ export default function ProgramsSection() {
             );
           })}
         </div>
+        <section
+          aria-labelledby="founders-room-heading"
+          className="mx-auto mt-12 grid max-w-5xl gap-8 border-t border-primary/20 py-10 text-primary sm:mt-16 lg:grid-cols-2 lg:gap-12"
+        >
+          <div>
+            <h2 id="founders-room-heading" className="text-3xl font-extrabold leading-tight">
+              Join the Founders Room
+            </h2>
+            <p className="mt-3 max-w-sm text-base leading-relaxed text-neutral">
+              Book a free consultation call with Precious Evans to talk about your business and explore the Founders Room.
+            </p>
+            <a
+              href="https://cal.com/precious-evans-cch1ym/truecallswithpe"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex rounded-full bg-primary px-7 py-4 text-sm font-semibold text-white hover:bg-black"
+            >
+              Book a Call
+            </a>
+          </div>
+          <ul className="list-disc space-y-2.5 pl-5 text-sm font-semibold leading-relaxed">
+            {FOUNDERS_BENEFITS.map((benefit) => (
+              <li key={benefit}>{benefit}</li>
+            ))}
+          </ul>
+        </section>
       </div>
     </section>
   );

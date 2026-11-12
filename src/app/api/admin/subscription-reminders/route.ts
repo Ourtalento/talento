@@ -1,7 +1,7 @@
 import { connectToDatabase } from "../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../lib/http";
 import { sendSubscriptionReminderEmail } from "../../../../lib/mailer";
-import { formatMoney } from "../../../../lib/programs";
+import { formatMoney, getEffectivePricingCountry, getProgramPriceForCountry } from "../../../../lib/programs";
 import { requireAdminUser } from "../../../../lib/server-auth";
 import { User } from "../../../../models/User";
 
@@ -47,11 +47,16 @@ export async function POST() {
       if (!cadence || user.subscriptionReminderSent?.includes(cadence)) continue;
 
       try {
+        const pricing = getProgramPriceForCountry(
+          user.selectedPlanType ?? user.program,
+          getEffectivePricingCountry(user),
+          "renewal"
+        );
         await sendSubscriptionReminderEmail({
           email: user.email,
           firstName: user.firstName,
           expiresAt,
-          amount: formatMoney(user.selectedRenewalAmount || user.monthlySubscriptionAmount || 0, user.selectedCurrency ?? "USD"),
+          amount: pricing?.formattedRenewalAmount ?? formatMoney(user.selectedRenewalAmount || user.monthlySubscriptionAmount || 0, user.selectedCurrency ?? "USD"),
           cadence,
         });
         user.subscriptionReminderSent = [

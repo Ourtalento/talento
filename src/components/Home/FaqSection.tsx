@@ -147,8 +147,8 @@ export default function FaqSection({
       .catch(() => {});
   }, [items]);
 
-  const monthlyPrice = prices.monthly?.formatted ?? "$18";
-  const starterPrice = prices.three_months?.formatted ?? "$40";
+  const monthlyPrice = prices.monthly?.formatted ?? "₦3,400";
+  const yearlyPrice = prices.yearly?.formatted ?? "₦40,000";
 
   const defaultFaqs: FaqItem[] = [
     {
@@ -157,7 +157,7 @@ export default function FaqSection({
     },
     {
       q: "How does the pricing work?",
-      a: `You can join on the Monthly Plan at ${monthlyPrice}/month, or choose the Starter Plan for Founders at ${starterPrice}/month. Both plans are monthly, with no separate renewal price, and you keep access to calls, accountability, case studies, events, and your full teaching dashboard while your membership is active.`,
+      a: `You can join on the Monthly Plan at ${monthlyPrice}/month, or choose the Yearly Plan at ${yearlyPrice}/year. Both plans include the same benefits, and you keep access to calls, accountability, case studies, events, and your full teaching dashboard while your membership is active.`,
     },
     {
       q: "What do I get every week as a member?",

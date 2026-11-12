@@ -42,7 +42,7 @@ export async function POST(request: Request) {
       bookingUrl: String(body.bookingUrl ?? "").trim(),
       accessPrograms: Array.isArray(body.accessPrograms)
         ? body.accessPrograms
-        : ["monthly", "three_months"],
+        : ["monthly", "yearly", "three_months"],
       isPublished: true,
     });
     return ok({ id: liveClass._id.toString() }, 201);

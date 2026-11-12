@@ -300,14 +300,12 @@ function getSignupEmail({
   country: string;
 }) {
   const greeting = `<p style="margin:0 0 16px;">Hi ${firstName || "there"},</p>`;
-  const monthlyPrice =
-    getProgramPriceForCountry("monthly", country)?.formatted ?? "$18";
-  const starterPrice =
-    getProgramPriceForCountry("three_months", country)?.formatted ?? "$40";
   const manualPaymentUrl = "https://wa.link/4qdzk0";
   const signature = `${paragraph("Welcome to the ecosystem.")}${paragraph("Smile<br />Programs Manager, Ourtalento")}`;
 
-  if (program === "monthly") {
+  if (["monthly", "yearly", "three_months"].includes(program)) {
+    const price = getProgramPriceForCountry(program, country)?.formatted;
+    const period = program === "yearly" ? "year" : "month";
     return {
       subject: "Welcome to Ourtalento - Your Next Phase Starts Here",
       html: emailShell({
@@ -327,45 +325,9 @@ function getSignupEmail({
             "Access bi-weekly newsletters",
             "Lifetime access to teachings on your dashboard",
           ])}
-          ${paragraph("To activate your membership, complete your payment using the option you selected:")}
-          ${unorderedList([
-            `Monthly Plan - ${monthlyPrice}/month`,
-            `Starter Plan for Founders - ${starterPrice}/month`,
-          ])}
-          ${cta(dashboardUrl, "Log into your dashboard to complete payment")}
-          ${cta(manualPaymentUrl, "Click here to pay manually")}
-          ${paragraph("I am more than excited to have you join us.")}
-          ${paragraph("Smile<br />Programs Manager, Ourtalento")}
-        `,
-      }),
-    };
-  }
-
-  if (program === "three_months") {
-    return {
-      subject: "Welcome to Ourtalento - Your Next Phase Starts Here",
-      html: emailShell({
-        preheader: "Welcome to Ourtalento. Complete your membership payment.",
-        children: `
-          ${greeting}
-          ${paragraph("Welcome to Ourtalento.")}
-          ${paragraph("You have taken a significant step and I want to acknowledge that.")}
-          ${paragraph("Talento is a growth community built to help you gain practical exposure, clarity, accountability, and real-world understanding as you enter deeper career and business responsibilities.")}
-          ${paragraph("As a member, you'll gain access to:")}
-          ${unorderedList([
-            "Weekly practical case-study sessions",
-            "Consultation & accountability calls",
-            "Real-world business and career teachings",
-            "Constant follow-up and growth support",
-            "Access to paid Ourtalento events",
-            "Access bi-weekly newsletters",
-            "Lifetime access to teachings on your dashboard",
-          ])}
-          ${paragraph("To activate your membership, complete your payment using the option you selected:")}
-          ${unorderedList([
-            `Monthly Plan - ${monthlyPrice}/month`,
-            `Starter Plan for Founders - ${starterPrice}/month`,
-          ])}
+          ${paragraph(price
+            ? `To activate your membership, complete your payment of ${price} per ${period}.`
+            : "To activate your membership, complete your payment.")}
           ${cta(dashboardUrl, "Log into your dashboard to complete payment")}
           ${cta(manualPaymentUrl, "Click here to pay manually")}
           ${paragraph("I am more than excited to have you join us.")}
@@ -459,16 +421,16 @@ export async function sendPaymentConfirmationEmail({
   const selectedPlanPrice =
     getProgramPriceForCountry(program, country)?.formatted ??
     getProgramPriceForCountry("monthly", country)?.formatted ??
-    "$18";
+    "$2.52";
   const greeting = `<p style="margin:0 0 16px;">Hi ${escapeHtml(firstName || "there")},</p>`;
   const message = {
     subject: "Your Ourtalento Membership Is Now Active",
-    preheader: "Your Ourtalento monthly membership is active.",
+    preheader: "Your Ourtalento membership is active.",
     children: `
       ${greeting}
       ${paragraph("Your Ourtalento membership has officially been activated.")}
       ${paragraph("Welcome to a community focused on helping students and young professionals build direction, practical knowledge, and real-world confidence before and after school life begins to demand more from them.")}
-      ${paragraph("Your monthly membership gives you access to:")}
+      ${paragraph("Your membership gives you access to:")}
       ${unorderedList([
         "Weekly consultation and accountability calls",
         "Practical case-study teachings",
@@ -477,7 +439,7 @@ export async function sendPaymentConfirmationEmail({
         "Lifetime access to all teachings released during your active membership",
       ])}
       ${cta(dashboardUrl, "Log into your dashboard to join your group for faster communication")}
-      ${paragraph(`Your next monthly payment of ${selectedPlanPrice} will be due in 30 days so you can continue receiving support, accountability, opportunities, and member access.`)}
+      ${paragraph(`Your next membership payment of ${selectedPlanPrice} is due on the renewal date shown in your dashboard.`)}
       ${paragraph("Watch your email closely for onboarding details, community access, and session schedules.")}
       ${paragraph("Welcome to Ourtalento.")}
       ${paragraph("Smile<br />Programs Manager, Ourtalento")}

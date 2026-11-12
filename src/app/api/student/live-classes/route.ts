@@ -27,7 +27,8 @@ export async function GET() {
             subscriptionExpiresAt: user.subscriptionExpiresAt,
           }) &&
           (liveClass.accessPrograms.includes(user.program) ||
-            liveClass.accessPrograms.includes(user.selectedPlanType));
+            liveClass.accessPrograms.includes(user.selectedPlanType) ||
+            (user.selectedPlanType === "yearly" && liveClass.accessPrograms.includes("monthly")));
         return {
           id: liveClass._id.toString(),
           title: liveClass.title,
