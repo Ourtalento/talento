@@ -759,3 +759,35 @@ export async function sendOnboardingDecisionEmail({
     channel: "welcome",
   });
 }
+
+export async function sendAccountabilityWorkshopEmail({
+  email,
+  firstName,
+}: { email: string; firstName: string }) {
+  await sendMail({
+    to: email,
+    subject: "Accountability Workshop Registration Completed!",
+    html: emailShell({
+      preheader: "Your seat for Accountability: The Framework For Growth is confirmed.",
+      children: `
+        ${paragraph(`Hi ${escapeHtml(firstName)},`)}
+        ${paragraph("You're in. Your seat for Accountability: The Framework For Growth is confirmed.")}
+        ${paragraph("The truth is most people don't fail because they lack talent. They fail because nobody is holding them and guiding them to it. On the day, that changes.")}
+        ${paragraph("📅 Date: Friday, 20th November 2026<br />⏰ Time: 8:00PM WAT<br />📍 Where: Live on YouTube<br />🔗 Link: <a href='https://youtube.com/@_preciousevans?si=CyLfAja88aSYHa3M'>https://youtube.com/@_preciousevans?si=CyLfAja88aSYHa3M</a>")}
+        ${paragraph("You’ll be added to a WhatsApp group for reminders and preparations.")}
+        ${paragraph("<strong>WHAT YOU'LL WALK AWAY WITH</strong>")}
+        ${unorderedList(["Your 90-day growth plan, broken into monthly, weekly and daily actions"])}
+        ${paragraph("<strong>DO THIS BEFORE THE EVENT (5 minutes)</strong>")}
+        <ol style="padding-left:24px;line-height:1.7;">
+          <li>Decide the ONE goal you want to move on in the next 90 days.</li>
+          <li>Write it in one sentence.</li>
+          <li>Reply to this email with it. I read every reply and will give a response.</li>
+        </ol>
+        ${paragraph("Come ready to show up, speak up, and be held to what you say.")}
+        ${paragraph("See you on the 20th.")}
+        ${paragraph("Precious Evans<br />Founder, Ourtalento")}
+        ${paragraph("P.S. Bring a pen and a notebook. You'll want to write this down.")}
+      `,
+    }),
+  });
+}

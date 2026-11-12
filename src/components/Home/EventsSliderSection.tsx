@@ -5,6 +5,7 @@ import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
 import { motion } from "framer-motion";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
+import AccountabilityRegistrationModal from "./AccountabilityRegistrationModal";
 import { PERSONAL_BRANDING_WORKSHOP } from "../../lib/events/personal-branding-workshop";
 
 type EventItem = {
@@ -17,9 +18,19 @@ type EventItem = {
   recordingUrl?: string;
   detailsUrl?: string;
   ctaLabel?: string;
+  registration?: boolean;
 };
 
 const EVENTS: EventItem[] = [
+  {
+    title: "Accountability: The Framework For Growth",
+    type: "Upcoming",
+    date: "Friday, 20 November 2026 · 8:00PM WAT",
+    location: "Live on YouTube with Precious Evans",
+    image: "/images/events/accountability-workshop.jpg",
+    registration: true,
+    description: "A live 60-minute workshop to understand accountability and structures for growth. Leave with your 90-day growth plan, broken into monthly, weekly and daily actions.",
+  },
   {
     title: "The Personal Branding Workshop",
     type: "Ongoing",
@@ -83,6 +94,7 @@ export default function EventsSliderSection() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
+  const [registrationOpen, setRegistrationOpen] = useState(false);
   const [recordingModalOpen, setRecordingModalOpen] = useState(false);
 
   useEffect(() => {
@@ -199,7 +211,9 @@ export default function EventsSliderSection() {
                       </p>
 
                       <div className="mt-auto pt-4 sm:pt-6">
-                        {event.detailsUrl ? (
+                        {event.registration ? (
+                          <button type="button" onClick={() => setRegistrationOpen(true)} className="inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white">Register for Workshop</button>
+                        ) : event.detailsUrl ? (
                           <Link
                             href={event.detailsUrl}
                             className="inline-flex w-fit items-center justify-center rounded-full border-2 border-primary px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white sm:px-6 sm:py-3"
@@ -236,6 +250,8 @@ export default function EventsSliderSection() {
           </div>
         </motion.div>
       </div>
+
+      <AccountabilityRegistrationModal open={registrationOpen} onClose={() => setRegistrationOpen(false)} />
 
       <Dialog
         open={recordingModalOpen}

@@ -10,7 +10,7 @@ type PlanPrice = {
 };
 
 const MEMBERSHIP_BENEFITS = [
-  "Bi-weekly group consultation calls",
+  "One-on-one consultation calls",
   "Bi-weekly newsletters",
   "Weekly teaching sessions",
   "Case study breakdowns",
@@ -44,7 +44,7 @@ const PROGRAMS = [
     code: "yearly",
     title: "Yearly Plan",
     fallbackPrice: "₦40,000",
-    image: "/images/programs/t3.jpg",
+    image: "/images/programs/yearly-plan.png",
     featured: true,
     description:
       "Pay yearly for 12 months of access to the Ourtalento membership experience. You'll get access to:",
@@ -155,7 +155,7 @@ export default function ProgramsSection() {
                       {price?.formatted ?? program.fallbackPrice}
                     </p>
 
-                    <span className="text-sm font-semibold">
+                    <span className="inline-flex rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-800">
                       {featured ? "per year" : "per month"}
                     </span>
                   </div>

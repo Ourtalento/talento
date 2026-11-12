@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button, CircularProgress, TextField } from "@mui/material";
 import { Mail, RefreshCw } from "lucide-react";
+import AccountabilityRegistrationsPanel from "./AccountabilityRegistrationsPanel";
 import { showError, showSuccess } from "../../lib/toast";
 
 type PaymentStatus = "pending" | "paid" | "failed";
@@ -117,6 +118,7 @@ export default function AdminEventRegistrationsPage() {
 
   return (
     <div className="space-y-6">
+      <AccountabilityRegistrationsPanel />
       <section className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
           Command the Room
