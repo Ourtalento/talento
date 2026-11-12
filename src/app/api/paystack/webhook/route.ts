@@ -158,6 +158,7 @@ export async function POST(request: Request) {
   const paymentValid = verifyPaystackTransaction(
     {
       amount: transaction.amount ?? 0,
+      requested_amount: transaction.requested_amount,
       currency: transaction.currency ?? "",
       metadata: transaction.metadata,
     },

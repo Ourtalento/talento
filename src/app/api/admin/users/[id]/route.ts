@@ -5,6 +5,7 @@ import { hashPassword } from "../../../../../lib/password";
 import {
   buildPaymentActivation,
   getPlanConfig,
+  hasActivePaidAccess,
   isPlanType,
 } from "../../../../../lib/programs";
 import { requireAdminUser } from "../../../../../lib/server-auth";
@@ -25,7 +26,6 @@ export async function PATCH(
     if (!user) {
       return fail("User not found.", 404);
     }
-    const wasPaymentActive = Boolean(user.paymentStatus);
 
     const updates = [
       "firstName",
@@ -71,7 +71,12 @@ export async function PATCH(
     if ("paymentStatus" in body) {
       const nextPaymentStatus = Boolean(body.paymentStatus);
       if (nextPaymentStatus) {
-        user.set(buildPaymentActivation(user));
+        // The edit form always sends paymentStatus. Only activate (and extend
+        // access) when the student is not already on active paid access,
+        // otherwise every save would add another billing cycle.
+        if (!hasActivePaidAccess(user)) {
+          user.set(buildPaymentActivation(user));
+        }
       } else {
         user.paymentStatus = false;
         user.accessStatus = "overview_only";
@@ -87,7 +92,14 @@ export async function PATCH(
     await user.save();
 
     let paymentConfirmationEmailFailed = false;
-    if ("paymentStatus" in body && Boolean(body.paymentStatus) && !wasPaymentActive) {
+    // Send (or retry) the confirmation email whenever the student is marked
+    // paid and has not received it yet, so a failed send can be retried by
+    // saving the student again.
+    if (
+      "paymentStatus" in body &&
+      Boolean(body.paymentStatus) &&
+      !user.paymentConfirmationEmailSent
+    ) {
       const origin = new URL(request.url).origin;
       const emailResult = await sendPaymentConfirmationEmailIfNeeded({
         user,

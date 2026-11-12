@@ -459,9 +459,40 @@ export async function resolvePaystackBillablePlan(user: {
   };
 }
 
+// Paystack fees, when passed to the customer, are at most 3.9% + NGN 100
+// (international cards) and NGN 2,000 + NGN 100 for local cards. Allow that
+// much on top of the expected amount when `requested_amount` is missing.
+function isWithinPaystackFeeMargin(charged: number, expected: number) {
+  if (charged < expected) return false;
+  const maxGrossedUp = (expected + 100) / (1 - 0.039) + 1;
+  return charged <= Math.max(maxGrossedUp, expected + 2101);
+}
+
+export function getPaystackBaseAmount(
+  transaction: { amount: number; requested_amount?: number | null },
+  expectedAmount: number
+) {
+  const requested = Number(transaction.requested_amount);
+  if (Number.isFinite(requested) && requested > 0) {
+    return requested / 100;
+  }
+
+  const charged = transaction.amount / 100;
+  if (
+    Number.isFinite(expectedAmount) &&
+    expectedAmount > 0 &&
+    isWithinPaystackFeeMargin(charged, expectedAmount)
+  ) {
+    return expectedAmount;
+  }
+
+  return charged;
+}
+
 export function verifyPaystackTransaction(
   transaction: {
     amount: number;
+    requested_amount?: number | null;
     currency: string;
     metadata?: Record<string, string>;
   },
@@ -476,7 +507,10 @@ export function verifyPaystackTransaction(
   const planType = getSelectedPlanType(user);
   const metadataPlanType = transaction.metadata?.planType ?? transaction.metadata?.program;
   const metadataAmount = Number(transaction.metadata?.amount);
-  const chargedAmount = transaction.amount / 100;
+  // When Paystack fees are passed on to the customer, `amount` includes the
+  // fee (e.g. NGN 3,553.30 for a NGN 3,400 plan). `requested_amount` is the
+  // amount we asked for, so compare against that.
+  const chargedAmount = getPaystackBaseAmount(transaction, metadataAmount);
 
   if (!planType || metadataPlanType !== planType) {
     return false;
