@@ -96,6 +96,27 @@ export default function EventsSliderSection() {
   const [canScrollNext, setCanScrollNext] = useState(false);
   const [registrationOpen, setRegistrationOpen] = useState(false);
   const [recordingModalOpen, setRecordingModalOpen] = useState(false);
+  const hasOpenRegistration = EVENTS.some((event) => event.registration);
+
+  // Shareable link: any page with this section plus ?register=event opens the
+  // registration form for the current event (e.g. ourtalento.com/?register=event).
+  useEffect(() => {
+    if (!hasOpenRegistration) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("register") !== "event") return;
+    document.getElementById("events")?.scrollIntoView({ block: "start" });
+    const timer = window.setTimeout(() => setRegistrationOpen(true), 0);
+    return () => window.clearTimeout(timer);
+  }, [hasOpenRegistration]);
+
+  function closeRegistration() {
+    setRegistrationOpen(false);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("register")) {
+      url.searchParams.delete("register");
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    }
+  }
 
   useEffect(() => {
     if (!emblaApi) return;
@@ -117,7 +138,7 @@ export default function EventsSliderSection() {
   }, [emblaApi]);
 
   return (
-    <section>
+    <section id="events" className="scroll-mt-24">
       <div className="mx-auto max-w-6xl lg:max-w-[75%] px-4 py-10 sm:py-12">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
@@ -251,7 +272,7 @@ export default function EventsSliderSection() {
         </motion.div>
       </div>
 
-      <AccountabilityRegistrationModal open={registrationOpen} onClose={() => setRegistrationOpen(false)} />
+      <AccountabilityRegistrationModal open={registrationOpen} onClose={closeRegistration} />
 
       <Dialog
         open={recordingModalOpen}
