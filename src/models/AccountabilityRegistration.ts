@@ -9,6 +9,9 @@ const schema = new Schema({
   emailLeaseUntil: { type: Date, default: null },
   dateChangeEmailSentAt: { type: Date, default: null },
   dateChangeLeaseUntil: { type: Date, default: null },
+  confirmationIncludedWhatsappLink: { type: Boolean, default: false },
+  whatsappGroupEmailSentAt: { type: Date, default: null },
+  whatsappGroupLeaseUntil: { type: Date, default: null },
 }, { timestamps: true });
 
 export const AccountabilityRegistration =

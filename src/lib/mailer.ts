@@ -820,6 +820,30 @@ export async function sendOnboardingDecisionEmail({
   });
 }
 
+export const ACCOUNTABILITY_WHATSAPP_URL = "https://chat.whatsapp.com/I8VbwI8qyL14iRAzRs408e";
+
+export async function sendAccountabilityWorkshopWhatsappEmail({
+  email,
+  firstName,
+}: { email: string; firstName: string }) {
+  await sendMail({
+    to: email,
+    subject: "Accountability Workshop: join the WhatsApp group",
+    html: emailShell({
+      preheader: "Join the WhatsApp group chat to stay connected while you await the workshop.",
+      children: `
+        ${paragraph(`Hi ${escapeHtml(firstName)},`)}
+        ${paragraph("For the next few days, you'd go about your usual activities, not fully grasping the magnitude of the workshop you've signed up for.")}
+        ${paragraph("Reflect on the outcome of the goal you've written to Precious Evans. You'd need that.")}
+        ${paragraph(`Please join the WhatsApp group chat to stay connected while you await the workshop here: <a href="${ACCOUNTABILITY_WHATSAPP_URL}">${ACCOUNTABILITY_WHATSAPP_URL}</a>`)}
+        ${cta(ACCOUNTABILITY_WHATSAPP_URL, "Join the WhatsApp group")}
+        ${paragraph("With lots of love and chamomile tea,")}
+        ${paragraph("Ifeanyi Paulonowu<br />Community Coordinator, Ourtalento.")}
+      `,
+    }),
+  });
+}
+
 export async function sendAccountabilityWorkshopDateChangeEmail({
   email,
   firstName,
@@ -856,7 +880,7 @@ export async function sendAccountabilityWorkshopEmail({
         ${paragraph("You're in. Your seat for Accountability: The Framework For Growth is confirmed.")}
         ${paragraph("The truth is most people don't fail because they lack talent. They fail because nobody is holding them and guiding them to it. On the day, that changes.")}
         ${paragraph("📅 Date: Friday, 27th November 2026<br />⏰ Time: 8:00PM WAT<br />📍 Where: Live on YouTube<br />🔗 Link: <a href='https://youtube.com/@_preciousevans?si=CyLfAja88aSYHa3M'>https://youtube.com/@_preciousevans?si=CyLfAja88aSYHa3M</a>")}
-        ${paragraph("You’ll be added to a WhatsApp group for reminders and preparations.")}
+        ${paragraph(`Join the WhatsApp group for reminders and preparations: <a href="${ACCOUNTABILITY_WHATSAPP_URL}">${ACCOUNTABILITY_WHATSAPP_URL}</a>`)}
         ${paragraph("<strong>WHAT YOU'LL WALK AWAY WITH</strong>")}
         ${unorderedList(["Your 90-day growth plan, broken into monthly, weekly and daily actions"])}
         ${paragraph("<strong>DO THIS BEFORE THE EVENT (5 minutes)</strong>")}
