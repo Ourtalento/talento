@@ -25,7 +25,7 @@ const EVENTS: EventItem[] = [
   {
     title: "Accountability: The Framework For Growth",
     type: "Upcoming",
-    date: "Friday, 20 November 2026 · 8:00PM WAT",
+    date: "Friday, 27 November 2026 · 8:00PM WAT",
     location: "Live on YouTube with Precious Evans",
     image: "/images/events/accountability-workshop.jpg",
     registration: true,
