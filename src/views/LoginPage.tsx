@@ -38,7 +38,9 @@ export default function LoginPage() {
       }
 
       showSuccess("Login successful.");
-      router.push("/dashboard");
+      const next = new URLSearchParams(window.location.search).get("next");
+      // Only follow internal dashboard links (e.g. /dashboard?renew=1).
+      router.push(next && next.startsWith("/dashboard") && !next.startsWith("//") ? next : "/dashboard");
       router.refresh();
     } catch (error) {
       console.error(error);

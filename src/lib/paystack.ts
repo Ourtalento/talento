@@ -83,6 +83,8 @@ export async function verifyPaystackPayment(reference: string) {
     amount: number;
     requested_amount?: number;
     currency: string;
+    reference?: string;
+    paid_at?: string | null;
     metadata?: Record<string, string>;
     customer?: { email?: string };
   };
@@ -96,6 +98,7 @@ export type PaystackWebhookEvent = {
     requested_amount?: number;
     currency?: string;
     reference?: string;
+    paid_at?: string | null;
     metadata?: Record<string, string>;
     customer?: { email?: string };
   };

@@ -1,11 +1,11 @@
 import { connectToDatabase } from "../../../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../../../lib/http";
-import { sendPaymentConfirmationEmailIfNeeded } from "../../../../../../lib/payment-confirmation";
-import { verifyPaystackPayment } from "../../../../../../lib/paystack";
 import {
-  buildPaymentActivation,
-  verifyPaystackTransaction,
-} from "../../../../../../lib/programs";
+  applyMembershipPayment,
+  sendPaymentConfirmationEmailIfNeeded,
+} from "../../../../../../lib/payment-confirmation";
+import { verifyPaystackPayment } from "../../../../../../lib/paystack";
+import { verifyPaystackTransaction } from "../../../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../../../lib/server-auth";
 
 export async function POST(request: Request) {
@@ -29,18 +29,23 @@ export async function POST(request: Request) {
       return fail("Payment could not be verified.", 400);
     }
 
-    user.set(buildPaymentActivation(user));
-    await user.save();
+    const applied = await applyMembershipPayment({
+      userId: user._id.toString(),
+      reference,
+      paidAt: transaction.paid_at,
+    });
+    if (!applied) return fail("Payment could not be verified.", 400);
 
     const origin = new URL(request.url).origin;
     const emailResult = await sendPaymentConfirmationEmailIfNeeded({
-      user,
+      user: applied.user,
       dashboardUrl: `${origin}/dashboard`,
+      renewal: applied.renewal,
     });
 
     return ok({
       paymentStatus: true,
-      paymentConfirmationEmailSent: user.paymentConfirmationEmailSent ?? false,
+      paymentConfirmationEmailSent: applied.user.paymentConfirmationEmailSent ?? false,
       paymentConfirmationEmailAttempted: !emailResult.skipped,
     });
   } catch (error) {

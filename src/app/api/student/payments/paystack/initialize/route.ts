@@ -11,13 +11,18 @@ import {
   resolvePaystackBillablePlan,
 } from "../../../../../../lib/programs";
 import { requireAuthenticatedUser } from "../../../../../../lib/server-auth";
+import { isInRenewalWindow } from "../../../../../../lib/subscriptions";
 
 export async function POST(request: Request) {
   try {
     await connectToDatabase();
     const user = await requireAuthenticatedUser();
     if (user.role !== "student") return fail("Forbidden", 403);
-    if (hasActivePaidAccess(user)) return ok({ alreadyPaid: true });
+    // Active members can renew early once they are inside the renewal window.
+    // The new period is added to the end of the current one.
+    if (hasActivePaidAccess(user) && !isInRenewalWindow(user)) {
+      return ok({ alreadyPaid: true });
+    }
     if (!isPaystackEnabled()) {
       return fail("Manual payment is currently required.", 503, {
         manualPaymentRequired: true,

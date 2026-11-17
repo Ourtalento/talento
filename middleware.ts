@@ -47,7 +47,11 @@ export async function middleware(request: NextRequest) {
 
   if (studentProtectedRoutes.some((route) => pathname.startsWith(route))) {
     if (!session) {
-      return NextResponse.redirect(new URL("/login", request.url));
+      // Remember where the student was going (e.g. /dashboard?renew=1 from a
+      // renewal email) so login can send them straight back.
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
+      return NextResponse.redirect(loginUrl);
     }
 
     if (session.role !== "student") {
@@ -80,7 +84,9 @@ export async function middleware(request: NextRequest) {
       return NextResponse.next();
     }
 
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    const next = request.nextUrl.searchParams.get("next");
+    const target = next && next.startsWith("/dashboard") ? next : "/dashboard";
+    return NextResponse.redirect(new URL(target, request.url));
   }
 
   if (session?.role === "admin" && adminAuthRoutes.includes(pathname)) {
