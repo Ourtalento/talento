@@ -55,7 +55,7 @@ export default function AccountabilityRegistrationsPanel() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold">Accountability Workshop registrations</h2>
-          <p className="mt-2 text-sm">20 November 2026 · {registrations.length} registered</p>
+          <p className="mt-2 text-sm">27 November 2026 · {registrations.length} registered</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={exportCsv} disabled={loading || !registrations.length} className="rounded-full bg-primary px-5 py-2 font-semibold text-white disabled:opacity-60">Export CSV</button>

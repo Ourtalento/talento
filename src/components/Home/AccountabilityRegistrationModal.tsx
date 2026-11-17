@@ -44,12 +44,12 @@ export default function AccountabilityRegistrationModal({
             {registered ? (
               <>
                 <p className="mt-4 leading-relaxed">Your seat is confirmed. Details about the event will be sent to the email you provided. Please check your inbox and spam folder.</p>
-                <p className="mt-3 text-sm">Friday, 20 November 2026 · 8:00PM WAT · Live on YouTube</p>
+                <p className="mt-3 text-sm">Friday, 27 November 2026 · 8:00PM WAT · Live on YouTube</p>
                 <button type="button" onClick={onClose} className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-white">Close</button>
               </>
             ) : (
               <form onSubmit={submit} className="mt-4 space-y-4">
-                <p className="text-sm leading-relaxed">Join Precious Evans for a live 60-minute workshop. Friday, 20 November 2026 at 8:00PM WAT on YouTube.</p>
+                <p className="text-sm leading-relaxed">Join Precious Evans for a live 60-minute workshop. Friday, 27 November 2026 at 8:00PM WAT on YouTube.</p>
                 {[
                   { name: "name", label: "Name", type: "text", autoComplete: "name", maxLength: 120 },
                   { name: "phone", label: "WhatsApp Number", type: "tel", autoComplete: "tel", maxLength: 30 },

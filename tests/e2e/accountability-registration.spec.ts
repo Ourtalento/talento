@@ -18,7 +18,7 @@ test("workshop registration saves to admin dashboard and delivers the designed c
   const mail = (await readInbox(request)).find(mail => mail.to.includes(email))!;
   expect(mail.subject).toBe("Accountability Workshop Registration Completed!");
   expect(mail.html).toContain("Hi Amaka,");
-  expect(mail.html).toContain("20th November 2026");
+  expect(mail.html).toContain("27th November 2026");
   expect(mail.html).toContain("8:00PM WAT");
   expect(mail.html).toContain("https://youtube.com/@_preciousevans?si=CyLfAja88aSYHa3M");
   expect(mail.html).toContain("90-day growth plan");
