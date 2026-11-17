@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Button, CircularProgress, TextField } from "@mui/material";
-import { Mail, RefreshCw } from "lucide-react";
+import { Download, Mail, RefreshCw } from "lucide-react";
 import AccountabilityRegistrationsPanel from "./AccountabilityRegistrationsPanel";
+import { csvFileName, downloadCsv, formatCsvDate } from "../../lib/csv";
 import { showError, showSuccess } from "../../lib/toast";
 
 type PaymentStatus = "pending" | "paid" | "failed";
@@ -85,6 +86,38 @@ export default function AdminEventRegistrationsPage() {
     [registrations]
   );
 
+  function exportCsv() {
+    downloadCsv(
+      csvFileName("Command the Room registrations"),
+      [
+        "First Name",
+        "Last Name",
+        "Email",
+        "Phone",
+        "Payment Status",
+        "Amount",
+        "Currency",
+        "Payment Reference",
+        "Registered",
+        "Paid",
+        "Last Email",
+      ],
+      registrations.map((item) => [
+        item.firstName,
+        item.lastName,
+        item.email,
+        item.phone,
+        item.paymentStatus,
+        item.amount,
+        item.currency,
+        item.paymentReference,
+        formatCsvDate(item.createdAt),
+        formatCsvDate(item.paidAt),
+        formatCsvDate(item.lastEmailSentAt),
+      ])
+    );
+  }
+
   async function sendEmail(recipientScope: RecipientScope) {
     if (!subject.trim() || !message.trim()) {
       showError("Subject and message are required.");
@@ -131,15 +164,26 @@ export default function AdminEventRegistrationsPage() {
               using the existing growth email template.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => void loadRegistrations()}
-            disabled={loading}
-            className="inline-flex w-fit items-center gap-2 rounded-full border-2 border-primary px-5 py-3 font-semibold text-primary transition hover:bg-primary hover:text-white disabled:opacity-60"
-          >
-            <RefreshCw className="h-4 w-4" />
-            Refresh
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={loading || !registrations.length}
+              className="inline-flex w-fit items-center gap-2 rounded-full border-2 border-primary bg-primary px-5 py-3 font-semibold text-white transition hover:bg-[#111] disabled:opacity-60"
+            >
+              <Download className="h-4 w-4" />
+              Export CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => void loadRegistrations()}
+              disabled={loading}
+              className="inline-flex w-fit items-center gap-2 rounded-full border-2 border-primary px-5 py-3 font-semibold text-primary transition hover:bg-primary hover:text-white disabled:opacity-60"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Refresh
+            </button>
+          </div>
         </div>
       </section>
 

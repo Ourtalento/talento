@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { csvFileName, downloadCsv, formatCsvDate } from "../../lib/csv";
 
 type Registration = {
   _id: string;
@@ -34,6 +35,21 @@ export default function AccountabilityRegistrationsPanel() {
 
   useEffect(() => { void load(); }, []);
 
+  function exportCsv() {
+    downloadCsv(
+      csvFileName("Accountability Workshop registrations"),
+      ["Name", "WhatsApp Number", "Email", "Occupation", "Registered", "Confirmation Email"],
+      registrations.map((item) => [
+        item.name,
+        item.phone,
+        item.email,
+        item.occupation,
+        formatCsvDate(item.createdAt),
+        item.confirmationEmailSentAt ? "Sent" : "Pending",
+      ])
+    );
+  }
+
   return (
     <section className="rounded-2xl border-2 border-primary bg-white-soft p-5 text-primary sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -41,7 +57,10 @@ export default function AccountabilityRegistrationsPanel() {
           <h2 className="text-2xl font-bold">Accountability Workshop registrations</h2>
           <p className="mt-2 text-sm">20 November 2026 · {registrations.length} registered</p>
         </div>
-        <button type="button" onClick={() => void load()} disabled={loading} className="rounded-full border border-primary px-5 py-2 font-semibold disabled:opacity-60">Refresh workshop registrations</button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={exportCsv} disabled={loading || !registrations.length} className="rounded-full bg-primary px-5 py-2 font-semibold text-white disabled:opacity-60">Export CSV</button>
+          <button type="button" onClick={() => void load()} disabled={loading} className="rounded-full border border-primary px-5 py-2 font-semibold disabled:opacity-60">Refresh workshop registrations</button>
+        </div>
       </div>
       {error && <p role="alert" className="mt-4 text-red-700">{error}</p>}
       <div className="mt-5 overflow-x-auto">
