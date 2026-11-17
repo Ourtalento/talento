@@ -1,7 +1,8 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { RefreshCw, Search } from "lucide-react";
+import { Download, RefreshCw, Search } from "lucide-react";
+import { csvFileName, downloadCsv, formatCsvDate } from "../../lib/csv";
 import { showError, showSuccess } from "../../lib/toast";
 
 type PaymentStatus = "paid" | "pending" | "failed";
@@ -138,6 +139,41 @@ export default function AdminEventTicketsPage() {
     }
   }
 
+  // Exports exactly what the table is showing, so pick an event and status
+  // filter first to export one event's registrants.
+  function exportCsv() {
+    const parts = [eventFilter || "All events", statusFilter, "registrations"].filter(Boolean);
+    downloadCsv(
+      csvFileName(parts.join(" ")),
+      [
+        "Name",
+        "Email",
+        "Phone",
+        "Ticket ID",
+        "Event",
+        "Event Date",
+        "Payment Status",
+        "Amount Paid",
+        "Currency",
+        "Paid At",
+        "Registered",
+      ],
+      tickets.map((ticket) => [
+        ticket.name,
+        ticket.email,
+        ticket.phoneNumber,
+        ticket.ticketId,
+        ticket.eventName,
+        ticket.eventDate,
+        ticket.paymentStatus,
+        ticket.amountPaid,
+        ticket.currency,
+        formatCsvDate(ticket.paymentTimestamp),
+        formatCsvDate(ticket.createdAt),
+      ])
+    );
+  }
+
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setActiveSearch(searchInput.trim());
@@ -159,15 +195,27 @@ export default function AdminEventTicketsPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => void loadTickets()}
-          disabled={loading}
-          className="inline-flex w-fit items-center gap-2 rounded-[14px] border border-primary/20 bg-white px-4 py-3 text-sm font-semibold text-primary disabled:opacity-50"
-        >
-          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-          Refresh
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={exportCsv}
+            disabled={loading || !tickets.length}
+            title="Exports the registrants currently shown, using the event and status filters"
+            className="inline-flex w-fit items-center gap-2 rounded-[14px] bg-primary px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
+          >
+            <Download className="h-4 w-4" />
+            Export CSV ({tickets.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => void loadTickets()}
+            disabled={loading}
+            className="inline-flex w-fit items-center gap-2 rounded-[14px] border border-primary/20 bg-white px-4 py-3 text-sm font-semibold text-primary disabled:opacity-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
+        </div>
       </div>
 
       <div className="mt-8 grid gap-4 rounded-[20px] border border-primary/15 bg-white p-4 lg:grid-cols-[0.8fr_1.2fr]">
