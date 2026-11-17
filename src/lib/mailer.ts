@@ -820,6 +820,28 @@ export async function sendOnboardingDecisionEmail({
   });
 }
 
+export async function sendAccountabilityWorkshopDateChangeEmail({
+  email,
+  firstName,
+}: { email: string; firstName: string }) {
+  await sendMail({
+    to: email,
+    subject: "New date: Accountability Workshop is now Friday, 27th November",
+    html: emailShell({
+      preheader: "Accountability: The Framework For Growth has moved to Friday, 27th November 2026.",
+      children: `
+        ${paragraph(`Hi ${escapeHtml(firstName)},`)}
+        ${paragraph("A quick update about Accountability: The Framework For Growth. We've moved the workshop by one week.")}
+        ${paragraph("📅 <strong>New date: Friday, 27th November 2026</strong><br />⏰ Time: 8:00PM WAT (unchanged)<br />📍 Where: Live on YouTube<br />🔗 Link: <a href='https://youtube.com/@_preciousevans?si=CyLfAja88aSYHa3M'>https://youtube.com/@_preciousevans?si=CyLfAja88aSYHa3M</a>")}
+        ${paragraph("Your seat is still confirmed, so there's no need to register again. Please update your calendar.")}
+        ${paragraph("If you haven't yet, reply to your confirmation email with the ONE goal you want to move on in the next 90 days. You now have an extra week to think about it.")}
+        ${paragraph("See you on the 27th.")}
+        ${paragraph("Precious Evans<br />Founder, Ourtalento")}
+      `,
+    }),
+  });
+}
+
 export async function sendAccountabilityWorkshopEmail({
   email,
   firstName,
