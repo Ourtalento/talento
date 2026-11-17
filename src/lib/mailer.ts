@@ -411,13 +411,37 @@ export async function sendPaymentConfirmationEmail({
   program,
   country,
   dashboardUrl,
+  renewal = false,
+  accessEndDate = null,
 }: {
   email: string;
   firstName: string;
   program: string;
   country: string;
   dashboardUrl: string;
+  renewal?: boolean;
+  accessEndDate?: Date | null;
 }) {
+  if (renewal) {
+    const subject = "Your Ourtalento Membership Has Been Renewed";
+    await sendMail({
+      to: email,
+      subject,
+      html: emailShell({
+        preheader: subject,
+        children: `
+          <p style="margin:0 0 16px;">Hi ${escapeHtml(firstName || "there")},</p>
+          ${paragraph("Thank you for renewing. Your Ourtalento membership is active.")}
+          ${accessEndDate ? paragraph(`Your access now runs until <strong>${formatLagosDate(accessEndDate)}</strong>.`) : ""}
+          ${cta(dashboardUrl, "Go to my dashboard")}
+          ${paragraph("Smile<br />Programs Manager, Ourtalento")}
+        `,
+      }),
+      channel: "default",
+    });
+    return;
+  }
+
   const selectedPlanPrice =
     getProgramPriceForCountry(program, country)?.formatted ??
     getProgramPriceForCountry("monthly", country)?.formatted ??
@@ -551,38 +575,74 @@ export async function sendEventRegistrationConfirmationEmail({
   });
 }
 
+function formatLagosDate(date: Date) {
+  return date.toLocaleDateString("en-NG", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Africa/Lagos",
+  });
+}
+
+const REMINDER_COPY: Record<
+  "10_days" | "7_days" | "3_days" | "1_day" | "expires_today",
+  { subject: string; lead: string }
+> = {
+  "10_days": {
+    subject: "Your Ourtalento membership ends in 10 days",
+    lead: "Your Ourtalento membership ends in 10 days.",
+  },
+  "7_days": {
+    subject: "Your Ourtalento membership ends in 1 week",
+    lead: "Your Ourtalento membership ends in one week.",
+  },
+  "3_days": {
+    subject: "3 days left on your Ourtalento membership",
+    lead: "You have 3 days left on your Ourtalento membership.",
+  },
+  "1_day": {
+    subject: "Your Ourtalento membership ends tomorrow",
+    lead: "Your Ourtalento membership ends in 24 hours.",
+  },
+  expires_today: {
+    subject: "Your Ourtalento membership ends today",
+    lead: "Your Ourtalento membership ends today.",
+  },
+};
+
 export async function sendSubscriptionReminderEmail({
   email,
   firstName,
   expiresAt,
   amount,
   cadence,
+  renewUrl,
 }: {
   email: string;
   firstName: string;
   expiresAt: Date;
   amount: string;
-  cadence: "7_days" | "3_days" | "expires_today";
+  cadence: keyof typeof REMINDER_COPY;
+  renewUrl: string;
 }) {
-  const subject =
-    cadence === "expires_today"
-      ? "Your Ourtalento subscription expires today"
-      : `Your Ourtalento subscription expires in ${cadence === "7_days" ? "1 week" : "3 days"}`;
+  const copy = REMINDER_COPY[cadence];
 
   await sendMail({
     to: email,
-    subject,
+    subject: copy.subject,
     html: emailShell({
-      preheader: subject,
+      preheader: copy.subject,
       children: `
         ${paragraph(`Hi ${escapeHtml(firstName || "there")},`)}
-        ${paragraph(`Your Ourtalento subscription expires on ${expiresAt.toLocaleDateString("en-NG")}.`)}
-        ${paragraph(`Renewal amount: ${amount}.`)}
-        ${paragraph("Please renew before expiration to keep your paid-student access active.")}
+        ${paragraph(`${copy.lead} Your access to lessons, live sessions and the paid community runs until <strong>${formatLagosDate(expiresAt)}</strong>.`)}
+        ${paragraph(`Renew now for ${escapeHtml(amount)} to keep your access without a break. If you renew early, your new period starts when the current one ends, so you don't lose any days.`)}
+        ${cta(renewUrl, "Renew my membership")}
+        ${paragraph("If you have already renewed, you can ignore this email.")}
         ${paragraph("Smile<br />Programs Manager, Ourtalento")}
       `,
     }),
-    channel: "growth",
+    channel: "default",
   });
 }
 

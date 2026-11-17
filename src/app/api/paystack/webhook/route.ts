@@ -11,12 +11,13 @@ import {
   sendPersonalBrandingWorkshopTicketConfirmationIfNeeded,
 } from "../../../../lib/event-ticketing";
 import { PERSONAL_BRANDING_WORKSHOP } from "../../../../lib/events/personal-branding-workshop";
-import { sendPaymentConfirmationEmailIfNeeded } from "../../../../lib/payment-confirmation";
-import type { PaystackWebhookEvent } from "../../../../lib/paystack";
 import {
-  buildPaymentActivation,
-  verifyPaystackTransaction,
-} from "../../../../lib/programs";
+  applyMembershipPayment,
+  sendPaymentConfirmationEmailIfNeeded,
+} from "../../../../lib/payment-confirmation";
+import { getSiteUrl } from "../../../../lib/subscriptions";
+import type { PaystackWebhookEvent } from "../../../../lib/paystack";
+import { verifyPaystackTransaction } from "../../../../lib/programs";
 import { User } from "../../../../models/User";
 
 export const runtime = "nodejs";
@@ -175,16 +176,24 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!user.paymentStatus || user.accessStatus === "expired") {
-    user.set(buildPaymentActivation(user));
-    await user.save();
+  if (!transaction.reference) {
+    return NextResponse.json(
+      { success: false, message: "Payment reference is missing." },
+      { status: 400 }
+    );
   }
 
-  if (!user.paymentConfirmationEmailSent) {
-    const origin = new URL(request.url).origin;
+  const applied = await applyMembershipPayment({
+    userId: user._id.toString(),
+    reference: transaction.reference,
+    paidAt: transaction.paid_at,
+  });
+
+  if (applied && !applied.user.paymentConfirmationEmailSent) {
     await sendPaymentConfirmationEmailIfNeeded({
-      user,
-      dashboardUrl: `${origin}/dashboard`,
+      user: applied.user,
+      dashboardUrl: `${getSiteUrl()}/dashboard`,
+      renewal: applied.renewal,
     });
   }
 

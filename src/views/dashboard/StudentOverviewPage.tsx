@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { EmptyState, LessonVideoCard } from "../../components/dashboard/DashboardCards";
@@ -20,8 +20,30 @@ type UserPayload = {
   program: { code: string; name: string; price: number } | null;
   accessStatus: "overview_only" | "active" | "expired";
   selectedPriceFormatted: string;
+  monthlySubscriptionFormatted: string | null;
   nextPaymentDueDate: string | null;
+  accessEndDate: string | null;
 };
+
+const RENEWAL_WINDOW_DAYS = 10;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Calendar days until access ends, in Lagos time (0 = ends today).
+function getDaysLeft(endDate: string | null) {
+  if (!endDate) return null;
+  const lagosDay = (time: number) => Math.floor((time + 60 * 60 * 1000) / DAY_MS);
+  return lagosDay(new Date(endDate).getTime()) - lagosDay(Date.now());
+}
+
+function formatEndDate(endDate: string | null) {
+  if (!endDate) return "";
+  return new Date(endDate).toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Africa/Lagos",
+  });
+}
 
 type LessonsPayload = {
   paymentStatus: boolean;
@@ -61,6 +83,7 @@ export default function StudentOverviewPage() {
   const [manualPaymentOpen, setManualPaymentOpen] = useState(false);
   const [user, setUser] = useState<UserPayload | null>(null);
   const [lessons, setLessons] = useState<LessonsPayload | null>(null);
+  const renewStarted = useRef(false);
 
   async function loadData() {
     try {
@@ -119,6 +142,22 @@ export default function StudentOverviewPage() {
     verifyPayment();
   }, [searchParams]);
 
+  // Renewal emails link to /dashboard?renew=1, which opens Paystack directly.
+  useEffect(() => {
+    if (loading || !user || renewStarted.current) return;
+    if (searchParams.get("renew") !== "1") return;
+    renewStarted.current = true;
+
+    const daysLeft = getDaysLeft(user.accessEndDate);
+    const isActive = user.paymentStatus && user.accessStatus === "active";
+    if (isActive && daysLeft !== null && daysLeft > RENEWAL_WINDOW_DAYS) {
+      showSuccess(`Your membership is active until ${formatEndDate(user.accessEndDate)}.`);
+      return;
+    }
+
+    void payNow();
+  }, [loading, user, searchParams]);
+
   async function payNow() {
     if (process.env.NEXT_PUBLIC_PAYSTACK_ENABLED === "false") {
       setManualPaymentOpen(true);
@@ -162,6 +201,11 @@ export default function StudentOverviewPage() {
       (user?.accessStatus === "active" || lessons?.accessStatus === "active")
   );
   const expired = user?.accessStatus === "expired" || lessons?.accessStatus === "expired";
+  const daysLeft = getDaysLeft(user?.accessEndDate ?? null);
+  const showRenewal =
+    activePaid && daysLeft !== null && daysLeft >= 0 && daysLeft <= RENEWAL_WINDOW_DAYS;
+  const renewalPrice =
+    user?.monthlySubscriptionFormatted || user?.selectedPriceFormatted || "";
   const onboardingLocked = Boolean(
     user?.requiresCoreOnboarding && !user.hasDashboardAccess
   );
@@ -238,11 +282,39 @@ export default function StudentOverviewPage() {
               disabled={paying || verifying}
               className="mt-9 rounded-xl bg-white-soft px-6 py-4 font-semibold text-primary disabled:opacity-60"
             >
-              {paying ? "Opening Paystack..." : `Pay Now - ${lessons?.payment?.amount}`}
+              {paying
+                ? "Opening Paystack..."
+                : `${expired ? "Renew Now" : "Pay Now"} - ${lessons?.payment?.amount}`}
             </button>
           ) : null}
         </div>
       </section>
+
+      {showRenewal ? (
+        <section className="flex flex-col gap-4 rounded-2xl border-2 border-block-orange bg-block-orange/10 px-5 py-5 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="text-sm font-bold text-primary md:text-base">
+              {daysLeft === 0
+                ? "Your membership ends today."
+                : daysLeft === 1
+                  ? "Your membership ends tomorrow."
+                  : `Your membership ends in ${daysLeft} days.`}
+            </p>
+            <p className="mt-1 text-xs text-[rgba(37,37,37,0.72)] md:text-sm">
+              Access runs until {formatEndDate(user?.accessEndDate ?? null)}. Renew now and
+              your new period starts when this one ends, so you won&apos;t lose any days.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={payNow}
+            disabled={paying || verifying}
+            className="shrink-0 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white disabled:opacity-60"
+          >
+            {paying ? "Opening Paystack..." : `Renew Now${renewalPrice ? ` - ${renewalPrice}` : ""}`}
+          </button>
+        </section>
+      ) : null}
 
       <section className="flex items-center justify-between gap-4 rounded-2xl border border-primary/25 px-5 py-4">
         <p className="text-xs md:text-base font-semibold">
