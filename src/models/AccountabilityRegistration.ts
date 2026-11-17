@@ -7,6 +7,8 @@ const schema = new Schema({
   occupation: { type: String, required: true, trim: true },
   confirmationEmailSentAt: { type: Date, default: null },
   emailLeaseUntil: { type: Date, default: null },
+  dateChangeEmailSentAt: { type: Date, default: null },
+  dateChangeLeaseUntil: { type: Date, default: null },
 }, { timestamps: true });
 
 export const AccountabilityRegistration =
