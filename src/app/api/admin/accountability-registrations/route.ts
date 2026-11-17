@@ -8,7 +8,7 @@ export async function GET() {
     await requireAdminUser();
     await connectToDatabase();
     const registrations = await AccountabilityRegistration.find({})
-      .select("name phone email occupation createdAt confirmationEmailSentAt dateChangeEmailSentAt")
+      .select("name phone email occupation createdAt confirmationEmailSentAt dateChangeEmailSentAt whatsappGroupEmailSentAt confirmationIncludedWhatsappLink")
       .sort({ createdAt: -1 }).lean();
     return ok({ registrations });
   } catch (error) {

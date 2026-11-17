@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       });
       await AccountabilityRegistration.updateOne(
         { _id: registration._id, emailLeaseUntil: leaseUntil },
-        { $set: { confirmationEmailSentAt: new Date(), emailLeaseUntil: null } }
+        { $set: { confirmationEmailSentAt: new Date(), emailLeaseUntil: null, confirmationIncludedWhatsappLink: true } }
       );
     } catch (error) {
       await AccountabilityRegistration.updateOne(
