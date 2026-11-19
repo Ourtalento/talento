@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { csvFileName, downloadCsv, formatCsvDate } from "../../lib/csv";
 import { showError, showSuccess } from "../../lib/toast";
+import AccountabilityReminderDialog from "./AccountabilityReminderDialog";
 
 type Registration = {
   _id: string;
@@ -80,6 +81,7 @@ export default function AccountabilityRegistrationsPanel() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState<Partial<Record<CampaignKey, number>>>({});
   const [sending, setSending] = useState<CampaignKey | null>(null);
+  const [reminderOpen, setReminderOpen] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -172,6 +174,14 @@ export default function AccountabilityRegistrationsPanel() {
           <p className="mt-2 text-sm">27 November 2026 · {registrations.length} registered</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setReminderOpen(true)}
+            disabled={loading || !registrations.length}
+            className="rounded-full border-2 border-primary bg-primary px-5 py-2 font-semibold text-white disabled:opacity-60"
+          >
+            Send Reminder
+          </button>
           {CAMPAIGN_KEYS.map((key) => {
             const campaign = CAMPAIGNS[key];
             const count = pending[key];
@@ -220,6 +230,7 @@ export default function AccountabilityRegistrationsPanel() {
           </tbody>
         </table>
       </div>
+      <AccountabilityReminderDialog open={reminderOpen} onClose={() => setReminderOpen(false)} />
     </section>
   );
 }

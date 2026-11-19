@@ -820,6 +820,82 @@ export async function sendOnboardingDecisionEmail({
   });
 }
 
+const NAME_PLACEHOLDER = /\[recipient(?:['’]s)? name\]|\{\s*name\s*\}/gi;
+
+function linkify(escaped: string) {
+  return escaped.replace(
+    /https?:\/\/[^\s<]+[^\s<.,;:!?)]/g,
+    (url) => `<a href="${url}">${url}</a>`
+  );
+}
+
+const NAME_TOKEN = "\u0000NAME\u0000";
+const BUTTON_PLACEHOLDER = /^\s*\{\s*button\s*\}\s*$/i;
+
+/**
+ * Turns an admin-typed plain-text message into email HTML: escapes it, puts
+ * the recipient's first name in place of [recipient's name] or {name}, links
+ * URLs and keeps the admin's paragraphs and line breaks. The button goes where
+ * the admin wrote {button}, or after the message if they didn't.
+ */
+export function renderCustomMessage(
+  message: string,
+  firstName: string,
+  button?: { label: string; url: string }
+) {
+  const name = escapeHtml(firstName || "there");
+  const buttonHtml =
+    button?.label && button.url ? cta(escapeHtml(button.url), escapeHtml(button.label)) : "";
+  let buttonPlaced = false;
+
+  const blocks = message
+    .replace(/\r\n/g, "\n")
+    .trim()
+    .split(/\n\s*\n/)
+    .map((block) => {
+      if (BUTTON_PLACEHOLDER.test(block)) {
+        buttonPlaced = true;
+        return buttonHtml;
+      }
+      const text = linkify(escapeHtml(block.trim().replace(NAME_PLACEHOLDER, NAME_TOKEN)))
+        .split(NAME_TOKEN)
+        .join(name)
+        .replace(/\n/g, "<br />");
+      return paragraph(text);
+    });
+
+  return blocks.join("") + (buttonPlaced ? "" : buttonHtml);
+}
+
+export async function sendAccountabilityReminderEmail({
+  email,
+  firstName,
+  subject,
+  message,
+  ctaLabel,
+  ctaUrl,
+}: {
+  email: string;
+  firstName: string;
+  subject: string;
+  message: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+}) {
+  const personalSubject = subject.replace(NAME_PLACEHOLDER, firstName || "there");
+  await sendMail({
+    to: email,
+    subject: personalSubject,
+    html: emailShell({
+      preheader: personalSubject,
+      children: renderCustomMessage(message, firstName, {
+        label: ctaLabel ?? "",
+        url: ctaUrl ?? "",
+      }),
+    }),
+  });
+}
+
 export const ACCOUNTABILITY_WHATSAPP_URL = "https://chat.whatsapp.com/I8VbwI8qyL14iRAzRs408e";
 
 export async function sendAccountabilityWorkshopWhatsappEmail({
