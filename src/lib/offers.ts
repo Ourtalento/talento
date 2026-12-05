@@ -48,7 +48,7 @@ export const OFFERS: Offer[] = [
       `Fee credited in full toward Brand Build within ${AUDIT_CREDIT_WINDOW_DAYS} days`,
     ],
     hook: `100% credited toward Brand Build if you upgrade within ${AUDIT_CREDIT_WINDOW_DAYS} days.`,
-    cta: { label: "Book your audit", href: "/register?offer=audit" },
+    cta: { label: "Book your audit", href: "/start?offer=audit" },
   },
   {
     code: "brand_build",
@@ -70,7 +70,7 @@ export const OFFERS: Offer[] = [
       `${BRAND_BUILD_FREE_CIRCLE_MONTHS} months of Growth Circle included`,
     ],
     hook: `Includes ${BRAND_BUILD_FREE_CIRCLE_MONTHS} months of Growth Circle, free.`,
-    cta: { label: "Start Brand Build", href: "/register?offer=brand_build" },
+    cta: { label: "Start Brand Build", href: "/start?offer=brand_build" },
     featured: true,
   },
   {

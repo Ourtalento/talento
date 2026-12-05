@@ -5,7 +5,7 @@ export default function FinalCta({
   title,
   body = "Start with a 60-minute Brand Clarity Audit. If you join Brand Build within 14 days, it's free.",
   ctaLabel = "Book your audit · ₦25,000",
-  ctaHref = "/register?offer=audit",
+  ctaHref = "/start?offer=audit",
 }: {
   title?: React.ReactNode;
   body?: string;

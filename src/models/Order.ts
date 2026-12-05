@@ -1,0 +1,36 @@
+import { Schema, model, models, type InferSchemaType } from "mongoose";
+import { ENGAGEMENT_OFFERS, ENGAGEMENT_PLANS } from "./Engagement";
+
+/** One Paystack payment toward an engagement (an audit, or a Brand Build instalment). */
+const orderSchema = new Schema(
+  {
+    userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    engagementId: { type: Schema.Types.ObjectId, ref: "Engagement", required: true, index: true },
+    offer: { type: String, enum: ENGAGEMENT_OFFERS, required: true },
+    plan: { type: String, enum: ENGAGEMENT_PLANS, default: "full" },
+    instalmentNumber: { type: Number, default: 1 },
+
+    // NGN. `amount` is what we ask Paystack to charge (after any credit).
+    listPrice: { type: Number, required: true },
+    creditApplied: { type: Number, default: 0 },
+    amount: { type: Number, required: true },
+    currency: { type: String, enum: ["NGN"], default: "NGN" },
+
+    reference: { type: String, required: true, unique: true },
+    status: {
+      type: String,
+      enum: ["pending", "paid", "failed"],
+      default: "pending",
+      index: true,
+    },
+    paidAt: { type: Date, default: null },
+    // Set when the audit credit was already used by the time payment landed.
+    creditConflict: { type: Boolean, default: false },
+    confirmationEmailSent: { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+
+export type OrderDocument = InferSchemaType<typeof orderSchema> & { _id: string };
+
+export const Order = models.Order || model("Order", orderSchema);

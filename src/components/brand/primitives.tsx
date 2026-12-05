@@ -96,6 +96,9 @@ export function Accent({ children, gold = true }: { children: ReactNode; gold?: 
   );
 }
 
+export const brandInputClass =
+  "w-full rounded-2xl bg-ink-950 px-4 py-3.5 text-bone placeholder:text-smoke ring-1 ring-white/10 outline-none transition focus:ring-gold/70";
+
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-7xl px-5 sm:px-8 ${className}`}>{children}</div>;
 }

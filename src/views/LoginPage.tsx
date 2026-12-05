@@ -9,6 +9,10 @@ import PasswordField from "../components/forms/PasswordField";
 import { softInputStyles } from "../components/forms/formStyles";
 import { showError, showSuccess } from "../lib/toast";
 
+function isClientAreaPath(path: string) {
+  return ["/dashboard", "/checkout", "/my-programme"].some((prefix) => path.startsWith(prefix)) && !path.startsWith("//");
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -39,8 +43,8 @@ export default function LoginPage() {
 
       showSuccess("Login successful.");
       const next = new URLSearchParams(window.location.search).get("next");
-      // Only follow internal dashboard links (e.g. /dashboard?renew=1).
-      router.push(next && next.startsWith("/dashboard") && !next.startsWith("//") ? next : "/dashboard");
+      // Only follow internal client-area links (e.g. /dashboard?renew=1, /checkout?offer=audit).
+      router.push(next && isClientAreaPath(next) ? next : "/dashboard");
       router.refresh();
     } catch (error) {
       console.error(error);

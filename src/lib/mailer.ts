@@ -973,3 +973,72 @@ export async function sendAccountabilityWorkshopEmail({
     }),
   });
 }
+
+// ---------- Consulting offers ----------
+
+const NGN_FORMAT = new Intl.NumberFormat("en-NG", {
+  style: "currency",
+  currency: "NGN",
+  maximumFractionDigits: 0,
+});
+
+export async function sendOfferPaymentEmail({
+  email,
+  firstName,
+  offerName,
+  amount,
+  instalmentNumber,
+  totalInstalments,
+  nextInstalmentDueAt = null,
+  bookingUrl,
+  programmeUrl,
+}: {
+  email: string;
+  firstName: string;
+  offerName: string;
+  amount: number;
+  instalmentNumber: number;
+  totalInstalments: number;
+  nextInstalmentDueAt?: Date | null;
+  bookingUrl: string | null;
+  programmeUrl: string;
+}) {
+  const isFinalInstalment = instalmentNumber >= totalInstalments;
+  const subject =
+    totalInstalments > 1 && instalmentNumber > 1
+      ? `Payment received: ${offerName}, instalment ${instalmentNumber}`
+      : `You're in: ${offerName}`;
+
+  const lines = [
+    `<p style="margin:0 0 16px;">Hi ${escapeHtml(firstName || "there")},</p>`,
+    paragraph(
+      `We've received your payment of <strong>${NGN_FORMAT.format(amount)}</strong> for the <strong>${escapeHtml(offerName)}</strong>${
+        totalInstalments > 1 ? ` (instalment ${instalmentNumber} of ${totalInstalments})` : ""
+      }.`
+    ),
+  ];
+
+  if (!isFinalInstalment && nextInstalmentDueAt) {
+    lines.push(
+      paragraph(
+        `Your next instalment is due by <strong>${formatLagosDate(nextInstalmentDueAt)}</strong>. You can pay it any time from your programme page.`
+      )
+    );
+  }
+
+  if (bookingUrl && instalmentNumber === 1) {
+    lines.push(paragraph("Your next step is to pick a time for your session with Precious."));
+    lines.push(cta(bookingUrl, "Book your session"));
+  } else {
+    lines.push(cta(programmeUrl, "Go to my programme"));
+  }
+
+  lines.push(paragraph("Here's to the version of you that's impossible to ignore.<br />The Ourtalento team"));
+
+  await sendMail({
+    to: email,
+    subject,
+    html: emailShell({ preheader: subject, children: lines.join("") }),
+    channel: "default",
+  });
+}

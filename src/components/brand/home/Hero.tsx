@@ -56,7 +56,7 @@ export default function Hero() {
           </motion.p>
 
           <motion.div {...rise(0.28)} className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href="/register?offer=audit" size="lg">
+            <ButtonLink href="/start?offer=audit" size="lg">
               Book your audit · ₦25,000
             </ButtonLink>
             <ButtonLink href="/brand-build" variant="ghost" size="lg">

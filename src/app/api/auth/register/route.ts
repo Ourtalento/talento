@@ -9,6 +9,7 @@ import {
   getPlanConfig,
   isPlanType,
 } from "../../../../lib/programs";
+import { isEngagementOffer, isEngagementPlan } from "../../../../lib/consulting";
 import { hashPassword } from "../../../../lib/password";
 import { setSessionCookie } from "../../../../lib/session";
 import { toSessionUser } from "../../../../lib/users";
@@ -29,6 +30,55 @@ export async function POST(request: Request) {
     const occupation = String(body.occupation ?? "").trim();
     const referral = String(body.referral ?? "").trim();
     const about = String(body.about ?? "").trim();
+    const offer = body.offer;
+    const offerPlan = body.offerPlan ?? "full";
+
+    // Consulting signups (Audit / Brand Build) only need the essentials.
+    if (offer !== undefined && offer !== null && offer !== "") {
+      if (!isEngagementOffer(offer) || !isEngagementPlan(offerPlan)) {
+        return fail("Selected offer is invalid.");
+      }
+      if (!firstName || !lastName || !email || !password || !phone || !country) {
+        return fail("Please fill all required fields.");
+      }
+      if (password.length < 8) {
+        return fail("Password must be at least 8 characters.");
+      }
+
+      await connectToDatabase();
+      if (await User.findOne({ email })) {
+        return fail("An account with this email already exists.", 409);
+      }
+
+      const otp = generateOtp();
+      const user = await User.create({
+        role: "student",
+        firstName,
+        lastName,
+        email,
+        passwordHash: await hashPassword(password),
+        phone,
+        country,
+        state,
+        referral,
+        track: "consulting",
+        pendingOffer: { offer, plan: offer === "audit" ? "full" : offerPlan },
+        emailVerified: false,
+        paymentStatus: false,
+        accessStatus: "overview_only",
+        onboardingStatus: "not_required",
+        verificationOtp: { codeHash: hashToken(otp), expiresAt: getOtpExpiry() },
+      });
+
+      try {
+        await sendVerificationOtpEmail(email, otp);
+      } catch (mailError) {
+        console.error("Failed to send verification OTP", mailError);
+      }
+
+      await setSessionCookie(toSessionUser(user.toObject()));
+      return ok({ id: user._id.toString(), email, verificationRequired: true }, 201);
+    }
 
     if (
       !firstName ||

@@ -27,14 +27,14 @@ const PLANS = [
     name: "Pay in full",
     price: offer.priceLabel,
     note: "One payment",
-    href: "/register?offer=brand_build&plan=full",
+    href: "/start?offer=brand_build&plan=full",
     featured: true,
   },
   {
     name: "Two instalments",
     price: `2 × ${NAIRA.format(BRAND_BUILD_INSTALMENT)}`,
     note: "Second payment due before week 4",
-    href: "/register?offer=brand_build&plan=instalments",
+    href: "/start?offer=brand_build&plan=instalments",
   },
 ];
 

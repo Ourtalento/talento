@@ -1,0 +1,83 @@
+import { Schema, model, models, type InferSchemaType } from "mongoose";
+
+export const ENGAGEMENT_OFFERS = ["audit", "brand_build"] as const;
+export const ENGAGEMENT_PLANS = ["full", "instalments"] as const;
+export const ENGAGEMENT_STATUSES = [
+  "awaiting_payment",
+  "awaiting_booking",
+  "booked",
+  "in_progress",
+  "completed",
+  "cancelled",
+] as const;
+
+export type EngagementOffer = (typeof ENGAGEMENT_OFFERS)[number];
+export type EngagementPlan = (typeof ENGAGEMENT_PLANS)[number];
+export type EngagementStatus = (typeof ENGAGEMENT_STATUSES)[number];
+
+/** A coaching call booked through cal.com. */
+const sessionSchema = new Schema(
+  {
+    calBookingUid: { type: String, required: true },
+    title: { type: String, default: "" },
+    startsAt: { type: Date, required: true },
+    endsAt: { type: Date, default: null },
+    status: {
+      type: String,
+      enum: ["scheduled", "cancelled", "completed"],
+      default: "scheduled",
+    },
+    meetingUrl: { type: String, default: "" },
+    notes: { type: String, default: "" },
+  },
+  { _id: true, timestamps: true }
+);
+
+/**
+ * One client's Brand Clarity Audit or Brand Build Programme: what they bought,
+ * how much is paid, and where they are in delivery.
+ */
+const engagementSchema = new Schema(
+  {
+    userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    offer: { type: String, enum: ENGAGEMENT_OFFERS, required: true },
+    plan: { type: String, enum: ENGAGEMENT_PLANS, default: "full" },
+    status: {
+      type: String,
+      enum: ENGAGEMENT_STATUSES,
+      default: "awaiting_payment",
+      index: true,
+    },
+    // Coach delivering the engagement. Null means the lead coach.
+    coachId: { type: Schema.Types.ObjectId, ref: "User", default: null },
+
+    // Money, in NGN.
+    totalPrice: { type: Number, required: true },
+    creditApplied: { type: Number, default: 0 },
+    amountPaid: { type: Number, default: 0 },
+    instalmentsPaid: { type: Number, default: 0 },
+    nextInstalmentDueAt: { type: Date, default: null },
+    paidAt: { type: Date, default: null },
+
+    // Audit credit toward Brand Build.
+    creditSourceEngagementId: { type: Schema.Types.ObjectId, ref: "Engagement", default: null },
+    creditRedeemedBy: { type: Schema.Types.ObjectId, ref: "Engagement", default: null },
+
+    // Brand Build delivery.
+    founderTrack: { type: Boolean, default: false },
+    currentWeek: { type: Number, default: 0 },
+    growthCircleMonthsIncluded: { type: Number, default: 0 },
+
+    sessions: { type: [sessionSchema], default: [] },
+    completedAt: { type: Date, default: null },
+    cancelledAt: { type: Date, default: null },
+  },
+  { timestamps: true }
+);
+
+engagementSchema.index({ userId: 1, offer: 1, status: 1 });
+engagementSchema.index({ "sessions.calBookingUid": 1 });
+
+export type EngagementDocument = InferSchemaType<typeof engagementSchema> & { _id: string };
+
+export const Engagement = models.Engagement || model("Engagement", engagementSchema);

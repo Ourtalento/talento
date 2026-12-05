@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import CheckoutPanel from "../../../components/brand/CheckoutPanel";
+import OfferSummary from "../../../components/brand/OfferSummary";
+import { Accent, Container, Eyebrow } from "../../../components/brand/primitives";
+import { isEngagementOffer, isEngagementPlan } from "../../../lib/consulting";
+
+export const metadata: Metadata = {
+  title: "Checkout",
+  robots: { index: false },
+};
+
+export default async function CheckoutPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ offer?: string; plan?: string }>;
+}) {
+  const params = await searchParams;
+  const offer = isEngagementOffer(params.offer) ? params.offer : "audit";
+  const plan = offer === "brand_build" && isEngagementPlan(params.plan) ? params.plan : "full";
+
+  return (
+    <section className="relative overflow-hidden pb-24 pt-36 sm:pt-44">
+      <div aria-hidden className="absolute -top-48 left-1/3 h-[32rem] w-[48rem] -translate-x-1/2 rounded-full bg-gold/15 blur-[140px]" />
+      <Container className="relative">
+        <Eyebrow>Step 2 of 3 · Payment</Eyebrow>
+        <h1 className="mt-6 max-w-3xl text-5xl font-semibold leading-[0.95] text-bone sm:text-6xl">
+          One step from <Accent>clarity.</Accent>
+        </h1>
+
+        <div className="mt-14 grid items-start gap-6 lg:grid-cols-[1.2fr_1fr]">
+          <CheckoutPanel offer={offer} initialPlan={plan} />
+          <OfferSummary offer={offer} />
+        </div>
+      </Container>
+    </section>
+  );
+}

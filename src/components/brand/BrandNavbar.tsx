@@ -104,7 +104,7 @@ export default function BrandNavbar() {
                 Log in
               </Link>
             )}
-            <ButtonLink href="/register?offer=audit">Book your audit</ButtonLink>
+            <ButtonLink href="/start?offer=audit">Book your audit</ButtonLink>
           </div>
 
           <button
@@ -145,7 +145,7 @@ export default function BrandNavbar() {
               ))}
             </nav>
             <div className="mt-auto flex flex-col gap-3">
-              <ButtonLink href="/register?offer=audit" size="lg">
+              <ButtonLink href="/start?offer=audit" size="lg">
                 Book your audit
               </ButtonLink>
               <ButtonLink href={user ? dashboardHref : "/login"} variant="ghost" size="lg" arrow={false}>

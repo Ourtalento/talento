@@ -42,7 +42,8 @@ export default function VerifyEmailPage() {
       }
 
       showSuccess("Email verified successfully.");
-      router.replace("/dashboard");
+      const redirectTo = result.data?.redirectTo;
+      router.replace(typeof redirectTo === "string" && redirectTo.startsWith("/") && !redirectTo.startsWith("//") ? redirectTo : "/dashboard");
       router.refresh();
     } catch (error) {
       console.error(error);

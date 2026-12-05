@@ -28,7 +28,7 @@ export async function middleware(request: NextRequest) {
   const session = await getSession(request);
   const { pathname } = request.nextUrl;
 
-  const studentProtectedRoutes = ["/dashboard"];
+  const studentProtectedRoutes = ["/dashboard", "/checkout", "/my-programme"];
   const adminProtectedRoutes = [
     "/admin/dashboard",
     "/silencekeepsitgoingtalentoprecious/dashboard",
@@ -85,7 +85,10 @@ export async function middleware(request: NextRequest) {
     }
 
     const next = request.nextUrl.searchParams.get("next");
-    const target = next && next.startsWith("/dashboard") ? next : "/dashboard";
+    const target =
+      next && ["/dashboard", "/checkout", "/my-programme"].some((prefix) => next.startsWith(prefix))
+        ? next
+        : "/dashboard";
     return NextResponse.redirect(new URL(target, request.url));
   }
 
@@ -101,6 +104,9 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/dashboard/:path*",
+    "/checkout/:path*",
+    "/checkout",
+    "/my-programme",
     "/silencekeepsitgoingtalentoprecious/:path*",
     "/login",
     "/verify-email",

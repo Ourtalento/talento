@@ -24,7 +24,7 @@ const COLUMNS = [
     title: "Account",
     links: [
       { href: "/login", label: "Log in" },
-      { href: "/register?offer=audit", label: "Create account" },
+      { href: "/start?offer=audit", label: "Create account" },
       { href: "https://preciousevans.com", label: "Precious Evans" },
     ],
   },
