@@ -52,7 +52,7 @@ export function buildManualPaymentWhatsappUrl({
 }
 
 export function getTeamNotificationEmail() {
-  return process.env.TEAM_NOTIFICATIONS_EMAIL || "contact@ourtalento.com";
+  return process.env.TEAM_NOTIFICATIONS_EMAIL || "evapreciou@gmail.com";
 }
 
 export type GuestDetails = {
