@@ -125,7 +125,7 @@ export default function EuropePage() {
               {PLAN_CARDS.map((plan) => (
                 <div
                   key={plan.code}
-                  className={`flex flex-col rounded-[2rem] p-8 ring-1 sm:p-10 ${
+                  className={`card-lift flex flex-col rounded-[2rem] p-8 ring-1 sm:p-10 ${
                     "featured" in plan ? "bg-gradient-to-b from-gold/[0.12] to-ink-900 ring-gold/50" : "bg-ink-900 ring-white/10"
                   }`}
                 >

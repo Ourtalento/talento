@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
+import { Magnetic } from "./motion";
 
 type ButtonLinkProps = {
   href: string;
@@ -31,10 +32,10 @@ export function ButtonLink({
   className = "",
   arrow = true,
 }: ButtonLinkProps) {
-  return (
+  const link = (
     <Link
       href={href}
-      className={`group inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-200 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+      className={`group inline-flex flex-1 items-center justify-center gap-2 rounded-full font-medium transition-colors duration-200 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
     >
       <span>{children}</span>
       {arrow ? (
@@ -45,6 +46,8 @@ export function ButtonLink({
       ) : null}
     </Link>
   );
+  // Full-width buttons stay put; the effect is for standalone calls to action.
+  return className.includes("w-full") ? link : <Magnetic>{link}</Magnetic>;
 }
 
 export function Eyebrow({ children, className = "" }: { children: ReactNode; className?: string }) {

@@ -1,25 +1,38 @@
-import { Quote } from "lucide-react";
 import { Accent, Container, SectionHeader } from "../primitives";
 import { Reveal } from "../motion";
+import TestimonialCarousel, { TestimonialCard, type Testimonial } from "./TestimonialCarousel";
 
-const TESTIMONIALS = [
+// From preciousevans.com, plus Tejiri from an Ourtalento workshop.
+const TESTIMONIALS: Testimonial[] = [
   {
     quote:
-      "Gaining that level of clarity within 30 minutes of flowing conversation that didn't even seem like a workshop is mind-blowing. I know this positioning is what I want, and it would withstand even the future. They know their onions.",
-    name: "Precious I.",
-    role: "Personal brand client",
-    large: true,
-  },
-  {
-    quote: "Thank you for the insightful sessions and teachings. I have literally figured out how to start.",
-    name: "Abibat",
-    role: "Ourtalento participant",
+      "If I'm being genuine, I have never seen anyone coach on Personal Branding as you do. Your framework is so unique and easy. Love it, Evans!",
+    name: "Iheanacho Precious",
+    role: "Lead, DonJed Energy",
+    featured: true,
   },
   {
     quote:
-      "One key thing the host kept insisting on was understanding your why. Though the context was personal branding and choosing a career path, it has cut across to other aspects of my life.",
-    name: "Ehis",
-    role: "Ourtalento participant",
+      "Before our session started, right from the first conversation, Precious was already dropping insights and these are things I am still running with till today. In the beginning I was like, is this a therapy session because it was that deep. It wasn't branding on the surface, it was psychological. Talking with Precious helps.",
+    name: "Joyous Joy",
+    role: "Event Host & Founder, Legacy Gathering",
+  },
+  {
+    quote: "Precious is really good at strategy & Consulting. That is his field and strength for sure!",
+    name: "Mary Okon",
+    role: "Host, MWTV Podcast & Speaker",
+  },
+  {
+    quote:
+      "Working with Precious is always beautiful and exciting. His energy and commitment is really inspiring. After one call I knew I want to work with him and I did.",
+    name: "Massa",
+    role: "Founder, Luminous Scrubs (US)",
+  },
+  {
+    quote:
+      "Precious is daring and very persistent. The way he reached out and got into the company showed how daring and unique he is.",
+    name: "Victor Okafor",
+    role: "Managing Partner, Jali",
   },
   {
     quote: "It was really an impactful experience. I'd love to know when you're doing the next one.",
@@ -30,7 +43,7 @@ const TESTIMONIALS = [
 
 export default function Testimonials() {
   return (
-    <section className="py-16 sm:py-36">
+    <section className="overflow-hidden py-16 sm:py-36">
       <Container>
         <SectionHeader
           eyebrow="Proof"
@@ -40,27 +53,15 @@ export default function Testimonials() {
             </>
           }
         />
-        <div className="mt-10 sm:mt-16 columns-1 gap-4 md:columns-2 lg:columns-3 [&>*]:mb-4">
+
+        <div className="mt-10 md:hidden">
+          <TestimonialCarousel items={TESTIMONIALS} />
+        </div>
+
+        <div className="mt-16 hidden columns-2 gap-4 md:block lg:columns-3 [&>*]:mb-4">
           {TESTIMONIALS.map((item, index) => (
             <Reveal key={item.name} delay={(index % 3) * 0.08} className="break-inside-avoid">
-              <figure
-                className={`rounded-[2rem] p-8 ring-1 ${
-                  item.large ? "bg-gold text-on-gold ring-gold" : "bg-ink-900 text-bone ring-white/10"
-                }`}
-              >
-                <Quote className={`size-7 ${item.large ? "text-on-gold/60" : "text-gold"}`} />
-                <blockquote
-                  className={`mt-6 leading-relaxed ${
-                    item.large ? "font-serif-accent text-2xl" : "text-lg text-bone/85"
-                  }`}
-                >
-                  “{item.quote}”
-                </blockquote>
-                <figcaption className="mt-8 text-sm">
-                  <span className="font-medium">{item.name}</span>
-                  <span className={item.large ? "text-on-gold/70" : "text-ash"}> · {item.role}</span>
-                </figcaption>
-              </figure>
+              <TestimonialCard item={item} className="card-lift" />
             </Reveal>
           ))}
         </div>
