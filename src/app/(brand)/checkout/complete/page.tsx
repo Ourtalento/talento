@@ -19,13 +19,12 @@ export default async function CheckoutCompletePage({
     <section className="relative overflow-hidden pb-24 pt-36 sm:pt-44">
       <div aria-hidden className="absolute -top-48 left-1/3 h-[32rem] w-[48rem] -translate-x-1/2 rounded-full bg-gold/15 blur-[140px]" />
       <Container className="relative max-w-4xl">
-        <Eyebrow>Step 3 of 3 · Book your session</Eyebrow>
+        <Eyebrow>Step 3 of 3 · You&apos;re in</Eyebrow>
         <h1 className="mt-6 text-5xl font-semibold leading-[0.95] text-bone sm:text-6xl">
           You&apos;re <Accent>in.</Accent>
         </h1>
         <p className="mt-6 max-w-xl text-lg text-ash">
-          Pick a time that works for you. Your booking will show here and on your programme
-          page.
+          Here&apos;s what happens next. Everything also lives in your dashboard.
         </p>
         <div className="mt-12">
           <PaymentComplete reference={reference} />

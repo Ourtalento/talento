@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CheckoutPanel from "../../../components/brand/CheckoutPanel";
 import OfferSummary from "../../../components/brand/OfferSummary";
 import { Accent, Container, Eyebrow } from "../../../components/brand/primitives";
-import { isEngagementOffer, isEngagementPlan } from "../../../lib/consulting";
+import { isCheckoutOffer, isEngagementPlan } from "../../../lib/consulting";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -15,7 +15,7 @@ export default async function CheckoutPage({
   searchParams: Promise<{ offer?: string; plan?: string }>;
 }) {
   const params = await searchParams;
-  const offer = isEngagementOffer(params.offer) ? params.offer : "audit";
+  const offer = isCheckoutOffer(params.offer) ? params.offer : "audit";
   const plan = offer === "brand_build" && isEngagementPlan(params.plan) ? params.plan : "full";
 
   return (
@@ -24,7 +24,15 @@ export default async function CheckoutPage({
       <Container className="relative">
         <Eyebrow>Step 2 of 3 · Payment</Eyebrow>
         <h1 className="mt-6 max-w-3xl text-5xl font-semibold leading-[0.95] text-bone sm:text-6xl">
-          One step from <Accent>clarity.</Accent>
+          {offer === "growth_circle" ? (
+            <>
+              One step from <Accent>your people.</Accent>
+            </>
+          ) : (
+            <>
+              One step from <Accent>clarity.</Accent>
+            </>
+          )}
         </h1>
 
         <div className="mt-14 grid items-start gap-6 lg:grid-cols-[1.2fr_1fr]">

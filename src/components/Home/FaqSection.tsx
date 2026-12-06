@@ -23,9 +23,9 @@ type PlanPrice = {
 
 const CardAccordion = styled(Accordion)(() => ({
   borderRadius: 0,
-  border: "1px solid rgba(0,0,0,0.15)",
+  border: "1px solid rgba(245, 243, 238, 0.15)",
   boxShadow: "none",
-  backgroundColor: "var(--color-white-soft)",
+  backgroundColor: "#151515",
   overflow: "hidden",
   "&:before": { display: "none" },
 }));
@@ -38,7 +38,7 @@ function IconBox({ expanded }: { expanded: boolean }) {
         height: 40,
         display: "grid",
         placeItems: "center",
-        color: "var(--color-primary)",
+        color: "var(--color-bone)",
         fontSize: 26,
         lineHeight: 1,
         userSelect: "none",
@@ -80,7 +80,7 @@ function FaqCard({
         <Typography
           sx={{
             fontWeight: 700,
-            color: "var(--color-primary)",
+            color: "var(--color-bone)",
             fontSize: { xs: "1rem", sm: "1.05rem" },
           }}
         >
@@ -93,7 +93,7 @@ function FaqCard({
           <Typography
             component="div"
             sx={{
-              color: "rgba(37,37,37,0.6)",
+              color: "rgba(245,243,238,0.6)",
               fontSize: "0.95rem",
               lineHeight: 1.7,
               maxWidth: 520,
@@ -192,10 +192,10 @@ export default function FaqSection({
   return (
     <section>
       <div className="mx-auto max-w-6xl lg:max-w-[75%] px-4 py-8 sm:py-10">
-        <h2 className="text-center text-[24px] font-extrabold text-primary sm:text-5xl md:text-[2.4rem]">
+        <h2 className="text-center text-[24px] font-extrabold text-bone sm:text-5xl md:text-[2.4rem]">
           {eyebrow}
         </h2>
-        <p className="mx-auto mt-4 max-w-2xl text-center text-sm font-medium leading-relaxed text-neutral sm:text-base">
+        <p className="mx-auto mt-4 max-w-2xl text-center text-sm font-medium leading-relaxed text-ash sm:text-base">
           {subtitle}
         </p>
 

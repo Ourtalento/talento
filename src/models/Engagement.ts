@@ -68,9 +68,30 @@ const engagementSchema = new Schema(
     currentWeek: { type: Number, default: 0 },
     growthCircleMonthsIncluded: { type: Number, default: 0 },
 
+    // Short intake the client fills in before their first session.
+    intake: {
+      type: new Schema(
+        {
+          whatYouDo: { type: String, default: "" },
+          audience: { type: String, default: "" },
+          goal: { type: String, default: "" },
+          obstacle: { type: String, default: "" },
+          links: { type: String, default: "" },
+          submittedAt: { type: Date, default: null },
+        },
+        { _id: false }
+      ),
+      default: null,
+    },
+    // Private to coaches.
+    coachNotes: { type: String, default: "" },
+    startedAt: { type: Date, default: null },
+
     sessions: { type: [sessionSchema], default: [] },
     completedAt: { type: Date, default: null },
     cancelledAt: { type: Date, default: null },
+    // Keys of one-off emails already sent (e.g. "audit_completed", "instalment_3_days").
+    emailsSent: { type: [String], default: [] },
   },
   { timestamps: true }
 );

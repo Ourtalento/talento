@@ -1042,3 +1042,203 @@ export async function sendOfferPaymentEmail({
     channel: "default",
   });
 }
+
+function consultingEmail(firstName: string, lines: string[], action?: { href: string; label: string }) {
+  return [
+    `<p style="margin:0 0 16px;">Hi ${escapeHtml(firstName || "there")},</p>`,
+    ...lines.map((line) => paragraph(line)),
+    action ? cta(action.href, action.label) : "",
+    paragraph("Here's to the version of you that's impossible to ignore.<br />The Ourtalento team"),
+  ].join("");
+}
+
+export async function sendAuditCompletedEmail({
+  email,
+  firstName,
+  creditDeadline,
+  vaultUrl,
+  brandBuildUrl,
+}: {
+  email: string;
+  firstName: string;
+  creditDeadline: Date;
+  vaultUrl: string;
+  brandBuildUrl: string;
+}) {
+  const subject = "Your Brand Clarity Audit is complete";
+  await sendMail({
+    to: email,
+    subject,
+    html: emailShell({
+      preheader: subject,
+      children:
+        consultingEmail(firstName, [
+          "Thank you for your Brand Clarity Audit. Your audit and three priority fixes are waiting in your Brand Vault.",
+          `Ready to build on it? Your ₦25,000 counts in full toward the Brand Build Programme until <strong>${formatLagosDate(creditDeadline)}</strong>.`,
+        ], { href: vaultUrl, label: "Open my Brand Vault" }) + cta(brandBuildUrl, "Start Brand Build"),
+    }),
+  });
+}
+
+export async function sendDeliverableAddedEmail({
+  email,
+  firstName,
+  title,
+  vaultUrl,
+}: {
+  email: string;
+  firstName: string;
+  title: string;
+  vaultUrl: string;
+}) {
+  const subject = `New in your Brand Vault: ${title}`;
+  await sendMail({
+    to: email,
+    subject,
+    html: emailShell({
+      preheader: subject,
+      children: consultingEmail(firstName, [
+        `Precious has added <strong>${escapeHtml(title)}</strong> to your Brand Vault.`,
+      ], { href: vaultUrl, label: "View it now" }),
+    }),
+  });
+}
+
+export async function sendCheckInReplyEmail({
+  email,
+  firstName,
+  week,
+  checkInsUrl,
+}: {
+  email: string;
+  firstName: string;
+  week: number;
+  checkInsUrl: string;
+}) {
+  const subject = `Precious replied to your week ${week} check-in`;
+  await sendMail({
+    to: email,
+    subject,
+    html: emailShell({
+      preheader: subject,
+      children: consultingEmail(firstName, [
+        `You've got a reply on your week ${week} check-in. Keep the momentum going.`,
+      ], { href: checkInsUrl, label: "Read the reply" }),
+    }),
+  });
+}
+
+export async function sendInstalmentReminderEmail({
+  email,
+  firstName,
+  amount,
+  dueAt,
+  overdue,
+  payUrl,
+}: {
+  email: string;
+  firstName: string;
+  amount: number;
+  dueAt: Date;
+  overdue: boolean;
+  payUrl: string;
+}) {
+  const subject = overdue
+    ? "Your Brand Build instalment is overdue"
+    : "Your second Brand Build instalment is due soon";
+  await sendMail({
+    to: email,
+    subject,
+    html: emailShell({
+      preheader: subject,
+      children: consultingEmail(firstName, [
+        overdue
+          ? `Your second instalment of <strong>${NGN_FORMAT.format(amount)}</strong> was due on ${formatLagosDate(dueAt)}. Weeks 4 to 6 of your Brand Build unlock once it's paid.`
+          : `Your second instalment of <strong>${NGN_FORMAT.format(amount)}</strong> is due by <strong>${formatLagosDate(dueAt)}</strong>. It unlocks weeks 4 to 6 of your Brand Build.`,
+      ], { href: payUrl, label: "Pay instalment 2" }),
+    }),
+  });
+}
+
+export async function sendAuditCreditExpiringEmail({
+  email,
+  firstName,
+  deadline,
+  brandBuildUrl,
+}: {
+  email: string;
+  firstName: string;
+  deadline: Date;
+  brandBuildUrl: string;
+}) {
+  const subject = "Your ₦25,000 Brand Build credit expires soon";
+  await sendMail({
+    to: email,
+    subject,
+    html: emailShell({
+      preheader: subject,
+      children: consultingEmail(firstName, [
+        `Your Brand Clarity Audit fee still counts in full toward the Brand Build Programme, but only until <strong>${formatLagosDate(deadline)}</strong>.`,
+        "Six weeks from now, you could be undeniable.",
+      ], { href: brandBuildUrl, label: "Start Brand Build" }),
+    }),
+  });
+}
+
+export async function sendCircleWelcomeEmail({
+  email,
+  firstName,
+  renewal,
+  accessEndsAt,
+  circleUrl,
+}: {
+  email: string;
+  firstName: string;
+  renewal: boolean;
+  accessEndsAt: Date | null;
+  circleUrl: string;
+}) {
+  const subject = renewal ? "Your Growth Circle membership is renewed" : "Welcome to the Growth Circle";
+  await sendMail({
+    to: email,
+    subject,
+    html: emailShell({
+      preheader: subject,
+      children: consultingEmail(firstName, [
+        renewal
+          ? "Thanks for staying in the room. Your Growth Circle membership is renewed."
+          : "You're in. The Growth Circle is where greatness stays locked: monthly group coaching, accountability, training and opportunities, with people who are building too.",
+        accessEndsAt ? `Your access runs until <strong>${formatLagosDate(accessEndsAt)}</strong>.` : "",
+        renewal ? "" : "Start by introducing yourself and sharing one goal for this month.",
+      ].filter(Boolean), { href: circleUrl, label: "Enter the Circle" }),
+    }),
+  });
+}
+
+export async function sendCircleRenewalReminderEmail({
+  email,
+  firstName,
+  accessEndsAt,
+  expired,
+  renewUrl,
+}: {
+  email: string;
+  firstName: string;
+  accessEndsAt: Date;
+  expired: boolean;
+  renewUrl: string;
+}) {
+  const subject = expired ? "Your Growth Circle access has ended" : "Your Growth Circle membership renews soon";
+  await sendMail({
+    to: email,
+    subject,
+    html: emailShell({
+      preheader: subject,
+      children: consultingEmail(firstName, [
+        expired
+          ? `Your Growth Circle access ended on ${formatLagosDate(accessEndsAt)}. Renew to get back into the room.`
+          : `Your Growth Circle access runs until <strong>${formatLagosDate(accessEndsAt)}</strong>. Renew for ${NGN_FORMAT.format(10000)} to keep your place.`,
+      ], { href: renewUrl, label: "Renew membership" }),
+    }),
+  });
+}

@@ -34,9 +34,9 @@ const STATUS_TABS: { value: StatusFilter; label: string; countKey: keyof StatusC
 ];
 
 const STATUS_BADGES: Record<PaymentStatus, { label: string; className: string }> = {
-  paid: { label: "Paid", className: "bg-green-50 text-green-800" },
-  pending: { label: "Pending", className: "bg-amber-50 text-amber-800" },
-  failed: { label: "Failed", className: "bg-red-50 text-red-800" },
+  paid: { label: "Paid", className: "bg-emerald-500/10 text-emerald-400" },
+  pending: { label: "Pending", className: "bg-amber-500/10 text-amber-300" },
+  failed: { label: "Failed", className: "bg-red-500/10 text-red-400" },
 };
 
 function formatAmount(amount?: number) {
@@ -183,13 +183,13 @@ export default function AdminEventTicketsPage() {
     <div>
       <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-neutral">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-ash">
             Events
           </p>
-          <h1 className="mt-2 text-3xl font-bold text-primary sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-bold text-bone sm:text-4xl">
             Event Ticket Management
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-ash">
             View everyone who registered for an event, see who has paid, and
             filter by event name or payment status.
           </p>
@@ -201,7 +201,7 @@ export default function AdminEventTicketsPage() {
             onClick={exportCsv}
             disabled={loading || !tickets.length}
             title="Exports the registrants currently shown, using the event and status filters"
-            className="inline-flex w-fit items-center gap-2 rounded-[14px] bg-primary px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
+            className="inline-flex w-fit items-center gap-2 rounded-[14px] bg-gold px-4 py-3 text-sm font-semibold text-on-gold disabled:opacity-50"
           >
             <Download className="h-4 w-4" />
             Export CSV ({tickets.length})
@@ -210,7 +210,7 @@ export default function AdminEventTicketsPage() {
             type="button"
             onClick={() => void loadTickets()}
             disabled={loading}
-            className="inline-flex w-fit items-center gap-2 rounded-[14px] border border-primary/20 bg-white px-4 py-3 text-sm font-semibold text-primary disabled:opacity-50"
+            className="inline-flex w-fit items-center gap-2 rounded-[14px] border border-white/20 bg-ink-900 px-4 py-3 text-sm font-semibold text-bone disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -218,15 +218,15 @@ export default function AdminEventTicketsPage() {
         </div>
       </div>
 
-      <div className="mt-8 grid gap-4 rounded-[20px] border border-primary/15 bg-white p-4 lg:grid-cols-[0.8fr_1.2fr]">
+      <div className="mt-8 grid gap-4 rounded-[20px] border border-white/15 bg-ink-900 p-4 lg:grid-cols-[0.8fr_1.2fr]">
         <label className="block">
-          <span className="mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-neutral">
+          <span className="mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-ash">
             Event name
           </span>
           <select
             value={eventFilter}
             onChange={(event) => setEventFilter(event.target.value)}
-            className="h-12 w-full rounded-[12px] border border-primary/20 bg-white px-4 text-sm text-primary outline-none focus:border-primary"
+            className="h-12 w-full rounded-[12px] border border-white/20 bg-ink-900 px-4 text-sm text-bone outline-none focus:border-white/20"
           >
             <option value="">All events</option>
             {eventNames.map((name) => (
@@ -238,12 +238,12 @@ export default function AdminEventTicketsPage() {
         </label>
 
         <form onSubmit={search}>
-          <span className="mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-neutral">
+          <span className="mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-ash">
             Search registrations
           </span>
           <div className="flex gap-2">
-            <label className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-[12px] border border-primary/20 px-4">
-              <Search className="h-4 w-4 text-neutral" />
+            <label className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-[12px] border border-white/20 px-4">
+              <Search className="h-4 w-4 text-ash" />
               <input
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
@@ -253,7 +253,7 @@ export default function AdminEventTicketsPage() {
             </label>
             <button
               type="submit"
-              className="rounded-[12px] bg-primary px-5 text-sm font-semibold text-white"
+              className="rounded-[12px] bg-gold px-5 text-sm font-semibold text-on-gold"
             >
               Search
             </button>
@@ -272,13 +272,13 @@ export default function AdminEventTicketsPage() {
               aria-pressed={active}
               className={`rounded-[20px] border p-5 text-left transition ${
                 active
-                  ? "border-primary bg-primary text-white"
-                  : "border-primary/15 bg-white text-primary hover:border-primary/40"
+                  ? "border-white/20 bg-ink-800 text-white"
+                  : "border-white/15 bg-ink-900 text-bone hover:border-white/40"
               }`}
             >
               <p
                 className={`text-xs font-bold uppercase tracking-[0.12em] ${
-                  active ? "text-white/80" : "text-neutral"
+                  active ? "text-white/80" : "text-ash"
                 }`}
               >
                 {tab.label}
@@ -290,15 +290,15 @@ export default function AdminEventTicketsPage() {
       </div>
 
       {error ? (
-        <div className="mt-6 rounded-[16px] border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
+        <div className="mt-6 rounded-[16px] border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-400">
           {error}
         </div>
       ) : null}
 
-      <div className="mt-6 overflow-hidden rounded-[20px] border border-primary/15 bg-white">
+      <div className="mt-6 overflow-hidden rounded-[20px] border border-white/15 bg-ink-900">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1400px] border-collapse text-left text-sm">
-            <thead className="bg-[#f7f1eb] text-xs uppercase tracking-[0.1em] text-neutral">
+            <thead className="bg-ink-850 text-xs uppercase tracking-[0.1em] text-ash">
               <tr>
                 <th className="px-5 py-4">Name</th>
                 <th className="px-5 py-4">Email</th>
@@ -317,7 +317,7 @@ export default function AdminEventTicketsPage() {
                 <tr>
                   <td
                     colSpan={10}
-                    className="px-5 py-12 text-center text-neutral"
+                    className="px-5 py-12 text-center text-ash"
                   >
                     Loading registrations...
                   </td>
@@ -326,9 +326,9 @@ export default function AdminEventTicketsPage() {
                 tickets.map((ticket) => (
                   <tr
                     key={ticket.id ?? ticket.ticketId}
-                    className="border-t border-primary/10 align-top"
+                    className="border-t border-white/10 align-top"
                   >
-                    <td className="px-5 py-4 font-semibold text-primary">
+                    <td className="px-5 py-4 font-semibold text-bone">
                       {ticket.name ?? "—"}
                     </td>
                     <td className="px-5 py-4">{ticket.email ?? "—"}</td>
@@ -337,10 +337,10 @@ export default function AdminEventTicketsPage() {
                       {ticket.ticketId ?? "—"}
                     </td>
                     <td className="px-5 py-4">
-                      <div className="font-semibold text-primary">
+                      <div className="font-semibold text-bone">
                         {ticket.eventName ?? "—"}
                       </div>
-                      <div className="mt-1 text-xs text-neutral">
+                      <div className="mt-1 text-xs text-ash">
                         {ticket.eventDate ?? ""}
                       </div>
                     </td>
@@ -370,7 +370,7 @@ export default function AdminEventTicketsPage() {
                           type="button"
                           onClick={() => void recheckPayment(ticket.ticketId!)}
                           disabled={Boolean(recheckingTicketId)}
-                          className="whitespace-nowrap rounded-[10px] border border-primary/20 px-3 py-2 text-xs font-semibold text-primary hover:border-primary disabled:opacity-50"
+                          className="whitespace-nowrap rounded-[10px] border border-white/20 px-3 py-2 text-xs font-semibold text-bone hover:border-white/20 disabled:opacity-50"
                         >
                           {recheckingTicketId === ticket.ticketId
                             ? "Checking..."
@@ -386,7 +386,7 @@ export default function AdminEventTicketsPage() {
                 <tr>
                   <td
                     colSpan={10}
-                    className="px-5 py-12 text-center text-neutral"
+                    className="px-5 py-12 text-center text-ash"
                   >
                     No registrations match the current filters.
                   </td>

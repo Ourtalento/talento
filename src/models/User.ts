@@ -13,7 +13,7 @@ const userSchema = new Schema(
   {
     role: {
       type: String,
-      enum: ["student", "admin"],
+      enum: ["student", "admin", "coach"],
       default: "student",
       required: true,
     },
@@ -84,6 +84,10 @@ const userSchema = new Schema(
     paymentConfirmationEmailSent: { type: Boolean, default: false },
     lastPaymentConfirmationEmailSentAt: { type: Date, default: null },
     paymentReferences: { type: [String], default: [] },
+    // Coaches deliver consulting engagements. The lead coach (the CEO) sees
+    // every client and manages the coaching team.
+    isLeadCoach: { type: Boolean, default: false },
+    coachActive: { type: Boolean, default: true },
     // "community" = membership (existing members, Europe). "consulting" = bought
     // or signed up for an Audit / Brand Build.
     track: {
@@ -95,7 +99,7 @@ const userSchema = new Schema(
     pendingOffer: {
       type: new Schema(
         {
-          offer: { type: String, enum: ["audit", "brand_build"] },
+          offer: { type: String, enum: ["audit", "brand_build", "growth_circle"] },
           plan: { type: String, enum: ["full", "instalments"], default: "full" },
         },
         { _id: false }

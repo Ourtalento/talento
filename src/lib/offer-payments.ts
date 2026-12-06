@@ -1,7 +1,8 @@
 import { applyOfferPayment, buildBookingUrl } from "./consulting";
-import { sendOfferPaymentEmail } from "./mailer";
+import { sendCircleWelcomeEmail, sendOfferPaymentEmail } from "./mailer";
 import { getOffer } from "./offers";
 import { getSiteUrl } from "./subscriptions";
+import { Membership } from "../models/Membership";
 import { Order } from "../models/Order";
 import { User } from "../models/User";
 
@@ -9,7 +10,9 @@ type Applied = Awaited<ReturnType<typeof applyOfferPayment>>;
 
 /** Send the payment confirmation for an applied offer order, once. */
 export async function sendOfferPaymentEmailIfNeeded(result: Applied) {
-  if (!result.ok || !result.order || !result.engagement) return { sent: false };
+  if (!result.ok || !result.order) return { sent: false };
+  const isCircle = result.order.offer === "growth_circle";
+  if (!isCircle && !result.engagement) return { sent: false };
 
   // Claim the email so the webhook and the browser callback never both send it.
   const claimed = await Order.findOneAndUpdate(
@@ -22,8 +25,20 @@ export async function sendOfferPaymentEmailIfNeeded(result: Applied) {
   const user = await User.findById(claimed.userId);
   if (!user) return { sent: false };
 
-  const engagement = result.engagement;
   try {
+    if (isCircle) {
+      const membership = await Membership.findOne({ userId: user._id });
+      await sendCircleWelcomeEmail({
+        email: user.email,
+        firstName: user.firstName,
+        renewal: (membership?.paidMonths ?? 0) > 1,
+        accessEndsAt: membership?.accessEndsAt ?? null,
+        circleUrl: `${getSiteUrl()}/dashboard/circle`,
+      });
+      return { sent: true };
+    }
+
+    const engagement = result.engagement!;
     await sendOfferPaymentEmail({
       email: user.email,
       firstName: user.firstName,
@@ -38,7 +53,7 @@ export async function sendOfferPaymentEmailIfNeeded(result: Applied) {
         name: `${user.firstName} ${user.lastName}`.trim(),
         email: user.email,
       }),
-      programmeUrl: `${getSiteUrl()}/my-programme`,
+      programmeUrl: `${getSiteUrl()}/dashboard`,
     });
     return { sent: true };
   } catch (error) {

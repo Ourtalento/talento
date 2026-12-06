@@ -9,7 +9,7 @@ import {
   getPlanConfig,
   isPlanType,
 } from "../../../../lib/programs";
-import { isEngagementOffer, isEngagementPlan } from "../../../../lib/consulting";
+import { isCheckoutOffer, isEngagementPlan } from "../../../../lib/consulting";
 import { hashPassword } from "../../../../lib/password";
 import { setSessionCookie } from "../../../../lib/session";
 import { toSessionUser } from "../../../../lib/users";
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
 
     // Consulting signups (Audit / Brand Build) only need the essentials.
     if (offer !== undefined && offer !== null && offer !== "") {
-      if (!isEngagementOffer(offer) || !isEngagementPlan(offerPlan)) {
+      if (!isCheckoutOffer(offer) || !isEngagementPlan(offerPlan)) {
         return fail("Selected offer is invalid.");
       }
       if (!firstName || !lastName || !email || !password || !phone || !country) {
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
         state,
         referral,
         track: "consulting",
-        pendingOffer: { offer, plan: offer === "audit" ? "full" : offerPlan },
+        pendingOffer: { offer, plan: offer === "brand_build" ? offerPlan : "full" },
         emailVerified: false,
         paymentStatus: false,
         accessStatus: "overview_only",

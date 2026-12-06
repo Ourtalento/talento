@@ -4,6 +4,7 @@ import { sendOfferPaymentEmailIfNeeded } from "../../../../lib/offer-payments";
 import { verifyPaystackPayment } from "../../../../lib/paystack";
 import { requireAuthenticatedUser } from "../../../../lib/server-auth";
 import { Engagement } from "../../../../models/Engagement";
+import { Membership } from "../../../../models/Membership";
 import { Order } from "../../../../models/Order";
 
 /** Called from the Paystack callback page to confirm a payment straight away. */
@@ -24,6 +25,11 @@ export async function POST(request: Request) {
       const result = await applyOfferPayment(transaction);
       if (!result.ok) return fail("Payment could not be verified.", 400);
       await sendOfferPaymentEmailIfNeeded(result);
+    }
+
+    if (order.offer === "growth_circle") {
+      const membership = await Membership.findOne({ userId: user._id });
+      return ok({ paid: true, circle: { accessEndsAt: membership?.accessEndsAt ?? null } });
     }
 
     const engagement = await Engagement.findById(order.engagementId);

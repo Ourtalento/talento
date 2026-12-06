@@ -14,7 +14,7 @@ export default function OfferSignupForm({
   countries,
   submitLabel,
 }: {
-  offer: "audit" | "brand_build";
+  offer: "audit" | "brand_build" | "growth_circle";
   plan: "full" | "instalments";
   countries: Country[];
   submitLabel: string;

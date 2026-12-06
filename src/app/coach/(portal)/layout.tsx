@@ -1,0 +1,47 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import DashboardShell, { type ShellNavSection } from "../../../components/portal/DashboardShell";
+import { isActiveCoach, isLeadOrAdmin } from "../../../lib/coaching";
+import { getCurrentUserDocument } from "../../../lib/server-auth";
+
+export const metadata: Metadata = {
+  title: { default: "Coach portal", template: "%s | Ourtalento coach" },
+  robots: { index: false },
+};
+
+export default async function CoachLayout({ children }: { children: React.ReactNode }) {
+  const user = await getCurrentUserDocument();
+  if (!user || !isActiveCoach(user)) redirect("/coach/login");
+  const lead = isLeadOrAdmin(user);
+
+  const sections: ShellNavSection[] = [
+    { items: [{ href: "/coach", label: "Pipeline", icon: "pipeline" }] },
+    {
+      title: "Growth Circle",
+      items: [
+        { href: "/coach/circle", label: "Community feed", icon: "circle", exact: true },
+        { href: "/coach/circle/sessions", label: "Live sessions", icon: "live" },
+      ],
+    },
+    ...(lead ? [{ title: "Manage", items: [{ href: "/coach/team", label: "Coaching team", icon: "users" as const }] }] : []),
+    ...(user.role === "admin"
+      ? [{ title: "Admin", items: [{ href: "/silencekeepsitgoingtalentoprecious/dashboard", label: "Admin dashboard", icon: "shield" as const }] }]
+      : []),
+  ];
+
+  return (
+    <DashboardShell
+      area="Coach"
+      homeHref="/coach"
+      sections={sections}
+      logoutRedirect="/coach/login"
+      user={{
+        name: `${user.firstName} ${user.lastName}`.trim(),
+        subtitle: user.role === "admin" ? "Admin" : user.isLeadCoach ? "Lead coach" : "Coach",
+        imageUrl: user.profileImageUrl || undefined,
+      }}
+    >
+      {children}
+    </DashboardShell>
+  );
+}

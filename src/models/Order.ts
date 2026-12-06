@@ -1,12 +1,17 @@
 import { Schema, model, models, type InferSchemaType } from "mongoose";
 import { ENGAGEMENT_OFFERS, ENGAGEMENT_PLANS } from "./Engagement";
 
-/** One Paystack payment toward an engagement (an audit, or a Brand Build instalment). */
+export const ORDER_OFFERS = [...ENGAGEMENT_OFFERS, "growth_circle"] as const;
+
+/**
+ * One Paystack payment: an audit, a Brand Build instalment, or a month of
+ * Growth Circle (which has no engagement).
+ */
 const orderSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    engagementId: { type: Schema.Types.ObjectId, ref: "Engagement", required: true, index: true },
-    offer: { type: String, enum: ENGAGEMENT_OFFERS, required: true },
+    engagementId: { type: Schema.Types.ObjectId, ref: "Engagement", default: null, index: true },
+    offer: { type: String, enum: ORDER_OFFERS, required: true },
     plan: { type: String, enum: ENGAGEMENT_PLANS, default: "full" },
     instalmentNumber: { type: Number, default: 1 },
 

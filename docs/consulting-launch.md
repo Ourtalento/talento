@@ -1,0 +1,95 @@
+# Consulting launch checklist
+
+Ourtalento now sells three offers in Nigeria: the Brand Clarity Audit (₦25,000),
+the Brand Build Programme (₦180,000 or 2 × ₦95,000) and the Growth Circle
+(₦10,000/month, live on the web now and coming to the Ourtalento app). Prices
+live in `src/lib/offers.ts`.
+
+## 1. Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `PAYSTACK_SECRET_KEY`, `PAYSTACK_ENABLED=true` | Checkout for the Audit and Brand Build |
+| `CAL_AUDIT_URL` | cal.com event link for audit sessions |
+| `CAL_BRAND_BUILD_URL` | cal.com event link for Brand Build sessions |
+| `NEXT_PUBLIC_CAL_URL` | Fallback booking link |
+| `CAL_WEBHOOK_SECRET` | Secret for the cal.com webhook |
+| `CRON_SECRET` | Authorises the daily cron jobs |
+| `CLOUDINARY_*` | File uploads to the Brand Vault (links and text work without it) |
+| `SMTP_*`, `MAIL_FROM` | Payment, reminder and coaching emails |
+| `NEXT_PUBLIC_SITE_URL` | Links in emails |
+
+## 2. Paystack
+
+The existing webhook (`/api/paystack/webhook`) handles consulting payments too.
+Offer payments carry `metadata.kind = "offer"`; membership and event payments
+are unchanged.
+
+## 3. cal.com
+
+1. Create two event types: **Brand Clarity Audit** (60 min) and **Brand Build session**.
+   Set both to **hidden** so only paying clients get the link.
+2. Add a webhook pointing at `https://ourtalento.com/api/cal/webhook` with the
+   triggers *Booking created*, *Booking rescheduled* and *Booking cancelled*,
+   and the same secret as `CAL_WEBHOOK_SECRET`.
+3. Booking links carry `metadata[engagementId]`, so bookings attach to the right
+   client automatically. Bookings from people who haven't paid are ignored.
+
+## 4. Lead coach login
+
+Create the CEO's coach account (use an email that is not a client account):
+
+```bash
+LEAD_COACH_EMAIL=precious@ourtalento.com LEAD_COACH_PASSWORD='a-long-password' \
+MONGODB_URI='mongodb+srv://…' npm run create:lead-coach
+```
+
+Sign in at `/coach/login`. The lead coach sees every client and can add coaches
+under **Coaching team**. Other coaches only see the clients assigned to them.
+Admins can also open the coach portal from the admin dashboard.
+
+## 5. Cron
+
+`vercel.json` runs two daily jobs:
+
+- `/api/cron/subscriptions` (07:00 UTC): community membership renewals.
+- `/api/cron/consulting` (07:30 UTC): Brand Build instalment reminders
+  (3 days before, on the due date, 3 days overdue) and audit-credit-expiring
+  nudges (3 days before the 14-day window closes).
+
+## 6. Growth Circle (web community)
+
+- Members pay ₦10,000 at `/checkout?offer=growth_circle`. Each payment adds one
+  calendar month; paying early adds to the end. Nothing auto-renews.
+- Access: paying members, anyone with gifted or included months, Brand Build
+  clients while their programme runs (plus 3 free months once it's marked
+  complete), existing paid community members, and coaches/admins.
+- Members use `/dashboard/circle`: the feed (wins, questions, opportunities,
+  accountability), live sessions with RSVP (join links open 30 minutes before),
+  and their membership page.
+- Coaches use `/coach/circle`: post pinned announcements, pin or remove any
+  post, schedule sessions and add replay links. The lead coach can **gift
+  months** by email (sponsorships, partners such as C3s).
+- The daily cron emails members 3 days before access ends and once it has ended.
+- Data lives in `Membership`, `CirclePost`, `CircleComment` and `CircleEvent`, so
+  the Ourtalento app can use the same community.
+
+## 7. How a client moves through the system
+
+1. `/start?offer=…` → account → email verification → `/checkout` → Paystack.
+2. The client books on cal.com from their dashboard, and fills in the intake.
+3. The coach runs the engagement at `/coach/clients/[id]`:
+   start the programme, set the week, deliver work to the Brand Vault, reply to
+   check-ins, mark sessions done, and mark the engagement complete.
+4. Completing an audit starts the 14-day Brand Build credit and emails the client.
+5. Brand Build instalment 2 unlocks weeks 4 to 6.
+
+## 8. Before launch
+
+- [ ] Replace the placeholder T.R.U.E. Method™ wording in `src/lib/offers.ts`.
+- [ ] Confirm the "1,000-day publishing streak" claim in the founder section.
+- [ ] Run one real ₦25,000 audit payment end to end and refund it in Paystack.
+- [ ] Book a test session and confirm it appears in the coach pipeline.
+- [ ] Schedule the first Growth Circle group coaching session and pin a welcome post.
+- [ ] Watch for **credit conflicts** on the coach pipeline (payments that used an
+      audit credit already redeemed) and collect the difference.

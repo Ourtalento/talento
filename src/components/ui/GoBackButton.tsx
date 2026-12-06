@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 type GoBackButtonProps = {
@@ -10,7 +11,7 @@ type GoBackButtonProps = {
 
 export default function GoBackButton({
   fallbackHref = "/",
-  label = "Go Back",
+  label = "Go back",
   className = "",
 }: GoBackButtonProps) {
   const router = useRouter();
@@ -29,16 +30,11 @@ export default function GoBackButton({
       type="button"
       onClick={handleClick}
       className={[
-        "inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary transition hover:opacity-75",
+        "inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-bone ring-1 ring-white/15 transition hover:ring-gold/60",
         className,
       ].join(" ")}
     >
-      <img
-        src="/images/go back.png"
-        alt=""
-        aria-hidden="true"
-        className="h-5 w-5 object-cover"
-      />
+      <ArrowLeft aria-hidden className="size-4" />
       <span>{label}</span>
     </button>
   );

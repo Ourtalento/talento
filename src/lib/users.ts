@@ -11,7 +11,9 @@ import type { SessionPayload } from "./session";
 
 type SafeUserInput = {
   _id: string;
-  role: "student" | "admin";
+  role: "student" | "admin" | "coach";
+  track?: string | null;
+  isLeadCoach?: boolean | null;
   firstName: string;
   lastName: string;
   email: string;
@@ -73,6 +75,8 @@ export function sanitizeUser(user: SafeUserInput) {
   return {
     id: user._id.toString(),
     role: user.role,
+    track: user.track ?? "community",
+    isLeadCoach: Boolean(user.isLeadCoach),
     firstName: user.firstName,
     lastName: user.lastName,
     email: user.email,

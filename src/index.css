@@ -26,15 +26,15 @@
   --color-white-soft: #fffbf8;
   --color-navbar-border: #4c4c4cc2;
 
-  /* Accent blocks */
-  --color-block-blue: #1993f6;
-  --color-block-orange: #eb8715;
-  --color-block-green: #1bc40b;
+  /* Accent blocks (legacy screens), retoned to the dark gold palette */
+  --color-block-blue: #262626;
+  --color-block-orange: #f5b83d;
+  --color-block-green: #c98d14;
 
   /* Brand (dark) theme — used by the (brand) route group */
-  --font-display: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-sans-brand: var(--font-geist), "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-serif-accent: var(--font-instrument), "Instrument Serif", ui-serif, Georgia, serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans-brand: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-serif-accent: var(--font-instrument), ui-serif, Georgia, serif;
 
   --color-ink-950: #0a0a0a;
   --color-ink-900: #101010;
@@ -59,13 +59,14 @@
 }
 @layer base {
   html {
-    background-color: #fffbf8;
+    background-color: #0a0a0a;
+    color-scheme: dark;
   }
 
   body {
-    font-family: var(--font-body);
-    background-color: #fffbf8;
-    color: var(--color-primary);
+    font-family: var(--font-sans-brand);
+    background-color: #0a0a0a;
+    color: #f5f3ee;
   }
 
   button,
@@ -87,7 +88,7 @@
   h4,
   h5,
   h6 {
-    font-family: var(--font-heading);
+    font-family: var(--font-display);
   }
 }
 
@@ -170,16 +171,11 @@ body {
 }
 
 /* ---------- Brand (dark) theme ---------- */
-html:has(.brand-theme) {
-  background-color: #0a0a0a;
-  color-scheme: dark;
-}
-
 .brand-theme {
-  /* next/font variables live on this element, so resolve the theme fonts here. */
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-sans-brand: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-serif-accent: var(--font-instrument), ui-serif, Georgia, serif;
+  /* Older screens used these font names; point them at the brand fonts. */
+  --font-heading: var(--font-display);
+  --font-body: var(--font-sans-brand);
+  --font-league-spartan: var(--font-display);
   font-family: var(--font-sans-brand);
   -webkit-font-smoothing: antialiased;
 }

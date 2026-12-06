@@ -100,12 +100,12 @@ export default function StudentStarredLessonsPage() {
       <div className="flex items-center justify-between gap-5">
         <div>
           <h1 className="text-3xl md:text-4xl font-bold">Starred Lessons</h1>
-          <p className="mt-1 text-xs md:text-sm text-neutral">Your saved videos in one place.</p>
+          <p className="mt-1 text-xs md:text-sm text-ash">Your saved videos in one place.</p>
         </div>
         <button
           type="button"
           onClick={() => setRequestOpen(true)}
-          className="inline-flex items-center text-xs md:text-sm gap-3 rounded-[18px] bg-primary px-4 py-3 font-semibold text-white"
+          className="inline-flex items-center text-xs md:text-sm gap-3 rounded-[18px] bg-ink-800 px-4 py-3 font-semibold text-white"
         >
           <MessageSquarePlus className="h-5 w-5" />
           Have a request?
@@ -156,7 +156,7 @@ export default function StudentStarredLessonsPage() {
               type="submit"
               variant="contained"
               disabled={submitting}
-              sx={{ backgroundColor: "#252525", textTransform: "none" }}
+              sx={{ backgroundColor: "#F5B83D", textTransform: "none" }}
             >
               {submitting ? "Submitting..." : "Submit request"}
             </Button>

@@ -6,7 +6,7 @@ import { ArrowUpRight, Loader2, Lock, Sparkles } from "lucide-react";
 import { NAIRA } from "../../lib/offers";
 
 type Quote = {
-  offer: "audit" | "brand_build";
+  offer: "audit" | "brand_build" | "growth_circle";
   plan: "full" | "instalments";
   instalmentNumber: number;
   listPrice: number;
@@ -25,7 +25,7 @@ export default function CheckoutPanel({
   offer,
   initialPlan,
 }: {
-  offer: "audit" | "brand_build";
+  offer: "audit" | "brand_build" | "growth_circle";
   initialPlan: "full" | "instalments";
 }) {
   const [plan, setPlan] = useState(initialPlan);
@@ -80,7 +80,7 @@ export default function CheckoutPanel({
       <div className="rounded-[2rem] bg-ink-900 p-8 ring-1 ring-white/10 sm:p-10">
         <p className="text-lg text-bone">{blocked}</p>
         <Link
-          href="/my-programme"
+          href="/dashboard"
           className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-gold px-6 font-medium text-on-gold hover:bg-gold-bright"
         >
           Go to my programme <ArrowUpRight className="size-4" />
@@ -130,7 +130,9 @@ export default function CheckoutPanel({
                 ? "Brand Build, instalment 1 of 2"
                 : offer === "brand_build"
                   ? "Brand Build Programme"
-                  : "Brand Clarity Audit"
+                  : offer === "growth_circle"
+                    ? "Growth Circle, 1 month"
+                    : "Brand Clarity Audit"
           }
           value={quote ? NAIRA.format(quote.listPrice) : "…"}
         />
@@ -174,7 +176,9 @@ export default function CheckoutPanel({
         {paying ? "Opening Paystack…" : quote ? `Pay ${NAIRA.format(quote.amount)}` : "Loading…"}
       </button>
       <p className="mt-4 text-center text-xs text-smoke">
-        Secure payment by Paystack. You&apos;ll book your session right after.
+        {offer === "growth_circle"
+          ? "Secure payment by Paystack. Your access starts straight away."
+          : "Secure payment by Paystack. You'll book your session right after."}
       </p>
     </div>
   );

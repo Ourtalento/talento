@@ -1,8 +1,9 @@
 import { headers } from "next/headers";
-import Footer from "../../components/Footer";
-import Navbar from "../../components/Navbar";
+import BrandFooter from "../../components/brand/BrandFooter";
+import BrandNavbar from "../../components/brand/BrandNavbar";
 import PersonalBrandingWorkshopPromoModal from "../../components/PersonalBrandingWorkshopPromoModal";
 
+/** Events, resources and programme pages, in the same dark chrome as the main site. */
 export default async function SiteLayout({
   children,
 }: Readonly<{
@@ -17,13 +18,11 @@ export default async function SiteLayout({
   const isNigeria = countryCode.toUpperCase() === "NG";
 
   return (
-    <div className="relative isolate min-h-screen bg-white-soft text-primary">
-      <div className="relative z-10 flex min-h-screen flex-col">
-        <Navbar />
-        <PersonalBrandingWorkshopPromoModal isNigeria={isNigeria} />
-        <main className="flex-1">{children}</main>
-        <Footer />
-      </div>
+    <div className="brand-grain relative isolate min-h-screen overflow-x-clip bg-ink-950 text-bone">
+      <BrandNavbar />
+      <PersonalBrandingWorkshopPromoModal isNigeria={isNigeria} />
+      <main className="pt-28">{children}</main>
+      <BrandFooter />
     </div>
   );
 }

@@ -144,14 +144,14 @@ export default function AdminManagerPage() {
 
   return (
     <div className="space-y-6">
-      <section className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+      <section className="border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] sm:p-8">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
           Admin Manager
         </p>
-        <h1 className="mt-3 text-4xl text-primary">
+        <h1 className="mt-3 text-4xl text-bone">
           Manage admin access and security
         </h1>
-        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(245,243,238,0.68)]">
           Create new admin accounts for your team and keep your own password
           updated from the same page.
         </p>
@@ -160,12 +160,12 @@ export default function AdminManagerPage() {
       <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
         <form
           onSubmit={createAdmin}
-          className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8"
+          className="border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] sm:p-8"
         >
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
             Create Admin
           </p>
-          <h2 className="mt-3 text-3xl text-primary">Add a new admin account</h2>
+          <h2 className="mt-3 text-3xl text-bone">Add a new admin account</h2>
 
           <div className="mt-5 grid gap-5 md:grid-cols-2">
             <TextField
@@ -226,12 +226,12 @@ export default function AdminManagerPage() {
             disabled={creatingAdmin}
             sx={{
               mt: 4,
-              backgroundColor: "#252525",
+              backgroundColor: "#F5B83D",
               textTransform: "none",
               fontWeight: 600,
               px: 4,
               py: 1.75,
-              "&:hover": { backgroundColor: "#111" },
+              "&:hover": { backgroundColor: "#FFCB5C" },
             }}
           >
             {creatingAdmin ? (
@@ -244,12 +244,12 @@ export default function AdminManagerPage() {
 
         <form
           onSubmit={updatePassword}
-          className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8"
+          className="border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] sm:p-8"
         >
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
             Security
           </p>
-          <h2 className="mt-3 text-3xl text-primary">Change your password</h2>
+          <h2 className="mt-3 text-3xl text-bone">Change your password</h2>
 
           <div className="mt-5 grid gap-5">
             <PasswordField
@@ -299,12 +299,12 @@ export default function AdminManagerPage() {
             disabled={changingPassword}
             sx={{
               mt: 4,
-              backgroundColor: "#252525",
+              backgroundColor: "#F5B83D",
               textTransform: "none",
               fontWeight: 600,
               px: 4,
               py: 1.75,
-              "&:hover": { backgroundColor: "#111" },
+              "&:hover": { backgroundColor: "#FFCB5C" },
             }}
           >
             {changingPassword ? (
@@ -316,23 +316,23 @@ export default function AdminManagerPage() {
         </form>
       </div>
 
-      <section className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+      <section className="border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] sm:p-8">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
           Current Admins
         </p>
         <div className="mt-5 grid gap-4 md:grid-cols-2">
           {admins.map((admin) => (
             <div
               key={admin.id}
-              className="border border-primary/20 bg-[#FFF7F0] p-5"
+              className="border border-white/20 bg-ink-850 p-5"
             >
-              <p className="text-2xl text-primary">
+              <p className="text-2xl text-bone">
                 {admin.firstName} {admin.lastName}
               </p>
-              <p className="mt-2 text-sm text-[rgba(37,37,37,0.72)]">
+              <p className="mt-2 text-sm text-[rgba(245,243,238,0.72)]">
                 {admin.email}
               </p>
-              <p className="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-neutral">
+              <p className="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-ash">
                 Added{" "}
                 {admin.createdAt
                   ? new Date(admin.createdAt).toLocaleDateString("en-NG")

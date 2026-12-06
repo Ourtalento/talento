@@ -158,13 +158,13 @@ export default function AdminOnboardingPage() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col gap-4 border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:flex-row sm:items-end sm:justify-between sm:p-8">
+      <section className="flex flex-col gap-4 border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] sm:flex-row sm:items-end sm:justify-between sm:p-8">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
             Core Applications
           </p>
-          <h1 className="mt-3 text-4xl text-primary">Review onboarding submissions</h1>
-          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
+          <h1 className="mt-3 text-4xl text-bone">Review onboarding submissions</h1>
+          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(245,243,238,0.68)]">
             Onboarding is currently paused. Existing submissions remain available for review and export.
           </p>
         </div>
@@ -173,28 +173,28 @@ export default function AdminOnboardingPage() {
           href="/api/admin/onboarding?export=csv"
           variant="contained"
           startIcon={<Download className="h-4 w-4" />}
-          sx={{ backgroundColor: "#252525", textTransform: "none", fontWeight: 600, px: 3, py: 1.5 }}
+          sx={{ backgroundColor: "#F5B83D", textTransform: "none", fontWeight: 600, px: 3, py: 1.5 }}
         >
           Export CSV
         </Button>
       </section>
 
       <section className="grid gap-5 md:grid-cols-3">
-        <div className="border-2 border-primary bg-white-soft p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral">Total</p>
-          <p className="mt-3 text-3xl text-primary">{applications.length}</p>
+        <div className="border-2 border-white/20 bg-ink-950 p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ash">Total</p>
+          <p className="mt-3 text-3xl text-bone">{applications.length}</p>
         </div>
-        <div className="border-2 border-primary bg-white-soft p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral">Pending Review</p>
-          <p className="mt-3 text-3xl text-primary">{submittedCount}</p>
+        <div className="border-2 border-white/20 bg-ink-950 p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ash">Pending Review</p>
+          <p className="mt-3 text-3xl text-bone">{submittedCount}</p>
         </div>
-        <div className="border-2 border-primary bg-white-soft p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral">Accepted</p>
-          <p className="mt-3 text-3xl text-primary">{applications.filter((item) => item.status === "approved").length}</p>
+        <div className="border-2 border-white/20 bg-ink-950 p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ash">Accepted</p>
+          <p className="mt-3 text-3xl text-bone">{applications.filter((item) => item.status === "approved").length}</p>
         </div>
       </section>
 
-      <section className="overflow-hidden border-2 border-primary bg-white-soft shadow-[8px_8px_0_0_rgba(37,37,37,0.12)]">
+      <section className="overflow-hidden border-2 border-white/20 bg-ink-950 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]">
         <TableContainer>
           <Table>
             <TableHead>
@@ -211,12 +211,12 @@ export default function AdminOnboardingPage() {
               {applications.map((application) => (
                 <TableRow key={application.id} hover>
                   <TableCell>
-                    <p className="font-semibold text-primary">
+                    <p className="font-semibold text-bone">
                       {application.student
                         ? `${application.student.firstName} ${application.student.lastName}`
                         : application.personal.fullName}
                     </p>
-                    <p className="text-xs text-neutral">{application.student?.email ?? application.personal.email}</p>
+                    <p className="text-xs text-ash">{application.student?.email ?? application.personal.email}</p>
                   </TableCell>
                   <TableCell>{application.personal.stateOfOrigin}</TableCell>
                   <TableCell>{application.academic.currentLevel}</TableCell>
@@ -255,14 +255,14 @@ export default function AdminOnboardingPage() {
             <div className="space-y-7">
               {(["personal", "academic", "direction", "commitment", "future"] as const).map((section) => (
                 <section key={section}>
-                  <h3 className="mb-3 text-xl font-bold capitalize text-primary">{section}</h3>
+                  <h3 className="mb-3 text-xl font-bold capitalize text-bone">{section}</h3>
                   <div className="grid gap-3 md:grid-cols-2">
                     {Object.entries(selected[section]).map(([key, value]) => (
-                      <div key={key} className="rounded-2xl bg-[#F4F0ED] p-4">
-                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-neutral">
+                      <div key={key} className="rounded-2xl bg-ink-850 p-4">
+                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ash">
                           {sectionLabels[section][key] ?? key}
                         </p>
-                        <p className="mt-2 whitespace-pre-line text-sm font-semibold text-primary">
+                        <p className="mt-2 whitespace-pre-line text-sm font-semibold text-bone">
                           {Array.isArray(value) ? value.join("\n") : value || "N/A"}
                         </p>
                       </div>

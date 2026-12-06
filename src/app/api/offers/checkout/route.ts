@@ -1,6 +1,6 @@
 import {
   createPendingOrder,
-  isEngagementOffer,
+  isCheckoutOffer,
   isEngagementPlan,
   quoteCheckout,
 } from "../../../../lib/consulting";
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => ({}));
     const offer = body.offer;
     const plan = body.plan ?? "full";
-    if (!isEngagementOffer(offer) || !isEngagementPlan(plan)) {
+    if (!isCheckoutOffer(offer) || !isEngagementPlan(plan)) {
       return fail("Choose a valid offer and plan.");
     }
 
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
         metadata: {
           kind: "offer",
           orderId: String(order._id),
-          engagementId: String(order.engagementId),
+          engagementId: order.engagementId ? String(order.engagementId) : "",
           userId,
           offer,
           plan: quote.plan,

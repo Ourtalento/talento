@@ -9,6 +9,7 @@ import EngagementCard from "./EngagementCard";
 type State =
   | { kind: "verifying" }
   | { kind: "paid"; engagement: ClientEngagement }
+  | { kind: "circle"; accessEndsAt: string | null }
   | { kind: "error"; message: string };
 
 export default function PaymentComplete({ reference }: { reference: string }) {
@@ -28,7 +29,9 @@ export default function PaymentComplete({ reference }: { reference: string }) {
       .then(async (response) => {
         const result = await response.json().catch(() => null);
         if (!active) return;
-        if (response.ok && result?.success) {
+        if (response.ok && result?.success && result.data.circle) {
+          setState({ kind: "circle", accessEndsAt: result.data.circle.accessEndsAt });
+        } else if (response.ok && result?.success) {
           setState({ kind: "paid", engagement: result.data.engagement });
         } else {
           setState({
@@ -72,10 +75,36 @@ export default function PaymentComplete({ reference }: { reference: string }) {
               Check again
             </button>
           ) : null}
-          <Link href="/my-programme" className="inline-flex h-12 items-center rounded-full px-6 text-bone ring-1 ring-white/15">
+          <Link href="/dashboard" className="inline-flex h-12 items-center rounded-full px-6 text-bone ring-1 ring-white/15">
             Go to my programme
           </Link>
         </div>
+      </div>
+    );
+  }
+
+  if (state.kind === "circle") {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-4 rounded-[2rem] bg-gold p-6 text-on-gold sm:p-8">
+          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-ink-950 text-gold">
+            <Check className="size-6" strokeWidth={3} />
+          </span>
+          <div>
+            <p className="font-display text-2xl font-semibold">Welcome to the Growth Circle.</p>
+            <p className="text-on-gold/75">
+              {state.accessEndsAt
+                ? `Your membership runs until ${new Date(state.accessEndsAt).toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" })}.`
+                : "Your membership is active."}
+            </p>
+          </div>
+        </div>
+        <Link
+          href="/dashboard/circle"
+          className="inline-flex h-12 items-center rounded-full bg-gold px-6 font-medium text-on-gold hover:bg-gold-bright"
+        >
+          Enter the Circle
+        </Link>
       </div>
     );
   }

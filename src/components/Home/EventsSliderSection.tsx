@@ -142,15 +142,15 @@ export default function EventsSliderSection() {
       <div className="mx-auto max-w-6xl lg:max-w-[75%] px-4 py-10 sm:py-12">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.24em] text-neutral">
+            <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.24em] text-ash">
               Events
             </p>
-            <h2 className="mt-4 text-[24px] text-primary sm:text-5xl md:text-[2.4rem]">
+            <h2 className="mt-4 text-[24px] text-bone sm:text-5xl md:text-[2.4rem]">
               See What’s Coming
               <br />
               And What Already Happened.
             </h2>
-            <p className="mt-2 text-xs md:text-sm leading-relaxed text-[rgba(37,37,37,0.68)]">
+            <p className="mt-2 text-xs md:text-sm leading-relaxed text-[rgba(245,243,238,0.68)]">
               What's coming next? See upcoming sessions and past experiences from the Ourtalento community.
             </p>
           </div>
@@ -160,7 +160,7 @@ export default function EventsSliderSection() {
               type="button"
               onClick={() => emblaApi?.scrollPrev()}
               disabled={!canScrollPrev}
-              className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-primary bg-white-soft text-2xl text-primary disabled:cursor-not-allowed disabled:opacity-35"
+              className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-white/20 bg-ink-950 text-2xl text-bone disabled:cursor-not-allowed disabled:opacity-35"
               aria-label="Previous event"
             >
               ←
@@ -169,7 +169,7 @@ export default function EventsSliderSection() {
               type="button"
               onClick={() => emblaApi?.scrollNext()}
               disabled={!canScrollNext}
-              className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-primary bg-primary text-2xl text-white disabled:cursor-not-allowed disabled:opacity-35"
+              className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-white/20 bg-ink-800 text-2xl text-white disabled:cursor-not-allowed disabled:opacity-35"
               aria-label="Next event"
             >
               →
@@ -191,8 +191,8 @@ export default function EventsSliderSection() {
                   key={`${event.title}-${event.date}`}
                   className="min-w-0 flex-[0_0_88%] pl-5 sm:flex-[0_0_68%] lg:flex-[0_0_50%]"
                 >
-                  <article className="flex h-full flex-col overflow-hidden rounded-[1.5rem] border-2 border-primary bg-white-soft/90 sm:rounded-[2rem]">
-                    <div className="h-40 overflow-hidden rounded-t-[1.35rem] border-b-2 border-primary bg-[#efe4d7] sm:h-64 sm:rounded-t-[1.85rem]">
+                  <article className="flex h-full flex-col overflow-hidden rounded-[1.5rem] border-2 border-white/20 bg-ink-950/90 sm:rounded-[2rem]">
+                    <div className="h-40 overflow-hidden rounded-t-[1.35rem] border-b-2 border-white/20 bg-ink-850 sm:h-64 sm:rounded-t-[1.85rem]">
                       <img
                         src={event.image}
                         alt={event.title}
@@ -208,36 +208,36 @@ export default function EventsSliderSection() {
                             event.type === "Past"
                               ? "bg-block-orange text-white"
                               : event.type === "Ongoing"
-                                ? "bg-primary text-white"
+                                ? "bg-ink-800 text-white"
                                 : "bg-block-green text-white",
                           ].join(" ")}
                         >
                           {event.type}
                         </span>
-                        <p className="text-xs font-semibold text-neutral">
+                        <p className="text-xs font-semibold text-ash">
                           {event.date}
                         </p>
                       </div>
 
-                      <h3 className="mt-4 text-lg text-primary md:text-xl">
+                      <h3 className="mt-4 text-lg text-bone md:text-xl">
                         {event.title}
                       </h3>
 
-                      <p className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-[rgba(37,37,37,0.5)]">
+                      <p className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-[rgba(245,243,238,0.5)]">
                         {event.location}
                       </p>
 
-                      <p className="mt-3 overflow-hidden text-xs leading-relaxed text-[rgba(37,37,37,0.72)] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:4] sm:mt-5 sm:text-sm sm:[display:block]">
+                      <p className="mt-3 overflow-hidden text-xs leading-relaxed text-[rgba(245,243,238,0.72)] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:4] sm:mt-5 sm:text-sm sm:[display:block]">
                         {event.description}
                       </p>
 
                       <div className="mt-auto pt-4 sm:pt-6">
                         {event.registration ? (
-                          <button type="button" onClick={() => setRegistrationOpen(true)} className="inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white">Register for Workshop</button>
+                          <button type="button" onClick={() => setRegistrationOpen(true)} className="inline-flex rounded-full bg-ink-800 px-6 py-3 text-sm font-semibold text-white">Register for Workshop</button>
                         ) : event.detailsUrl ? (
                           <Link
                             href={event.detailsUrl}
-                            className="inline-flex w-fit items-center justify-center rounded-full border-2 border-primary px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white sm:px-6 sm:py-3"
+                            className="inline-flex w-fit items-center justify-center rounded-full border-2 border-white/20 px-5 py-2.5 text-sm font-semibold text-bone transition hover:bg-gold hover:text-on-gold sm:px-6 sm:py-3"
                           >
                             {event.ctaLabel ?? "View Event Details"}
                           </Link>
@@ -245,7 +245,7 @@ export default function EventsSliderSection() {
                           <button
                             type="button"
                             onClick={() => setRecordingModalOpen(true)}
-                            className="inline-flex w-fit items-center justify-center rounded-full border-2 border-primary px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white sm:px-6 sm:py-3"
+                            className="inline-flex w-fit items-center justify-center rounded-full border-2 border-white/20 px-5 py-2.5 text-sm font-semibold text-bone transition hover:bg-gold hover:text-on-gold sm:px-6 sm:py-3"
                           >
                             Access Recording
                           </button>
@@ -263,8 +263,8 @@ export default function EventsSliderSection() {
               <span
                 key={event.title}
                 className={[
-                  "h-2.5 w-10 rounded-full border border-primary transition-all",
-                  selectedIndex === index ? "bg-primary" : "bg-transparent",
+                  "h-2.5 w-10 rounded-full border border-white/20 transition-all",
+                  selectedIndex === index ? "bg-ink-800" : "bg-transparent",
                 ].join(" ")}
               />
             ))}
@@ -281,17 +281,17 @@ export default function EventsSliderSection() {
       >
         <div className="fixed inset-0 bg-black/40" aria-hidden="true" />
         <div className="fixed inset-0 grid place-items-center px-4">
-          <DialogPanel className="w-full max-w-md rounded-[24px] bg-white-soft p-7 shadow-xl">
-            <DialogTitle className="text-2xl font-bold text-primary">
+          <DialogPanel className="w-full max-w-md rounded-[24px] bg-ink-950 p-7 shadow-xl">
+            <DialogTitle className="text-2xl font-bold text-bone">
               Recording coming soon
             </DialogTitle>
-            <p className="mt-3 text-sm leading-relaxed text-neutral">
+            <p className="mt-3 text-sm leading-relaxed text-ash">
               This event recording will be uploaded soon. Please check back later.
             </p>
             <button
               type="button"
               onClick={() => setRecordingModalOpen(false)}
-              className="mt-6 inline-flex rounded-xl bg-primary px-5 py-3 font-semibold text-white"
+              className="mt-6 inline-flex rounded-xl bg-ink-800 px-5 py-3 font-semibold text-white"
             >
               Close
             </button>

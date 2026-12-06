@@ -5,6 +5,7 @@ import {
   BRAND_BUILD_INSTALMENT,
   getOffer,
 } from "./offers";
+import { addPaidCircleMonth } from "./circle";
 import { getPaystackBaseAmount } from "./programs";
 import {
   Engagement,
@@ -26,6 +27,13 @@ const CLOSED_STATUSES = ["completed", "cancelled"];
 
 export function isEngagementOffer(value: unknown): value is EngagementOffer {
   return value === "audit" || value === "brand_build";
+}
+
+/** Everything sold through /checkout: the two engagements plus Growth Circle months. */
+export type CheckoutOffer = EngagementOffer | "growth_circle";
+
+export function isCheckoutOffer(value: unknown): value is CheckoutOffer {
+  return isEngagementOffer(value) || value === "growth_circle";
 }
 
 export function isEngagementPlan(value: unknown): value is EngagementPlan {
@@ -80,7 +88,7 @@ export async function findAvailableAuditCredit(userId: string, now = new Date())
 export type CheckoutQuote =
   | {
       ok: true;
-      offer: EngagementOffer;
+      offer: CheckoutOffer;
       plan: EngagementPlan;
       instalmentNumber: number;
       listPrice: number;
@@ -101,10 +109,28 @@ export async function quoteCheckout({
   now = new Date(),
 }: {
   userId: string;
-  offer: EngagementOffer;
+  offer: CheckoutOffer;
   plan: EngagementPlan;
   now?: Date;
 }): Promise<CheckoutQuote> {
+  // Growth Circle: one month at a time. Paying early adds to the current period.
+  if (offer === "growth_circle") {
+    const price = getOffer("growth_circle").price;
+    return {
+      ok: true,
+      offer,
+      plan: "full",
+      instalmentNumber: 1,
+      listPrice: price,
+      credit: 0,
+      amount: price,
+      totalPrice: price,
+      engagementId: null,
+      creditSourceEngagementId: null,
+      creditDeadline: null,
+    };
+  }
+
   const open = await Engagement.findOne({
     userId,
     offer,
@@ -173,7 +199,9 @@ export async function quoteCheckout({
 export async function createPendingOrder(userId: string, quote: Extract<CheckoutQuote, { ok: true }>) {
   let engagementId = quote.engagementId;
 
-  if (!engagementId) {
+  if (quote.offer === "growth_circle") {
+    engagementId = null;
+  } else if (!engagementId) {
     const engagement = await Engagement.create({
       userId,
       offer: quote.offer,
@@ -199,7 +227,8 @@ export async function createPendingOrder(userId: string, quote: Extract<Checkout
   }
 
   const orderId = new Types.ObjectId();
-  const reference = `OT-${quote.offer === "audit" ? "AUD" : "BB"}-${orderId.toString()}`;
+  const prefix = quote.offer === "audit" ? "AUD" : quote.offer === "brand_build" ? "BB" : "GC";
+  const reference = `OT-${prefix}-${orderId.toString()}`;
 
   const order = await Order.create({
     _id: orderId,
@@ -266,8 +295,14 @@ export async function applyOfferPayment(transaction: PaystackTransaction) {
   );
 
   if (!claimed) {
-    const engagement = await Engagement.findById(order.engagementId);
+    const engagement = order.engagementId ? await Engagement.findById(order.engagementId) : null;
     return { ok: true as const, applied: false, order, engagement };
+  }
+
+  if (claimed.offer === "growth_circle") {
+    await addPaidCircleMonth(claimed.userId, paidAt);
+    await User.updateOne({ _id: claimed.userId }, { $set: { pendingOffer: null } });
+    return { ok: true as const, applied: true, order: claimed, engagement: null };
   }
 
   const engagement = await Engagement.findById(order.engagementId);
@@ -451,6 +486,10 @@ export function toClientEngagement(
     completedAt?: Date | null;
     creditRedeemedBy?: unknown;
     growthCircleMonthsIncluded?: number;
+    founderTrack?: boolean;
+    currentWeek?: number;
+    startedAt?: Date | null;
+    intake?: { submittedAt?: Date | null } | null;
     sessions?: { _id?: unknown; title?: string; startsAt: Date; endsAt?: Date | null; status: string; meetingUrl?: string }[];
   },
   user: { firstName: string; lastName: string; email: string },
@@ -474,6 +513,11 @@ export function toClientEngagement(
     nextInstalmentDueAt: engagement.nextInstalmentDueAt ?? null,
     paidAt: engagement.paidAt ?? null,
     growthCircleMonthsIncluded: engagement.growthCircleMonthsIncluded ?? 0,
+    founderTrack: Boolean(engagement.founderTrack),
+    currentWeek: engagement.currentWeek ?? 0,
+    startedAt: engagement.startedAt ?? null,
+    completedAt: engagement.completedAt ?? null,
+    intakeSubmitted: Boolean(engagement.intake?.submittedAt),
     auditCredit:
       offer === "audit"
         ? {

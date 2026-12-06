@@ -90,8 +90,8 @@ export const OFFERS: Offer[] = [
       "Training and live sessions",
       "Opportunities shared first with members",
     ],
-    hook: "Launching soon in the Ourtalento app.",
-    cta: { label: "Join the waitlist", href: "/growth-circle#waitlist" },
+    hook: "Cancel any time. Coming to the Ourtalento app too.",
+    cta: { label: "Join the Growth Circle", href: "/start?offer=growth_circle" },
   },
 ];
 

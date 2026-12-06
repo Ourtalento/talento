@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import OfferSignupForm from "../../../components/brand/OfferSignupForm";
 import OfferSummary from "../../../components/brand/OfferSummary";
 import { Accent, Container, Eyebrow } from "../../../components/brand/primitives";
-import { isEngagementOffer, isEngagementPlan } from "../../../lib/consulting";
+import { isCheckoutOffer, isEngagementPlan } from "../../../lib/consulting";
 import { getCountries } from "../../../lib/geo";
 import { getOffer } from "../../../lib/offers";
 import { getSession } from "../../../lib/session";
@@ -19,7 +19,7 @@ export default async function StartPage({
   searchParams: Promise<{ offer?: string; plan?: string }>;
 }) {
   const params = await searchParams;
-  const offer = isEngagementOffer(params.offer) ? params.offer : "audit";
+  const offer = isCheckoutOffer(params.offer) ? params.offer : "audit";
   const plan = offer === "brand_build" && isEngagementPlan(params.plan) ? params.plan : "full";
 
   // Already signed in: go straight to checkout.

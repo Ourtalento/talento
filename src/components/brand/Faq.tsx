@@ -18,7 +18,7 @@ export const HOME_FAQ: FaqItem[] = [
   },
   {
     q: "What is the Growth Circle?",
-    a: "Our monthly membership for group coaching, accountability, training and opportunities. It's launching in the Ourtalento app, and every Brand Build client gets 3 months free.",
+    a: "Our monthly community for group coaching, accountability, training and opportunities. Join on the web today for ₦10,000 a month; it's coming to the Ourtalento app too. Brand Build clients get it free during the programme and for 3 months after.",
   },
   {
     q: "How are sessions held?",

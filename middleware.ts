@@ -7,7 +7,7 @@ const secret = new TextEncoder().encode(
 );
 
 type SessionPayload = {
-  role: "student" | "admin";
+  role: "student" | "admin" | "coach";
   email?: string;
   emailVerified?: boolean;
 };
@@ -22,6 +22,12 @@ async function getSession(request: NextRequest) {
   } catch {
     return null;
   }
+}
+
+function homeFor(role: SessionPayload["role"]) {
+  if (role === "admin") return "/silencekeepsitgoingtalentoprecious/dashboard";
+  if (role === "coach") return "/coach";
+  return "/dashboard";
 }
 
 export async function middleware(request: NextRequest) {
@@ -55,9 +61,7 @@ export async function middleware(request: NextRequest) {
     }
 
     if (session.role !== "student") {
-      return NextResponse.redirect(
-        new URL("/silencekeepsitgoingtalentoprecious/dashboard", request.url)
-      );
+      return NextResponse.redirect(new URL(homeFor(session.role), request.url));
     }
 
     if (!session.emailVerified) {
@@ -75,8 +79,22 @@ export async function middleware(request: NextRequest) {
     }
 
     if (session.role !== "admin") {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
+      return NextResponse.redirect(new URL(homeFor(session.role), request.url));
     }
+  }
+
+  // Coach portal: coaches and admins only.
+  if (pathname.startsWith("/coach") && pathname !== "/coach/login") {
+    if (!session) {
+      return NextResponse.redirect(new URL("/coach/login", request.url));
+    }
+    if (session.role !== "coach" && session.role !== "admin") {
+      return NextResponse.redirect(new URL(homeFor(session.role), request.url));
+    }
+  }
+
+  if (pathname === "/coach/login" && (session?.role === "coach" || session?.role === "admin")) {
+    return NextResponse.redirect(new URL("/coach", request.url));
   }
 
   if (session?.role === "student" && studentAuthRoutes.includes(pathname)) {
@@ -107,6 +125,8 @@ export const config = {
     "/checkout/:path*",
     "/checkout",
     "/my-programme",
+    "/coach/:path*",
+    "/coach",
     "/silencekeepsitgoingtalentoprecious/:path*",
     "/login",
     "/verify-email",

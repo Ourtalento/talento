@@ -1,15 +1,17 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getCurrentUserDocument } from "../../lib/server-auth";
+import { getClientDashboard, isConsultingClient } from "../../lib/client-dashboard";
+import ClientOverview from "../../views/dashboard/ClientOverview";
 import StudentOverviewPage from "../../views/dashboard/StudentOverviewPage";
 
+export const metadata: Metadata = { title: "Dashboard" };
+
 export default async function Page() {
-  // Consulting-only clients have no membership dashboard yet; send them to
-  // their programme. Members who also bought an offer keep this dashboard.
-  const user = await getCurrentUserDocument();
-  if (user?.track === "consulting" && !user.paymentStatus) {
-    redirect("/my-programme");
-  }
+  const data = await getClientDashboard();
+
+  // Consulting clients get the programme overview; community members keep
+  // their membership overview.
+  if (isConsultingClient(data)) return <ClientOverview data={data} />;
 
   return (
     <Suspense fallback={null}>

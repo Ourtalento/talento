@@ -13,7 +13,8 @@
     "preview": "next start",
     "deploy:bunny": "node scripts/deploy-bunny-storage.mjs",
     "test": "jest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "create:lead-coach": "node scripts/create-lead-coach.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -22,6 +23,7 @@
     "@hookform/resolvers": "^5.2.2",
     "@mui/icons-material": "^7.3.8",
     "@mui/material": "^7.3.8",
+    "@mui/material-nextjs": "^7.3.10",
     "axios": "^1.13.4",
     "bcryptjs": "^3.0.2",
     "cloudinary": "^2.8.0",

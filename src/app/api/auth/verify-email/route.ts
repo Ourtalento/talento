@@ -61,7 +61,7 @@ export async function POST(request: Request) {
 
     return ok({
       verified: true,
-      redirectTo: pendingOffer ?? (user.track === "consulting" ? "/my-programme" : "/dashboard"),
+      redirectTo: pendingOffer ?? (user.track === "consulting" ? "/dashboard" : "/dashboard"),
     });
   } catch (error) {
     return handleRouteError(error);

@@ -10,6 +10,11 @@ const serverOnlyPaths = [
   "src/app/register",
   "src/app/reset-password",
   "src/app/verify-email",
+  "src/app/coach",
+  "src/app/silencekeepsitgoingtalentoprecious",
+  "src/app/(brand)/start",
+  "src/app/(brand)/checkout",
+  "src/app/(brand)/my-programme",
 ];
 
 for (const target of serverOnlyPaths) {

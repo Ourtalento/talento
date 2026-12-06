@@ -1,4 +1,4 @@
-import { isEngagementOffer, isEngagementPlan, quoteCheckout } from "../../../../lib/consulting";
+import { isCheckoutOffer, isEngagementPlan, quoteCheckout } from "../../../../lib/consulting";
 import { fail, handleRouteError, ok } from "../../../../lib/http";
 import { requireAuthenticatedUser } from "../../../../lib/server-auth";
 
@@ -10,7 +10,7 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     const offer = params.get("offer");
     const plan = params.get("plan") ?? "full";
-    if (!isEngagementOffer(offer) || !isEngagementPlan(plan)) {
+    if (!isCheckoutOffer(offer) || !isEngagementPlan(plan)) {
       return fail("Choose a valid offer and plan.");
     }
 

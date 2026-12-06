@@ -4,18 +4,11 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { TextField, Button, CircularProgress } from "@mui/material";
+import { goldButtonStyles, softInputStyles } from "../components/forms/formStyles";
 import AuthShell from "../components/portal/AuthShell";
 import { showError, showSuccess } from "../lib/toast";
 
-const inputStyles = {
-  "& .MuiOutlinedInput-root": {
-    backgroundColor: "#FFF7F0",
-    borderRadius: "10px",
-    "& fieldset": { border: "none" },
-    "&:hover fieldset": { border: "none" },
-    "&.Mui-focused fieldset": { border: "none" },
-  },
-};
+const inputStyles = softInputStyles;
 
 export default function VerifyEmailPage() {
   const router = useRouter();
@@ -79,9 +72,9 @@ export default function VerifyEmailPage() {
 
   return (
     <AuthShell
-      eyebrow="Email Verification"
-      title="Verify your email before logging in."
-      description="Enter the OTP sent to your email address. If you did not receive it, request a new code."
+      eyebrow="One last step"
+      title="Check your inbox."
+      description="We've sent a 6-digit code to your email. Enter it below to continue. It can take a minute to arrive."
     >
       <form onSubmit={handleVerify} className="flex flex-col gap-5">
         <TextField
@@ -104,14 +97,7 @@ export default function VerifyEmailPage() {
           type="submit"
           variant="contained"
           disabled={loading}
-          sx={{
-            backgroundColor: "#1f1f1f",
-            paddingY: "14px",
-            borderRadius: "10px",
-            textTransform: "none",
-            fontWeight: 600,
-            "&:hover": { backgroundColor: "#000" },
-          }}
+          sx={goldButtonStyles}
         >
           {loading ? <CircularProgress size={22} color="inherit" /> : "Verify Email"}
         </Button>
@@ -122,18 +108,19 @@ export default function VerifyEmailPage() {
           onClick={resendOtp}
           disabled={resending}
           sx={{
-            borderColor: "#252525",
-            color: "#252525",
+            borderColor: "rgba(245, 243, 238, 0.25)",
+            color: "#F5F3EE",
             paddingY: "14px",
-            borderRadius: "10px",
+            borderRadius: "999px",
             textTransform: "none",
             fontWeight: 600,
+            "&:hover": { borderColor: "#F5B83D", backgroundColor: "rgba(245, 184, 61, 0.06)" },
           }}
         >
           {resending ? <CircularProgress size={22} color="inherit" /> : "Resend OTP"}
         </Button>
 
-        <Link href="/login" className="text-sm font-semibold text-primary underline">
+        <Link href="/login" className="text-sm font-medium text-gold hover:underline">
           Back to login
         </Link>
       </form>
