@@ -1,6 +1,8 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { after, NextResponse } from "next/server";
+import { applyOfferPayment, isOfferTransaction } from "../../../../lib/consulting";
 import { connectToDatabase } from "../../../../lib/db";
+import { sendOfferPaymentEmailIfNeeded } from "../../../../lib/offer-payments";
 import {
   COMMAND_THE_ROOM_EVENT,
   markEventRegistrationPaid,
@@ -75,6 +77,28 @@ export async function POST(request: Request) {
   }
 
   await connectToDatabase();
+
+  // Consulting offers (Brand Clarity Audit, Brand Build).
+  if (isOfferTransaction(transaction)) {
+    const result = await applyOfferPayment(transaction);
+    if (!result.ok) {
+      // An order we don't know (e.g. another environment sharing the key) is
+      // acknowledged so Paystack stops retrying; anything else is an error.
+      if (result.reason === "order_not_found") {
+        return NextResponse.json({ success: true, ignored: true });
+      }
+      return NextResponse.json(
+        { success: false, message: `Offer payment not applied: ${result.reason}.` },
+        { status: 400 }
+      );
+    }
+    if (result.applied) {
+      after(async () => {
+        await sendOfferPaymentEmailIfNeeded(result);
+      });
+    }
+    return NextResponse.json({ success: true, applied: result.applied });
+  }
 
   if (metadataEventSlug === PERSONAL_BRANDING_WORKSHOP.slug) {
     if (

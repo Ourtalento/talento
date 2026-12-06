@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Check } from "lucide-react";
 import GoBackButton from "../ui/GoBackButton";
 
 type AuthShellProps = {
@@ -9,6 +11,9 @@ type AuthShellProps = {
   backFallbackHref?: string;
 };
 
+const PROMISES = ["Identity", "Visibility", "Value", "Accountability"];
+
+/** Dark split-screen layout for sign in, sign up, verification and password reset. */
 export default function AuthShell({
   eyebrow,
   title,
@@ -18,43 +23,51 @@ export default function AuthShell({
   backFallbackHref = "/",
 }: AuthShellProps) {
   return (
-    <section className="relative isolate min-h-screen overflow-hidden bg-white-soft">
+    <section className="brand-grain relative isolate min-h-screen overflow-hidden bg-ink-950 text-bone">
+      <div aria-hidden className="brand-grid-bg absolute inset-0" />
       <div
-        className="pointer-events-none fixed inset-0 z-0 opacity-70"
-        style={{
-          backgroundImage: "url(/homebg.svg)",
-          backgroundRepeat: "repeat",
-          backgroundSize: "auto",
-        }}
+        aria-hidden
+        className="absolute -top-40 left-1/4 h-[36rem] w-[48rem] -translate-x-1/2 rounded-full bg-gold/15 blur-[140px]"
       />
 
-      <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl lg:max-w-[80%] items-center px-4 py-12">
-        <div className="grid w-full gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
-          <div className="flex max-w-xl flex-col items-start">
-            {showBackButton ? (
-              <GoBackButton
-                fallbackHref={backFallbackHref}
-                className="mb-4 border border-primary/15 bg-white-soft"
-              />
-            ) : null}
+      <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col px-5 py-8 sm:px-8">
+        <div className="flex items-center justify-between">
+          <Link href="/" aria-label="Ourtalento home">
+            <img src="/logo.svg" alt="Ourtalento" className="h-6 w-auto invert" />
+          </Link>
+          {showBackButton ? <GoBackButton fallbackHref={backFallbackHref} /> : null}
+        </div>
 
-            <span className="inline-flex bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-white">
+        <div className="grid flex-1 items-center gap-12 py-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
+          <div className="max-w-xl">
+            <p className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-gold">
+              <span aria-hidden className="h-px w-6 bg-gold/60" />
               {eyebrow}
-            </span>
-
-            <h1 className="mt-6 text-4xl leading-tight text-primary sm:text-5xl">
+            </p>
+            <h1 className="mt-6 text-4xl font-semibold leading-[1.02] text-bone sm:text-5xl lg:text-6xl">
               {title}
             </h1>
+            <p className="mt-6 text-lg leading-relaxed text-ash">{description}</p>
 
-            <p className="mt-6 text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
-              {description}
-            </p>
+            <ul className="mt-10 hidden flex-wrap gap-3 lg:flex">
+              {PROMISES.map((item) => (
+                <li
+                  key={item}
+                  className="inline-flex items-center gap-2 rounded-full bg-white/5 px-4 py-2 text-sm text-bone/85 ring-1 ring-white/10"
+                >
+                  <Check className="size-3.5 text-gold" strokeWidth={3} />
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="border-2 border-primary bg-[#F4F0ED] p-6 sm:p-8">
-            {children}
+          <div className="rounded-[2rem] bg-gradient-to-b from-white/15 to-white/[0.02] p-px">
+            <div className="rounded-[2rem] bg-ink-900/90 p-6 backdrop-blur-xl sm:p-10">{children}</div>
           </div>
         </div>
+
+        <p className="text-xs text-smoke">Impossible not to be great.</p>
       </div>
     </section>
   );

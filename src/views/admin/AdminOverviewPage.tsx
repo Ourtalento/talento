@@ -108,12 +108,12 @@ export default function AdminOverviewPage() {
 
   return (
     <div className="space-y-6">
-      <section className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+      <section className="border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] sm:p-8">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
           Overview
         </p>
-        <h1 className="mt-3 text-4xl text-primary">Talento admin dashboard</h1>
-        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
+        <h1 className="mt-3 text-4xl text-bone">Talento admin dashboard</h1>
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(245,243,238,0.68)]">
           Monitor students, paid enrollments, lessons, and admins from one
           operational workspace. Use the panels below to move quickly between
           the core workflows.
@@ -124,27 +124,27 @@ export default function AdminOverviewPage() {
         {metricLabels.map((item) => (
           <div
             key={item.key}
-            className="border-2 border-primary bg-white-soft p-5 shadow-[8px_8px_0_0_rgba(37,37,37,0.08)]"
+            className="border-2 border-white/20 bg-ink-950 p-5 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ash">
               {item.label}
             </p>
-            <p className="mt-3 text-4xl text-primary">
+            <p className="mt-3 text-4xl text-bone">
               {metrics?.[item.key] ?? 0}
             </p>
           </div>
         ))}
       </section>
 
-      <section className="flex flex-col gap-4 border-2 border-primary bg-white-soft p-5 shadow-[8px_8px_0_0_rgba(37,37,37,0.08)] sm:flex-row sm:items-center sm:justify-between">
+      <section className="flex flex-col gap-4 border-2 border-white/20 bg-ink-950 p-5 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ash">
             Nigerian Free Program
           </p>
-          <h2 className="mt-2 text-2xl text-primary">
+          <h2 className="mt-2 text-2xl text-bone">
             {settings?.nigerianFreeProgramEnabled ? "Available" : "Unavailable"}
           </h2>
-          <p className="mt-2 text-sm text-[rgba(37,37,37,0.68)]">
+          <p className="mt-2 text-sm text-[rgba(245,243,238,0.68)]">
             Turn this off to remove the free Core plan from Nigerian registrations.
           </p>
         </div>
@@ -158,7 +158,7 @@ export default function AdminOverviewPage() {
       <section className="grid gap-5 lg:grid-cols-4">
         <Link
           href="/silencekeepsitgoingtalentoprecious/dashboard/users"
-          className="border-2 border-primary bg-primary p-6 text-white shadow-[8px_8px_0_0_rgba(37,37,37,0.12)]"
+          className="border-2 border-white/20 bg-gold p-6 text-on-gold shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]"
         >
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/70">
             User Management
@@ -168,32 +168,32 @@ export default function AdminOverviewPage() {
 
         <Link
           href="/silencekeepsitgoingtalentoprecious/dashboard/lessons"
-          className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)]"
+          className="border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]"
         >
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
             Lessons
           </p>
-          <h2 className="mt-3 text-3xl text-primary">Upload and manage videos</h2>
+          <h2 className="mt-3 text-3xl text-bone">Upload and manage videos</h2>
         </Link>
 
         <Link
           href="/silencekeepsitgoingtalentoprecious/dashboard/growth-emails"
-          className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)]"
+          className="border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]"
         >
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
             Growth Emails
           </p>
-          <h2 className="mt-3 text-3xl text-primary">Send bulk student emails</h2>
+          <h2 className="mt-3 text-3xl text-bone">Send bulk student emails</h2>
         </Link>
 
         <Link
           href="/silencekeepsitgoingtalentoprecious/dashboard/admin-manager"
-          className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)]"
+          className="border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]"
         >
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
             Admin Manager
           </p>
-          <h2 className="mt-3 text-3xl text-primary">
+          <h2 className="mt-3 text-3xl text-bone">
             Add admins and manage security
           </h2>
         </Link>

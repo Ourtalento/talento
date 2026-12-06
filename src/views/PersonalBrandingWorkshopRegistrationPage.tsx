@@ -112,16 +112,16 @@ export default function PersonalBrandingWorkshopRegistrationPage() {
   }
 
   return (
-    <main className="min-h-[75vh] bg-[#f8f0e8] px-4 py-10 sm:py-16">
+    <main className="min-h-[75vh] bg-ink-850 px-4 py-10 sm:py-16">
       <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-        <aside className="border-2 border-primary bg-primary p-7 text-white lg:sticky lg:top-24">
+        <aside className="border-2 border-white/20 bg-ink-800 p-7 text-white lg:sticky lg:top-24">
           <Link
             href={`/events/${event.slug}`}
             className="inline-flex items-center gap-2 text-sm font-semibold text-white/75 hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" /> Back to event
           </Link>
-          <p className="mt-8 text-xs font-bold uppercase tracking-[0.24em] text-[#d7cec4]">
+          <p className="mt-8 text-xs font-bold uppercase tracking-[0.24em] text-ash">
             Your ticket
           </p>
           <h1 className="mt-3 text-3xl">{event.name}</h1>
@@ -141,21 +141,21 @@ export default function PersonalBrandingWorkshopRegistrationPage() {
           </dl>
         </aside>
 
-        <section className="border-2 border-primary bg-white-soft p-5 shadow-[10px_10px_0_0_rgba(37,37,37,0.1)] sm:p-8">
-          <p className="text-xs font-bold uppercase tracking-[0.24em] text-neutral">
+        <section className="border-2 border-white/20 bg-ink-950 p-5 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] sm:p-8">
+          <p className="text-xs font-bold uppercase tracking-[0.24em] text-ash">
             Registration
           </p>
-          <h2 className="mt-3 text-3xl text-primary sm:text-4xl">
+          <h2 className="mt-3 text-3xl text-bone sm:text-4xl">
             Enter your ticket details
           </h2>
-          <p className="mt-3 text-sm leading-7 text-[rgba(37,37,37,0.68)]">
+          <p className="mt-3 text-sm leading-7 text-[rgba(245,243,238,0.68)]">
             Use an email address you can access. Your payment confirmation and
             QR ticket will be sent there after Paystack verifies your payment.
           </p>
 
           <form className="mt-8 space-y-5" onSubmit={submit} noValidate>
             <label className="block">
-              <span className="mb-2 block text-sm font-bold text-primary">
+              <span className="mb-2 block text-sm font-bold text-bone">
                 Full name
               </span>
               <input
@@ -163,7 +163,7 @@ export default function PersonalBrandingWorkshopRegistrationPage() {
                 autoComplete="name"
                 value={values.name}
                 onChange={(e) => update("name", e.target.value)}
-                className="w-full border-2 border-primary/25 bg-white px-4 py-3.5 text-primary outline-none transition focus:border-primary"
+                className="w-full border-2 border-white/25 bg-ink-900 px-4 py-3.5 text-bone outline-none transition focus:border-white/20"
                 aria-invalid={Boolean(errors.name)}
                 aria-describedby={errors.name ? "name-error" : undefined}
                 required
@@ -171,7 +171,7 @@ export default function PersonalBrandingWorkshopRegistrationPage() {
               {errors.name ? (
                 <p
                   id="name-error"
-                  className="mt-2 text-sm font-semibold text-red-700"
+                  className="mt-2 text-sm font-semibold text-red-400"
                 >
                   {errors.name}
                 </p>
@@ -179,7 +179,7 @@ export default function PersonalBrandingWorkshopRegistrationPage() {
             </label>
 
             <label className="block">
-              <span className="mb-2 block text-sm font-bold text-primary">
+              <span className="mb-2 block text-sm font-bold text-bone">
                 Email address
               </span>
               <input
@@ -188,7 +188,7 @@ export default function PersonalBrandingWorkshopRegistrationPage() {
                 autoComplete="email"
                 value={values.email}
                 onChange={(e) => update("email", e.target.value)}
-                className="w-full border-2 border-primary/25 bg-white px-4 py-3.5 text-primary outline-none transition focus:border-primary"
+                className="w-full border-2 border-white/25 bg-ink-900 px-4 py-3.5 text-bone outline-none transition focus:border-white/20"
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={errors.email ? "email-error" : undefined}
                 required
@@ -196,7 +196,7 @@ export default function PersonalBrandingWorkshopRegistrationPage() {
               {errors.email ? (
                 <p
                   id="email-error"
-                  className="mt-2 text-sm font-semibold text-red-700"
+                  className="mt-2 text-sm font-semibold text-red-400"
                 >
                   {errors.email}
                 </p>
@@ -204,7 +204,7 @@ export default function PersonalBrandingWorkshopRegistrationPage() {
             </label>
 
             <label className="block">
-              <span className="mb-2 block text-sm font-bold text-primary">
+              <span className="mb-2 block text-sm font-bold text-bone">
                 Phone number
               </span>
               <input
@@ -214,7 +214,7 @@ export default function PersonalBrandingWorkshopRegistrationPage() {
                 value={values.phoneNumber}
                 onChange={(e) => update("phoneNumber", e.target.value)}
                 placeholder="e.g. +234 801 234 5678"
-                className="w-full border-2 border-primary/25 bg-white px-4 py-3.5 text-primary outline-none transition focus:border-primary"
+                className="w-full border-2 border-white/25 bg-ink-900 px-4 py-3.5 text-bone outline-none transition focus:border-white/20"
                 aria-invalid={Boolean(errors.phoneNumber)}
                 aria-describedby={errors.phoneNumber ? "phone-error" : undefined}
                 required
@@ -222,7 +222,7 @@ export default function PersonalBrandingWorkshopRegistrationPage() {
               {errors.phoneNumber ? (
                 <p
                   id="phone-error"
-                  className="mt-2 text-sm font-semibold text-red-700"
+                  className="mt-2 text-sm font-semibold text-red-400"
                 >
                   {errors.phoneNumber}
                 </p>
@@ -231,7 +231,7 @@ export default function PersonalBrandingWorkshopRegistrationPage() {
 
             {errors.form ? (
               <div
-                className="border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800"
+                className="border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-400"
                 role="alert"
               >
                 {errors.form}
@@ -241,7 +241,7 @@ export default function PersonalBrandingWorkshopRegistrationPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-3 rounded-full bg-primary px-7 py-4 font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-55"
+              className="inline-flex w-full items-center justify-center gap-3 rounded-full bg-gold px-7 py-4 font-semibold text-on-gold transition hover:bg-gold-bright disabled:cursor-not-allowed disabled:opacity-55"
             >
               {submitting
                 ? "Opening secure checkout..."
@@ -249,7 +249,7 @@ export default function PersonalBrandingWorkshopRegistrationPage() {
               {!submitting ? <ArrowRight className="h-5 w-5" /> : null}
             </button>
 
-            <p className="flex items-center justify-center gap-2 text-center text-xs text-neutral">
+            <p className="flex items-center justify-center gap-2 text-center text-xs text-ash">
               <LockKeyhole className="h-3.5 w-3.5" /> Secure payment powered by
               Paystack
             </p>

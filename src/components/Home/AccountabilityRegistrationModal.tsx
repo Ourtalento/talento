@@ -37,7 +37,7 @@ export default function AccountabilityRegistrationModal({
       <div className="fixed inset-0 bg-black/50" aria-hidden="true" />
       <div className="fixed inset-0 overflow-y-auto p-4">
         <div className="flex min-h-full items-center justify-center">
-          <DialogPanel className="w-full max-w-lg rounded-3xl bg-white-soft p-6 text-primary sm:p-8">
+          <DialogPanel className="w-full max-w-lg rounded-3xl bg-ink-950 p-6 text-bone sm:p-8">
             <DialogTitle className="text-2xl font-bold">
               {registered ? "You’re registered!" : "Accountability: The Framework For Growth"}
             </DialogTitle>
@@ -45,7 +45,7 @@ export default function AccountabilityRegistrationModal({
               <>
                 <p className="mt-4 leading-relaxed">Your seat is confirmed. Details about the event will be sent to the email you provided. Please check your inbox and spam folder.</p>
                 <p className="mt-3 text-sm">Friday, 27 November 2026 · 8:00PM WAT · Live on YouTube</p>
-                <button type="button" onClick={onClose} className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-white">Close</button>
+                <button type="button" onClick={onClose} className="mt-6 rounded-full bg-gold px-6 py-3 font-semibold text-on-gold">Close</button>
               </>
             ) : (
               <form onSubmit={submit} className="mt-4 space-y-4">
@@ -58,15 +58,15 @@ export default function AccountabilityRegistrationModal({
                 ].map((field) => (
                   <label key={field.name} className="block text-sm font-semibold">
                     {field.label}
-                    <input {...field} required disabled={submitting} className="mt-1 block w-full rounded-xl border border-primary/30 bg-white px-4 py-3 font-normal focus:outline-2 focus:outline-primary" />
+                    <input {...field} required disabled={submitting} className="mt-1 block w-full rounded-xl border border-white/30 bg-ink-900 px-4 py-3 font-normal focus:outline-2 focus:outline-white/20" />
                   </label>
                 ))}
-                {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+                {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
                 <div className="flex flex-wrap gap-3 pt-2">
-                  <button disabled={submitting} type="submit" className="rounded-full bg-primary px-6 py-3 font-semibold text-white disabled:opacity-60">
+                  <button disabled={submitting} type="submit" className="rounded-full bg-gold px-6 py-3 font-semibold text-on-gold disabled:opacity-60">
                     {submitting ? "Registering…" : "Submit"}
                   </button>
-                  <button disabled={submitting} type="button" onClick={onClose} className="rounded-full border border-primary px-6 py-3 font-semibold disabled:opacity-60">Cancel</button>
+                  <button disabled={submitting} type="button" onClick={onClose} className="rounded-full border border-white/20 px-6 py-3 font-semibold disabled:opacity-60">Cancel</button>
                 </div>
               </form>
             )}

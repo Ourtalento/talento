@@ -37,7 +37,7 @@ export function WeekFolderCard({
   return (
     <Link
       href={`/dashboard/lessons/week/${week.id}`}
-      className="group relative block aspect-280/211 w-full overflow-hidden rounded-[10px] transition hover:-translate-y-1 hover:drop-shadow-[0_18px_28px_rgba(37,37,37,0.16)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:ring-offset-4"
+      className="group relative block aspect-280/211 w-full overflow-hidden rounded-[10px] transition hover:-translate-y-1 hover:drop-shadow-[0_18px_28px_rgba(245,184,61,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:ring-offset-4"
       aria-label={`Open Week ${week.weekNumber}: ${week.title}`}
     >
       <Image
@@ -48,7 +48,7 @@ export function WeekFolderCard({
         className="pointer-events-none absolute inset-0 h-full w-full object-contain"
         priority={index < 4}
       />
-      <div className="relative z-10 flex h-full flex-col justify-end px-[8%] pb-[11%] pt-[24%] text-primary">
+      <div className="relative z-10 flex h-full flex-col justify-end px-[8%] pb-[11%] pt-[24%] text-bone">
         <p className="mb-3 text-xs font-medium leading-none">
           Week {week.weekNumber}
         </p>
@@ -71,8 +71,8 @@ export function LessonVideoCard({
   onToggleStar?: (video: DashboardVideo) => void;
 }) {
   return (
-    <article className="overflow-hidden rounded-[28px] border border-primary/12 bg-white-soft p-3">
-      <div className="relative overflow-hidden rounded-[22px] bg-[#d9d9d9]">
+    <article className="overflow-hidden rounded-[28px] border border-white/12 bg-ink-950 p-3">
+      <div className="relative overflow-hidden rounded-[22px] bg-ink-850">
         {video.thumbnailUrl ? (
           <img
             src={video.thumbnailUrl}
@@ -85,7 +85,7 @@ export function LessonVideoCard({
         <button
           type="button"
           onClick={() => onToggleStar?.(video)}
-          className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-primary/55 text-white backdrop-blur"
+          className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-ink-800/55 text-white backdrop-blur"
           aria-label={video.isStarred ? "Unstar lesson" : "Star lesson"}
         >
           <Star
@@ -96,10 +96,10 @@ export function LessonVideoCard({
       </div>
       <div className="px-1 pb-2 pt-3">
         <h3 className="text-lg font-bold leading-tight">{video.title}</h3>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#d5d1cc]">
-          <div className="h-full w-2/3 rounded-full bg-primary" />
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink-800">
+          <div className="h-full w-2/3 rounded-full bg-ink-800" />
         </div>
-        <p className="mt-3 text-xs text-neutral">
+        <p className="mt-3 text-xs text-ash">
           {video.weekTitle ?? "Ourtalento Lesson"}
         </p>
       </div>
@@ -115,9 +115,9 @@ export function EmptyState({
   description: string;
 }) {
   return (
-    <div className="rounded-3xl border border-primary/15 bg-white-soft p-8 text-center">
+    <div className="rounded-3xl border border-white/15 bg-ink-950 p-8 text-center">
       <h3 className="text-base md:text-lg font-semibold">{title}</h3>
-      <p className="mx-auto mt-2 text-xs md:text-sm max-w-xl leading-relaxed text-neutral">
+      <p className="mx-auto mt-2 text-xs md:text-sm max-w-xl leading-relaxed text-ash">
         {description}
       </p>
     </div>

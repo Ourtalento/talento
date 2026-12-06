@@ -32,7 +32,7 @@ type FormData = yup.InferType<typeof schema>;
 
 const inputStyles = {
   "& .MuiOutlinedInput-root": {
-    backgroundColor: "#F4F0ED",
+    backgroundColor: "#151515",
     borderRadius: "10px",
 
     "& fieldset": { border: "none" },
@@ -40,18 +40,18 @@ const inputStyles = {
     "&.Mui-focused fieldset": { border: "none" },
 
     "&.Mui-focused": {
-      boxShadow: "0 0 0 2px rgba(0,0,0,0.08)",
+      boxShadow: "0 0 0 2px rgba(245, 184, 61, 0.55)",
     },
   },
 
   // ✅ LABEL DEFAULT COLOR
     "& .MuiInputLabel-root": {
-      color: "#786C5C",
+      color: "#A3A09A",
       fontSize: "14px",
     },
 
   "& .MuiInputLabel-root.Mui-focused": {
-    color: "#6b7280",
+    color: "#A3A09A",
   },
 };
 
@@ -111,9 +111,9 @@ export default function ContactSection() {
         <div className="grid items-start gap-6 md:grid-cols-2 md:gap-10">
           {/* LEFT CONTENT */}
           <div>
-            <p className="text-sm text-gray-500 mb-3">Contact Us Today</p>
+            <p className="text-sm text-ash mb-3">Contact Us Today</p>
 
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-snug">
+            <h2 className="text-2xl md:text-3xl font-bold text-bone leading-snug">
               Drop A Request Or <br /> Feedback About Our{" "}
               <br className="hidden md:block" /> Services.
             </h2>

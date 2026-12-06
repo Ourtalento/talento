@@ -71,21 +71,21 @@ export default function AdminLoginPage() {
           variant="contained"
           disabled={loading}
           sx={{
-            backgroundColor: "#1f1f1f",
+            backgroundColor: "#F5B83D",
             paddingY: "14px",
             borderRadius: "10px",
             textTransform: "none",
             fontWeight: 600,
-            "&:hover": { backgroundColor: "#000" },
+            "&:hover": { backgroundColor: "#FFCB5C" },
           }}
         >
           {loading ? <CircularProgress size={22} color="inherit" /> : "Login"}
         </Button>
 
-        <div className="flex flex-col gap-2 text-sm text-[rgba(37,37,37,0.72)]">
+        <div className="flex flex-col gap-2 text-sm text-[rgba(245,243,238,0.72)]">
           <Link
             href="/silencekeepsitgoingtalentoprecious/register"
-            className="font-semibold text-primary underline"
+            className="font-semibold text-bone underline"
           >
             Create an admin account
           </Link>

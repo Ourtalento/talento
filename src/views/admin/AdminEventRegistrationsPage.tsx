@@ -28,7 +28,7 @@ type Registration = {
 const inputStyles = {
   mt: 1,
   "& .MuiOutlinedInput-root": {
-    backgroundColor: "#FFF7F0",
+    backgroundColor: "#151515",
     borderRadius: "10px",
     "& fieldset": { border: "none" },
     "&:hover fieldset": { border: "none" },
@@ -152,14 +152,14 @@ export default function AdminEventRegistrationsPage() {
   return (
     <div className="space-y-6">
       <AccountabilityRegistrationsPanel />
-      <section className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+      <section className="border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] sm:p-8">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
           Command the Room
         </p>
         <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="text-4xl text-primary">Event registrations</h1>
-            <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
+            <h1 className="text-4xl text-bone">Event registrations</h1>
+            <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(245,243,238,0.68)]">
               Track paid and unpaid registrations, then email each audience
               using the existing growth email template.
             </p>
@@ -169,7 +169,7 @@ export default function AdminEventRegistrationsPage() {
               type="button"
               onClick={exportCsv}
               disabled={loading || !registrations.length}
-              className="inline-flex w-fit items-center gap-2 rounded-full border-2 border-primary bg-primary px-5 py-3 font-semibold text-white transition hover:bg-[#111] disabled:opacity-60"
+              className="inline-flex w-fit items-center gap-2 rounded-full border-2 border-white/20 bg-gold px-5 py-3 font-semibold text-on-gold transition hover:bg-gold-bright disabled:opacity-60"
             >
               <Download className="h-4 w-4" />
               Export CSV
@@ -178,7 +178,7 @@ export default function AdminEventRegistrationsPage() {
               type="button"
               onClick={() => void loadRegistrations()}
               disabled={loading}
-              className="inline-flex w-fit items-center gap-2 rounded-full border-2 border-primary px-5 py-3 font-semibold text-primary transition hover:bg-primary hover:text-white disabled:opacity-60"
+              className="inline-flex w-fit items-center gap-2 rounded-full border-2 border-white/20 px-5 py-3 font-semibold text-bone transition hover:bg-gold hover:text-on-gold disabled:opacity-60"
             >
               <RefreshCw className="h-4 w-4" />
               Refresh
@@ -195,12 +195,12 @@ export default function AdminEventRegistrationsPage() {
         ].map(([label, value]) => (
           <div
             key={label}
-            className="border-2 border-primary bg-white-soft p-5 shadow-[6px_6px_0_0_rgba(37,37,37,0.08)]"
+            className="border-2 border-white/20 bg-ink-950 p-5 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]"
           >
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-neutral">
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-ash">
               {label}
             </p>
-            <p className="mt-3 text-4xl font-bold text-primary">{value}</p>
+            <p className="mt-3 text-4xl font-bold text-bone">{value}</p>
           </div>
         ))}
       </div>
@@ -210,13 +210,13 @@ export default function AdminEventRegistrationsPage() {
           event.preventDefault();
           void sendEmail("paid");
         }}
-        className="space-y-5 border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.08)] sm:p-8"
+        className="space-y-5 border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] sm:p-8"
       >
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
             Send event email
           </p>
-          <h2 className="mt-2 text-3xl text-primary">Message registrants</h2>
+          <h2 className="mt-2 text-3xl text-bone">Message registrants</h2>
         </div>
 
         <TextField
@@ -248,12 +248,12 @@ export default function AdminEventRegistrationsPage() {
             }
             disabled={sendingScope !== null}
             sx={{
-              backgroundColor: "#252525",
+              backgroundColor: "#F5B83D",
               textTransform: "none",
               fontWeight: 700,
               px: 3,
               py: 1.5,
-              "&:hover": { backgroundColor: "#111" },
+              "&:hover": { backgroundColor: "#FFCB5C" },
             }}
           >
             {sendingScope === "paid" ? (
@@ -274,15 +274,15 @@ export default function AdminEventRegistrationsPage() {
             disabled={sendingScope !== null}
             onClick={() => void sendEmail("unpaid")}
             sx={{
-              borderColor: "#252525",
-              color: "#252525",
+              borderColor: "rgba(245, 243, 238, 0.3)",
+              color: "#F5F3EE",
               textTransform: "none",
               fontWeight: 700,
               px: 3,
               py: 1.5,
               "&:hover": {
-                borderColor: "#111",
-                backgroundColor: "rgba(37,37,37,0.06)",
+                borderColor: "rgba(245, 243, 238, 0.3)",
+                backgroundColor: "rgba(245,243,238,0.06)",
               },
             }}
           >
@@ -295,10 +295,10 @@ export default function AdminEventRegistrationsPage() {
         </div>
       </form>
 
-      <section className="overflow-hidden border-2 border-primary bg-white-soft shadow-[8px_8px_0_0_rgba(37,37,37,0.08)]">
+      <section className="overflow-hidden border-2 border-white/20 bg-ink-950 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]">
         <div className="overflow-x-auto">
           <table className="min-w-[920px] w-full text-left text-sm">
-            <thead className="bg-primary text-white">
+            <thead className="bg-ink-800 text-white">
               <tr>
                 {[
                   "Name",
@@ -319,7 +319,7 @@ export default function AdminEventRegistrationsPage() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td className="px-5 py-8 text-neutral" colSpan={8}>
+                  <td className="px-5 py-8 text-ash" colSpan={8}>
                     Loading registrations...
                   </td>
                 </tr>
@@ -327,15 +327,15 @@ export default function AdminEventRegistrationsPage() {
                 registrations.map((registration) => (
                   <tr
                     key={registration.id}
-                    className="border-b border-[#252525]/10 last:border-b-0"
+                    className="border-b border-white/10 last:border-b-0"
                   >
-                    <td className="px-5 py-4 font-semibold text-primary">
+                    <td className="px-5 py-4 font-semibold text-bone">
                       {registration.firstName} {registration.lastName}
                     </td>
-                    <td className="px-5 py-4 text-neutral">
+                    <td className="px-5 py-4 text-ash">
                       {registration.email}
                     </td>
-                    <td className="px-5 py-4 text-neutral">
+                    <td className="px-5 py-4 text-ash">
                       {registration.phone}
                     </td>
                     <td className="px-5 py-4">
@@ -346,29 +346,29 @@ export default function AdminEventRegistrationsPage() {
                             ? "bg-block-green"
                             : registration.paymentStatus === "failed"
                               ? "bg-block-orange"
-                              : "bg-neutral",
+                              : "bg-ink-700",
                         ].join(" ")}
                       >
                         {registration.paymentStatus}
                       </span>
                     </td>
-                    <td className="px-5 py-4 font-mono text-xs text-neutral">
+                    <td className="px-5 py-4 font-mono text-xs text-ash">
                       {registration.paymentReference}
                     </td>
-                    <td className="px-5 py-4 text-neutral">
+                    <td className="px-5 py-4 text-ash">
                       {formatDate(registration.createdAt)}
                     </td>
-                    <td className="px-5 py-4 text-neutral">
+                    <td className="px-5 py-4 text-ash">
                       {formatDate(registration.paidAt)}
                     </td>
-                    <td className="px-5 py-4 text-neutral">
+                    <td className="px-5 py-4 text-ash">
                       {formatDate(registration.lastEmailSentAt)}
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td className="px-5 py-8 text-neutral" colSpan={8}>
+                  <td className="px-5 py-8 text-ash" colSpan={8}>
                     No registrations yet.
                   </td>
                 </tr>

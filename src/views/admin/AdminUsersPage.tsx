@@ -76,7 +76,7 @@ type UserFormState = {
 const inputStyles = {
   mt: 1,
   "& .MuiOutlinedInput-root": {
-    backgroundColor: "#FFF7F0",
+    backgroundColor: "#151515",
     borderRadius: "10px",
     "& fieldset": { border: "none" },
     "&:hover fieldset": { border: "none" },
@@ -333,13 +333,13 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col gap-4 border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:flex-row sm:items-end sm:justify-between sm:p-8">
+      <section className="flex flex-col gap-4 border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] sm:flex-row sm:items-end sm:justify-between sm:p-8">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
             Students
           </p>
-          <h1 className="mt-3 text-4xl text-primary">Manage student accounts</h1>
-          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
+          <h1 className="mt-3 text-4xl text-bone">Manage student accounts</h1>
+          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(245,243,238,0.68)]">
             Review registration details, confirm payment status, mark email
             verification, and update student records from a central table.
           </p>
@@ -366,12 +366,12 @@ export default function AdminUsersPage() {
             variant="contained"
             onClick={openCreateDialog}
             sx={{
-              backgroundColor: "#252525",
+              backgroundColor: "#F5B83D",
               textTransform: "none",
               fontWeight: 600,
               px: 3,
               py: 1.5,
-              "&:hover": { backgroundColor: "#111" },
+              "&:hover": { backgroundColor: "#FFCB5C" },
             }}
           >
             Create Student
@@ -380,29 +380,29 @@ export default function AdminUsersPage() {
       </section>
 
       <section className="grid gap-5 md:grid-cols-3">
-        <div className="border-2 border-primary bg-white-soft p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral">
+        <div className="border-2 border-white/20 bg-ink-950 p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ash">
             Total Students
           </p>
-          <p className="mt-3 text-3xl text-primary">{users.length}</p>
+          <p className="mt-3 text-3xl text-bone">{users.length}</p>
         </div>
-        <div className="border-2 border-primary bg-white-soft p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral">
+        <div className="border-2 border-white/20 bg-ink-950 p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ash">
             Pending Payments
           </p>
-          <p className="mt-3 text-3xl text-primary">{totalPendingPayments}</p>
+          <p className="mt-3 text-3xl text-bone">{totalPendingPayments}</p>
         </div>
-        <div className="border-2 border-primary bg-white-soft p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral">
+        <div className="border-2 border-white/20 bg-ink-950 p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ash">
             Verified Accounts
           </p>
-          <p className="mt-3 text-3xl text-primary">
+          <p className="mt-3 text-3xl text-bone">
             {users.filter((user) => user.emailVerified).length}
           </p>
         </div>
       </section>
 
-      <section className="overflow-hidden border-2 border-primary bg-white-soft shadow-[8px_8px_0_0_rgba(37,37,37,0.12)]">
+      <section className="overflow-hidden border-2 border-white/20 bg-ink-950 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]">
         <TableContainer>
           <Table>
             <TableHead>
@@ -421,10 +421,10 @@ export default function AdminUsersPage() {
                 <TableRow key={user.id} hover>
                   <TableCell>
                     <div>
-                      <p className="font-semibold text-primary">
+                      <p className="font-semibold text-bone">
                         {user.firstName} {user.lastName}
                       </p>
-                      <p className="text-xs text-[rgba(37,37,37,0.62)]">
+                      <p className="text-xs text-[rgba(245,243,238,0.62)]">
                         {user.phone || "No phone"}
                       </p>
                     </div>
@@ -457,7 +457,7 @@ export default function AdminUsersPage() {
                       }
                     />
                     {user.selectedPriceFormatted ? (
-                      <p className="mt-1 text-xs text-neutral">
+                      <p className="mt-1 text-xs text-ash">
                         {user.selectedPriceFormatted}
                         {user.monthlySubscriptionFormatted &&
                         user.monthlySubscriptionFormatted !== user.selectedPriceFormatted
@@ -663,10 +663,10 @@ export default function AdminUsersPage() {
               variant="contained"
               disabled={saving}
               sx={{
-                backgroundColor: "#252525",
+                backgroundColor: "#F5B83D",
                 textTransform: "none",
                 fontWeight: 600,
-                "&:hover": { backgroundColor: "#111" },
+                "&:hover": { backgroundColor: "#FFCB5C" },
               }}
             >
               {saving ? (

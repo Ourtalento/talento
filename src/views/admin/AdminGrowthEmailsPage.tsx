@@ -49,7 +49,7 @@ const AUDIENCES: {
 const inputStyles = {
   mt: 1,
   "& .MuiOutlinedInput-root": {
-    backgroundColor: "#FFF7F0",
+    backgroundColor: "#151515",
     borderRadius: "10px",
     "& fieldset": { border: "none" },
     "&:hover fieldset": { border: "none" },
@@ -129,22 +129,22 @@ export default function AdminGrowthEmailsPage() {
 
   return (
     <div className="space-y-6">
-      <section className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+      <section className="border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] sm:p-8">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
           Growth Emails
         </p>
-        <h1 className="mt-3 text-4xl text-primary">Send growth newsletter</h1>
-        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
+        <h1 className="mt-3 text-4xl text-bone">Send growth newsletter</h1>
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(245,243,238,0.68)]">
           Send growth newsletters through the Ourtalento email template and the SMTP_GROWTH mail channel.
         </p>
       </section>
 
       <form
         onSubmit={sendGrowthEmail}
-        className="space-y-5 border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.08)] sm:p-8"
+        className="space-y-5 border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] sm:p-8"
       >
         <fieldset>
-          <legend className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+          <legend className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
             Recipients
           </legend>
           <RadioGroup
@@ -156,21 +156,21 @@ export default function AdminGrowthEmailsPage() {
               <FormControlLabel
                 key={item.value}
                 value={item.value}
-                control={<Radio sx={{ "&.Mui-checked": { color: "#252525" } }} />}
+                control={<Radio sx={{ "&.Mui-checked": { color: "#F5F3EE" } }} />}
                 disabled={sending}
                 sx={{
                   m: 0,
                   alignItems: "flex-start",
                   border: "2px solid",
-                  borderColor: recipientScope === item.value ? "#252525" : "rgba(37,37,37,0.12)",
+                  borderColor: recipientScope === item.value ? "#252525" : "rgba(245,243,238,0.12)",
                   borderRadius: "10px",
-                  backgroundColor: "#FFF7F0",
+                  backgroundColor: "#151515",
                   p: 1.5,
                 }}
                 label={
                   <span className="block pt-2">
-                    <span className="block font-semibold text-primary">{item.label}</span>
-                    <span className="mt-1 block text-sm text-[rgba(37,37,37,0.68)]">
+                    <span className="block font-semibold text-bone">{item.label}</span>
+                    <span className="mt-1 block text-sm text-[rgba(245,243,238,0.68)]">
                       {item.description}
                     </span>
                   </span>
@@ -218,12 +218,12 @@ export default function AdminGrowthEmailsPage() {
           startIcon={sending ? undefined : <Send className="h-4 w-4" />}
           disabled={sending}
           sx={{
-            backgroundColor: "#252525",
+            backgroundColor: "#F5B83D",
             textTransform: "none",
             fontWeight: 700,
             px: 3,
             py: 1.5,
-            "&:hover": { backgroundColor: "#111" },
+            "&:hover": { backgroundColor: "#FFCB5C" },
           }}
         >
           {sending ? (

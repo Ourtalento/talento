@@ -36,7 +36,7 @@ const EMPTY_FORM: ReminderForm = {
 };
 
 const inputStyles = {
-  "& .MuiOutlinedInput-root": { backgroundColor: "#FFF7F0", borderRadius: "10px" },
+  "& .MuiOutlinedInput-root": { backgroundColor: "#151515", borderRadius: "10px" },
 };
 
 const NAME_PLACEHOLDER = /\[recipient(?:['’]s)? name\]|\{\s*name\s*\}/gi;
@@ -56,7 +56,7 @@ function Preview({ form }: { form: ReminderForm }) {
   const hasButton = Boolean(form.ctaLabel && form.ctaUrl);
   const button = hasButton ? (
     <p className="my-5">
-      <span className="inline-block rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white">
+      <span className="inline-block rounded-xl bg-ink-800 px-4 py-3 text-sm font-bold text-white">
         {form.ctaLabel}
       </span>
     </p>
@@ -64,8 +64,8 @@ function Preview({ form }: { form: ReminderForm }) {
   const placedInline = blocks.some((block) => BUTTON_PLACEHOLDER.test(block));
 
   return (
-    <div className="rounded-2xl border border-primary/15 bg-white p-5 text-sm leading-relaxed text-primary">
-      <p className="mb-4 border-b border-primary/10 pb-3 text-xs text-neutral">
+    <div className="rounded-2xl border border-white/15 bg-ink-900 p-5 text-sm leading-relaxed text-bone">
+      <p className="mb-4 border-b border-white/10 pb-3 text-xs text-ash">
         Subject: <strong>{form.subject.replace(NAME_PLACEHOLDER, "Ada") || "(no subject)"}</strong>
       </p>
       {blocks.length ? (
@@ -79,7 +79,7 @@ function Preview({ form }: { form: ReminderForm }) {
           )
         )
       ) : (
-        <p className="text-neutral">Your message will appear here.</p>
+        <p className="text-ash">Your message will appear here.</p>
       )}
       {!placedInline ? button : null}
     </div>
@@ -235,26 +235,26 @@ export default function AccountabilityReminderDialog({
           </div>
 
           <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-neutral">Preview</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-ash">Preview</p>
             <Preview form={form} />
           </div>
         </div>
 
         {progress ? (
-          <p className="mt-5 text-sm font-semibold text-primary" role="status">
+          <p className="mt-5 text-sm font-semibold text-bone" role="status">
             Sending… {progress.sent} of {progress.total} delivered
           </p>
         ) : null}
 
         {history.length ? (
           <div className="mt-8">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-neutral">Recent reminders</p>
-            <ul className="divide-y divide-primary/10 rounded-2xl border border-primary/15">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-ash">Recent reminders</p>
+            <ul className="divide-y divide-primary/10 rounded-2xl border border-white/15">
               {history.map((reminder) => (
                 <li key={reminder.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
                   <div>
-                    <p className="font-semibold text-primary">{reminder.subject}</p>
-                    <p className="text-xs text-neutral">
+                    <p className="font-semibold text-bone">{reminder.subject}</p>
+                    <p className="text-xs text-ash">
                       {formatDate(reminder.createdAt)} · sent to {reminder.sent} of {reminder.total}
                     </p>
                   </div>
@@ -286,14 +286,14 @@ export default function AccountabilityReminderDialog({
         ) : null}
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2, gap: 1, flexWrap: "wrap" }}>
-        <Button onClick={onClose} disabled={busy} sx={{ textTransform: "none", color: "#252525" }}>
+        <Button onClick={onClose} disabled={busy} sx={{ textTransform: "none", color: "#F5F3EE" }}>
           Close
         </Button>
         <Button
           variant="outlined"
           onClick={() => void sendTest()}
           disabled={busy || !canSend}
-          sx={{ textTransform: "none", fontWeight: 700, borderColor: "#252525", color: "#252525" }}
+          sx={{ textTransform: "none", fontWeight: 700, borderColor: "rgba(245, 243, 238, 0.3)", color: "#F5F3EE" }}
         >
           {testing ? <CircularProgress size={18} color="inherit" /> : "Send test to me"}
         </Button>
@@ -301,7 +301,7 @@ export default function AccountabilityReminderDialog({
           variant="contained"
           onClick={() => void sendToAll()}
           disabled={busy || !canSend || !recipients}
-          sx={{ textTransform: "none", fontWeight: 700, backgroundColor: "#252525", "&:hover": { backgroundColor: "#111" } }}
+          sx={{ textTransform: "none", fontWeight: 700, backgroundColor: "#F5B83D", "&:hover": { backgroundColor: "#FFCB5C" } }}
         >
           {sendingId ? <CircularProgress size={18} color="inherit" /> : `Send to all ${recipients} registrants`}
         </Button>

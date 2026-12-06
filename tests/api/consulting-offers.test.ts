@@ -1,0 +1,437 @@
+import { createHmac } from "crypto";
+import { after } from "next/server";
+import { POST as register } from "../../src/app/api/auth/register/route";
+import { POST as verifyEmail } from "../../src/app/api/auth/verify-email/route";
+import { POST as calWebhook } from "../../src/app/api/cal/webhook/route";
+import { POST as checkout } from "../../src/app/api/offers/checkout/route";
+import { POST as verifyOffer } from "../../src/app/api/offers/verify/route";
+import { POST as paystackWebhook } from "../../src/app/api/paystack/webhook/route";
+import { quoteCheckout } from "../../src/lib/consulting";
+import { sendOfferPaymentEmail } from "../../src/lib/mailer";
+import { hashToken } from "../../src/lib/otp";
+import { initializePaystackPayment, verifyPaystackPayment } from "../../src/lib/paystack";
+import { requireAuthenticatedUser } from "../../src/lib/server-auth";
+import { Engagement } from "../../src/models/Engagement";
+import { Order } from "../../src/models/Order";
+import { User } from "../../src/models/User";
+import { createStudent, disconnectDatabase, jsonRequest, resetDatabase } from "./helpers";
+
+jest.mock("next/server", () => ({
+  ...jest.requireActual("next/server"),
+  after: jest.fn(),
+}));
+
+jest.mock("../../src/lib/session", () => ({
+  setSessionCookie: jest.fn().mockResolvedValue(undefined),
+  getSession: jest.fn().mockResolvedValue(null),
+}));
+
+jest.mock("../../src/lib/mailer", () => ({
+  sendOfferPaymentEmail: jest.fn().mockResolvedValue(undefined),
+  sendVerificationOtpEmail: jest.fn().mockResolvedValue(undefined),
+  sendSignupWelcomeEmail: jest.fn().mockResolvedValue(undefined),
+  sendPaymentConfirmationEmail: jest.fn().mockResolvedValue(undefined),
+}));
+
+jest.mock("../../src/lib/server-auth", () => ({
+  ...jest.requireActual("../../src/lib/server-auth"),
+  requireAuthenticatedUser: jest.fn(),
+}));
+
+jest.mock("../../src/lib/paystack", () => ({
+  ...jest.requireActual("../../src/lib/paystack"),
+  initializePaystackPayment: jest.fn(),
+  verifyPaystackPayment: jest.fn(),
+}));
+
+const DAY = 24 * 60 * 60 * 1000;
+const afterMock = jest.mocked(after);
+const emailMock = jest.mocked(sendOfferPaymentEmail);
+const authMock = jest.mocked(requireAuthenticatedUser);
+const initMock = jest.mocked(initializePaystackPayment);
+const verifyMock = jest.mocked(verifyPaystackPayment);
+
+/** Run work the webhook deferred with after(). */
+async function runDeferred() {
+  for (const call of afterMock.mock.calls) {
+    const task = call[0];
+    if (typeof task === "function") await task();
+  }
+  afterMock.mockClear();
+}
+
+function signedPaystack(data: unknown) {
+  const body = JSON.stringify({ event: "charge.success", data });
+  const signature = createHmac("sha512", process.env.PAYSTACK_SECRET_KEY!).update(body).digest("hex");
+  return new Request("http://localhost/api/paystack/webhook", {
+    method: "POST",
+    headers: { "x-paystack-signature": signature },
+    body,
+  });
+}
+
+function signedCal(body: unknown, secret = process.env.CAL_WEBHOOK_SECRET!) {
+  const raw = JSON.stringify(body);
+  const signature = createHmac("sha256", secret).update(raw).digest("hex");
+  return new Request("http://localhost/api/cal/webhook", {
+    method: "POST",
+    headers: { "x-cal-signature-256": signature },
+    body: raw,
+  });
+}
+
+function successfulTransaction(order: { reference: string; amount: number; _id: unknown }, overrides = {}) {
+  return {
+    status: "success",
+    amount: order.amount * 100,
+    requested_amount: order.amount * 100,
+    currency: "NGN",
+    reference: order.reference,
+    paid_at: new Date().toISOString(),
+    metadata: { kind: "offer", orderId: String(order._id) },
+    customer: { email: "client@example.com" },
+    ...overrides,
+  };
+}
+
+async function signedInClient(overrides: Record<string, unknown> = {}) {
+  const user = await createStudent({ emailVerified: true, track: "consulting", ...overrides });
+  authMock.mockResolvedValue(user);
+  return user;
+}
+
+async function startCheckout(offer: string, plan = "full") {
+  const response = await checkout(jsonRequest("/api/offers/checkout", "POST", { offer, plan }));
+  const body = await response.json();
+  return { response, body };
+}
+
+/** A paid audit whose session happened `daysAgo` days ago. */
+async function pastAudit(userId: string, daysAgo: number, extra: Record<string, unknown> = {}) {
+  const at = new Date(Date.now() - daysAgo * DAY);
+  return Engagement.create({
+    userId,
+    offer: "audit",
+    status: "completed",
+    totalPrice: 25000,
+    amountPaid: 25000,
+    instalmentsPaid: 1,
+    paidAt: new Date(at.getTime() - DAY),
+    completedAt: at,
+    ...extra,
+  });
+}
+
+beforeAll(() => {
+  process.env.PAYSTACK_SECRET_KEY = "sk_test_offers";
+  process.env.CAL_WEBHOOK_SECRET = "cal-secret";
+});
+
+beforeEach(async () => {
+  await resetDatabase();
+  jest.clearAllMocks();
+  initMock.mockImplementation(async ({ reference }) => ({
+    authorization_url: `https://checkout.paystack.com/${reference}`,
+    access_code: "code",
+    reference,
+  }));
+});
+
+afterAll(disconnectDatabase);
+
+describe("pricing and the audit credit", () => {
+  it("charges full price when there is no audit", async () => {
+    const user = await signedInClient();
+    const audit = await quoteCheckout({ userId: user.id, offer: "audit", plan: "full" });
+    const full = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "full" });
+    const split = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "instalments" });
+
+    expect(audit).toMatchObject({ ok: true, amount: 25000 });
+    expect(full).toMatchObject({ ok: true, amount: 180000, credit: 0, totalPrice: 180000 });
+    expect(split).toMatchObject({ ok: true, amount: 95000, credit: 0, totalPrice: 190000 });
+  });
+
+  it("credits the audit fee within 14 days of the audit", async () => {
+    const user = await signedInClient();
+    await pastAudit(user.id, 10);
+
+    const full = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "full" });
+    const split = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "instalments" });
+
+    expect(full).toMatchObject({ ok: true, credit: 25000, amount: 155000 });
+    expect(split).toMatchObject({ ok: true, credit: 25000, amount: 70000 });
+  });
+
+  it("keeps the credit open while the audit session hasn't happened yet", async () => {
+    const user = await signedInClient();
+    await Engagement.create({
+      userId: user.id,
+      offer: "audit",
+      status: "booked",
+      totalPrice: 25000,
+      amountPaid: 25000,
+      paidAt: new Date(Date.now() - 30 * DAY),
+      sessions: [{ calBookingUid: "future", startsAt: new Date(Date.now() + 2 * DAY) }],
+    });
+
+    const quote = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "full" });
+    expect(quote).toMatchObject({ ok: true, credit: 25000 });
+  });
+
+  it("does not credit an audit older than 14 days, or one already used", async () => {
+    const user = await signedInClient();
+    await pastAudit(user.id, 15);
+    await pastAudit(user.id, 3, { creditRedeemedBy: user._id });
+
+    const quote = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "full" });
+    expect(quote).toMatchObject({ ok: true, credit: 0, amount: 180000 });
+  });
+
+  it("does not sell a second audit while one is in progress", async () => {
+    const user = await signedInClient();
+    await pastAudit(user.id, 1, { status: "booked", completedAt: null });
+
+    const { response } = await startCheckout("audit");
+    expect(response.status).toBe(409);
+  });
+});
+
+describe("checkout", () => {
+  it("creates a pending order at the server's price and tags it for the webhook", async () => {
+    const user = await signedInClient();
+    await pastAudit(user.id, 2);
+
+    const { response, body } = await startCheckout("brand_build", "full");
+    expect(response.status).toBe(200);
+    expect(body.data.amount).toBe(155000);
+
+    const order = await Order.findOne({ userId: user.id });
+    expect(order).toMatchObject({ amount: 155000, creditApplied: 25000, status: "pending" });
+    expect(initMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amount: 155000,
+        currency: "NGN",
+        reference: order!.reference,
+        metadata: expect.objectContaining({ kind: "offer", orderId: String(order!._id) }),
+      })
+    );
+  });
+
+  it("requires a verified email", async () => {
+    await signedInClient({ emailVerified: false });
+    const { response } = await startCheckout("audit");
+    expect(response.status).toBe(403);
+    expect(initMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("paying for an offer", () => {
+  it("applies a payment once when both the webhook and the callback report it", async () => {
+    const user = await signedInClient();
+    await startCheckout("audit");
+    const order = (await Order.findOne({ userId: user.id }))!;
+    const tx = successfulTransaction(order);
+
+    expect((await paystackWebhook(signedPaystack(tx))).status).toBe(200);
+    await runDeferred();
+    verifyMock.mockResolvedValue(tx as never);
+    expect((await verifyOffer(jsonRequest("/api/offers/verify", "POST", { reference: order.reference }))).status).toBe(200);
+    await paystackWebhook(signedPaystack(tx));
+    await runDeferred();
+
+    const engagement = await Engagement.findById(order.engagementId);
+    expect(engagement).toMatchObject({ status: "awaiting_booking", amountPaid: 25000, instalmentsPaid: 1 });
+    expect(emailMock).toHaveBeenCalledTimes(1);
+    expect(emailMock.mock.calls[0][0].bookingUrl).toContain(`metadata%5BengagementId%5D=${order.engagementId}`);
+
+    // A consulting purchase never touches community membership access.
+    const saved = await User.findById(user.id);
+    expect(saved).toMatchObject({ paymentStatus: false, track: "consulting" });
+  });
+
+  it("rejects a payment for the wrong amount", async () => {
+    const user = await signedInClient();
+    await startCheckout("audit");
+    const order = (await Order.findOne({ userId: user.id }))!;
+
+    const response = await paystackWebhook(
+      signedPaystack(successfulTransaction(order, { amount: 100000, requested_amount: 100000 }))
+    );
+
+    expect(response.status).toBe(400);
+    expect((await Order.findById(order._id))!.status).toBe("pending");
+    expect((await Engagement.findById(order.engagementId))!.status).toBe("awaiting_payment");
+  });
+
+  it("redeems the audit credit on payment so it can't be used twice", async () => {
+    const user = await signedInClient();
+    const audit = await pastAudit(user.id, 2);
+    await startCheckout("brand_build", "full");
+    const order = (await Order.findOne({ userId: user.id }))!;
+
+    await paystackWebhook(signedPaystack(successfulTransaction(order)));
+
+    const brandBuild = await Engagement.findById(order.engagementId);
+    expect(brandBuild).toMatchObject({ creditApplied: 25000, amountPaid: 155000, growthCircleMonthsIncluded: 3 });
+    expect(String((await Engagement.findById(audit._id))!.creditRedeemedBy)).toBe(String(brandBuild!._id));
+  });
+
+  it("takes Brand Build in two instalments", async () => {
+    const user = await signedInClient();
+    await startCheckout("brand_build", "instalments");
+    const first = (await Order.findOne({ userId: user.id }))!;
+    await paystackWebhook(signedPaystack(successfulTransaction(first)));
+
+    let engagement = (await Engagement.findById(first.engagementId))!;
+    expect(engagement.instalmentsPaid).toBe(1);
+    expect(engagement.nextInstalmentDueAt!.getTime()).toBeGreaterThan(Date.now() + 20 * DAY);
+
+    const quote = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "full" });
+    expect(quote).toMatchObject({ ok: true, instalmentNumber: 2, amount: 95000 });
+
+    await startCheckout("brand_build", "instalments");
+    const second = (await Order.findOne({ userId: user.id, instalmentNumber: 2 }))!;
+    await paystackWebhook(signedPaystack(successfulTransaction(second)));
+
+    engagement = (await Engagement.findById(first.engagementId))!;
+    expect(engagement).toMatchObject({ instalmentsPaid: 2, amountPaid: 190000, nextInstalmentDueAt: null });
+    const again = await startCheckout("brand_build", "instalments");
+    expect(again.response.status).toBe(409);
+  });
+});
+
+describe("cal.com bookings", () => {
+  async function paidAudit() {
+    const user = await createStudent({ email: "client@example.com", track: "consulting" });
+    const engagement = await Engagement.create({
+      userId: user.id,
+      offer: "audit",
+      status: "awaiting_booking",
+      totalPrice: 25000,
+      amountPaid: 25000,
+      paidAt: new Date(),
+    });
+    return { user, engagement };
+  }
+
+  function booking(trigger: string, payload: Record<string, unknown>) {
+    return { triggerEvent: trigger, payload };
+  }
+
+  it("rejects unsigned requests", async () => {
+    const response = await calWebhook(signedCal(booking("BOOKING_CREATED", { uid: "x" }), "wrong-secret"));
+    expect(response.status).toBe(401);
+  });
+
+  it("records, reschedules and cancels a session", async () => {
+    const { engagement } = await paidAudit();
+    const start = new Date(Date.now() + 3 * DAY);
+
+    await calWebhook(
+      signedCal(
+        booking("BOOKING_CREATED", {
+          uid: "b1",
+          title: "Brand Clarity Audit",
+          startTime: start.toISOString(),
+          endTime: new Date(start.getTime() + 3600000).toISOString(),
+          metadata: { engagementId: String(engagement._id) },
+          videoCallData: { url: "https://meet.example.com/abc" },
+        })
+      )
+    );
+    let saved = (await Engagement.findById(engagement._id))!;
+    expect(saved.status).toBe("booked");
+    expect(saved.sessions[0]).toMatchObject({ calBookingUid: "b1", meetingUrl: "https://meet.example.com/abc" });
+
+    const later = new Date(start.getTime() + DAY);
+    await calWebhook(
+      signedCal(booking("BOOKING_RESCHEDULED", { uid: "b2", rescheduleUid: "b1", startTime: later.toISOString() }))
+    );
+    saved = (await Engagement.findById(engagement._id))!;
+    expect(saved.sessions).toHaveLength(1);
+    expect(saved.sessions[0]).toMatchObject({ calBookingUid: "b2", startsAt: later });
+
+    await calWebhook(signedCal(booking("BOOKING_CANCELLED", { uid: "b2" })));
+    saved = (await Engagement.findById(engagement._id))!;
+    expect(saved.status).toBe("awaiting_booking");
+    expect(saved.sessions[0].status).toBe("cancelled");
+  });
+
+  it("matches a booking by attendee email when it isn't tagged", async () => {
+    const { engagement } = await paidAudit();
+    await calWebhook(
+      signedCal(
+        booking("BOOKING_CREATED", {
+          uid: "b9",
+          startTime: new Date(Date.now() + DAY).toISOString(),
+          attendees: [{ email: "Client@Example.com" }],
+        })
+      )
+    );
+    expect((await Engagement.findById(engagement._id))!.status).toBe("booked");
+  });
+
+  it("ignores bookings for unpaid engagements", async () => {
+    const user = await createStudent();
+    const unpaid = await Engagement.create({ userId: user.id, offer: "audit", totalPrice: 25000 });
+
+    const response = await calWebhook(
+      signedCal(
+        booking("BOOKING_CREATED", {
+          uid: "b3",
+          startTime: new Date().toISOString(),
+          metadata: { engagementId: String(unpaid._id) },
+        })
+      )
+    );
+
+    expect(response.status).toBe(200);
+    expect((await Engagement.findById(unpaid._id))!.sessions).toHaveLength(0);
+  });
+});
+
+describe("signing up for an offer", () => {
+  it("creates a consulting account and resumes checkout after email verification", async () => {
+    const response = await register(
+      jsonRequest("/api/auth/register", "POST", {
+        firstName: "Ada",
+        lastName: "Obi",
+        email: "ada@example.com",
+        password: "correct-horse",
+        phone: "+2348012345678",
+        country: "NG",
+        offer: "brand_build",
+        offerPlan: "instalments",
+      })
+    );
+    expect(response.status).toBe(201);
+
+    const user = (await User.findOne({ email: "ada@example.com" }))!;
+    expect(user.track).toBe("consulting");
+    expect(user.pendingOffer).toMatchObject({ offer: "brand_build", plan: "instalments" });
+
+    await User.updateOne(
+      { _id: user._id },
+      { verificationOtp: { codeHash: hashToken("123456"), expiresAt: new Date(Date.now() + DAY) } }
+    );
+    const verified = await verifyEmail(
+      jsonRequest("/api/auth/verify-email", "POST", { email: "ada@example.com", otp: "123456" })
+    );
+    const body = await verified.json();
+    expect(body.data.redirectTo).toBe("/checkout?offer=brand_build&plan=instalments");
+  });
+
+  it("still requires the full form for community signups", async () => {
+    const response = await register(
+      jsonRequest("/api/auth/register", "POST", {
+        firstName: "Ada",
+        lastName: "Obi",
+        email: "ada2@example.com",
+        password: "correct-horse",
+        phone: "+2348012345678",
+        country: "NG",
+      })
+    );
+    expect(response.status).toBe(400);
+  });
+});

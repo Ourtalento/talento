@@ -81,7 +81,7 @@ export default function PersonalBrandingWorkshopPromoModal({
       <div className="fixed inset-0 flex w-screen items-center justify-center overflow-y-auto p-4 sm:p-6">
         <DialogPanel
           transition
-          className="relative w-full max-w-lg overflow-hidden rounded-[28px] border-2 border-primary bg-[#fffaf5] shadow-2xl transition duration-300 ease-out data-closed:translate-y-6 data-closed:scale-95 data-closed:opacity-0"
+          className="relative w-full max-w-lg overflow-hidden rounded-[28px] border-2 border-white/20 bg-ink-900 shadow-2xl transition duration-300 ease-out data-closed:translate-y-6 data-closed:scale-95 data-closed:opacity-0"
         >
           <button
             type="button"
@@ -92,8 +92,8 @@ export default function PersonalBrandingWorkshopPromoModal({
             <X className="h-5 w-5" />
           </button>
 
-          <div className="bg-primary px-6 pb-7 pt-8 text-white sm:px-8">
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#d7cec4]">
+          <div className="bg-ink-800 px-6 pb-7 pt-8 text-white sm:px-8">
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-ash">
               Asaba · October 2026
             </p>
             <DialogTitle className="mt-3 max-w-md text-3xl font-extrabold leading-tight sm:text-4xl">
@@ -107,16 +107,16 @@ export default function PersonalBrandingWorkshopPromoModal({
           </div>
 
           <div className="p-6 sm:p-8">
-            <div className="grid gap-3 text-sm font-semibold text-primary sm:grid-cols-3">
-              <div className="flex items-center gap-2 rounded-xl bg-[#f7f1eb] px-3 py-3">
+            <div className="grid gap-3 text-sm font-semibold text-bone sm:grid-cols-3">
+              <div className="flex items-center gap-2 rounded-xl bg-ink-850 px-3 py-3">
                 <CalendarDays className="h-4 w-4 shrink-0" />
                 October 2026
               </div>
-              <div className="flex items-center gap-2 rounded-xl bg-[#f7f1eb] px-3 py-3">
+              <div className="flex items-center gap-2 rounded-xl bg-ink-850 px-3 py-3">
                 <MapPin className="h-4 w-4 shrink-0" />
                 Asaba
               </div>
-              <div className="flex items-center gap-2 rounded-xl bg-[#f7f1eb] px-3 py-3">
+              <div className="flex items-center gap-2 rounded-xl bg-ink-850 px-3 py-3">
                 <Ticket className="h-4 w-4 shrink-0" />
                 ₦{PERSONAL_BRANDING_WORKSHOP.amount.toLocaleString("en-NG")}
               </div>
@@ -126,7 +126,7 @@ export default function PersonalBrandingWorkshopPromoModal({
               <Link
                 href={EVENT_PATH}
                 onClick={() => setOpen(false)}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-black"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-ink-800 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-black"
               >
                 View Workshop & Get Ticket
                 <ArrowRight className="h-4 w-4" />
@@ -134,13 +134,13 @@ export default function PersonalBrandingWorkshopPromoModal({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="inline-flex items-center justify-center rounded-full border-2 border-primary px-6 py-3.5 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"
+                className="inline-flex items-center justify-center rounded-full border-2 border-white/20 px-6 py-3.5 text-sm font-semibold text-bone transition hover:bg-gold hover:text-on-gold"
               >
                 Close
               </button>
             </div>
 
-            <p className="mt-4 text-center text-xs leading-5 text-neutral">
+            <p className="mt-4 text-center text-xs leading-5 text-ash">
               This reminder will not appear again for 24 hours after it is shown.
             </p>
           </div>

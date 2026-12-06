@@ -4,18 +4,11 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { TextField, Button, CircularProgress } from "@mui/material";
+import { goldButtonStyles, softInputStyles } from "../components/forms/formStyles";
 import AuthShell from "../components/portal/AuthShell";
 import { showError, showSuccess } from "../lib/toast";
 
-const inputStyles = {
-  "& .MuiOutlinedInput-root": {
-    backgroundColor: "#FFF7F0",
-    borderRadius: "10px",
-    "& fieldset": { border: "none" },
-    "&:hover fieldset": { border: "none" },
-    "&.Mui-focused fieldset": { border: "none" },
-  },
-};
+const inputStyles = softInputStyles;
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -60,9 +53,9 @@ export default function ResetPasswordPage() {
 
   return (
     <AuthShell
-      eyebrow="Reset Password"
-      title="Enter the reset code and choose a new password."
-      description="Use the OTP sent to your email, then set a new password for your Ourtalento account."
+      eyebrow="Reset password"
+      title="Choose a new password."
+      description="Enter the code from your email, then set a new password for your Ourtalento account."
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <TextField
@@ -101,14 +94,7 @@ export default function ResetPasswordPage() {
           type="submit"
           variant="contained"
           disabled={loading}
-          sx={{
-            backgroundColor: "#1f1f1f",
-            paddingY: "14px",
-            borderRadius: "10px",
-            textTransform: "none",
-            fontWeight: 600,
-            "&:hover": { backgroundColor: "#000" },
-          }}
+          sx={goldButtonStyles}
         >
           {loading ? (
             <CircularProgress size={22} color="inherit" />
@@ -117,7 +103,7 @@ export default function ResetPasswordPage() {
           )}
         </Button>
 
-        <Link href="/login" className="text-sm font-semibold text-primary underline">
+        <Link href="/login" className="text-sm font-medium text-gold hover:underline">
           Back to login
         </Link>
       </form>

@@ -182,29 +182,29 @@ export default function StudentAccountSettingsPage() {
 
   return (
     <div className="grid gap-6">
-      <section className="rounded-[2rem] bg-white-soft p-6 sm:p-8">
+      <section className="rounded-[2rem] bg-ink-950 p-6 sm:p-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
               Account Settings
             </p>
-            <h1 className="mt-3 text-4xl text-primary">Manage your profile</h1>
-            <p className="mt-3 text-[rgba(37,37,37,0.68)]">{form.email}</p>
+            <h1 className="mt-3 text-4xl text-bone">Manage your profile</h1>
+            <p className="mt-3 text-[rgba(245,243,238,0.68)]">{form.email}</p>
           </div>
 
           <div className="flex items-center gap-4">
             <img
               src={form.profileImageUrl || "/logo.svg"}
               alt="Profile"
-              className="h-20 w-20 rounded-full border-2 border-primary object-cover"
+              className="h-20 w-20 rounded-full border-2 border-white/20 object-cover"
             />
             <div>
               <Button
                 variant="outlined"
                 onClick={() => fileInputRef.current?.click()}
                 sx={{
-                  borderColor: "#252525",
-                  color: "#252525",
+                  borderColor: "rgba(245, 243, 238, 0.3)",
+                  color: "#F5F3EE",
                   textTransform: "none",
                   fontWeight: 600,
                 }}
@@ -225,7 +225,7 @@ export default function StudentAccountSettingsPage() {
 
       <form
         onSubmit={saveProfile}
-        className="rounded-[2rem] bg-white-soft p-6 sm:p-8"
+        className="rounded-[2rem] bg-ink-950 p-6 sm:p-8"
       >
         <div className="grid gap-5 md:grid-cols-2">
           <TextField
@@ -302,12 +302,12 @@ export default function StudentAccountSettingsPage() {
           disabled={saving}
           sx={{
             mt: 4,
-            backgroundColor: "#252525",
+            backgroundColor: "#F5B83D",
             textTransform: "none",
             fontWeight: 600,
             px: 4,
             py: 1.75,
-            "&:hover": { backgroundColor: "#111" },
+            "&:hover": { backgroundColor: "#FFCB5C" },
           }}
         >
           {saving ? <CircularProgress size={22} color="inherit" /> : "Save Profile"}
@@ -316,12 +316,12 @@ export default function StudentAccountSettingsPage() {
 
       <form
         onSubmit={changePassword}
-        className="rounded-[2rem] bg-white-soft p-6 sm:p-8"
+        className="rounded-[2rem] bg-ink-950 p-6 sm:p-8"
       >
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
           Security
         </p>
-        <h2 className="mt-3 text-3xl text-primary">Change password</h2>
+        <h2 className="mt-3 text-3xl text-bone">Change password</h2>
 
         <div className="mt-5 grid gap-5 md:grid-cols-3">
           <PasswordField
@@ -371,12 +371,12 @@ export default function StudentAccountSettingsPage() {
           disabled={changingPassword}
           sx={{
             mt: 4,
-            backgroundColor: "#252525",
+            backgroundColor: "#F5B83D",
             textTransform: "none",
             fontWeight: 600,
             px: 4,
             py: 1.75,
-            "&:hover": { backgroundColor: "#111" },
+            "&:hover": { backgroundColor: "#FFCB5C" },
           }}
         >
           {changingPassword ? (

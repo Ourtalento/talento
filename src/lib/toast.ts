@@ -3,11 +3,11 @@ import toast, { type ToastOptions } from "react-hot-toast";
 const baseOptions: ToastOptions = {
   duration: 4000,
   style: {
-    border: "1px solid rgba(37,37,37,0.12)",
+    border: "1px solid rgba(245,243,238,0.12)",
     borderRadius: "10px",
-    background: "#fffbf8",
-    color: "#252525",
-    boxShadow: "0 10px 30px rgba(37,37,37,0.12)",
+    background: "#151515",
+    color: "#F5F3EE",
+    boxShadow: "0 10px 30px rgba(245,243,238,0.12)",
   },
 };
 

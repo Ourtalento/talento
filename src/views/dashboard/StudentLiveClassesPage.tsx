@@ -54,7 +54,7 @@ export default function StudentLiveClassesPage() {
     <div className="space-y-7">
       <div>
         <h1 className="text-3xl md:text-4xl font-bold">Live Classes</h1>
-        <p className="mt-1 text-xs md:text-sm text-neutral">
+        <p className="mt-1 text-xs md:text-sm text-ash">
           Your tier: {PROGRAM_MAP[userProgram as keyof typeof PROGRAM_MAP]?.name ?? userProgram}
         </p>
       </div>
@@ -66,19 +66,19 @@ export default function StudentLiveClassesPage() {
             return (
               <article
                 key={liveClass.id}
-                className="rounded-[28px] border border-primary/15 bg-white-soft p-6"
+                className="rounded-[28px] border border-white/15 bg-ink-950 p-6"
               >
                 <div className="flex items-start justify-between gap-4">
-                  <div className="grid h-12 w-12 place-items-center rounded-2xl bg-primary text-white">
+                  <div className="grid h-12 w-12 place-items-center rounded-2xl bg-ink-800 text-white">
                     {liveClass.hasAccess ? <Video className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
                   </div>
-                  <span className="rounded-full bg-[#ededed] px-3 py-1 text-sm font-semibold">
+                  <span className="rounded-full bg-ink-850 px-3 py-1 text-sm font-semibold">
                     {liveClass.hasAccess ? "Access unlocked" : "Paid plan required"}
                   </span>
                 </div>
                 <h2 className="mt-6 text-2xl font-bold">{liveClass.title}</h2>
-                <p className="mt-2 text-neutral">{liveClass.description}</p>
-                <div className="mt-5 flex flex-wrap gap-4 text-sm font-semibold text-neutral">
+                <p className="mt-2 text-ash">{liveClass.description}</p>
+                <div className="mt-5 flex flex-wrap gap-4 text-sm font-semibold text-ash">
                   <span className="inline-flex items-center gap-2">
                     <CalendarDays className="h-4 w-4" />
                     {startsAt.toLocaleDateString("en-NG")}
@@ -95,7 +95,7 @@ export default function StudentLiveClassesPage() {
                   href={liveClass.hasAccess ? liveClass.meetingUrl : liveClass.bookingUrl || "#"}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-6 inline-flex rounded-[14px] bg-primary px-5 py-3 font-semibold text-white"
+                  className="mt-6 inline-flex rounded-[14px] bg-gold px-5 py-3 font-semibold text-on-gold"
                 >
                   {liveClass.hasAccess ? "Join Class" : "Book Access"}
                 </a>

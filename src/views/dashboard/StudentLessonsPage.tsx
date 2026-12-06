@@ -106,7 +106,7 @@ export default function StudentLessonsPage() {
       <div className="flex items-center justify-between gap-5">
         <div>
           <h1 className="text-2xl md:text-4xl font-bold">My Lessons</h1>
-          <p className="mt-2 text-xs md:text-sm text-neutral">
+          <p className="mt-2 text-xs md:text-sm text-ash">
             {currentWeek
               ? `Get ready for Week ${currentWeek.weekNumber}`
               : "Your week folders will appear here"}
@@ -115,7 +115,7 @@ export default function StudentLessonsPage() {
         <button
           type="button"
           onClick={() => setRequestOpen(true)}
-          className="inline-flex items-center text-xs md:text-sm gap-3 rounded-[18px] bg-primary px-4 py-3 font-semibold text-white"
+          className="inline-flex items-center text-xs md:text-sm gap-3 rounded-[18px] bg-ink-800 px-4 py-3 font-semibold text-white"
         >
           <MessageSquarePlus className="h-5 w-5" />
           Have a request?
@@ -132,16 +132,16 @@ export default function StudentLessonsPage() {
         </section>
       ) : null} */}
 
-      <section className="grid gap-5 rounded-[28px] border border-primary/15 bg-white-soft p-5 md:grid-cols-[minmax(0,1fr)_300px] md:p-6">
+      <section className="grid gap-5 rounded-[28px] border border-white/15 bg-ink-950 p-5 md:grid-cols-[minmax(0,1fr)_300px] md:p-6">
         <ShakaVideoPlayer src="" />
         <div className="flex flex-col justify-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
             Start Here
           </p>
-          <h2 className="mt-2 text-2xl font-bold text-primary">
+          <h2 className="mt-2 text-2xl font-bold text-bone">
             Welcome to Ourtalento
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-neutral">
+          <p className="mt-3 text-sm leading-relaxed text-ash">
             Watch this orientation before opening the module folders.
           </p>
         </div>
@@ -199,7 +199,7 @@ export default function StudentLessonsPage() {
               type="submit"
               variant="contained"
               disabled={submitting}
-              sx={{ backgroundColor: "#252525", textTransform: "none" }}
+              sx={{ backgroundColor: "#F5B83D", textTransform: "none" }}
             >
               {submitting ? "Submitting..." : "Submit request"}
             </Button>

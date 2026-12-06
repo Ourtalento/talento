@@ -217,7 +217,7 @@ export default function StudentOverviewPage() {
 
     return (
       <div className="space-y-7">
-        <section className="relative overflow-visible rounded-[36px] bg-primary px-7 py-16 text-white sm:px-12">
+        <section className="relative overflow-visible rounded-[36px] bg-ink-800 px-7 py-16 text-white sm:px-12">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/70">
             Ourtalento
           </p>
@@ -239,7 +239,7 @@ export default function StudentOverviewPage() {
           {!submitted && !rejected ? (
             <Link
               href="/dashboard/onboarding"
-              className="mt-8 inline-flex rounded-xl bg-white-soft px-6 py-4 font-semibold text-primary"
+              className="mt-8 inline-flex rounded-xl bg-ink-950 px-6 py-4 font-semibold text-bone"
             >
               Start onboarding
             </Link>
@@ -251,7 +251,7 @@ export default function StudentOverviewPage() {
 
   return (
     <div className="space-y-7">
-      <section className="relative min-h-65 md:flex md:items-center overflow-hidden rounded-4xl bg-primary px-7 py-10 text-white sm:px-12 md:min-h-80">
+      <section className="relative min-h-65 md:flex md:items-center overflow-hidden rounded-4xl bg-ink-800 px-7 py-10 text-white sm:px-12 md:min-h-80">
         <img
           src="/images/dashboard/half-globe.png"
           alt="Half globe"
@@ -280,7 +280,7 @@ export default function StudentOverviewPage() {
               type="button"
               onClick={payNow}
               disabled={paying || verifying}
-              className="mt-9 rounded-xl bg-white-soft px-6 py-4 font-semibold text-primary disabled:opacity-60"
+              className="mt-9 rounded-xl bg-ink-950 px-6 py-4 font-semibold text-bone disabled:opacity-60"
             >
               {paying
                 ? "Opening Paystack..."
@@ -293,14 +293,14 @@ export default function StudentOverviewPage() {
       {showRenewal ? (
         <section className="flex flex-col gap-4 rounded-2xl border-2 border-block-orange bg-block-orange/10 px-5 py-5 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="text-sm font-bold text-primary md:text-base">
+            <p className="text-sm font-bold text-bone md:text-base">
               {daysLeft === 0
                 ? "Your membership ends today."
                 : daysLeft === 1
                   ? "Your membership ends tomorrow."
                   : `Your membership ends in ${daysLeft} days.`}
             </p>
-            <p className="mt-1 text-xs text-[rgba(37,37,37,0.72)] md:text-sm">
+            <p className="mt-1 text-xs text-[rgba(245,243,238,0.72)] md:text-sm">
               Access runs until {formatEndDate(user?.accessEndDate ?? null)}. Renew now and
               your new period starts when this one ends, so you won&apos;t lose any days.
             </p>
@@ -309,20 +309,20 @@ export default function StudentOverviewPage() {
             type="button"
             onClick={payNow}
             disabled={paying || verifying}
-            className="shrink-0 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white disabled:opacity-60"
+            className="shrink-0 rounded-xl bg-gold px-6 py-3 text-sm font-semibold text-on-gold disabled:opacity-60"
           >
             {paying ? "Opening Paystack..." : `Renew Now${renewalPrice ? ` - ${renewalPrice}` : ""}`}
           </button>
         </section>
       ) : null}
 
-      <section className="flex items-center justify-between gap-4 rounded-2xl border border-primary/25 px-5 py-4">
+      <section className="flex items-center justify-between gap-4 rounded-2xl border border-white/25 px-5 py-4">
         <p className="text-xs md:text-base font-semibold">
           Click here to join our <br className="md:hidden" /> {activePaid ? "Paid" : "Open"} Community
         </p>
         <a
           href={communityUrl}
-          className="w-24 md:w-auto rounded-[10px] bg-primary px-5 py-3 text-xs md:text-sm font-semibold text-white"
+          className="w-24 md:w-auto rounded-[10px] bg-gold px-5 py-3 text-xs md:text-sm font-semibold text-on-gold"
         >
           Join Now
         </a>
@@ -361,11 +361,11 @@ export default function StudentOverviewPage() {
       >
         <div className="fixed inset-0 bg-black/40" aria-hidden="true" />
         <div className="fixed inset-0 grid place-items-center px-4">
-          <DialogPanel className="w-full max-w-md rounded-3xl bg-white-soft p-7 shadow-xl">
-            <DialogTitle className="text-2xl font-bold text-primary">
+          <DialogPanel className="w-full max-w-md rounded-3xl bg-ink-950 p-7 shadow-xl">
+            <DialogTitle className="text-2xl font-bold text-bone">
               Manual payment required
             </DialogTitle>
-            <p className="mt-3 text-sm leading-relaxed text-neutral">
+            <p className="mt-3 text-sm leading-relaxed text-ash">
               Kindly reach the program manager to make payment manually.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -373,14 +373,14 @@ export default function StudentOverviewPage() {
                 href="https://wa.link/4qdzk0"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex rounded-xl bg-primary px-5 py-3 font-semibold text-white"
+                className="inline-flex rounded-xl bg-gold px-5 py-3 font-semibold text-on-gold"
               >
                 Contact Program Manager
               </a>
               <button
                 type="button"
                 onClick={() => setManualPaymentOpen(false)}
-                className="inline-flex rounded-xl border border-primary/25 px-5 py-3 font-semibold text-primary"
+                className="inline-flex rounded-xl border border-white/25 px-5 py-3 font-semibold text-bone"
               >
                 Close
               </button>

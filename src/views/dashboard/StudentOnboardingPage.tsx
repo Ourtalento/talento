@@ -204,12 +204,12 @@ export default function StudentOnboardingPage() {
 
   if (!required || status === "approved") {
     return (
-      <div className="rounded-[28px] border border-primary/15 bg-white-soft p-8">
+      <div className="rounded-[28px] border border-white/15 bg-ink-950 p-8">
         <h1 className="text-3xl font-bold">Onboarding is complete</h1>
-        <p className="mt-2 text-neutral">Your account does not need this application step.</p>
+        <p className="mt-2 text-ash">Your account does not need this application step.</p>
         <Link
           href="/dashboard"
-          className="mt-6 inline-flex rounded-xl bg-primary px-5 py-3 font-semibold text-white"
+          className="mt-6 inline-flex rounded-xl bg-gold px-5 py-3 font-semibold text-on-gold"
         >
           Back to dashboard
         </Link>
@@ -219,14 +219,14 @@ export default function StudentOnboardingPage() {
 
   if (status === "submitted" || status === "rejected") {
     return (
-      <div className="rounded-[28px] border border-primary/15 bg-white-soft p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+      <div className="rounded-[28px] border border-white/15 bg-ink-950 p-8">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
           Ourtalento Core Application
         </p>
         <h1 className="mt-3 text-3xl font-bold">
           {status === "submitted" ? "Your application is being reviewed" : "Application not selected"}
         </h1>
-        <p className="mt-3 max-w-2xl text-neutral">
+        <p className="mt-3 max-w-2xl text-ash">
           {status === "submitted"
             ? "You will be notified once an admin reviews your Ourtalento Core application."
             : "Your current application was not selected. Please contact Ourtalento support if you need clarification."}
@@ -237,7 +237,7 @@ export default function StudentOnboardingPage() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-[28px] bg-primary p-6 text-white sm:p-8">
+      <section className="rounded-[28px] bg-ink-800 p-6 text-white sm:p-8">
         <p className="text-XS font-semibold uppercase tracking-[0.18em] text-white/70">
           Ourtalento Core Onboarding
         </p>
@@ -247,7 +247,7 @@ export default function StudentOnboardingPage() {
         </p>
       </section>
 
-      <section className="rounded-[28px] border border-primary/15 bg-white-soft p-5 sm:p-8">
+      <section className="rounded-[28px] border border-white/15 bg-ink-950 p-5 sm:p-8">
         <div className="hidden md:block">
           <Stepper activeStep={activeStep} alternativeLabel className="mb-8 hidden md:flex">
             {steps.map((step) => (
@@ -258,7 +258,7 @@ export default function StudentOnboardingPage() {
           </Stepper>
         </div>
 
-        <p className="mb-5 text-sm font-semibold text-neutral md:hidden">
+        <p className="mb-5 text-sm font-semibold text-ash md:hidden">
           Step {activeStep + 1} of {steps.length}: {steps[activeStep]}
         </p>
 
@@ -343,15 +343,15 @@ export default function StudentOnboardingPage() {
         </div>
 
         <div className="mt-8 flex justify-between gap-3">
-          <Button disabled={activeStep === 0 || submitting} onClick={() => setActiveStep((step) => step - 1)} sx={{ color: "#252525", textTransform: "none", fontWeight: 700 }}>
+          <Button disabled={activeStep === 0 || submitting} onClick={() => setActiveStep((step) => step - 1)} sx={{ color: "#F5F3EE", textTransform: "none", fontWeight: 700 }}>
             Back
           </Button>
           {isFinalStep ? (
-            <Button variant="contained" disabled={!canContinue() || submitting} onClick={submit} sx={{ backgroundColor: "#252525", borderRadius: "10px", textTransform: "none", fontWeight: 700, px: 4 }}>
+            <Button variant="contained" disabled={!canContinue() || submitting} onClick={submit} sx={{ backgroundColor: "#F5B83D", borderRadius: "10px", textTransform: "none", fontWeight: 700, px: 4 }}>
               {submitting ? <CircularProgress size={20} color="inherit" /> : "Submit Application"}
             </Button>
           ) : (
-            <Button variant="contained" disabled={!canContinue()} onClick={() => setActiveStep((step) => step + 1)} sx={{ backgroundColor: "#252525", borderRadius: "10px", textTransform: "none", fontWeight: 700, px: 4 }}>
+            <Button variant="contained" disabled={!canContinue()} onClick={() => setActiveStep((step) => step + 1)} sx={{ backgroundColor: "#F5B83D", borderRadius: "10px", textTransform: "none", fontWeight: 700, px: 4 }}>
               Continue
             </Button>
           )}
@@ -361,16 +361,16 @@ export default function StudentOnboardingPage() {
       <Dialog open={successOpen} onClose={() => setSuccessOpen(false)} className="relative z-[100]">
         <div className="fixed inset-0 bg-black/35" aria-hidden="true" />
         <div className="fixed inset-0 grid place-items-center px-4">
-          <DialogPanel className="w-full max-w-md rounded-[24px] bg-white-soft p-7 shadow-xl">
-            <DialogTitle className="text-2xl font-bold text-primary">
+          <DialogPanel className="w-full max-w-md rounded-[24px] bg-ink-950 p-7 shadow-xl">
+            <DialogTitle className="text-2xl font-bold text-bone">
               Application submitted
             </DialogTitle>
-            <p className="mt-3 text-neutral">
+            <p className="mt-3 text-ash">
               Your application is being processed. You will be notified once you have been accepted.
             </p>
             <Link
               href="/dashboard"
-              className="mt-6 inline-flex rounded-xl bg-primary px-5 py-3 font-semibold text-white"
+              className="mt-6 inline-flex rounded-xl bg-gold px-5 py-3 font-semibold text-on-gold"
             >
               Return to overview
             </Link>

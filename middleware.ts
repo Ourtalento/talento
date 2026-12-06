@@ -7,7 +7,7 @@ const secret = new TextEncoder().encode(
 );
 
 type SessionPayload = {
-  role: "student" | "admin";
+  role: "student" | "admin" | "coach";
   email?: string;
   emailVerified?: boolean;
 };
@@ -24,11 +24,17 @@ async function getSession(request: NextRequest) {
   }
 }
 
+function homeFor(role: SessionPayload["role"]) {
+  if (role === "admin") return "/silencekeepsitgoingtalentoprecious/dashboard";
+  if (role === "coach") return "/coach";
+  return "/dashboard";
+}
+
 export async function middleware(request: NextRequest) {
   const session = await getSession(request);
   const { pathname } = request.nextUrl;
 
-  const studentProtectedRoutes = ["/dashboard"];
+  const studentProtectedRoutes = ["/dashboard", "/checkout", "/my-programme"];
   const adminProtectedRoutes = [
     "/admin/dashboard",
     "/silencekeepsitgoingtalentoprecious/dashboard",
@@ -55,9 +61,7 @@ export async function middleware(request: NextRequest) {
     }
 
     if (session.role !== "student") {
-      return NextResponse.redirect(
-        new URL("/silencekeepsitgoingtalentoprecious/dashboard", request.url)
-      );
+      return NextResponse.redirect(new URL(homeFor(session.role), request.url));
     }
 
     if (!session.emailVerified) {
@@ -75,8 +79,22 @@ export async function middleware(request: NextRequest) {
     }
 
     if (session.role !== "admin") {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
+      return NextResponse.redirect(new URL(homeFor(session.role), request.url));
     }
+  }
+
+  // Coach portal: coaches and admins only.
+  if (pathname.startsWith("/coach") && pathname !== "/coach/login") {
+    if (!session) {
+      return NextResponse.redirect(new URL("/coach/login", request.url));
+    }
+    if (session.role !== "coach" && session.role !== "admin") {
+      return NextResponse.redirect(new URL(homeFor(session.role), request.url));
+    }
+  }
+
+  if (pathname === "/coach/login" && (session?.role === "coach" || session?.role === "admin")) {
+    return NextResponse.redirect(new URL("/coach", request.url));
   }
 
   if (session?.role === "student" && studentAuthRoutes.includes(pathname)) {
@@ -85,7 +103,10 @@ export async function middleware(request: NextRequest) {
     }
 
     const next = request.nextUrl.searchParams.get("next");
-    const target = next && next.startsWith("/dashboard") ? next : "/dashboard";
+    const target =
+      next && ["/dashboard", "/checkout", "/my-programme"].some((prefix) => next.startsWith(prefix))
+        ? next
+        : "/dashboard";
     return NextResponse.redirect(new URL(target, request.url));
   }
 
@@ -101,6 +122,11 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/dashboard/:path*",
+    "/checkout/:path*",
+    "/checkout",
+    "/my-programme",
+    "/coach/:path*",
+    "/coach",
     "/silencekeepsitgoingtalentoprecious/:path*",
     "/login",
     "/verify-email",

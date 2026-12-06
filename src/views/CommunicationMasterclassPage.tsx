@@ -114,26 +114,26 @@ function SoldOutModal({
 }) {
   return (
     <Dialog open={open} onClose={onClose} className="relative z-120">
-      <div className="fixed inset-0 bg-primary/45 backdrop-blur-sm" aria-hidden="true" />
+      <div className="fixed inset-0 bg-ink-800/45 backdrop-blur-sm" aria-hidden="true" />
       <div className="fixed inset-0 overflow-y-auto px-4 py-6">
         <div className="flex min-h-full items-center justify-center">
-          <DialogPanel className="w-full max-w-md border-2 border-primary bg-white-soft p-5 shadow-[10px_10px_0_0_rgba(37,37,37,0.16)] sm:p-7">
+          <DialogPanel className="w-full max-w-md border-2 border-white/20 bg-ink-950 p-5 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] sm:p-7">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-neutral">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-ash">
                   Command the Room
                 </p>
-                <DialogTitle className="mt-2 text-3xl text-primary">
+                <DialogTitle className="mt-2 text-3xl text-bone">
                   Sold out
                 </DialogTitle>
-                <p className="mt-2 text-sm leading-relaxed text-[rgba(37,37,37,0.68)]">
+                <p className="mt-2 text-sm leading-relaxed text-[rgba(245,243,238,0.68)]">
                   Sales for the communication masterclass are now closed.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-primary text-primary"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20 text-bone"
                 aria-label="Close sold out modal"
               >
                 <X className="h-5 w-5" />
@@ -142,7 +142,7 @@ function SoldOutModal({
             <button
               type="button"
               onClick={onClose}
-              className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-4 font-semibold text-white transition hover:bg-black"
+              className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-gold px-6 py-4 font-semibold text-on-gold transition hover:bg-gold-bright"
             >
               Close
             </button>
@@ -164,7 +164,7 @@ export default function CommunicationMasterclassPage() {
       </Suspense>
 
       <main className="overflow-hidden">
-        <section className="relative border-b border-primary/10">
+        <section className="relative border-b border-white/10">
           {/* <div className="absolute inset-x-0 top-0 h-64 bg-[linear-gradient(180deg,rgba(235,135,21,0.18),rgba(255,251,248,0))]" /> */}
           <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:py-20 lg:max-w-[82%] lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
             <motion.div
@@ -172,14 +172,14 @@ export default function CommunicationMasterclassPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
             >
-              <p className="text-xs font-bold uppercase tracking-[0.24em] text-neutral">
+              <p className="text-xs font-bold uppercase tracking-[0.24em] text-ash">
                 4-week live virtual masterclass
               </p>
-              <h1 className="mt-5 max-w-4xl text-[2.35rem] font-extrabold leading-[1.02] text-primary sm:text-6xl lg:text-7xl">
+              <h1 className="mt-5 max-w-4xl text-[2.35rem] font-extrabold leading-[1.02] text-bone sm:text-6xl lg:text-7xl">
                 Most People Talk But Few People Communicate & This Makes Sales
                 Hard
               </h1>
-              <p className="mt-6 max-w-2xl text-base font-medium leading-8 text-[rgba(37,37,37,0.72)] sm:text-lg">
+              <p className="mt-6 max-w-2xl text-base font-medium leading-8 text-[rgba(245,243,238,0.72)] sm:text-lg">
                 Command the Room is a 4-week live virtual practical masterclass
                 for people who are ready to turn communication into their most
                 powerful career and business asset.
@@ -188,12 +188,12 @@ export default function CommunicationMasterclassPage() {
                 <button
                   type="button"
                   onClick={openSoldOut}
-                  className="inline-flex w-fit items-center gap-3 rounded-full bg-primary px-7 py-4 font-semibold text-white transition hover:bg-black"
+                  className="inline-flex w-fit items-center gap-3 rounded-full bg-gold px-7 py-4 font-semibold text-on-gold transition hover:bg-gold-bright"
                 >
                   Sold Out
                   <ArrowRight className="h-5 w-5" />
                 </button>
-                <span className="text-sm font-semibold text-neutral">
+                <span className="text-sm font-semibold text-ash">
                   Sales closed · Virtual masterclass
                 </span>
               </div>
@@ -219,15 +219,15 @@ export default function CommunicationMasterclassPage() {
 
         <section className="mx-auto max-w-6xl px-4 py-14 sm:py-20 lg:max-w-[75%]">
           <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-start">
-            <div className="sticky top-24 hidden border-2 border-primary bg-white-soft/80 p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.08)] backdrop-blur lg:block">
-              <p className="text-sm font-bold uppercase tracking-[0.22em] text-neutral">
+            <div className="sticky top-24 hidden border-2 border-white/20 bg-ink-950/80 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] backdrop-blur lg:block">
+              <p className="text-sm font-bold uppercase tracking-[0.22em] text-ash">
                 The problem
               </p>
-              <h2 className="mt-3 text-3xl text-primary">
+              <h2 className="mt-3 text-3xl text-bone">
                 Your ideas need a language people can act on.
               </h2>
             </div>
-            <div className="space-y-6 text-lg leading-9 text-[rgba(37,37,37,0.72)]">
+            <div className="space-y-6 text-lg leading-9 text-[rgba(245,243,238,0.72)]">
               <p>
                 You have ideas worth hearing. You have value worth paying for.
                 You have a story worth telling.
@@ -244,17 +244,17 @@ export default function CommunicationMasterclassPage() {
                 you have. The most talented person in the room loses to the
                 person who can articulate their value most clearly. Every time.
               </p>
-              <p className="font-bold text-primary">
+              <p className="font-bold text-bone">
                 This series exists to make sure that person is you.
               </p>
             </div>
           </div>
         </section>
 
-        <section className="bg-primary text-white">
+        <section className="bg-ink-800 text-white">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20 lg:max-w-[78%]">
             <div className="max-w-3xl">
-              <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#d7cec4]">
+              <p className="text-xs font-bold uppercase tracking-[0.24em] text-ash">
                 What you&apos;ll learn
               </p>
               <h2 className="mt-4 text-4xl sm:text-5xl">
@@ -283,7 +283,7 @@ export default function CommunicationMasterclassPage() {
             <button
               type="button"
               onClick={openSoldOut}
-              className="mt-10 inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 font-semibold text-primary transition hover:bg-[#f4ebe2]"
+              className="mt-10 inline-flex items-center gap-3 rounded-full bg-ink-900 px-7 py-4 font-semibold text-bone transition hover:bg-ink-850"
             >
               Sold Out
               <ArrowRight className="h-5 w-5" />
@@ -293,10 +293,10 @@ export default function CommunicationMasterclassPage() {
 
         <section className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:py-20 lg:max-w-[75%] lg:grid-cols-2">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-neutral">
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-ash">
               Who this is for
             </p>
-            <h2 className="mt-4 text-4xl text-primary sm:text-5xl">
+            <h2 className="mt-4 text-4xl text-bone sm:text-5xl">
               Built for people whose next level depends on being understood.
             </h2>
           </div>
@@ -304,35 +304,35 @@ export default function CommunicationMasterclassPage() {
             {audience.map((item) => (
               <div
                 key={item}
-                className="flex gap-4 border-2 border-primary bg-white-soft p-5 shadow-[6px_6px_0_0_rgba(37,37,37,0.07)]"
+                className="flex gap-4 border-2 border-white/20 bg-ink-950 p-5 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]"
               >
                 <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-block-green" />
-                <p className="leading-7 text-[rgba(37,37,37,0.72)]">{item}</p>
+                <p className="leading-7 text-[rgba(245,243,238,0.72)]">{item}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="border-y border-primary/10 bg-[#f8f0e8]">
+        <section className="border-y border-white/10 bg-ink-850">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:py-20 lg:max-w-[75%] lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-            <div className="border-2 border-primary bg-white-soft p-7 shadow-[8px_8px_0_0_rgba(37,37,37,0.1)]">
-              <p className="text-xs font-bold uppercase tracking-[0.24em] text-neutral">
+            <div className="border-2 border-white/20 bg-ink-950 p-7 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]">
+              <p className="text-xs font-bold uppercase tracking-[0.24em] text-ash">
                 Facilitator
               </p>
-              <h2 className="mt-4 text-4xl text-primary">Precious Evans</h2>
-              <p className="mt-4 text-lg leading-8 text-[rgba(37,37,37,0.72)]">
+              <h2 className="mt-4 text-4xl text-bone">Precious Evans</h2>
+              <p className="mt-4 text-lg leading-8 text-[rgba(245,243,238,0.72)]">
                 Personal Brand Strategist and Educator helping ambitious people
                 build the internal foundations and external presence to attract
                 the opportunities they deserve.
               </p>
             </div>
-            <div className="space-y-6 text-lg leading-9 text-[rgba(37,37,37,0.72)]">
+            <div className="space-y-6 text-lg leading-9 text-[rgba(245,243,238,0.72)]">
               <p>
                 He built Ourtalento - a growth ecosystem for young people aged
                 18-30 from the lessons he learned building, failing, and
                 rebuilding. Everything he teaches, he has lived.
               </p>
-              <blockquote className="border-l-4 border-primary pl-6 text-2xl font-bold leading-9 text-primary">
+              <blockquote className="border-l-4 border-white/20 pl-6 text-2xl font-bold leading-9 text-bone">
                 &quot;I don&apos;t just teach people how to build a brand. I
                 build the person behind the brand.&quot; ~ Precious Evans
               </blockquote>
@@ -342,8 +342,8 @@ export default function CommunicationMasterclassPage() {
 
         <section className="mx-auto max-w-6xl px-4 py-14 sm:py-20 lg:max-w-[75%]">
           <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
-            <div className="border-2 border-primary bg-primary p-7 text-white shadow-[10px_10px_0_0_rgba(235,135,21,0.35)]">
-              <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#d7cec4]">
+            <div className="border-2 border-white/20 bg-ink-800 p-7 text-white shadow-[10px_10px_0_0_rgba(235,135,21,0.35)]">
+              <p className="text-xs font-bold uppercase tracking-[0.24em] text-ash">
                 Fee
               </p>
               <p className="mt-4 text-5xl font-black">₦25,000</p>
@@ -351,30 +351,30 @@ export default function CommunicationMasterclassPage() {
               <button
                 type="button"
                 onClick={openSoldOut}
-                className="mt-7 inline-flex items-center gap-3 rounded-full bg-white px-6 py-4 font-semibold text-primary transition hover:bg-[#f4ebe2]"
+                className="mt-7 inline-flex items-center gap-3 rounded-full bg-ink-900 px-6 py-4 font-semibold text-bone transition hover:bg-ink-850"
               >
                 Sold Out
                 <ArrowRight className="h-5 w-5" />
               </button>
             </div>
             <div>
-              <h2 className="text-4xl text-primary">What&apos;s included</h2>
+              <h2 className="text-4xl text-bone">What&apos;s included</h2>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 {included.map((item) => (
                   <div
                     key={item}
-                    className="border border-primary/15 bg-white p-5"
+                    className="border border-white/15 bg-ink-900 p-5"
                   >
                     <CheckCircle2 className="h-5 w-5 text-block-green" />
-                    <p className="mt-3 font-semibold leading-7 text-primary">
+                    <p className="mt-3 font-semibold leading-7 text-bone">
                       {item}
                     </p>
                   </div>
                 ))}
               </div>
-              <div className="mt-8 space-y-4 text-lg leading-8 text-[rgba(37,37,37,0.72)]">
+              <div className="mt-8 space-y-4 text-lg leading-8 text-[rgba(245,243,238,0.72)]">
                 <p>Spots are limited to ensure quality and interaction.</p>
-                <p className="font-bold text-primary">
+                <p className="font-bold text-bone">
                   Your communication is either opening doors or closing them
                   right now. Four weeks from today, it will be your strongest
                   asset.

@@ -1,0 +1,111 @@
+import type { ReactNode } from "react";
+import { Accent, ButtonLink, Container, Eyebrow } from "./primitives";
+import { Reveal } from "./motion";
+
+export default function OfferHero({
+  eyebrow,
+  title,
+  accent,
+  intro,
+  price,
+  priceNote,
+  cta,
+  secondary,
+  aside,
+}: {
+  eyebrow: string;
+  title: string;
+  accent: string;
+  intro: string;
+  price?: string;
+  priceNote?: string;
+  cta: { label: string; href: string };
+  secondary?: { label: string; href: string };
+  aside?: ReactNode;
+}) {
+  return (
+    <section className="relative overflow-hidden pb-24 pt-40 sm:pt-48">
+      <div aria-hidden className="brand-grid-bg absolute inset-0" />
+      <div
+        aria-hidden
+        className="absolute -top-48 left-1/3 h-[36rem] w-[50rem] -translate-x-1/2 rounded-full bg-gold/15 blur-[140px]"
+      />
+      <Container className="relative grid items-end gap-14 lg:grid-cols-[1.4fr_1fr]">
+        <Reveal>
+          <Eyebrow>{eyebrow}</Eyebrow>
+          <h1 className="mt-6 text-[clamp(3rem,7vw,6rem)] font-semibold leading-[0.95] text-bone">
+            {title} <Accent>{accent}</Accent>
+          </h1>
+          <p className="mt-8 max-w-xl text-lg leading-relaxed text-ash sm:text-xl">{intro}</p>
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <ButtonLink href={cta.href} size="lg">
+              {cta.label}
+            </ButtonLink>
+            {secondary ? (
+              <ButtonLink href={secondary.href} variant="ghost" size="lg">
+                {secondary.label}
+              </ButtonLink>
+            ) : null}
+          </div>
+        </Reveal>
+
+        <Reveal delay={0.15}>
+          {aside ?? (
+            <div className="rounded-[2rem] bg-ink-900/80 p-8 ring-1 ring-white/10 backdrop-blur-xl">
+              <p className="text-xs uppercase tracking-[0.2em] text-smoke">Investment</p>
+              <p className="mt-4 font-display text-6xl font-semibold text-bone">{price}</p>
+              {priceNote ? <p className="mt-2 text-ash">{priceNote}</p> : null}
+            </div>
+          )}
+        </Reveal>
+      </Container>
+    </section>
+  );
+}
+
+export function IncludesGrid({ title, items }: { title: ReactNode; items: { name: string; line: string }[] }) {
+  return (
+    <section className="py-24 sm:py-32">
+      <Container>
+        <h2 className="max-w-3xl text-4xl font-semibold leading-[1.02] text-bone sm:text-5xl">{title}</h2>
+        <div className="mt-14 grid gap-px overflow-hidden rounded-[2rem] bg-white/10 ring-1 ring-white/10 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((item, index) => (
+            <div key={item.name} className="bg-ink-900 p-8">
+              <Reveal delay={(index % 3) * 0.06}>
+                <p className="font-serif-accent text-4xl italic text-gold/70">0{index + 1}</p>
+                <h3 className="mt-8 text-xl font-semibold text-bone">{item.name}</h3>
+                <p className="mt-2 text-ash">{item.line}</p>
+              </Reveal>
+            </div>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+export function Steps({ title, steps }: { title: ReactNode; steps: { name: string; line: string }[] }) {
+  return (
+    <section className="border-y border-white/10 bg-ink-900 py-24 sm:py-32">
+      <Container>
+        <h2 className="max-w-3xl text-4xl font-semibold leading-[1.02] text-bone sm:text-5xl">{title}</h2>
+        <ol className="mt-14 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+          {steps.map((step, index) => (
+            <li key={step.name}>
+              <Reveal delay={index * 0.08}>
+                <div className="flex items-center gap-4">
+                  <span className="grid size-10 place-items-center rounded-full bg-gold font-display text-on-gold">
+                    {index + 1}
+                  </span>
+                  <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-gold/40 to-transparent" />
+                </div>
+                <h3 className="mt-6 text-xl font-semibold text-bone">{step.name}</h3>
+                <p className="mt-2 text-ash">{step.line}</p>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+      </Container>
+    </section>
+  );
+}

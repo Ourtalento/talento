@@ -1,0 +1,121 @@
+import Link from "next/link";
+import { CalendarClock, CalendarPlus, CreditCard, Sparkles, Video } from "lucide-react";
+import type { ClientEngagement } from "../../lib/consulting";
+import { NAIRA } from "../../lib/offers";
+
+const STATUS_LABELS: Record<string, string> = {
+  awaiting_payment: "Awaiting payment",
+  awaiting_booking: "Ready to book",
+  booked: "Session booked",
+  in_progress: "In progress",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
+function formatDateTime(value: string | Date) {
+  return new Date(value).toLocaleString("en-NG", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Africa/Lagos",
+  });
+}
+
+function formatDate(value: string | Date) {
+  return new Date(value).toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Africa/Lagos",
+  });
+}
+
+export default function EngagementCard({ engagement }: { engagement: ClientEngagement }) {
+  const upcoming = engagement.sessions
+    .filter((session) => session.status === "scheduled")
+    .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
+  const secondInstalmentDue = engagement.plan === "instalments" && engagement.instalmentsPaid === 1;
+
+  return (
+    <article className="rounded-[2rem] bg-ink-900 p-6 ring-1 ring-white/10 sm:p-10">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 className="text-3xl font-semibold text-bone">{engagement.name}</h2>
+          <p className="mt-2 text-sm text-ash">
+            Paid {NAIRA.format(engagement.amountPaid)}
+            {engagement.creditApplied > 0 ? ` · ${NAIRA.format(engagement.creditApplied)} audit credit` : ""}
+            {engagement.plan === "instalments" ? ` · Instalment ${engagement.instalmentsPaid} of 2` : ""}
+          </p>
+        </div>
+        <span className="rounded-full bg-gold/10 px-4 py-1.5 text-sm text-gold ring-1 ring-gold/30">
+          {STATUS_LABELS[engagement.status] ?? engagement.status}
+        </span>
+      </div>
+
+      {upcoming.length ? (
+        <ul className="mt-8 space-y-3">
+          {upcoming.map((session) => (
+            <li key={session.id} className="flex flex-wrap items-center gap-4 rounded-2xl bg-ink-950 p-5 ring-1 ring-white/10">
+              <CalendarClock className="size-5 text-gold" />
+              <span className="flex-1">
+                <span className="block text-bone">{formatDateTime(session.startsAt)}</span>
+                {session.title ? <span className="block text-sm text-ash">{session.title}</span> : null}
+              </span>
+              {session.meetingUrl ? (
+                <a
+                  href={session.meetingUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm text-bone ring-1 ring-white/15 hover:ring-gold/60"
+                >
+                  <Video className="size-4" /> Join call
+                </a>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <div className="mt-8 flex flex-wrap gap-3">
+        {engagement.bookingUrl && (engagement.status === "awaiting_booking" || engagement.offer === "brand_build") ? (
+          <a
+            href={engagement.bookingUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-12 items-center gap-2 rounded-full bg-gold px-6 font-medium text-on-gold transition-colors hover:bg-gold-bright"
+          >
+            <CalendarPlus className="size-4" />
+            {upcoming.length ? "Book another session" : "Book your session"}
+          </a>
+        ) : null}
+        {secondInstalmentDue ? (
+          <Link
+            href="/checkout?offer=brand_build&plan=instalments"
+            className="inline-flex h-12 items-center gap-2 rounded-full px-6 text-bone ring-1 ring-white/15 hover:ring-gold/60"
+          >
+            <CreditCard className="size-4" /> Pay instalment 2
+          </Link>
+        ) : null}
+      </div>
+
+      {secondInstalmentDue && engagement.nextInstalmentDueAt ? (
+        <p className="mt-4 text-sm text-ash">Instalment 2 is due by {formatDate(engagement.nextInstalmentDueAt)}.</p>
+      ) : null}
+
+      {engagement.auditCredit?.available ? (
+        <div className="mt-8 flex flex-wrap items-center gap-4 rounded-2xl bg-gold/10 p-5 ring-1 ring-gold/30">
+          <Sparkles className="size-5 text-gold" />
+          <p className="flex-1 text-sm text-bone">
+            Your ₦25,000 counts toward Brand Build
+            {engagement.auditCredit.deadline ? ` until ${formatDate(engagement.auditCredit.deadline)}` : ""}.
+          </p>
+          <Link href="/checkout?offer=brand_build" className="text-sm font-medium text-gold hover:underline">
+            Start Brand Build
+          </Link>
+        </div>
+      ) : null}
+    </article>
+  );
+}

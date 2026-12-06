@@ -36,22 +36,33 @@ export async function POST(request: Request) {
     user.verificationOtp = { codeHash: null, expiresAt: null };
     await user.save();
 
-    try {
-      const origin = new URL(request.url).origin;
-      await sendSignupWelcomeEmail({
-        email: user.email,
-        firstName: user.firstName,
-        program: user.program,
-        country: user.country,
-        dashboardUrl: `${origin}/dashboard`,
-      });
-    } catch (mailError) {
-      console.error("Failed to send signup welcome email", mailError);
+    const pendingOffer = user.pendingOffer?.offer
+      ? `/checkout?offer=${user.pendingOffer.offer}&plan=${user.pendingOffer.plan ?? "full"}`
+      : null;
+
+    // Consulting clients get their payment confirmation instead of the
+    // community welcome email.
+    if (user.track !== "consulting") {
+      try {
+        const origin = new URL(request.url).origin;
+        await sendSignupWelcomeEmail({
+          email: user.email,
+          firstName: user.firstName,
+          program: user.program,
+          country: user.country,
+          dashboardUrl: `${origin}/dashboard`,
+        });
+      } catch (mailError) {
+        console.error("Failed to send signup welcome email", mailError);
+      }
     }
 
     await setSessionCookie(toSessionUser(user.toObject()));
 
-    return ok({ verified: true });
+    return ok({
+      verified: true,
+      redirectTo: pendingOffer ?? (user.track === "consulting" ? "/dashboard" : "/dashboard"),
+    });
   } catch (error) {
     return handleRouteError(error);
   }

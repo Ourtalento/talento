@@ -56,7 +56,7 @@ export default function StudentResourcesPage() {
     <div className="space-y-7">
       <div>
         <h1 className="text-3xl md:text-4xl font-bold">Resources</h1>
-        <p className="mt-1 text-neutral text-xs md:text-sm">PDFs, links, downloads, and learning materials.</p>
+        <p className="mt-1 text-ash text-xs md:text-sm">PDFs, links, downloads, and learning materials.</p>
       </div>
 
       {resources.length ? (
@@ -69,16 +69,16 @@ export default function StudentResourcesPage() {
                 href={resource.url}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-3xl border border-primary/15 bg-white-soft p-6 transition hover:-translate-y-1"
+                className="rounded-3xl border border-white/15 bg-ink-950 p-6 transition hover:-translate-y-1"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <div className="grid h-12 w-12 place-items-center rounded-2xl bg-primary text-white">
+                  <div className="grid h-12 w-12 place-items-center rounded-2xl bg-ink-800 text-white">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <ExternalLink className="h-5 w-5 text-neutral" />
+                  <ExternalLink className="h-5 w-5 text-ash" />
                 </div>
                 <h2 className="mt-6 text-2xl font-bold">{resource.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-neutral">
+                <p className="mt-2 text-sm leading-relaxed text-ash">
                   {resource.description || "Open this learning resource."}
                 </p>
               </a>

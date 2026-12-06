@@ -58,12 +58,12 @@ const triggerStyle: CSSProperties = {
   justifyContent: "center",
   width: "2.85rem",
   height: "2.85rem",
-  border: "1px solid rgba(37, 37, 37, 0.14)",
+  border: "1px solid rgba(245,243,238, 0.14)",
   borderRadius: "9999px",
-  background: "rgba(255, 251, 248, 0.96)",
-  boxShadow: "0 10px 28px rgba(37, 37, 37, 0.16)",
+  background: "rgba(16, 16, 16, 0.96)",
+  boxShadow: "0 10px 28px rgba(0,0,0, 0.5)",
   backdropFilter: "blur(14px)",
-  color: "#252525",
+  color: "#F5F3EE",
   cursor: "pointer",
 };
 
@@ -75,10 +75,10 @@ const panelStyle: CSSProperties = {
   gap: "0.55rem",
   width: "min(15.5rem, calc(100vw - 1.7rem))",
   padding: "0.75rem",
-  border: "1px solid rgba(37, 37, 37, 0.14)",
+  border: "1px solid rgba(245,243,238, 0.14)",
   borderRadius: "1rem",
-  background: "rgba(255, 251, 248, 0.98)",
-  boxShadow: "0 18px 45px rgba(37, 37, 37, 0.18)",
+  background: "rgba(16, 16, 16, 0.98)",
+  boxShadow: "0 18px 45px rgba(0,0,0, 0.6)",
   backdropFilter: "blur(16px)",
 };
 
@@ -93,7 +93,7 @@ const panelTitleStyle: CSSProperties = {
   display: "inline-flex",
   alignItems: "center",
   gap: "0.45rem",
-  color: "#252525",
+  color: "#F5F3EE",
   fontSize: "0.78rem",
   fontWeight: 900,
 };
@@ -106,8 +106,8 @@ const closeButtonStyle: CSSProperties = {
   height: "1.75rem",
   border: 0,
   borderRadius: "9999px",
-  background: "rgba(37, 37, 37, 0.08)",
-  color: "#252525",
+  background: "rgba(245,243,238, 0.08)",
+  color: "#F5F3EE",
   cursor: "pointer",
 };
 
@@ -116,12 +116,12 @@ const labelStyle: CSSProperties = {
   alignItems: "center",
   minHeight: "2.25rem",
   padding: "0 0.8rem",
-  border: "1px solid rgba(37, 37, 37, 0.12)",
+  border: "1px solid rgba(245,243,238, 0.12)",
   borderRadius: "9999px",
-  background: "rgba(255, 251, 248, 0.96)",
-  boxShadow: "0 8px 22px rgba(37, 37, 37, 0.12)",
+  background: "rgba(16, 16, 16, 0.96)",
+  boxShadow: "0 8px 22px rgba(0,0,0, 0.45)",
   backdropFilter: "blur(14px)",
-  color: "#252525",
+  color: "#F5F3EE",
   fontSize: "0.72rem",
   fontWeight: 900,
   letterSpacing: "0.01em",
@@ -133,10 +133,10 @@ const selectStyle: CSSProperties = {
   minHeight: "2.45rem",
   margin: 0,
   padding: "0 2rem 0 0.8rem",
-  border: "1px solid rgba(37, 37, 37, 0.14)",
+  border: "1px solid rgba(245,243,238, 0.14)",
   borderRadius: "0.75rem",
-  background: "#ffffff",
-  color: "#252525",
+  background: "#151515",
+  color: "#F5F3EE",
   fontFamily: "var(--font-body)",
   fontSize: "0.85rem",
   fontWeight: 800,
@@ -309,11 +309,11 @@ export default function GoogleTranslateSwitcher() {
         @keyframes talento-language-nudge {
           0%, 100% {
             transform: translateY(0) rotate(0deg) scale(1);
-            box-shadow: 0 10px 28px rgba(37, 37, 37, 0.16);
+            box-shadow: 0 10px 28px rgba(0,0,0, 0.5);
           }
           18% {
             transform: translateY(-7px) rotate(-8deg) scale(1.13);
-            box-shadow: 0 14px 34px rgba(37, 37, 37, 0.28);
+            box-shadow: 0 14px 34px rgba(0,0,0, 0.6);
           }
           36% {
             transform: translateY(1px) rotate(7deg) scale(1.08);

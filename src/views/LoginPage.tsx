@@ -6,8 +6,12 @@ import { useState } from "react";
 import { TextField, Button, CircularProgress } from "@mui/material";
 import AuthShell from "../components/portal/AuthShell";
 import PasswordField from "../components/forms/PasswordField";
-import { softInputStyles } from "../components/forms/formStyles";
+import { goldButtonStyles, softInputStyles } from "../components/forms/formStyles";
 import { showError, showSuccess } from "../lib/toast";
+
+function isClientAreaPath(path: string) {
+  return ["/dashboard", "/checkout", "/my-programme"].some((prefix) => path.startsWith(prefix)) && !path.startsWith("//");
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -39,8 +43,8 @@ export default function LoginPage() {
 
       showSuccess("Login successful.");
       const next = new URLSearchParams(window.location.search).get("next");
-      // Only follow internal dashboard links (e.g. /dashboard?renew=1).
-      router.push(next && next.startsWith("/dashboard") && !next.startsWith("//") ? next : "/dashboard");
+      // Only follow internal client-area links (e.g. /dashboard?renew=1, /checkout?offer=audit).
+      router.push(next && isClientAreaPath(next) ? next : "/dashboard");
       router.refresh();
     } catch (error) {
       console.error(error);
@@ -54,9 +58,9 @@ export default function LoginPage() {
     <AuthShell
       showBackButton
       backFallbackHref="/"
-      eyebrow="Student Login"
-      title="Log back in and continue your growth journey."
-      description="Access your Ourtalento dashboard, lessons, and account settings with your email and password."
+      eyebrow="Welcome back"
+      title="Pick up where greatness left off."
+      description="Log in to see your programme, sessions and everything you've built so far."
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <TextField
@@ -80,24 +84,17 @@ export default function LoginPage() {
           type="submit"
           variant="contained"
           disabled={loading}
-          sx={{
-            backgroundColor: "#1f1f1f",
-            paddingY: "14px",
-            borderRadius: "10px",
-            textTransform: "none",
-            fontWeight: 600,
-            "&:hover": { backgroundColor: "#000" },
-          }}
+          sx={goldButtonStyles}
         >
           {loading ? <CircularProgress size={22} color="inherit" /> : "Login"}
         </Button>
 
-        <div className="flex flex-col gap-2 text-sm text-[rgba(37,37,37,0.72)]">
-          <Link href="/forgot-password" className="font-semibold text-primary underline">
+        <div className="flex flex-col gap-2 text-sm text-ash">
+          <Link href="/forgot-password" className="font-medium text-gold hover:underline">
             Forgot password?
           </Link>
-          <Link href="/register" className="font-semibold text-primary underline">
-            Create a new account
+          <Link href="/start?offer=audit" className="font-medium text-gold hover:underline">
+            New here? Book your Brand Clarity Audit
           </Link>
         </div>
       </form>

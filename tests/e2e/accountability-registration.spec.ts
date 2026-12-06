@@ -4,7 +4,8 @@ import { clearInbox, readInbox, loginAsAdmin } from "./helpers";
 test("workshop registration saves to admin dashboard and delivers the designed confirmation email", async ({ page, request }) => {
   test.setTimeout(180000);
   await clearInbox(request);
-  await page.goto("/");
+  // The workshop card lives on the Resources/Events page since the redesign.
+  await page.goto("/resources");
   await page.getByRole("button", { name: "Register for Workshop" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Name", { exact: true }).fill("Amaka Workshop");
@@ -28,7 +29,8 @@ test("workshop registration saves to admin dashboard and delivers the designed c
   await page.screenshot({ path: "/tmp/talento-accountability-desktop.png", fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Register for Workshop" }).click();
-  await expect(dialog).toBeVisible();
+  // The dialog root has no box of its own (its children are fixed), so check the panel.
+  await expect(dialog.getByRole("heading").first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: "/tmp/talento-accountability-mobile.png" });
   await dialog.getByRole("button", { name: "Close", exact: true }).click();

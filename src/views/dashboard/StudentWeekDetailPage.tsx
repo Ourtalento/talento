@@ -128,9 +128,9 @@ export default function StudentWeekDetailPage({ weekId }: { weekId: string }) {
       </Link>
 
       <div>
-        <p className="text-neutral">{payload.month.title}</p>
+        <p className="text-ash">{payload.month.title}</p>
         <h1 className="mt-2 text-4xl font-bold">{payload.week.title}</h1>
-        <p className="mt-2 max-w-2xl text-neutral">{payload.week.description}</p>
+        <p className="mt-2 max-w-2xl text-ash">{payload.week.description}</p>
       </div>
 
       {activeVideo ? (
@@ -144,12 +144,12 @@ export default function StudentWeekDetailPage({ weekId }: { weekId: string }) {
             <div className="mt-4 flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-2xl font-bold">{activeVideo.title}</h2>
-                <p className="mt-2 text-neutral">{activeVideo.description}</p>
+                <p className="mt-2 text-ash">{activeVideo.description}</p>
               </div>
               <button
                 type="button"
                 onClick={() => toggleStar(activeVideo)}
-                className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary text-white"
+                className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink-800 text-white"
                 aria-label="Star video"
               >
                 <Star
@@ -170,8 +170,8 @@ export default function StudentWeekDetailPage({ weekId }: { weekId: string }) {
                 className={[
                   "w-full rounded-[18px] border p-4 text-left",
                   activeVideo.id === video.id
-                    ? "border-primary bg-primary text-white"
-                    : "border-primary/15 bg-white-soft",
+                    ? "border-white/20 bg-ink-800 text-white"
+                    : "border-white/15 bg-ink-950",
                 ].join(" ")}
               >
                 <p className="font-bold">{video.title}</p>
@@ -194,12 +194,12 @@ export default function StudentWeekDetailPage({ weekId }: { weekId: string }) {
             {payload.week.tasks.map((task) => (
               <article
                 key={task.id}
-                className="flex items-start gap-4 rounded-[22px] border border-primary/15 bg-white-soft p-5"
+                className="flex items-start gap-4 rounded-[22px] border border-white/15 bg-ink-950 p-5"
               >
                 <button
                   type="button"
                   onClick={() => toggleTask(task)}
-                  className="mt-1 text-primary"
+                  className="mt-1 text-bone"
                   aria-label="Toggle task completion"
                 >
                   {task.completed ? (
@@ -210,7 +210,7 @@ export default function StudentWeekDetailPage({ weekId }: { weekId: string }) {
                 </button>
                 <div>
                   <h3 className="text-xl font-bold">{task.title}</h3>
-                  <p className="mt-1 text-neutral">{task.description}</p>
+                  <p className="mt-1 text-ash">{task.description}</p>
                   {task.resourceUrl ? (
                     <a
                       href={task.resourceUrl}

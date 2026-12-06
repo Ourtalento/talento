@@ -109,12 +109,12 @@ export default function AdminRegisterPage() {
           variant="contained"
           disabled={loading}
           sx={{
-            backgroundColor: "#1f1f1f",
+            backgroundColor: "#F5B83D",
             paddingY: "14px",
             borderRadius: "10px",
             textTransform: "none",
             fontWeight: 600,
-            "&:hover": { backgroundColor: "#000" },
+            "&:hover": { backgroundColor: "#FFCB5C" },
           }}
         >
           {loading ? (
@@ -124,9 +124,9 @@ export default function AdminRegisterPage() {
           )}
         </Button>
 
-        <p className="text-sm text-[rgba(37,37,37,0.72)]">
+        <p className="text-sm text-[rgba(245,243,238,0.72)]">
           Already set up?{" "}
-          <Link href="/silencekeepsitgoingtalentoprecious/login" className="font-semibold text-primary underline">
+          <Link href="/silencekeepsitgoingtalentoprecious/login" className="font-semibold text-bone underline">
             Log in here
           </Link>
         </p>

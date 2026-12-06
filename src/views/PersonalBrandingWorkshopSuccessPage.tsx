@@ -123,18 +123,18 @@ export default function PersonalBrandingWorkshopSuccessPage() {
 
   if (state === "verifying" || state === "pending") {
     return (
-      <main className="min-h-[70vh] bg-[#f8f0e8] px-4 py-16">
-        <div className="mx-auto max-w-xl border-2 border-primary bg-white-soft p-8 text-center shadow-[10px_10px_0_0_rgba(37,37,37,0.1)]">
-          <LoaderCircle className="mx-auto h-10 w-10 animate-spin text-primary" />
-          <p className="mt-5 text-xs font-bold uppercase tracking-[0.24em] text-neutral">
+      <main className="min-h-[70vh] bg-ink-850 px-4 py-16">
+        <div className="mx-auto max-w-xl border-2 border-white/20 bg-ink-950 p-8 text-center shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]">
+          <LoaderCircle className="mx-auto h-10 w-10 animate-spin text-bone" />
+          <p className="mt-5 text-xs font-bold uppercase tracking-[0.24em] text-ash">
             Payment verification
           </p>
-          <h1 className="mt-3 text-3xl text-primary">
+          <h1 className="mt-3 text-3xl text-bone">
             {state === "pending"
               ? "Still confirming your payment"
               : "Confirming your ticket"}
           </h1>
-          <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-[rgba(37,37,37,0.68)]">
+          <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-[rgba(245,243,238,0.68)]">
             {message}
           </p>
           {state === "pending" && attempts.current >= 8 ? (
@@ -144,7 +144,7 @@ export default function PersonalBrandingWorkshopSuccessPage() {
                 attempts.current = 0;
                 void verify();
               }}
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-white"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink-800 px-6 py-3 font-semibold text-white"
             >
               <RefreshCw className="h-4 w-4" /> Check again
             </button>
@@ -156,20 +156,20 @@ export default function PersonalBrandingWorkshopSuccessPage() {
 
   if (state === "failed") {
     return (
-      <main className="min-h-[70vh] bg-[#f8f0e8] px-4 py-16">
-        <div className="mx-auto max-w-xl border-2 border-primary bg-white-soft p-8 text-center shadow-[10px_10px_0_0_rgba(37,37,37,0.1)]">
-          <CircleAlert className="mx-auto h-10 w-10 text-red-700" />
-          <p className="mt-5 text-xs font-bold uppercase tracking-[0.24em] text-neutral">
+      <main className="min-h-[70vh] bg-ink-850 px-4 py-16">
+        <div className="mx-auto max-w-xl border-2 border-white/20 bg-ink-950 p-8 text-center shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]">
+          <CircleAlert className="mx-auto h-10 w-10 text-red-400" />
+          <p className="mt-5 text-xs font-bold uppercase tracking-[0.24em] text-ash">
             Verification needs attention
           </p>
-          <h1 className="mt-3 text-3xl text-primary">
+          <h1 className="mt-3 text-3xl text-bone">
             We could not confirm this ticket yet.
           </h1>
-          <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-[rgba(37,37,37,0.68)]">
+          <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-[rgba(245,243,238,0.68)]">
             {message}
           </p>
           {reference ? (
-            <p className="mt-3 text-xs text-neutral">
+            <p className="mt-3 text-xs text-ash">
               Reference:{" "}
               <span className="font-mono font-semibold">{reference}</span>
             </p>
@@ -178,13 +178,13 @@ export default function PersonalBrandingWorkshopSuccessPage() {
             <button
               type="button"
               onClick={() => void verify()}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-white"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-ink-800 px-6 py-3 font-semibold text-white"
             >
               <RefreshCw className="h-4 w-4" /> Check payment again
             </button>
             <Link
               href={`/events/${PERSONAL_BRANDING_WORKSHOP.slug}/register`}
-              className="inline-flex items-center justify-center rounded-full border-2 border-primary px-6 py-3 font-semibold text-primary"
+              className="inline-flex items-center justify-center rounded-full border-2 border-white/20 px-6 py-3 font-semibold text-bone"
             >
               Return to registration
             </Link>
@@ -195,11 +195,11 @@ export default function PersonalBrandingWorkshopSuccessPage() {
   }
 
   return (
-    <main className="bg-[#f8f0e8] px-4 py-12 sm:py-16">
-      <div className="mx-auto max-w-4xl border-2 border-primary bg-white-soft shadow-[12px_12px_0_0_rgba(37,37,37,0.1)]">
-        <div className="bg-primary px-6 py-8 text-white sm:px-9">
+    <main className="bg-ink-850 px-4 py-12 sm:py-16">
+      <div className="mx-auto max-w-4xl border-2 border-white/20 bg-ink-950 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]">
+        <div className="bg-ink-800 px-6 py-8 text-white sm:px-9">
           <CheckCircle2 className="h-10 w-10 text-block-orange" />
-          <p className="mt-5 text-xs font-bold uppercase tracking-[0.24em] text-[#d7cec4]">
+          <p className="mt-5 text-xs font-bold uppercase tracking-[0.24em] text-ash">
             Payment confirmed
           </p>
           <h1 className="mt-3 text-3xl sm:text-4xl">
@@ -213,10 +213,10 @@ export default function PersonalBrandingWorkshopSuccessPage() {
 
         <div className="grid gap-8 p-6 sm:p-9 lg:grid-cols-[1.2fr_0.8fr]">
           <section>
-            <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-neutral">
+            <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-ash">
               <TicketCheck className="h-4 w-4" /> Ticket details
             </div>
-            <dl className="mt-5 divide-y divide-primary/10 border-y border-primary/10">
+            <dl className="mt-5 divide-y divide-primary/10 border-y border-white/10">
               {[
                 ["Ticket ID", ticket?.ticketId ?? "—"],
                 ["Name", ticket?.name ?? "—"],
@@ -232,15 +232,15 @@ export default function PersonalBrandingWorkshopSuccessPage() {
                   key={label}
                   className="grid gap-1 py-3 sm:grid-cols-[150px_1fr]"
                 >
-                  <dt className="text-sm font-semibold text-neutral">{label}</dt>
-                  <dd className="break-words font-semibold text-primary">
+                  <dt className="text-sm font-semibold text-ash">{label}</dt>
+                  <dd className="break-words font-semibold text-bone">
                     {value}
                   </dd>
                 </div>
               ))}
             </dl>
 
-            <div className="mt-6 flex gap-3 border border-primary/15 bg-[#f8f0e8] p-4 text-sm leading-6 text-primary">
+            <div className="mt-6 flex gap-3 border border-white/15 bg-ink-850 p-4 text-sm leading-6 text-bone">
               <MailCheck className="mt-0.5 h-5 w-5 shrink-0" />
               <p>
                 {emailStatus === "sent"
@@ -250,7 +250,7 @@ export default function PersonalBrandingWorkshopSuccessPage() {
             </div>
           </section>
 
-          <aside className="flex flex-col items-center justify-center border-2 border-primary/15 bg-white p-5 text-center">
+          <aside className="flex flex-col items-center justify-center border-2 border-white/15 bg-ink-900 p-5 text-center">
             {qrCodeImage ? (
               <img
                 src={qrCodeImage}
@@ -258,12 +258,12 @@ export default function PersonalBrandingWorkshopSuccessPage() {
                 className="h-auto w-full max-w-[280px]"
               />
             ) : (
-              <div className="grid min-h-64 w-full place-items-center bg-[#f7f1eb] px-5 text-sm text-neutral">
+              <div className="grid min-h-64 w-full place-items-center bg-ink-850 px-5 text-sm text-ash">
                 Your ticket is paid. The QR image is being regenerated and will
                 also be sent by email.
               </div>
             )}
-            <p className="mt-4 text-xs font-semibold text-neutral">
+            <p className="mt-4 text-xs font-semibold text-ash">
               Present this QR code or your ticket ID at check-in.
             </p>
           </aside>

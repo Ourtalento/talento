@@ -28,7 +28,7 @@ export function PortalHeroSkeleton({
   descriptionWidthClassName = "max-w-3xl",
 }: PortalHeroSkeletonProps) {
   return (
-    <section className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8">
+    <section className="border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] sm:p-8">
       <Skeleton className="h-3 w-24" />
       <Skeleton className="mt-4 h-10 w-full max-w-xl" />
       <Skeleton className={`mt-4 h-4 w-full ${descriptionWidthClassName}`} />
@@ -44,7 +44,7 @@ export function PortalStatGridSkeleton({
   return (
     <section className={`grid gap-5 ${columnsClassName}`}>
       {Array.from({ length: count }).map((_, index) => (
-        <div key={index} className="border-2 border-primary bg-white-soft p-5">
+        <div key={index} className="border-2 border-white/20 bg-ink-950 p-5">
           <Skeleton className="h-3 w-24" />
           <Skeleton className="mt-4 h-9 w-20" />
         </div>
@@ -62,7 +62,7 @@ export function PortalPanelGridSkeleton({
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
-          className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)]"
+          className="border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]"
         >
           <Skeleton className="h-3 w-28" />
           <Skeleton className="mt-4 h-10 w-full max-w-sm" />
@@ -78,7 +78,7 @@ export function PortalFormSkeleton({
   includeTextarea = false,
 }: PortalFormSkeletonProps) {
   return (
-    <section className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8">
+    <section className="border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] sm:p-8">
       <div className={`grid gap-5 ${columnsClassName}`}>
         {Array.from({ length: fieldCount }).map((_, index) => (
           <div key={index}>
@@ -113,8 +113,8 @@ export function PortalTableSkeleton({
     }[columns] ?? "md:grid-cols-6";
 
   return (
-    <section className="overflow-hidden border-2 border-primary bg-white-soft shadow-[8px_8px_0_0_rgba(37,37,37,0.12)]">
-      <div className={`grid gap-4 border-b border-primary/10 p-5 ${gridClassName}`}>
+    <section className="overflow-hidden border-2 border-white/20 bg-ink-950 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]">
+      <div className={`grid gap-4 border-b border-white/10 p-5 ${gridClassName}`}>
         {Array.from({ length: columns }).map((_, index) => (
           <Skeleton key={index} className="h-4 w-full" />
         ))}
@@ -144,7 +144,7 @@ export function PortalMediaListSkeleton({
       {Array.from({ length: count }).map((_, index) => (
         <article
           key={index}
-          className="overflow-hidden border-2 border-primary bg-white-soft shadow-[8px_8px_0_0_rgba(37,37,37,0.12)]"
+          className="overflow-hidden border-2 border-white/20 bg-ink-950 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]"
         >
           <Skeleton className="h-72 w-full rounded-none" />
           <div className="space-y-4 p-6">
@@ -164,7 +164,7 @@ export function PortalMiniCardListSkeleton({
   return (
     <section className="grid gap-4 md:grid-cols-2">
       {Array.from({ length: count }).map((_, index) => (
-        <div key={index} className="border border-primary/20 bg-[#FFF7F0] p-5">
+        <div key={index} className="border border-white/20 bg-ink-850 p-5">
           <Skeleton className="h-7 w-2/3" />
           <Skeleton className="mt-3 h-4 w-4/5" />
           <Skeleton className="mt-3 h-3 w-24" />

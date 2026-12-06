@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { TextField, MenuItem, Button, CircularProgress } from "@mui/material";
 import CountryCombobox from "../components/forms/CountryCombobox";
 import PasswordField from "../components/forms/PasswordField";
-import { softInputStyles } from "../components/forms/formStyles";
+import { goldButtonStyles, softInputStyles } from "../components/forms/formStyles";
 import GoBackButton from "../components/ui/GoBackButton";
 import { showError, showSuccess } from "../lib/toast";
 import {
@@ -236,40 +236,41 @@ export default function RegistrationPage() {
   }
 
   return (
-    <section className="relative isolate min-h-screen bg-white-soft">
+    <section className="brand-grain relative isolate min-h-screen overflow-hidden bg-ink-950">
+      <div aria-hidden className="brand-grid-bg absolute inset-0" />
       <div
-        className="pointer-events-none fixed inset-0 z-0 opacity-70"
-        style={{
-          backgroundImage: "url(/homebg.svg)",
-          backgroundRepeat: "repeat",
-          backgroundSize: "auto",
-        }}
+        aria-hidden
+        className="absolute -top-40 left-1/2 h-[36rem] w-[56rem] -translate-x-1/2 rounded-full bg-gold/15 blur-[140px]"
       />
 
-      <div className="relative z-10">
-        <GoBackButton
-          fallbackHref="/"
-          className="ml-4 pt-[5%] md:ml-[10%]"
-        />
+      <div className="relative z-10 mx-auto flex max-w-3xl items-center justify-between px-5 pt-8 sm:px-8">
+        <Link href="/" aria-label="Ourtalento home">
+          <img src="/logo.svg" alt="Ourtalento" className="h-6 w-auto invert" />
+        </Link>
+        <GoBackButton fallbackHref="/" />
       </div>
 
-      <div className="relative z-10 flex min-h-screen items-center justify-center py-12 md:px-4">
-        <div className="w-full max-w-3xl rounded-md bg-[#F4F0ED] px-4 py-8 shadow-sm md:p-10">
-          <div className="mb-6">
-            <span className="mb-4 inline-block bg-primary px-4 py-2 text-xs font-semibold text-white">
-              Join Ourtalento Today
-            </span>
+      <div className="relative z-10 flex justify-center px-4 py-12">
+        <div className="w-full max-w-3xl rounded-[2rem] bg-ink-900/90 px-5 py-8 ring-1 ring-white/10 backdrop-blur-xl md:p-10">
+          <div className="mb-8">
+            <p className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-gold">
+              <span aria-hidden className="h-px w-6 bg-gold/60" />
+              Join the community
+            </p>
 
-            <h1 className="text-2xl font-bold leading-snug text-gray-800 md:text-3xl">
-              Kindly, Fill the Form to
-              <br />
-              Create Your Account
+            <h1 className="mt-5 text-4xl font-semibold leading-[1.02] text-bone md:text-5xl">
+              Create your account.
             </h1>
 
-            <p className="mt-4 text-sm text-[rgba(37,37,37,0.68)]">
+            <p className="mt-4 text-ash">
               Already registered?{" "}
-              <Link href="/login" className="font-semibold text-primary underline">
-                Log in here
+              <Link href="/login" className="font-medium text-gold hover:underline">
+                Log in
+              </Link>
+              <span className="mx-2 text-smoke">·</span>
+              Looking for 1:1 brand strategy?{" "}
+              <Link href="/start?offer=audit" className="font-medium text-gold hover:underline">
+                Book an audit
               </Link>
             </p>
           </div>
@@ -420,14 +421,7 @@ export default function RegistrationPage() {
               fullWidth
               variant="contained"
               disabled={loading}
-              sx={{
-                backgroundColor: "#1f1f1f",
-                paddingY: "14px",
-                borderRadius: "10px",
-                textTransform: "none",
-                fontWeight: 600,
-                "&:hover": { backgroundColor: "#000" },
-              }}
+              sx={goldButtonStyles}
             >
               {loading ? (
                 <CircularProgress size={22} color="inherit" />

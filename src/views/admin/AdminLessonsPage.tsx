@@ -16,7 +16,7 @@ import { showError, showSuccess } from "../../lib/toast";
 
 const inputStyles = {
   "& .MuiOutlinedInput-root": {
-    backgroundColor: "#FFF7F0",
+    backgroundColor: "#151515",
     borderRadius: "14px",
   },
 };
@@ -176,18 +176,18 @@ export default function AdminLessonsPage() {
 
   return (
     <div className="space-y-8">
-      <section className="border-2 border-primary bg-white-soft p-6 shadow-[8px_8px_0_0_rgba(37,37,37,0.12)] sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral">
+      <section className="border-2 border-white/20 bg-ink-950 p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] sm:p-8">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ash">
           Lessons
         </p>
-        <h1 className="mt-3 text-4xl text-primary">Manage modules, weeks, videos, and tasks</h1>
-        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(37,37,37,0.68)]">
+        <h1 className="mt-3 text-4xl text-bone">Manage modules, weeks, videos, and tasks</h1>
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[rgba(245,243,238,0.68)]">
           Upload lesson videos and thumbnails directly to Bunny Storage. The
           generated Pull Zone CDN URLs are saved on each video record.
         </p>
       </section>
 
-      <section className="grid gap-3 rounded-[24px] border-2 border-primary bg-white-soft p-5 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-3 rounded-[24px] border-2 border-white/20 bg-ink-950 p-5 sm:grid-cols-2 xl:grid-cols-4">
         <Button variant="contained" onClick={() => setOpenDialog("module")}>
           Create Module
         </Button>
@@ -204,10 +204,10 @@ export default function AdminLessonsPage() {
 
       <section className="space-y-5">
         {months.map((month) => (
-          <article key={month.id} className="rounded-[28px] border-2 border-primary bg-white-soft p-6">
+          <article key={month.id} className="rounded-[28px] border-2 border-white/20 bg-ink-950 p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-neutral">Module {month.monthNumber}</p>
+                <p className="text-sm font-semibold text-ash">Module {month.monthNumber}</p>
                 <h2 className="text-3xl font-bold">{month.title}</h2>
               </div>
               <Button
@@ -219,11 +219,11 @@ export default function AdminLessonsPage() {
             </div>
             <div className="mt-5 grid gap-4">
               {month.weeks.map((week) => (
-                <div key={week.id} className="rounded-[20px] border border-[#252525]/15 p-5">
+                <div key={week.id} className="rounded-[20px] border border-white/15 p-5">
                   <div className="flex flex-wrap justify-between gap-3">
                     <div>
                       <h3 className="text-xl font-bold">{week.title}</h3>
-                      <p className="text-neutral">
+                      <p className="text-ash">
                         {week.videoCount} videos, {week.taskCount} tasks
                       </p>
                     </div>
@@ -241,7 +241,7 @@ export default function AdminLessonsPage() {
                   </div>
                   <div className="mt-4 grid gap-3 md:grid-cols-2">
                     <div>
-                      <p className="mb-2 text-sm font-semibold uppercase tracking-[0.14em] text-neutral">
+                      <p className="mb-2 text-sm font-semibold uppercase tracking-[0.14em] text-ash">
                         Videos
                       </p>
                       {week.videos.length ? (
@@ -249,7 +249,7 @@ export default function AdminLessonsPage() {
                           {week.videos.map((video) => (
                             <div
                               key={video.id}
-                              className="flex items-center justify-between gap-3 rounded-[14px] bg-[#FFF7F0] px-4 py-3"
+                              className="flex items-center justify-between gap-3 rounded-[14px] bg-ink-850 px-4 py-3"
                             >
                               <span className="font-semibold">{video.title}</span>
                               <Button
@@ -273,11 +273,11 @@ export default function AdminLessonsPage() {
                           ))}
                         </div>
                       ) : (
-                        <p className="text-sm text-neutral">No videos yet.</p>
+                        <p className="text-sm text-ash">No videos yet.</p>
                       )}
                     </div>
                     <div>
-                      <p className="mb-2 text-sm font-semibold uppercase tracking-[0.14em] text-neutral">
+                      <p className="mb-2 text-sm font-semibold uppercase tracking-[0.14em] text-ash">
                         Tasks
                       </p>
                       {week.tasks.length ? (
@@ -285,7 +285,7 @@ export default function AdminLessonsPage() {
                           {week.tasks.map((task) => (
                             <div
                               key={task.id}
-                              className="flex items-center justify-between gap-3 rounded-[14px] bg-[#FFF7F0] px-4 py-3"
+                              className="flex items-center justify-between gap-3 rounded-[14px] bg-ink-850 px-4 py-3"
                             >
                               <span className="font-semibold">{task.title}</span>
                               <Button
@@ -309,7 +309,7 @@ export default function AdminLessonsPage() {
                           ))}
                         </div>
                       ) : (
-                        <p className="text-sm text-neutral">No tasks yet.</p>
+                        <p className="text-sm text-ash">No tasks yet.</p>
                       )}
                     </div>
                   </div>
@@ -515,8 +515,8 @@ export default function AdminLessonsPage() {
                 required
                 sx={inputStyles}
               />
-              <div className="rounded-[18px] border border-[#252525]/15 bg-[#FFF7F0] p-4">
-                <p className="text-sm font-semibold text-primary">Lesson video file</p>
+              <div className="rounded-[18px] border border-white/15 bg-ink-850 p-4">
+                <p className="text-sm font-semibold text-bone">Lesson video file</p>
                 <input
                   type="file"
                   accept="video/*"
@@ -530,8 +530,8 @@ export default function AdminLessonsPage() {
                   }
                 />
               </div>
-              <div className="rounded-[18px] border border-[#252525]/15 bg-[#FFF7F0] p-4">
-                <p className="text-sm font-semibold text-primary">
+              <div className="rounded-[18px] border border-white/15 bg-ink-850 p-4">
+                <p className="text-sm font-semibold text-bone">
                   Thumbnail image file
                 </p>
                 <input
