@@ -29,6 +29,11 @@ const orderSchema = new Schema(
       index: true,
     },
     paidAt: { type: Date, default: null },
+    // "manual": the client pays by transfer over WhatsApp and the team confirms it.
+    method: { type: String, enum: ["paystack", "manual"], default: "paystack", index: true },
+    confirmedBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
+    // Lets a client who checked out without an account see their confirmation page.
+    guestTokenHash: { type: String, default: null },
     // Set when the audit credit was already used by the time payment landed.
     creditConflict: { type: Boolean, default: false },
     confirmationEmailSent: { type: Boolean, default: false },

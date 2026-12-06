@@ -5,8 +5,8 @@ const COLUMNS = [
   {
     title: "Work with us",
     links: [
-      { href: "/audit", label: "Brand Clarity Audit" },
-      { href: "/brand-build", label: "Brand Build Programme" },
+      { href: "/audit", label: "Brand Audit" },
+      { href: "/brand-build", label: "Brand Build Coaching" },
       { href: "/growth-circle", label: "Growth Circle" },
       { href: "/workshops", label: "Workshops for institutions" },
     ],
@@ -24,7 +24,7 @@ const COLUMNS = [
     title: "Account",
     links: [
       { href: "/login", label: "Log in" },
-      { href: "/start?offer=audit", label: "Create account" },
+      { href: "/europe", label: "Spain Community (Europe)" },
       { href: "https://preciousevans.com", label: "Precious Evans" },
     ],
   },
@@ -38,8 +38,8 @@ export default function BrandFooter() {
           <div>
             <img src="/logo.svg" alt="Ourtalento" className="h-6 w-auto invert" />
             <p className="mt-6 max-w-sm text-ash">
-              A personal brand consulting firm for professionals, emerging talent and
-              founders. Built on the T.R.U.E. Method™.
+              A personal brand consulting and coaching firm for professionals, emerging
+              talent and founders.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">

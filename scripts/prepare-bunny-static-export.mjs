@@ -1,7 +1,7 @@
 import { rm } from "node:fs/promises";
 
 const serverOnlyPaths = [
-  "middleware.ts",
+  "src/proxy.ts",
   "src/app/api",
   "src/app/admin",
   "src/app/dashboard",
@@ -10,6 +10,7 @@ const serverOnlyPaths = [
   "src/app/register",
   "src/app/reset-password",
   "src/app/verify-email",
+  "src/app/setup-account",
   "src/app/coach",
   "src/app/silencekeepsitgoingtalentoprecious",
   "src/app/(brand)/start",

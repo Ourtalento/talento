@@ -3,27 +3,27 @@ import { Reveal } from "../motion";
 
 const ROWS = [
   ["You're talented, and the right people haven't met you yet.", "You're known for one clear thing, by the people who decide."],
-  ["You post when inspiration shows up.", "You show up with a plan, every week."],
+  ["You post when inspiration shows up.", "You show up consistently, regardless of your feelings."],
   ["Opportunities find you by chance.", "Opportunities find you by design."],
   ["You wonder what you're worth.", "You know your value, and you're paid for it."],
 ];
 
 export default function Shift() {
   return (
-    <section className="py-28 sm:py-36">
+    <section className="py-16 sm:py-36">
       <Container>
         <SectionHeader
           eyebrow="The shift"
           title={
             <>
               Talent is the start.
-              <br />A brand makes it <Accent>inevitable.</Accent>
+              <br />A brand makes <Accent>greatness</Accent> inevitable.
             </>
           }
           intro="Greatness isn't luck and it isn't hype. It's a system. Put the right pieces in place and staying small stops being an option."
         />
 
-        <div className="mt-16 overflow-hidden rounded-[2rem] ring-1 ring-white/10">
+        <div className="mt-10 sm:mt-16 overflow-hidden rounded-[2rem] ring-1 ring-white/10">
           <div className="grid grid-cols-2 bg-ink-900 text-xs uppercase tracking-[0.2em]">
             <p className="p-5 text-smoke sm:px-8">Before</p>
             <p className="border-l border-white/10 p-5 text-gold sm:px-8">With Ourtalento</p>

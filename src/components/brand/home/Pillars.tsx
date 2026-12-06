@@ -8,7 +8,7 @@ const SPANS = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-5", "lg:col-span-7
 
 export default function Pillars() {
   return (
-    <section className="py-28 sm:py-36">
+    <section className="py-16 sm:py-36">
       <Container>
         <SectionHeader
           eyebrow="Why greatness becomes inevitable"
@@ -20,7 +20,7 @@ export default function Pillars() {
           intro="Every Ourtalento client leaves with all four in place. With them, greatness isn't a maybe. It's what happens next."
         />
 
-        <div className="mt-16 grid gap-4 lg:grid-cols-12">
+        <div className="mt-10 sm:mt-16 grid gap-4 lg:grid-cols-12">
           {PILLARS.map((pillar, index) => {
             const Icon = ICONS[pillar.key];
             return (

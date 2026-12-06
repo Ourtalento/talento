@@ -4,7 +4,14 @@ import {
   isEngagementPlan,
   quoteCheckout,
 } from "../../../../lib/consulting";
+import {
+  buildManualPaymentWhatsappUrl,
+  getTeamNotificationEmail,
+} from "../../../../lib/guest-checkout";
 import { fail, handleRouteError, ok } from "../../../../lib/http";
+import { sendManualPaymentRequestEmail } from "../../../../lib/mailer";
+import { getOffer } from "../../../../lib/offers";
+import { getSiteUrl } from "../../../../lib/subscriptions";
 import { initializePaystackPayment, isPaystackEnabled } from "../../../../lib/paystack";
 import { requireAuthenticatedUser } from "../../../../lib/server-auth";
 import { Order } from "../../../../models/Order";
@@ -18,11 +25,15 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => ({}));
     const offer = body.offer;
     const plan = body.plan ?? "full";
+    const method = body.method === "manual" ? "manual" : "paystack";
     if (!isCheckoutOffer(offer) || !isEngagementPlan(plan)) {
       return fail("Choose a valid offer and plan.");
     }
+    if (method === "manual" && offer !== "brand_build") {
+      return fail("Manual payment is only available for Brand Build Coaching.");
+    }
 
-    if (!isPaystackEnabled() || !process.env.PAYSTACK_SECRET_KEY) {
+    if (method === "paystack" && (!isPaystackEnabled() || !process.env.PAYSTACK_SECRET_KEY)) {
       return fail("Online payment is unavailable right now. Contact us to pay.", 503);
     }
 
@@ -30,7 +41,39 @@ export async function POST(request: Request) {
     const quote = await quoteCheckout({ userId, offer, plan });
     if (!quote.ok) return fail(quote.message, quote.status);
 
-    const order = await createPendingOrder(userId, quote);
+    const order = await createPendingOrder(userId, quote, { method });
+
+    if (method === "manual") {
+      const name = `${user.firstName} ${user.lastName}`.trim();
+      try {
+        await sendManualPaymentRequestEmail({
+          to: getTeamNotificationEmail(),
+          clientName: name,
+          clientEmail: user.email,
+          clientPhone: user.phone ?? "",
+          offerName: getOffer(offer).name,
+          amount: order.amount,
+          reference: order.reference,
+          reviewUrl: `${getSiteUrl()}/coach/payments`,
+        });
+      } catch (mailError) {
+        console.error("Failed to notify the team about a manual payment", mailError);
+      }
+      return ok({
+        method,
+        reference: order.reference,
+        amount: order.amount,
+        whatsappUrl: buildManualPaymentWhatsappUrl({
+          offer,
+          plan: quote.plan,
+          amount: order.amount,
+          name,
+          email: user.email,
+          phone: user.phone ?? "",
+          reference: order.reference,
+        }),
+      });
+    }
     const origin = new URL(request.url).origin;
 
     try {

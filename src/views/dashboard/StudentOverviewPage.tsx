@@ -53,9 +53,10 @@ type LessonsPayload = {
   payment: { amount: string; programName: string } | null;
 };
 
+// Nigeria: The Beginners Circle (free) and The Growth Circle (paid, ₦5,000/month).
 const COMMUNITY_LINKS = {
-  nigeriaFree: "https://chat.whatsapp.com/FJkgJDxZBwlDhDNqTwtEng?mode=gi_t",
-  nigeriaPaid: "https://chat.whatsapp.com/GCduH8r7gZS96NhikEL0eA?mode=gi_t",
+  nigeriaFree: "https://chat.whatsapp.com/I8VbwI8qyL14iRAzRs408e",
+  nigeriaPaid: "https://chat.whatsapp.com/GmeFycLzbDIJEVGW8zVxms",
   europeFree: "https://chat.whatsapp.com/Hn2hWo6ElP08XXNT8ow8R2?mode=gi_t",
   europePaid: "https://chat.whatsapp.com/GmeFycLzbDIJEVGW8zVxms?mode=gi_t",
 };
@@ -65,14 +66,14 @@ function isNigerianCountry(country: string | null | undefined) {
   return normalized === "nigeria" || normalized === "ng";
 }
 
-function getCommunityLink(user: UserPayload | null, activePaid: boolean) {
+function getCommunity(user: UserPayload | null, activePaid: boolean) {
   const country = user?.selectedCountry || user?.country;
   const nigerian = isNigerianCountry(country);
 
-  if (nigerian && activePaid) return COMMUNITY_LINKS.nigeriaPaid;
-  if (nigerian) return COMMUNITY_LINKS.nigeriaFree;
-  if (activePaid) return COMMUNITY_LINKS.europePaid;
-  return COMMUNITY_LINKS.europeFree;
+  if (nigerian && activePaid) return { url: COMMUNITY_LINKS.nigeriaPaid, name: "The Growth Circle" };
+  if (nigerian) return { url: COMMUNITY_LINKS.nigeriaFree, name: "The Beginners Circle" };
+  if (activePaid) return { url: COMMUNITY_LINKS.europePaid, name: "our Paid Community" };
+  return { url: COMMUNITY_LINKS.europeFree, name: "our Open Community" };
 }
 
 export default function StudentOverviewPage() {
@@ -209,7 +210,7 @@ export default function StudentOverviewPage() {
   const onboardingLocked = Boolean(
     user?.requiresCoreOnboarding && !user.hasDashboardAccess
   );
-  const communityUrl = getCommunityLink(user, activePaid);
+  const community = getCommunity(user, activePaid);
 
   if (onboardingLocked) {
     const submitted = user?.onboardingStatus === "submitted";
@@ -318,10 +319,12 @@ export default function StudentOverviewPage() {
 
       <section className="flex items-center justify-between gap-4 rounded-2xl border border-white/25 px-5 py-4">
         <p className="text-xs md:text-base font-semibold">
-          Click here to join our <br className="md:hidden" /> {activePaid ? "Paid" : "Open"} Community
+          Click here to join <br className="md:hidden" /> {community.name}
         </p>
         <a
-          href={communityUrl}
+          href={community.url}
+          target="_blank"
+          rel="noreferrer"
           className="w-24 md:w-auto rounded-[10px] bg-gold px-5 py-3 text-xs md:text-sm font-semibold text-on-gold"
         >
           Join Now

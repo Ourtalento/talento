@@ -1,24 +1,38 @@
 import { applyOfferPayment, toClientEngagement } from "../../../../lib/consulting";
+import { connectToDatabase } from "../../../../lib/db";
 import { fail, handleRouteError, ok } from "../../../../lib/http";
 import { sendOfferPaymentEmailIfNeeded } from "../../../../lib/offer-payments";
+import { hashToken } from "../../../../lib/otp";
 import { verifyPaystackPayment } from "../../../../lib/paystack";
-import { requireAuthenticatedUser } from "../../../../lib/server-auth";
+import { getSession } from "../../../../lib/session";
 import { Engagement } from "../../../../models/Engagement";
 import { Membership } from "../../../../models/Membership";
 import { Order } from "../../../../models/Order";
+import { User } from "../../../../models/User";
 
-/** Called from the Paystack callback page to confirm a payment straight away. */
+/**
+ * Called from the Paystack callback page to confirm a payment straight away.
+ * Signed-in clients are matched by session; guest checkouts by the private
+ * token in their callback link.
+ */
 export async function POST(request: Request) {
   try {
-    const user = await requireAuthenticatedUser();
-    if (user.role !== "student") return fail("Forbidden", 403);
-
     const body = await request.json().catch(() => ({}));
     const reference = String(body.reference ?? "").trim();
+    const token = String(body.token ?? "").trim();
     if (!reference) return fail("Payment reference is required.");
 
-    const order = await Order.findOne({ reference, userId: user._id });
-    if (!order) return fail("Payment not found.", 404);
+    await connectToDatabase();
+    const session = await getSession();
+    const order = await Order.findOne({ reference });
+    const ownsOrder =
+      order &&
+      ((session?.role === "student" && String(order.userId) === session.userId) ||
+        (token && order.guestTokenHash && hashToken(token) === order.guestTokenHash));
+    if (!order || !ownsOrder) return fail("Payment not found.", 404);
+
+    const user = await User.findById(order.userId);
+    if (!user) return fail("Payment not found.", 404);
 
     if (order.status !== "paid") {
       const transaction = await verifyPaystackPayment(reference);
@@ -27,19 +41,30 @@ export async function POST(request: Request) {
       await sendOfferPaymentEmailIfNeeded(result);
     }
 
+    const needsPasswordSetup = Boolean(user.needsPasswordSetup);
+
     if (order.offer === "growth_circle") {
       const membership = await Membership.findOne({ userId: user._id });
-      return ok({ paid: true, circle: { accessEndsAt: membership?.accessEndsAt ?? null } });
+      return ok({
+        paid: true,
+        needsPasswordSetup,
+        email: user.email,
+        circle: { accessEndsAt: membership?.accessEndsAt ?? null },
+      });
     }
 
     const engagement = await Engagement.findById(order.engagementId);
     if (!engagement) return fail("Programme not found.", 404);
 
-    return ok({ paid: true, engagement: toClientEngagement(engagement, user) });
+    return ok({
+      paid: true,
+      needsPasswordSetup,
+      email: user.email,
+      engagement: toClientEngagement(engagement, user),
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      if (error.message === "Unauthorized") return fail("Unauthorized", 401);
-      if (error.message === "Paystack is not configured.") return fail(error.message, 503);
+    if (error instanceof Error && error.message === "Paystack is not configured.") {
+      return fail(error.message, 503);
     }
     return handleRouteError(error);
   }

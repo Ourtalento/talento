@@ -1,5 +1,5 @@
 // Single source of truth for the consulting offers (Nigeria).
-// Marketing pages read from here now; checkout will read from here in Phase 2.
+// Marketing pages, checkout and the dashboards all read from here.
 
 export type OfferCode = "audit" | "brand_build" | "growth_circle";
 
@@ -26,6 +26,7 @@ export const NAIRA = new Intl.NumberFormat("en-NG", {
 });
 
 export const AUDIT_CREDIT_WINDOW_DAYS = 14;
+export const AUDIT_SESSIONS = 2;
 export const BRAND_BUILD_INSTALMENT = 95000;
 export const BRAND_BUILD_FREE_CIRCLE_MONTHS = 3;
 
@@ -40,28 +41,29 @@ export const OFFERS: Offer[] = [
     priceLabel: "₦25,000",
     priceNote: "One-time",
     summary:
-      "A focused 60-minute session with Precious and a one-page audit naming your three priority fixes.",
+      "A focused 60-minute session with Precious and brand audit. Get a clear direction on your next 3 steps.",
     includes: [
-      "60-minute 1:1 strategy session",
-      "One-page brand audit",
-      "Your 3 priority fixes, in order",
-      `Fee credited in full toward Brand Build within ${AUDIT_CREDIT_WINDOW_DAYS} days`,
+      "60-minute 1:1 strategy session (twice)",
+      "Clear direction on your next 3 steps",
+      "All your brand problems fixed",
+      `Fee credited in full to Brand Build if you sign up within ${AUDIT_CREDIT_WINDOW_DAYS} days`,
     ],
-    hook: `100% credited toward Brand Build if you upgrade within ${AUDIT_CREDIT_WINDOW_DAYS} days.`,
-    cta: { label: "Book your audit", href: "/start?offer=audit" },
+    hook: `100% credited toward Brand Build Coaching if you sign up within ${AUDIT_CREDIT_WINDOW_DAYS} days.`,
+    cta: { label: "Book your Brand Audit", href: "/start?offer=audit" },
   },
   {
     code: "brand_build",
     slug: "/brand-build",
     stage: "The transformation",
-    name: "Brand Build Programme",
+    name: "Brand Build Coaching",
     tagline: "Six weeks that lock greatness in.",
     price: 180000,
     priceLabel: "₦180,000",
     priceNote: "or 2 × ₦95,000",
     summary:
-      "A six-week one-on-one programme built on the T.R.U.E. Method™. You leave with a brand that gets you seen, chosen and paid.",
+      "Six weeks of one-on-one coaching built to take your brand from wherever it is now to 7x where you desire, with a clear understanding and blueprint.",
     includes: [
+      "Clear understanding and insight on what brand you're building",
       "6 weeks of 1:1 strategy with weekly accountability",
       "Positioning and messaging framework",
       "Content pillars and a 30-day content plan",
@@ -70,7 +72,7 @@ export const OFFERS: Offer[] = [
       `${BRAND_BUILD_FREE_CIRCLE_MONTHS} months of Growth Circle included`,
     ],
     hook: `Includes ${BRAND_BUILD_FREE_CIRCLE_MONTHS} months of Growth Circle, free.`,
-    cta: { label: "Start Brand Build", href: "/start?offer=brand_build" },
+    cta: { label: "Start Brand Build Coaching", href: "/start?offer=brand_build" },
     featured: true,
   },
   {
@@ -79,18 +81,18 @@ export const OFFERS: Offer[] = [
     stage: "Stay great",
     name: "Growth Circle",
     tagline: "The room that keeps greatness locked.",
-    price: 10000,
-    priceLabel: "₦10,000",
+    price: 5000,
+    priceLabel: "₦5,000",
     priceNote: "per month",
     summary:
       "Monthly group coaching, accountability, training and opportunities, with people who are building too.",
     includes: [
-      "Monthly group coaching with Precious",
+      "Monthly group coaching with Precious and other coaches",
       "Accountability check-ins",
       "Training and live sessions",
       "Opportunities shared first with members",
     ],
-    hook: "Cancel any time. Coming to the Ourtalento app too.",
+    hook: "Cancel anytime. Coming to the Ourtalento app soon.",
     cta: { label: "Join the Growth Circle", href: "/start?offer=growth_circle" },
   },
 ];

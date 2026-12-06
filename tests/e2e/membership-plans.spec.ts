@@ -2,12 +2,17 @@ import { test, expect } from "@playwright/test";
 
 test("community membership pricing still matches billing regions", async ({ page, request }) => {
   test.setTimeout(180000);
-  for (const [country, monthly, yearly] of [["NG", 3400, 40000], ["US", 2.52, 29.64], ["DE", 2.28, 26.84]] as const) {
+  // Nigeria has a single plan (Growth Circle, ₦5,000/month); other regions keep theirs.
+  for (const [country, amounts, cycles] of [
+    ["NG", [5000], [1]],
+    ["US", [2.52, 29.64], [1, 12]],
+    ["DE", [2.28, 26.84], [1, 12]],
+  ] as const) {
     const response = await request.get("/api/pricing", { headers: { "x-vercel-ip-country": country } });
     expect(response.ok()).toBeTruthy();
     const { data } = await response.json();
-    expect(data.plans.map((plan: { amount: number }) => plan.amount)).toEqual([monthly, yearly]);
-    expect(data.plans.map((plan: { cycleMonths: number }) => plan.cycleMonths)).toEqual([1, 12]);
+    expect(data.plans.map((plan: { amount: number }) => plan.amount)).toEqual(amounts);
+    expect(data.plans.map((plan: { cycleMonths: number }) => plan.cycleMonths)).toEqual(cycles);
   }
 
   // Community (Europe) signups keep the full membership registration form.
@@ -20,9 +25,12 @@ test("homepage sells the three consulting offers", async ({ page }) => {
   test.setTimeout(180000);
   await page.goto("/");
   const offers = page.locator("#offers");
-  await expect(offers.getByRole("heading", { name: "Brand Clarity Audit" })).toBeVisible({ timeout: 45000 });
-  await expect(offers.getByRole("link", { name: "Book your audit" })).toHaveAttribute("href", "/start?offer=audit");
-  await expect(offers.getByRole("link", { name: "Start Brand Build" })).toHaveAttribute("href", "/start?offer=brand_build");
+  await expect(offers.getByRole("heading", { name: "Three options. One direction." })).toBeVisible({ timeout: 45000 });
+  await expect(offers.getByRole("heading", { name: "Brand Clarity Audit" })).toBeVisible();
+  await expect(offers.getByText(/^Step \d/)).toHaveCount(0);
+  await expect(offers.getByText("₦5,000")).toBeVisible();
+  await expect(offers.getByRole("link", { name: "Book your Brand Audit" })).toHaveAttribute("href", "/start?offer=audit");
+  await expect(offers.getByRole("link", { name: "Start Brand Build Coaching" })).toHaveAttribute("href", "/start?offer=brand_build");
   await expect(offers.getByRole("link", { name: "Join the Growth Circle" })).toHaveAttribute("href", "/start?offer=growth_circle");
 
   // Old consulting links redirect into the new signup.

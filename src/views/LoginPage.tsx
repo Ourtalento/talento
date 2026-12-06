@@ -18,6 +18,18 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [setupEmail, setSetupEmail] = useState("");
+  const [setupSent, setSetupSent] = useState(false);
+
+  async function resendSetupLink() {
+    await fetch("/api/auth/setup-account/resend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: setupEmail }),
+    }).catch(() => null);
+    setSetupSent(true);
+    showSuccess("Check your inbox for your setup link.");
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,6 +44,12 @@ export default function LoginPage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
+        if (result.details?.setupRequired) {
+          setSetupEmail(result.details.email);
+          setSetupSent(false);
+          return;
+        }
+
         if (result.details?.verificationRequired) {
           router.push(`/verify-email?email=${encodeURIComponent(result.details.email)}`);
           showError("Verify your email before logging in.");
@@ -89,12 +107,29 @@ export default function LoginPage() {
           {loading ? <CircularProgress size={22} color="inherit" /> : "Login"}
         </Button>
 
+        {setupEmail ? (
+          <div role="status" className="rounded-2xl bg-gold/10 p-4 text-sm text-bone ring-1 ring-gold/30">
+            <p>
+              You paid without creating an account, so your dashboard isn&apos;t set up yet. Use the
+              &quot;Set up your dashboard&quot; link in your payment email to choose a password.
+            </p>
+            <button
+              type="button"
+              onClick={resendSetupLink}
+              disabled={setupSent}
+              className="mt-3 font-medium text-gold hover:underline disabled:text-ash disabled:no-underline"
+            >
+              {setupSent ? "Link sent. Check your inbox." : "Email me a new setup link"}
+            </button>
+          </div>
+        ) : null}
+
         <div className="flex flex-col gap-2 text-sm text-ash">
           <Link href="/forgot-password" className="font-medium text-gold hover:underline">
             Forgot password?
           </Link>
           <Link href="/start?offer=audit" className="font-medium text-gold hover:underline">
-            New here? Book your Brand Clarity Audit
+            New here? Book your Brand Audit
           </Link>
         </div>
       </form>

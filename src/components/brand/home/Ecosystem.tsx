@@ -1,17 +1,28 @@
-import { ArrowUpRight, Building2 } from "lucide-react";
+import { ArrowUpRight, Building2, Sparkles } from "lucide-react";
 import { Accent, ButtonLink, Container, Eyebrow } from "../primitives";
 import { Reveal } from "../motion";
 
+export const BEGINNERS_CIRCLE_URL = "https://chat.whatsapp.com/I8VbwI8qyL14iRAzRs408e";
+export const SPAIN_COMMUNITY_URL = "https://wa.link/zrbs5d";
+
 const COMMUNITIES = [
-  { name: "UNILAG", place: "University of Lagos", href: "https://wa.link/qw19vz", image: "/images/community/UNILAG.png" },
-  { name: "DELSU", place: "Delta State University", href: "https://wa.link/971zre", image: "/images/community/DELSU.png" },
-  { name: "RSU", place: "Rivers State University", href: "https://wa.link/i9yw1z", image: "/images/community/RSU.png" },
-  { name: "Europe", place: "Students and young professionals", href: "https://wa.link/zrbs5d", image: "/images/community/EUROPE.png" },
+  {
+    name: "The Beginners Circle",
+    place: "Discover Ourtalento, experience its value, and build trust.",
+    href: BEGINNERS_CIRCLE_URL,
+    image: null,
+  },
+  {
+    name: "Spain Community",
+    place: "Students and young professionals in Spain and Europe.",
+    href: SPAIN_COMMUNITY_URL,
+    image: "/images/community/EUROPE.png",
+  },
 ];
 
 export default function Ecosystem() {
   return (
-    <section className="py-28 sm:py-36">
+    <section className="py-16 sm:py-36">
       <Container className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
         <Reveal className="h-full">
           <div className="relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-ink-900 p-8 ring-1 ring-white/10 sm:p-12">
@@ -37,7 +48,7 @@ export default function Ecosystem() {
           <div className="h-full rounded-[2rem] bg-ink-900 p-8 ring-1 ring-white/10 sm:p-12">
             <Eyebrow>Free communities</Eyebrow>
             <h3 className="mt-5 text-3xl font-semibold text-bone">Find your people.</h3>
-            <p className="mt-3 text-ash">Campus and regional communities, open to everyone.</p>
+            <p className="mt-3 text-ash">Open communities to start growing with us, free.</p>
             <ul className="mt-8 divide-y divide-white/10">
               {COMMUNITIES.map((community) => (
                 <li key={community.name}>
@@ -47,7 +58,13 @@ export default function Ecosystem() {
                     rel="noreferrer"
                     className="group flex items-center gap-4 py-4"
                   >
-                    <img src={community.image} alt="" className="size-12 rounded-xl object-cover ring-1 ring-white/10" />
+                    {community.image ? (
+                      <img src={community.image} alt="" className="size-12 rounded-xl object-cover ring-1 ring-white/10" />
+                    ) : (
+                      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-gold/10 text-gold ring-1 ring-gold/20">
+                        <Sparkles className="size-5" />
+                      </span>
+                    )}
                     <span className="flex-1">
                       <span className="block font-display text-lg text-bone">{community.name}</span>
                       <span className="block text-sm text-ash">{community.place}</span>

@@ -41,7 +41,7 @@ export default async function ProgrammePage() {
         <Panel>
           <EmptyState
             title="No programme yet"
-            body="Start with a Brand Clarity Audit, or go straight to the six-week Brand Build."
+            body="Start with a Brand Clarity Audit, or go straight to six weeks of Brand Build Coaching."
             action={{ label: "Book your audit", href: "/checkout?offer=audit" }}
           />
         </Panel>
@@ -63,7 +63,7 @@ export default async function ProgrammePage() {
         <Panel
           title={
             <span className="flex flex-wrap items-center gap-3">
-              Brand Build Programme
+              Brand Build Coaching
               <StatusPill>{STATUS[brandBuild.status] ?? brandBuild.status}</StatusPill>
               {brandBuild.founderTrack ? <StatusPill tone="muted">Founder track</StatusPill> : null}
             </span>
@@ -133,7 +133,7 @@ export default async function ProgrammePage() {
           <p className="text-ash">
             {audit.status === "completed"
               ? `Completed ${formatDate(audit.completedAt)}. Your audit report is in the Brand Vault.`
-              : "One focused hour with Precious, then a one-page audit with your three priority fixes."}
+              : "Two 60-minute sessions with Precious over two weeks, and clear direction on your next 3 steps."}
           </p>
           {!brandBuild && audit.auditCredit?.available ? (
             <p className="mt-4 text-sm text-gold">

@@ -2,17 +2,34 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2, Mail } from "lucide-react";
 import type { ClientEngagement } from "../../lib/consulting";
 import EngagementCard from "./EngagementCard";
 
+type Account = { needsPasswordSetup: boolean; email: string };
 type State =
   | { kind: "verifying" }
-  | { kind: "paid"; engagement: ClientEngagement }
-  | { kind: "circle"; accessEndsAt: string | null }
+  | ({ kind: "paid"; engagement: ClientEngagement } & Account)
+  | ({ kind: "circle"; accessEndsAt: string | null } & Account)
   | { kind: "error"; message: string };
 
-export default function PaymentComplete({ reference }: { reference: string }) {
+/** Paid without an account: point them to the setup link in their inbox. */
+function SetupNotice({ email }: { email: string }) {
+  return (
+    <div className="flex gap-4 rounded-[2rem] bg-ink-900 p-6 ring-1 ring-gold/30 sm:p-8">
+      <Mail className="mt-1 size-6 shrink-0 text-gold" />
+      <div>
+        <p className="font-display text-xl text-bone">Set up your dashboard</p>
+        <p className="mt-1 text-ash">
+          We&apos;ve emailed {email} a link to choose your password. Your dashboard holds your sessions,
+          your Brand Vault and everything Precious delivers.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default function PaymentComplete({ reference, token = "" }: { reference: string; token?: string }) {
   const [state, setState] = useState<State>(
     reference ? { kind: "verifying" } : { kind: "error", message: "We couldn't find a payment reference." }
   );
@@ -24,15 +41,19 @@ export default function PaymentComplete({ reference }: { reference: string }) {
     fetch("/api/offers/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reference }),
+      body: JSON.stringify({ reference, token }),
     })
       .then(async (response) => {
         const result = await response.json().catch(() => null);
         if (!active) return;
+        const account = {
+          needsPasswordSetup: Boolean(result?.data?.needsPasswordSetup),
+          email: String(result?.data?.email ?? ""),
+        };
         if (response.ok && result?.success && result.data.circle) {
-          setState({ kind: "circle", accessEndsAt: result.data.circle.accessEndsAt });
+          setState({ kind: "circle", accessEndsAt: result.data.circle.accessEndsAt, ...account });
         } else if (response.ok && result?.success) {
-          setState({ kind: "paid", engagement: result.data.engagement });
+          setState({ kind: "paid", engagement: result.data.engagement, ...account });
         } else {
           setState({
             kind: "error",
@@ -44,7 +65,7 @@ export default function PaymentComplete({ reference }: { reference: string }) {
     return () => {
       active = false;
     };
-  }, [reference, attempt]);
+  }, [reference, token, attempt]);
 
   if (state.kind === "verifying") {
     return (
@@ -75,8 +96,8 @@ export default function PaymentComplete({ reference }: { reference: string }) {
               Check again
             </button>
           ) : null}
-          <Link href="/dashboard" className="inline-flex h-12 items-center rounded-full px-6 text-bone ring-1 ring-white/15">
-            Go to my programme
+          <Link href="/contact" className="inline-flex h-12 items-center rounded-full px-6 text-bone ring-1 ring-white/15">
+            Contact us
           </Link>
         </div>
       </div>
@@ -99,12 +120,16 @@ export default function PaymentComplete({ reference }: { reference: string }) {
             </p>
           </div>
         </div>
-        <Link
-          href="/dashboard/circle"
-          className="inline-flex h-12 items-center rounded-full bg-gold px-6 font-medium text-on-gold hover:bg-gold-bright"
-        >
-          Enter the Circle
-        </Link>
+        {state.needsPasswordSetup ? (
+          <SetupNotice email={state.email} />
+        ) : (
+          <Link
+            href="/dashboard/circle"
+            className="inline-flex h-12 items-center rounded-full bg-gold px-6 font-medium text-on-gold hover:bg-gold-bright"
+          >
+            Enter the Circle
+          </Link>
+        )}
       </div>
     );
   }
@@ -120,7 +145,8 @@ export default function PaymentComplete({ reference }: { reference: string }) {
           <p className="text-on-gold/75">A receipt is on its way to your inbox.</p>
         </div>
       </div>
-      <EngagementCard engagement={state.engagement} />
+      <EngagementCard engagement={state.engagement} showDashboardLink={!state.needsPasswordSetup} />
+      {state.needsPasswordSetup ? <SetupNotice email={state.email} /> : null}
     </div>
   );
 }

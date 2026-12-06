@@ -1,4 +1,4 @@
-const WORDS = ["Seen", "Chosen", "Paid", "Identity", "Visibility", "Value", "Accountability", "Undeniable"];
+const WORDS = ["Seen", "Chosen", "Paid", "Identity", "Visibility", "Value", "Accountability", "Growth", "Undeniable"];
 
 export default function Marquee() {
   const items = [...WORDS, ...WORDS];

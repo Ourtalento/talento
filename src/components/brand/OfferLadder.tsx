@@ -5,21 +5,21 @@ import { Reveal, SpotlightCard } from "./motion";
 
 export default function OfferLadder({ showHeader = true }: { showHeader?: boolean }) {
   return (
-    <section id="offers" className="scroll-mt-28 py-28 sm:py-36">
+    <section id="offers" className="scroll-mt-28 pb-6 pt-16 sm:py-36">
       <Container>
         {showHeader ? (
           <SectionHeader
-            eyebrow="The path to greatness"
+            eyebrow="Work with us"
             title={
               <>
-                Three steps. <Accent>One direction.</Accent>
+                Three options. <Accent>One direction.</Accent>
               </>
             }
-            intro="Start with clarity, build the brand, then stay in the room that keeps you growing. Every step is built on the T.R.U.E. Method™."
+            intro="Start wherever you are. Get clarity with an audit, build your brand one-on-one, or grow with your people in the Growth Circle."
           />
         ) : null}
 
-        <div className="mt-16 grid gap-4 lg:grid-cols-3 lg:items-stretch">
+        <div className="mt-10 sm:mt-16 grid gap-4 lg:grid-cols-3 lg:items-stretch">
           {OFFERS.map((offer, index) => (
             <Reveal key={offer.code} delay={index * 0.1} className="h-full">
               <SpotlightCard
@@ -30,23 +30,18 @@ export default function OfferLadder({ showHeader = true }: { showHeader?: boolea
                     : "bg-ink-900 ring-1 ring-white/10"
                 }`}
               >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs uppercase tracking-[0.2em] text-smoke">
-                    Step {index + 1} · {offer.stage}
-                  </p>
-                  {offer.featured ? (
-                    <span className="rounded-full bg-gold px-3 py-1 text-xs font-medium text-on-gold">
-                      Flagship
-                    </span>
-                  ) : null}
-                </div>
+                {offer.featured ? (
+                  <span className="mb-6 self-start rounded-full bg-gold px-3 py-1 text-xs font-medium text-on-gold">
+                    Flagship
+                  </span>
+                ) : null}
 
-                <h3 className="mt-6 text-3xl font-semibold text-bone">{offer.name}</h3>
+                <h3 className="text-3xl font-semibold text-bone">{offer.name}</h3>
                 <p className="mt-2 font-serif-accent text-xl italic text-gold">{offer.tagline}</p>
 
-                <div className="mt-8 flex items-baseline gap-3">
-                  <span className="font-display text-5xl font-semibold text-bone">{offer.priceLabel}</span>
-                  <span className="text-sm text-ash">{offer.priceNote}</span>
+                <div className="mt-8">
+                  <span className="block font-display text-5xl font-semibold text-bone">{offer.priceLabel}</span>
+                  <span className="mt-2 block text-sm text-ash">{offer.priceNote}</span>
                 </div>
                 <p className="mt-4 text-ash">{offer.summary}</p>
 

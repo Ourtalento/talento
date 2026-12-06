@@ -52,8 +52,8 @@ type EngagementLike = {
 
 /**
  * The last moment an audit's fee can be credited toward Brand Build:
- * 14 days after the audit happened. Until the audit session has taken place,
- * the credit stays open.
+ * 14 days after the first audit session. Until that session has taken place
+ * (or the coach marks the audit complete), the credit stays open.
  */
 export function getAuditCreditDeadline(audit: EngagementLike, now = new Date()) {
   const pastSession = (audit.sessions ?? [])
@@ -62,7 +62,7 @@ export function getAuditCreditDeadline(audit: EngagementLike, now = new Date()) 
     .filter((startsAt) => startsAt.getTime() <= now.getTime())
     .sort((a, b) => a.getTime() - b.getTime())[0];
 
-  const base = audit.completedAt ? new Date(audit.completedAt) : pastSession;
+  const base = pastSession ?? (audit.completedAt ? new Date(audit.completedAt) : null);
   return base ? new Date(base.getTime() + AUDIT_CREDIT_WINDOW_DAYS * DAY_MS) : null;
 }
 
@@ -196,7 +196,11 @@ export async function quoteCheckout({
 }
 
 /** Create (or reuse) the engagement and a pending order for the quoted payment. */
-export async function createPendingOrder(userId: string, quote: Extract<CheckoutQuote, { ok: true }>) {
+export async function createPendingOrder(
+  userId: string,
+  quote: Extract<CheckoutQuote, { ok: true }>,
+  options: { method?: "paystack" | "manual"; guestTokenHash?: string | null } = {}
+) {
   let engagementId = quote.engagementId;
 
   if (quote.offer === "growth_circle") {
@@ -241,6 +245,8 @@ export async function createPendingOrder(userId: string, quote: Extract<Checkout
     creditApplied: quote.credit,
     amount: quote.amount,
     reference,
+    method: options.method ?? "paystack",
+    guestTokenHash: options.guestTokenHash ?? null,
   });
 
   await User.updateOne({ _id: userId }, { $set: { track: "consulting" } });
@@ -288,6 +294,26 @@ export async function applyOfferPayment(transaction: PaystackTransaction) {
   }
 
   const paidAt = transaction.paid_at ? new Date(transaction.paid_at) : new Date();
+  return applyPaidOrder(order, paidAt);
+}
+
+type OrderRef = { _id: unknown; engagementId?: unknown };
+
+/**
+ * Mark a manual (bank transfer) order paid once the team has confirmed the
+ * money arrived. Same effects as a Paystack payment.
+ */
+export async function applyManualPayment(orderId: string, confirmedBy: string, paidAt = new Date()) {
+  if (!Types.ObjectId.isValid(orderId)) return { ok: false as const, reason: "order_not_found" };
+  const order = await Order.findOne({ _id: orderId, method: "manual" });
+  if (!order) return { ok: false as const, reason: "order_not_found" };
+  if (order.status !== "pending") return { ok: false as const, reason: "not_pending", order };
+  await Order.updateOne({ _id: order._id }, { $set: { confirmedBy } });
+  return applyPaidOrder(order, paidAt);
+}
+
+/** Claim a pending order as paid and apply it to its engagement or membership, exactly once. */
+async function applyPaidOrder(order: OrderRef, paidAt: Date) {
   const claimed = await Order.findOneAndUpdate(
     { _id: order._id, status: "pending" },
     { $set: { status: "paid", paidAt } },

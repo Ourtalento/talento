@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { jwtVerify } from "jose";
+import { isEuroCountry } from "./lib/programs";
 
 const SESSION_COOKIE = "talento_session";
 const secret = new TextEncoder().encode(
@@ -30,7 +31,42 @@ function homeFor(role: SessionPayload["role"]) {
   return "/dashboard";
 }
 
-export async function middleware(request: NextRequest) {
+// European visitors stay on the community model; the consulting offers are for Nigeria.
+const REGION_COOKIE = "ot_region";
+const CONSULTING_PAGES = ["/", "/audit", "/brand-build", "/growth-circle", "/start"];
+// European countries outside the euro area that join the Spain / Europe community.
+const OTHER_EUROPEAN_COUNTRIES = new Set(["GB", "CH", "NO", "SE", "DK", "IS", "PL", "CZ", "HU", "RO", "BG", "HR", "LI"]);
+
+function isEuropeanVisitor(request: NextRequest) {
+  const country = (request.headers.get("x-vercel-ip-country") ?? "").toUpperCase();
+  return Boolean(country) && (isEuroCountry(country) || OTHER_EUROPEAN_COUNTRIES.has(country));
+}
+
+/** "eu", "ng" or null. A ?region= override (from the Europe page footer) sticks for 30 days. */
+function regionRoute(request: NextRequest) {
+  const { pathname, searchParams } = request.nextUrl;
+  if (!CONSULTING_PAGES.includes(pathname)) return null;
+
+  const override = searchParams.get("region");
+  if (override === "ng" || override === "eu") {
+    const url = request.nextUrl.clone();
+    url.searchParams.delete("region");
+    const response = NextResponse.redirect(url);
+    response.cookies.set(REGION_COOKIE, override, { maxAge: 60 * 60 * 24 * 30, path: "/", sameSite: "lax" });
+    return response;
+  }
+
+  const region = request.cookies.get(REGION_COOKIE)?.value ?? (isEuropeanVisitor(request) ? "eu" : "ng");
+  if (region !== "eu") return null;
+  if (pathname === "/") return NextResponse.rewrite(new URL("/europe", request.url));
+  return NextResponse.redirect(new URL("/", request.url));
+}
+
+export async function proxy(request: NextRequest) {
+  const regional = regionRoute(request);
+  if (regional) return regional;
+  if (CONSULTING_PAGES.includes(request.nextUrl.pathname)) return NextResponse.next();
+
   const session = await getSession(request);
   const { pathname } = request.nextUrl;
 
@@ -51,7 +87,10 @@ export async function middleware(request: NextRequest) {
     "/silencekeepsitgoingtalentoprecious/register",
   ];
 
-  if (studentProtectedRoutes.some((route) => pathname.startsWith(route))) {
+  // Guest checkouts land on /checkout/complete without an account.
+  const isGuestPage = pathname === "/checkout/complete";
+
+  if (!isGuestPage && studentProtectedRoutes.some((route) => pathname.startsWith(route))) {
     if (!session) {
       // Remember where the student was going (e.g. /dashboard?renew=1 from a
       // renewal email) so login can send them straight back.
@@ -121,6 +160,11 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/",
+    "/audit",
+    "/brand-build",
+    "/growth-circle",
+    "/start",
     "/dashboard/:path*",
     "/checkout/:path*",
     "/checkout",

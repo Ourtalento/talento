@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { getProgramPriceForCountry } from "./programs";
+import { getOffer } from "./offers";
 
 type MailChannel = "default" | "welcome" | "contact" | "support" | "growth";
 
@@ -992,6 +993,8 @@ export async function sendOfferPaymentEmail({
   nextInstalmentDueAt = null,
   bookingUrl,
   programmeUrl,
+  setupUrl = null,
+  sessionCount = 1,
 }: {
   email: string;
   firstName: string;
@@ -1002,6 +1005,9 @@ export async function sendOfferPaymentEmail({
   nextInstalmentDueAt?: Date | null;
   bookingUrl: string | null;
   programmeUrl: string;
+  /** For clients who paid without an account: where they set their password. */
+  setupUrl?: string | null;
+  sessionCount?: number;
 }) {
   const isFinalInstalment = instalmentNumber >= totalInstalments;
   const subject =
@@ -1027,10 +1033,25 @@ export async function sendOfferPaymentEmail({
   }
 
   if (bookingUrl && instalmentNumber === 1) {
-    lines.push(paragraph("Your next step is to pick a time for your session with Precious."));
-    lines.push(cta(bookingUrl, "Book your session"));
-  } else {
-    lines.push(cta(programmeUrl, "Go to my programme"));
+    lines.push(
+      paragraph(
+        sessionCount > 1
+          ? `Your next step is to book your sessions with Precious. Your audit includes ${sessionCount} sessions: book the first now and use the same link for the second.`
+          : "Your next step is to pick a time for your session with Precious."
+      )
+    );
+    lines.push(cta(bookingUrl, sessionCount > 1 ? "Book your sessions" : "Book your session"));
+  } else if (!setupUrl) {
+    lines.push(cta(programmeUrl, "Go to my dashboard"));
+  }
+
+  if (setupUrl) {
+    lines.push(
+      paragraph(
+        "Your dashboard is ready too. It holds your sessions, your Brand Vault and everything Precious delivers. Set a password to open it."
+      )
+    );
+    lines.push(cta(setupUrl, "Set up your dashboard"));
   }
 
   lines.push(paragraph("Here's to the version of you that's impossible to ignore.<br />The Ourtalento team"));
@@ -1073,8 +1094,8 @@ export async function sendAuditCompletedEmail({
       preheader: subject,
       children:
         consultingEmail(firstName, [
-          "Thank you for your Brand Clarity Audit. Your audit and three priority fixes are waiting in your Brand Vault.",
-          `Ready to build on it? Your ₦25,000 counts in full toward the Brand Build Programme until <strong>${formatLagosDate(creditDeadline)}</strong>.`,
+          "Thank you for your Brand Clarity Audit. Your audit and your next 3 steps are waiting in your Brand Vault.",
+          `Ready to build on it? Your ₦25,000 counts in full toward Brand Build Coaching until <strong>${formatLagosDate(creditDeadline)}</strong>.`,
         ], { href: vaultUrl, label: "Open my Brand Vault" }) + cta(brandBuildUrl, "Start Brand Build"),
     }),
   });
@@ -1178,7 +1199,7 @@ export async function sendAuditCreditExpiringEmail({
     html: emailShell({
       preheader: subject,
       children: consultingEmail(firstName, [
-        `Your Brand Clarity Audit fee still counts in full toward the Brand Build Programme, but only until <strong>${formatLagosDate(deadline)}</strong>.`,
+        `Your Brand Clarity Audit fee still counts in full toward Brand Build Coaching, but only until <strong>${formatLagosDate(deadline)}</strong>.`,
         "Six weeks from now, you could be undeniable.",
       ], { href: brandBuildUrl, label: "Start Brand Build" }),
     }),
@@ -1191,12 +1212,15 @@ export async function sendCircleWelcomeEmail({
   renewal,
   accessEndsAt,
   circleUrl,
+  setupUrl = null,
 }: {
   email: string;
   firstName: string;
   renewal: boolean;
   accessEndsAt: Date | null;
   circleUrl: string;
+  /** For members who paid without an account: where they set their password. */
+  setupUrl?: string | null;
 }) {
   const subject = renewal ? "Your Growth Circle membership is renewed" : "Welcome to the Growth Circle";
   await sendMail({
@@ -1210,7 +1234,8 @@ export async function sendCircleWelcomeEmail({
           : "You're in. The Growth Circle is where greatness stays locked: monthly group coaching, accountability, training and opportunities, with people who are building too.",
         accessEndsAt ? `Your access runs until <strong>${formatLagosDate(accessEndsAt)}</strong>.` : "",
         renewal ? "" : "Start by introducing yourself and sharing one goal for this month.",
-      ].filter(Boolean), { href: circleUrl, label: "Enter the Circle" }),
+        setupUrl ? "First, set a password for your Ourtalento dashboard. That's where the Circle lives." : "",
+      ].filter(Boolean), setupUrl ? { href: setupUrl, label: "Set up your dashboard" } : { href: circleUrl, label: "Enter the Circle" }),
     }),
   });
 }
@@ -1237,8 +1262,74 @@ export async function sendCircleRenewalReminderEmail({
       children: consultingEmail(firstName, [
         expired
           ? `Your Growth Circle access ended on ${formatLagosDate(accessEndsAt)}. Renew to get back into the room.`
-          : `Your Growth Circle access runs until <strong>${formatLagosDate(accessEndsAt)}</strong>. Renew for ${NGN_FORMAT.format(10000)} to keep your place.`,
+          : `Your Growth Circle access runs until <strong>${formatLagosDate(accessEndsAt)}</strong>. Renew for ${NGN_FORMAT.format(getOffer("growth_circle").price)} to keep your place.`,
       ], { href: renewUrl, label: "Renew membership" }),
+    }),
+  });
+}
+
+export async function sendAccountSetupEmail({
+  email,
+  firstName,
+  setupUrl,
+}: {
+  email: string;
+  firstName: string;
+  setupUrl: string;
+}) {
+  const subject = "Set up your Ourtalento dashboard";
+  await sendMail({
+    to: email,
+    subject,
+    html: emailShell({
+      preheader: subject,
+      children: consultingEmail(
+        firstName,
+        [
+          "Here's your link to set up your Ourtalento dashboard. Choose a password and you're in.",
+          "The link works for 30 days. If it runs out, ask for a new one from the login page.",
+        ],
+        { href: setupUrl, label: "Set up your dashboard" }
+      ),
+    }),
+  });
+}
+
+export async function sendManualPaymentRequestEmail({
+  to,
+  clientName,
+  clientEmail,
+  clientPhone,
+  offerName,
+  amount,
+  reference,
+  reviewUrl,
+}: {
+  to: string;
+  clientName: string;
+  clientEmail: string;
+  clientPhone: string;
+  offerName: string;
+  amount: number;
+  reference: string;
+  reviewUrl: string;
+}) {
+  const subject = `Manual payment request: ${offerName}`;
+  await sendMail({
+    to,
+    subject,
+    html: emailShell({
+      preheader: subject,
+      children: [
+        paragraph(
+          `<strong>${escapeHtml(clientName)}</strong> chose to pay manually for <strong>${escapeHtml(offerName)}</strong> (${NGN_FORMAT.format(amount)}).`
+        ),
+        paragraph(
+          `Email: ${escapeHtml(clientEmail)}<br />WhatsApp: ${escapeHtml(clientPhone || "not given")}<br />Reference: ${escapeHtml(reference)}`
+        ),
+        paragraph("They've been sent to WhatsApp. Once the money arrives, confirm it in the coach portal and they'll get their receipt, booking link and dashboard setup link."),
+        cta(reviewUrl, "Review manual payments"),
+      ].join(""),
     }),
   });
 }

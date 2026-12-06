@@ -3,15 +3,21 @@ import { clearInbox, loginAsAdmin, readInbox } from "./helpers";
 
 const INK = "rgb(10, 10, 10)";
 
+/** Create an account through the API (as the old signup form did), then verify the email in the browser. */
 async function signUp(page: Page, request: APIRequestContext, offer: string, email: string) {
-  await page.goto(`/start?offer=${offer}`);
-  await page.getByLabel("First name").fill("Ada");
-  await page.getByLabel("Last name").fill("Circle");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("WhatsApp number").fill("+2348012345678");
-  await page.getByLabel("Password", { exact: true }).fill("CircleMember123!");
-  await page.getByRole("button", { name: "Create account and continue" }).click();
-  await page.waitForURL(/\/verify-email/, { timeout: 60000 });
+  const created = await page.request.post("/api/auth/register", {
+    data: {
+      firstName: "Ada",
+      lastName: "Circle",
+      email,
+      phone: "+2348012345678",
+      country: "NG",
+      password: "CircleMember123!",
+      offer,
+    },
+  });
+  expect(created.status()).toBe(201);
+  await page.goto(`/verify-email?email=${encodeURIComponent(email)}`);
 
   await expect
     .poll(async () => (await readInbox(request)).filter((mail) => mail.to.includes(email)).length, { timeout: 30000 })
@@ -20,6 +26,13 @@ async function signUp(page: Page, request: APIRequestContext, offer: string, ema
   const otp = (mail.text || mail.html).match(/\b\d{6}\b/)![0];
   await page.getByLabel("OTP").fill(otp);
   await page.getByRole("button", { name: "Verify Email" }).click();
+}
+
+async function fillGuestDetails(page: Page, email: string) {
+  await page.getByLabel("First name").fill("Ada");
+  await page.getByLabel("Last name").fill("Guest");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("WhatsApp number").fill("+2348012345678");
 }
 
 test("every public and sign-in screen uses the dark theme", async ({ page }) => {
@@ -39,6 +52,9 @@ test("every public and sign-in screen uses the dark theme", async ({ page }) => 
     "/register",
     "/forgot-password",
     "/start?offer=audit",
+    "/start?offer=brand_build",
+    "/setup-account",
+    "/europe",
     "/coach/login",
     "/silencekeepsitgoingtalentoprecious/login",
     "/this-page-does-not-exist",
@@ -66,21 +82,83 @@ test("every public and sign-in screen uses the dark theme", async ({ page }) => 
   }
 });
 
-test("a visitor signs up for an audit and reaches checkout", async ({ page, request }) => {
+test("a visitor books an audit without creating an account", async ({ page }) => {
   test.setTimeout(300000);
-  await clearInbox(request);
-  const email = `audit-${Date.now()}@ourtalento.test`;
-  await signUp(page, request, "audit", email);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/It is impossible for you not to be great/i, { timeout: 60000 });
+  await page.getByRole("link", { name: "Book your Brand Audit" }).first().click();
+  await expect(page).toHaveURL(/\/start\?offer=audit/, { timeout: 60000 });
+  await expect(page.getByLabel("Password")).toHaveCount(0);
 
-  await page.waitForURL(/\/checkout\?offer=audit/, { timeout: 60000 });
-  await expect(page.getByRole("button", { name: "Pay ₦25,000" })).toBeVisible({ timeout: 45000 });
+  await fillGuestDetails(page, `audit-${Date.now()}@ourtalento.test`);
   await page.getByRole("button", { name: "Pay ₦25,000" }).click();
   // Paystack is switched off in the e2e environment.
   // (Next.js has its own hidden role="alert" route announcer, so match the message.)
-  await expect(page.getByText(/Online payment is unavailable/)).toBeVisible();
+  await expect(page.getByText(/Online payment is unavailable/)).toBeVisible({ timeout: 45000 });
+});
 
-  await page.goto("/dashboard");
-  await expect(page.getByRole("heading", { name: /clarity/ })).toBeVisible({ timeout: 45000 });
+test("a client pays for Brand Build manually, the lead coach confirms it and the client sets up their dashboard", async ({ page, request, browser }) => {
+  test.setTimeout(600000);
+  await clearInbox(request);
+  const email = `manual-${Date.now()}@ourtalento.test`;
+
+  // 1. The client chooses instalments and "Pay manually".
+  await page.goto("/start?offer=brand_build");
+  await fillGuestDetails(page, email);
+  await page.getByText("Two instalments").click();
+  await expect(page.getByRole("button", { name: "Pay ₦95,000" })).toBeVisible();
+  await page.getByRole("button", { name: "Pay manually" }).click();
+  const whatsapp = page.getByRole("link", { name: /Continue on WhatsApp/ });
+  await expect(whatsapp).toBeVisible({ timeout: 45000 });
+  expect(await whatsapp.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/2349049618956\?text=/);
+
+  // 2. The lead coach (here, an admin) confirms the transfer arrived.
+  const adminContext = await browser.newContext();
+  const admin = await adminContext.newPage();
+  await loginAsAdmin(admin);
+  admin.on("dialog", (dialog) => dialog.accept());
+  await admin.goto("/coach/payments");
+  const row = admin.getByRole("listitem").filter({ hasText: email });
+  await expect(row).toContainText("₦95,000", { timeout: 60000 });
+  await row.getByRole("button", { name: "Payment received" }).click();
+  await expect(admin.getByText("Nothing waiting")).toBeVisible({ timeout: 45000 });
+  await adminContext.close();
+
+  // 3. The receipt has the booking link and the dashboard setup link.
+  await expect
+    .poll(async () => (await readInbox(request)).filter((mail) => mail.to.includes(email) && /You're in/.test(mail.subject)).length, { timeout: 30000 })
+    .toBe(1);
+  const receipt = (await readInbox(request)).find((mail) => mail.to.includes(email) && /You're in/.test(mail.subject))!;
+  expect(receipt.html).toContain("Book your session");
+  const token = receipt.html.match(/setup-account\?token=([\w-]+)/)![1];
+
+  // 4. The client sets a password and lands in their dashboard.
+  await page.goto(`/setup-account?token=${token}`);
+  await page.getByLabel("Password", { exact: true }).fill("ManualClient123!");
+  await page.getByLabel("Confirm password", { exact: true }).fill("ManualClient123!");
+  await page.getByRole("button", { name: "Open my dashboard" }).click();
+  await page.waitForURL(/\/dashboard/, { timeout: 60000 });
+  await expect(page.getByText("Brand Build Coaching").first()).toBeVisible({ timeout: 45000 });
+});
+
+test("visitors from Europe see the community plans instead of the consulting offers", async ({ browser }) => {
+  test.setTimeout(300000);
+  const europe = await browser.newContext({ extraHTTPHeaders: { "x-vercel-ip-country": "ES" } });
+  const page = await europe.newPage();
+
+  await page.goto("/", { timeout: 120000 });
+  await expect(page.getByText("Ourtalento · Spain & Europe")).toBeVisible({ timeout: 60000 });
+  await expect(page.getByText("€2.28")).toBeVisible();
+  await expect(page.getByText("₦25,000")).toHaveCount(0);
+
+  await page.goto("/audit", { timeout: 120000 });
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByText("Ourtalento · Spain & Europe")).toBeVisible({ timeout: 60000 });
+
+  // A Nigerian visiting Europe can still reach the main site.
+  await page.goto("/?region=ng", { timeout: 120000 });
+  await expect(page.getByText("Personal Brand Consulting & Coaching Firm")).toBeVisible({ timeout: 60000 });
+  await europe.close();
 });
 
 test("a member joins the Growth Circle, posts, comments and RSVPs, and the team sees it", async ({ page, request, browser }) => {
@@ -92,9 +170,10 @@ test("a member joins the Growth Circle, posts, comments and RSVPs, and the team 
   await page.goto("/growth-circle");
   await page.getByRole("link", { name: "Join the Growth Circle" }).first().click();
   await expect(page).toHaveURL(/\/start\?offer=growth_circle/, { timeout: 60000 });
+  await expect(page.getByRole("button", { name: "Pay ₦5,000" })).toBeVisible({ timeout: 45000 });
   await signUp(page, request, "growth_circle", email);
   await page.waitForURL(/\/checkout\?offer=growth_circle/, { timeout: 60000 });
-  await expect(page.getByRole("button", { name: "Pay ₦10,000" })).toBeVisible({ timeout: 45000 });
+  await expect(page.getByRole("button", { name: "Pay ₦5,000" })).toBeVisible({ timeout: 45000 });
 
   // 2. Without a membership, the Circle shows the join screen.
   await page.goto("/dashboard/circle");

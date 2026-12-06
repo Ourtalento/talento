@@ -13,6 +13,7 @@ import {
   OCCUPATIONS,
   PROGRAMS,
   REFERRALS,
+  getAvailablePrograms,
   getProgramLabelForCountry,
 } from "../lib/programs";
 
@@ -151,8 +152,8 @@ export default function RegistrationPage() {
     setForm((current) => ({ ...current, [name]: value }));
   }
 
-  const availablePrograms = PROGRAMS;
   const pricingCountry = form.country || detectedPricingCountry;
+  const availablePrograms = useMemo(() => getAvailablePrograms(pricingCountry), [pricingCountry]);
 
   useEffect(() => {
     if (

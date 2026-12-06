@@ -134,7 +134,7 @@ export function EngagementControls({
             className={status === "in_progress" ? goldButton : ghostButton}
             disabled={!!busy}
             onClick={() => {
-              if (window.confirm(offer === "audit" ? "Mark the audit complete? The client's 14-day Brand Build credit starts now and they'll get an email." : "Mark Brand Build complete?")) {
+              if (window.confirm(offer === "audit" ? "Mark the audit complete? The client gets an email. Their 14-day Brand Build credit runs from their first session (or from now, if no session was recorded)." : "Mark Brand Build complete?")) {
                 patch("complete", { action: "complete" });
               }
             }}
@@ -447,6 +447,41 @@ export function TeamManager({
           {busy === "add" ? <Loader2 className="size-4 animate-spin" /> : null} Add coach
         </button>
       </form>
+    </div>
+  );
+}
+
+/** Lead coach: confirm or dismiss a manual (bank transfer) payment request. */
+export function ManualPaymentActions({ orderId, amount }: { orderId: string; amount: string }) {
+  const { busy, error, run } = useAction();
+  return (
+    <div className="flex flex-col items-end gap-2">
+      <div className="flex gap-2">
+        <button
+          type="button"
+          disabled={busy !== null}
+          onClick={() => {
+            if (!window.confirm(`Confirm you've received ${amount}? The client gets their receipt and links by email.`)) return;
+            run("confirm", () => send(`/api/coach/payments/${orderId}`, json("POST", { action: "confirm" })));
+          }}
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-gold px-4 text-sm font-medium text-on-gold hover:bg-gold-bright disabled:opacity-60"
+        >
+          {busy === "confirm" ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
+          Payment received
+        </button>
+        <button
+          type="button"
+          disabled={busy !== null}
+          onClick={() => {
+            if (!window.confirm("Dismiss this request? Use this if the client didn't pay.")) return;
+            run("dismiss", () => send(`/api/coach/payments/${orderId}`, json("POST", { action: "dismiss" })));
+          }}
+          className="inline-flex h-10 items-center rounded-full px-4 text-sm text-ash ring-1 ring-white/15 hover:text-bone disabled:opacity-60"
+        >
+          Dismiss
+        </button>
+      </div>
+      {error ? <p role="alert" className="text-xs text-red-400">{error}</p> : null}
     </div>
   );
 }

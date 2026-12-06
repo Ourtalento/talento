@@ -15,9 +15,9 @@ import {
 } from "../../../lib/offers";
 
 export const metadata: Metadata = {
-  title: "Brand Build Programme",
+  title: "Brand Build Coaching",
   description:
-    "Six weeks one-on-one, built on the T.R.U.E. Method™. Leave with positioning, messaging, content pillars, a 30-day content plan and a 90-day roadmap.",
+    "Six weeks of one-on-one coaching. Leave with a clear understanding of the brand you're building, positioning, messaging, content pillars, a 30-day content plan and a 90-day roadmap.",
 };
 
 const offer = getOffer("brand_build");
@@ -42,12 +42,12 @@ export default function BrandBuildPage() {
   return (
     <>
       <OfferHero
-        eyebrow="Brand Build Programme · The flagship"
+        eyebrow="Brand Build Coaching · The flagship"
         title="Six weeks that lock"
         accent="greatness in."
-        intro="A one-on-one programme with Precious, built on the T.R.U.E. Method™. You leave with a brand that gets you seen, chosen and paid, and the accountability to keep it that way."
+        intro={offer.summary}
         price={offer.priceLabel}
-        priceNote={`or 2 × ${NAIRA.format(BRAND_BUILD_INSTALMENT)} · ${BRAND_BUILD_FREE_CIRCLE_MONTHS} months of Growth Circle included`}
+        priceNote={`or pay in 2 instalments of ${NAIRA.format(BRAND_BUILD_INSTALMENT)} · ${BRAND_BUILD_FREE_CIRCLE_MONTHS} months of Growth Circle included`}
         cta={offer.cta}
         secondary={{ label: "Start with an audit", href: "/audit" }}
       />
@@ -59,6 +59,7 @@ export default function BrandBuildPage() {
           </>
         }
         items={[
+          { name: "Brand clarity", line: "A clear understanding of, and insight into, the brand you're building." },
           { name: "Positioning", line: "A statement that makes you the obvious choice for the right people." },
           { name: "Messaging framework", line: "The words that make people get it, and want it." },
           { name: "Content pillars", line: "The few themes you'll be known for." },
@@ -68,18 +69,19 @@ export default function BrandBuildPage() {
         ]}
       />
 
-      <WeeksTimeline />
+      <WeeksTimeline cta={{ label: "Start Brand Build Coaching", href: offer.cta.href }} />
 
-      <section className="py-24 sm:py-32">
+      <section className="py-14 sm:py-32">
         <Container>
           <h2 className="max-w-3xl text-4xl font-semibold leading-[1.02] text-bone sm:text-5xl">
             Choose how you <Accent>pay.</Accent>
           </h2>
           <p className="mt-6 max-w-2xl text-lg text-ash">
-            Had your audit in the last {AUDIT_CREDIT_WINDOW_DAYS} days? Your ₦25,000 comes off
-            automatically at checkout.
+            Had your first audit session in the last {AUDIT_CREDIT_WINDOW_DAYS} days? Your ₦25,000
+            comes off automatically at checkout. Prefer a bank transfer? Choose &quot;Pay manually&quot;
+            at checkout and we&apos;ll sort it out on WhatsApp.
           </p>
-          <div className="mt-14 grid gap-4 md:grid-cols-2">
+          <div className="mt-10 grid gap-4 sm:mt-14 md:grid-cols-2">
             {PLANS.map((plan, index) => (
               <Reveal key={plan.name} delay={index * 0.08}>
                 <div
@@ -91,7 +93,7 @@ export default function BrandBuildPage() {
                   <p className="mt-6 font-display text-5xl font-semibold text-bone">{plan.price}</p>
                   <p className="mt-2 text-ash">{plan.note}</p>
                   <ul className="mt-8 space-y-3 border-t border-white/10 pt-8 text-sm text-bone/85">
-                    {["6 weeks of 1:1 strategy", "Every deliverable in your Brand Vault", `${BRAND_BUILD_FREE_CIRCLE_MONTHS} months of Growth Circle`].map((item) => (
+                    {["6 weeks of 1:1 coaching", "Every deliverable in your Brand Vault", `${BRAND_BUILD_FREE_CIRCLE_MONTHS} months of Growth Circle`].map((item) => (
                       <li key={item} className="flex gap-3">
                         <Check className="size-4 text-gold" />
                         {item}
@@ -100,7 +102,7 @@ export default function BrandBuildPage() {
                   </ul>
                   <div className="mt-auto pt-10">
                     <ButtonLink href={plan.href} variant={plan.featured ? "gold" : "ghost"} className="w-full">
-                      Start Brand Build
+                      {plan.featured ? `Pay ${offer.priceLabel}` : `Pay ${NAIRA.format(BRAND_BUILD_INSTALMENT)} now`}
                     </ButtonLink>
                   </div>
                 </div>
@@ -114,7 +116,7 @@ export default function BrandBuildPage() {
         items={[
           {
             q: "Do I need the audit first?",
-            a: "It's not required, but it's the best start. Your ₦25,000 is credited in full if you join within 14 days.",
+            a: "It's not required, but it's the best start. Your ₦25,000 is credited in full if you sign up within 14 days of your first audit session.",
           },
           {
             q: "What's different for founders?",
@@ -137,8 +139,8 @@ export default function BrandBuildPage() {
             Six weeks from now, you&apos;re <Accent gold={false}>undeniable.</Accent>
           </>
         }
-        body="Start Brand Build today, or begin with a ₦25,000 audit that's credited in full."
-        ctaLabel="Start Brand Build"
+        body="Start Brand Build Coaching today, or begin with a ₦25,000 audit that's credited in full."
+        ctaLabel="Start Brand Build Coaching"
         ctaHref={offer.cta.href}
       />
     </>

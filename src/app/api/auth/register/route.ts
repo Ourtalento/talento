@@ -7,6 +7,7 @@ import {
   PROGRAMS,
   REFERRALS,
   getPlanConfig,
+  getPricingRegion,
   isPlanType,
 } from "../../../../lib/programs";
 import { isCheckoutOffer, isEngagementPlan } from "../../../../lib/consulting";
@@ -120,7 +121,9 @@ export async function POST(request: Request) {
 
     const otp = generateOtp();
     const selectedCountry = country;
-    const selectedPlan = getPlanConfig(program, selectedCountry);
+    // Nigeria now has a single community plan (Growth Circle, monthly).
+    const planType = getPricingRegion(selectedCountry) === "NG" ? "monthly" : program;
+    const selectedPlan = getPlanConfig(planType, selectedCountry);
     if (!selectedPlan) return fail("Selected plan is invalid.");
 
     const user = await User.create({
@@ -132,14 +135,14 @@ export async function POST(request: Request) {
       phone,
       country,
       state,
-      program,
-      selectedPlanType: program,
+      program: planType,
+      selectedPlanType: planType,
       selectedCurrency: selectedPlan.currency,
       selectedCountry,
       selectedAmount: selectedPlan.initialAmount,
       selectedInitialAmount: selectedPlan.initialAmount,
       selectedRenewalAmount: selectedPlan.renewalAmount,
-      billingCycle: program,
+      billingCycle: planType,
       initialAccessMonths: selectedPlan.initialCycleMonths,
       paidMonthsCount: 0,
       monthlySubscriptionAmount: selectedPlan.renewalAmount,

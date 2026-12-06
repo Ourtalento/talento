@@ -3,20 +3,24 @@
 import { motion, useScroll, useSpring } from "framer-motion";
 import { useRef } from "react";
 import { BRAND_BUILD_WEEKS } from "../../lib/offers";
-import { Accent, Container, SectionHeader } from "./primitives";
+import { Accent, ButtonLink, Container, SectionHeader } from "./primitives";
 import { Reveal } from "./motion";
 
-export default function WeeksTimeline() {
+export default function WeeksTimeline({
+  cta = { label: "See Brand Build Coaching", href: "/brand-build" },
+}: {
+  cta?: { label: string; href: string };
+}) {
   const ref = useRef<HTMLOListElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 70%", "end 60%"] });
   const scaleY = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
 
   return (
-    <section className="py-28 sm:py-36">
-      <Container className="grid gap-16 lg:grid-cols-[1fr_1.2fr]">
+    <section className="pb-16 pt-10 sm:py-36">
+      <Container className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
         <div className="lg:sticky lg:top-32 lg:self-start">
           <SectionHeader
-            eyebrow="Brand Build, week by week"
+            eyebrow="Brand Build Coaching, week by week"
             title={
               <>
                 Six weeks to a brand that <Accent>works for you.</Accent>
@@ -57,6 +61,11 @@ export default function WeeksTimeline() {
               </Reveal>
             </li>
           ))}
+          <li className="pt-4">
+            <ButtonLink href={cta.href} className="w-full sm:w-auto">
+              {cta.label}
+            </ButtonLink>
+          </li>
         </ol>
       </Container>
     </section>

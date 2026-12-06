@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowUpRight, Loader2, Lock, Sparkles } from "lucide-react";
-import { NAIRA } from "../../lib/offers";
+import { ArrowUpRight, Loader2, Lock, MessageCircle, Sparkles } from "lucide-react";
+import { BRAND_BUILD_INSTALMENT, NAIRA, getOffer } from "../../lib/offers";
 
 type Quote = {
   offer: "audit" | "brand_build" | "growth_circle";
@@ -17,7 +17,7 @@ type Quote = {
 };
 
 const PLAN_LABELS = {
-  full: { name: "Pay in full", note: "One payment" },
+  full: { name: "One-time payment", note: "Pay once, all done" },
   instalments: { name: "Two instalments", note: "Second due before week 4" },
 };
 
@@ -32,7 +32,8 @@ export default function CheckoutPanel({
   const [quote, setQuote] = useState<Quote | null>(null);
   const [blocked, setBlocked] = useState("");
   const [error, setError] = useState("");
-  const [paying, setPaying] = useState(false);
+  const [paying, setPaying] = useState<"paystack" | "manual" | null>(null);
+  const [manualUrl, setManualUrl] = useState("");
 
   const loadQuote = useCallback(async (nextPlan: string) => {
     const response = await fetch(`/api/offers/quote?offer=${offer}&plan=${nextPlan}`, { cache: "no-store" });
@@ -55,24 +56,52 @@ export default function CheckoutPanel({
     };
   }, [plan, loadQuote]);
 
-  async function pay() {
+  async function pay(method: "paystack" | "manual") {
     setError("");
-    setPaying(true);
+    setPaying(method);
     try {
       const response = await fetch("/api/offers/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ offer, plan }),
+        body: JSON.stringify({ offer, plan, method }),
       });
       const result = await response.json().catch(() => null);
       if (!response.ok || !result?.success) {
         throw new Error(result?.message ?? "Couldn't start payment. Try again.");
       }
+      if (result.data.method === "manual") {
+        setManualUrl(result.data.whatsappUrl);
+        setPaying(null);
+        return;
+      }
       window.location.assign(result.data.authorizationUrl);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Couldn't start payment. Try again.");
-      setPaying(false);
+      setPaying(null);
     }
+  }
+
+  if (manualUrl) {
+    return (
+      <div className="rounded-[2rem] bg-ink-900 p-6 ring-1 ring-white/10 sm:p-10">
+        <span className="grid size-12 place-items-center rounded-2xl bg-gold/10 text-gold ring-1 ring-gold/20">
+          <MessageCircle className="size-6" />
+        </span>
+        <h2 className="mt-6 text-3xl font-semibold text-bone">Finish on WhatsApp.</h2>
+        <p className="mt-3 text-ash">
+          Send us the message we&apos;ve prepared and we&apos;ll reply with our account details. Once your
+          transfer is confirmed, your programme unlocks and your booking link arrives by email.
+        </p>
+        <a
+          href={manualUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-8 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gold px-7 font-medium text-on-gold transition-colors hover:bg-gold-bright"
+        >
+          Continue on WhatsApp <ArrowUpRight className="size-4" />
+        </a>
+      </div>
+    );
   }
 
   if (blocked) {
@@ -113,8 +142,11 @@ export default function CheckoutPanel({
                   onChange={() => setPlan(option)}
                   className="sr-only"
                 />
-                <span className="block font-display text-lg text-bone">{PLAN_LABELS[option].name}</span>
-                <span className="block text-sm text-ash">{PLAN_LABELS[option].note}</span>
+                <span className="block text-sm text-ash">{PLAN_LABELS[option].name}</span>
+                <span className="mt-1 block font-display text-2xl text-bone">
+                  {option === "full" ? NAIRA.format(getOffer("brand_build").price) : `${NAIRA.format(BRAND_BUILD_INSTALMENT)} now`}
+                </span>
+                <span className="mt-1 block text-xs text-smoke">{PLAN_LABELS[option].note}</span>
               </label>
             ))}
           </div>
@@ -129,7 +161,7 @@ export default function CheckoutPanel({
               : offer === "brand_build" && plan === "instalments"
                 ? "Brand Build, instalment 1 of 2"
                 : offer === "brand_build"
-                  ? "Brand Build Programme"
+                  ? "Brand Build Coaching"
                   : offer === "growth_circle"
                     ? "Growth Circle, 1 month"
                     : "Brand Clarity Audit"
@@ -168,13 +200,24 @@ export default function CheckoutPanel({
 
       <button
         type="button"
-        onClick={pay}
-        disabled={!quote || paying}
+        onClick={() => pay("paystack")}
+        disabled={!quote || paying !== null}
         className="group mt-8 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gold px-7 font-medium text-on-gold transition-colors hover:bg-gold-bright disabled:opacity-70"
       >
-        {paying ? <Loader2 className="size-5 animate-spin" /> : <Lock className="size-4" />}
-        {paying ? "Opening Paystack…" : quote ? `Pay ${NAIRA.format(quote.amount)}` : "Loading…"}
+        {paying === "paystack" ? <Loader2 className="size-5 animate-spin" /> : <Lock className="size-4" />}
+        {paying === "paystack" ? "Opening Paystack…" : quote ? `Pay ${NAIRA.format(quote.amount)}` : "Loading…"}
       </button>
+      {offer === "brand_build" ? (
+        <button
+          type="button"
+          onClick={() => pay("manual")}
+          disabled={!quote || paying !== null}
+          className="mt-3 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full px-7 font-medium text-bone ring-1 ring-white/15 transition hover:bg-white/5 disabled:opacity-70"
+        >
+          {paying === "manual" ? <Loader2 className="size-5 animate-spin" /> : <MessageCircle className="size-4" />}
+          Pay manually
+        </button>
+      ) : null}
       <p className="mt-4 text-center text-xs text-smoke">
         {offer === "growth_circle"
           ? "Secure payment by Paystack. Your access starts straight away."

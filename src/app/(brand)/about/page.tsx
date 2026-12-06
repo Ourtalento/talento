@@ -10,7 +10,7 @@ import { Accent, Container, Eyebrow } from "../../../components/brand/primitives
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Ourtalento is a personal brand consulting firm built on the T.R.U.E. Method™. We make it impossible for talented people not to be great.",
+    "Ourtalento is a personal brand consulting and coaching firm. We make it impossible for talented people not to be great.",
 };
 
 const BELIEFS = [
@@ -22,7 +22,7 @@ const BELIEFS = [
 export default function AboutPage() {
   return (
     <>
-      <section className="relative overflow-hidden pb-20 pt-40 sm:pt-48">
+      <section className="relative overflow-hidden pb-12 pt-32 sm:pb-20 sm:pt-48">
         <div aria-hidden className="brand-grid-bg absolute inset-0" />
         <div aria-hidden className="absolute -top-48 left-1/3 h-[36rem] w-[50rem] -translate-x-1/2 rounded-full bg-gold/15 blur-[140px]" />
         <Container className="relative">

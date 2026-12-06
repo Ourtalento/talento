@@ -1,8 +1,9 @@
-import { buildPaymentActivation, getBillablePlan, verifyPaystackTransaction } from "../../src/lib/programs";
+import { buildPaymentActivation, getAvailablePrograms, getBillablePlan, verifyPaystackTransaction } from "../../src/lib/programs";
 
 test.each([
-  ["NG", "monthly", 3400, 1],
-  ["NG", "yearly", 40000, 12],
+  // Nigeria has one plan now: the Growth Circle at ₦5,000 a month, whatever was chosen before.
+  ["NG", "monthly", 5000, 1],
+  ["NG", "yearly", 5000, 1],
   ["US", "monthly", 2.52, 1],
   ["US", "yearly", 29.64, 12],
   ["DE", "monthly", 2.28, 1],
@@ -25,18 +26,29 @@ test.each([
   }
 });
 
-test("legacy Founders Room keeps its billing term", () => {
-  expect(getBillablePlan({ program: "three_months", country: "NG" })).toMatchObject({ amount: 30000, cycleMonths: 1 });
+test("retired Nigerian plans renew at the ₦5,000 monthly price", () => {
+  expect(getBillablePlan({ program: "three_months", country: "NG" })).toMatchObject({ amount: 5000, cycleMonths: 1 });
+  expect(getBillablePlan({ program: "yearly", country: "NG", subscriptionStage: "renewal" })).toMatchObject({ amount: 5000, cycleMonths: 1 });
+});
+
+test("Europe keeps its existing community prices", () => {
+  expect(getBillablePlan({ program: "monthly", country: "ES" })).toMatchObject({ amount: 2.28, cycleMonths: 1 });
+  expect(getBillablePlan({ program: "yearly", country: "Spain" })).toMatchObject({ amount: 26.84, cycleMonths: 12 });
+});
+
+test("Nigerians only see the ₦5,000 Growth Circle plan when registering", () => {
+  expect(getAvailablePrograms("Nigeria").map((program) => program.code)).toEqual(["monthly"]);
+  expect(getAvailablePrograms("ES").map((program) => program.code)).toEqual(["monthly", "yearly"]);
 });
 
 describe("Paystack fees passed to the customer", () => {
   const user = { country: "NG", program: "monthly" };
-  const metadata = { planType: "monthly", amount: "3400" };
+  const metadata = { planType: "monthly", amount: "5000" };
 
   test("accepts a fee-inclusive charge using requested_amount", () => {
     expect(
       verifyPaystackTransaction(
-        { amount: 355330, requested_amount: 340000, currency: "NGN", metadata },
+        { amount: 517500, requested_amount: 500000, currency: "NGN", metadata },
         user
       )
     ).toBe(true);
@@ -44,23 +56,23 @@ describe("Paystack fees passed to the customer", () => {
 
   test("accepts a fee-inclusive charge when requested_amount is missing", () => {
     expect(
-      verifyPaystackTransaction({ amount: 355330, currency: "NGN", metadata }, user)
+      verifyPaystackTransaction({ amount: 517500, currency: "NGN", metadata }, user)
     ).toBe(true);
   });
 
   test("still accepts an exact charge", () => {
     expect(
-      verifyPaystackTransaction({ amount: 340000, currency: "NGN", metadata }, user)
+      verifyPaystackTransaction({ amount: 500000, currency: "NGN", metadata }, user)
     ).toBe(true);
   });
 
   test("rejects underpayment and implausible overcharges", () => {
     expect(
-      verifyPaystackTransaction({ amount: 300000, currency: "NGN", metadata }, user)
+      verifyPaystackTransaction({ amount: 450000, currency: "NGN", metadata }, user)
     ).toBe(false);
     expect(
       verifyPaystackTransaction(
-        { amount: 340000, requested_amount: 100000, currency: "NGN", metadata },
+        { amount: 500000, requested_amount: 100000, currency: "NGN", metadata },
         user
       )
     ).toBe(false);

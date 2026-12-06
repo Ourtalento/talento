@@ -11,6 +11,7 @@ import { sendOfferPaymentEmail } from "../../src/lib/mailer";
 import { hashToken } from "../../src/lib/otp";
 import { initializePaystackPayment, verifyPaystackPayment } from "../../src/lib/paystack";
 import { requireAuthenticatedUser } from "../../src/lib/server-auth";
+import { getSession } from "../../src/lib/session";
 import { Engagement } from "../../src/models/Engagement";
 import { Order } from "../../src/models/Order";
 import { User } from "../../src/models/User";
@@ -97,6 +98,7 @@ function successfulTransaction(order: { reference: string; amount: number; _id: 
 async function signedInClient(overrides: Record<string, unknown> = {}) {
   const user = await createStudent({ emailVerified: true, track: "consulting", ...overrides });
   authMock.mockResolvedValue(user);
+  jest.mocked(getSession).mockResolvedValue({ userId: String(user._id), role: "student" } as never);
   return user;
 }
 

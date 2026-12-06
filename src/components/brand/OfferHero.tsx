@@ -24,7 +24,7 @@ export default function OfferHero({
   aside?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden pb-24 pt-40 sm:pt-48">
+    <section className="relative overflow-hidden pb-14 pt-32 sm:pb-24 sm:pt-48">
       <div aria-hidden className="brand-grid-bg absolute inset-0" />
       <div
         aria-hidden
@@ -65,10 +65,10 @@ export default function OfferHero({
 
 export function IncludesGrid({ title, items }: { title: ReactNode; items: { name: string; line: string }[] }) {
   return (
-    <section className="py-24 sm:py-32">
+    <section className="py-14 sm:py-32">
       <Container>
         <h2 className="max-w-3xl text-4xl font-semibold leading-[1.02] text-bone sm:text-5xl">{title}</h2>
-        <div className="mt-14 grid gap-px overflow-hidden rounded-[2rem] bg-white/10 ring-1 ring-white/10 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={`mt-10 grid gap-px overflow-hidden rounded-[2rem] bg-white/10 ring-1 ring-white/10 sm:mt-14 sm:grid-cols-2 ${items.length % 3 === 0 ? "lg:grid-cols-3" : ""}`}>
           {items.map((item, index) => (
             <div key={item.name} className="bg-ink-900 p-8">
               <Reveal delay={(index % 3) * 0.06}>
@@ -86,10 +86,10 @@ export function IncludesGrid({ title, items }: { title: ReactNode; items: { name
 
 export function Steps({ title, steps }: { title: ReactNode; steps: { name: string; line: string }[] }) {
   return (
-    <section className="border-y border-white/10 bg-ink-900 py-24 sm:py-32">
+    <section className="border-y border-white/10 bg-ink-900 py-14 sm:py-32">
       <Container>
         <h2 className="max-w-3xl text-4xl font-semibold leading-[1.02] text-bone sm:text-5xl">{title}</h2>
-        <ol className="mt-14 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-10 grid gap-8 sm:mt-14 md:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, index) => (
             <li key={step.name}>
               <Reveal delay={index * 0.08}>
