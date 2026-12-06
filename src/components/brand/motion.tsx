@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
-import type { MouseEvent, ReactNode } from "react";
+import { motion, useReducedMotion, useSpring } from "framer-motion";
+import { useRef, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 
 export function Reveal({
   children,
@@ -45,8 +45,54 @@ export function SpotlightCard({
   };
 
   return (
-    <Tag onMouseMove={onMove} className={`spotlight ${className}`}>
+    <Tag onMouseMove={onMove} className={`spotlight card-lift ${className}`}>
       {children}
     </Tag>
+  );
+}
+
+/**
+ * Leans gently toward the cursor on desktop (mouse or trackpad only), then
+ * springs back. Touch devices and reduced-motion users get a normal button.
+ */
+export function Magnetic({
+  children,
+  strength = 0.22,
+  className = "",
+}: {
+  children: ReactNode;
+  strength?: number;
+  className?: string;
+}) {
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLSpanElement>(null);
+  const x = useSpring(0, { stiffness: 220, damping: 18, mass: 0.4 });
+  const y = useSpring(0, { stiffness: 220, damping: 18, mass: 0.4 });
+
+  const onMove = (event: PointerEvent<HTMLSpanElement>) => {
+    if (reduce || event.pointerType !== "mouse" || !ref.current) return;
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
+    const rect = ref.current.getBoundingClientRect();
+    const dx = event.clientX - (rect.left + rect.width / 2);
+    const dy = event.clientY - (rect.top + rect.height / 2);
+    // Cap the pull so wide buttons never drift far from their place.
+    x.set(Math.max(-12, Math.min(12, dx * strength)));
+    y.set(Math.max(-8, Math.min(8, dy * strength)));
+  };
+  const reset = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.span
+      ref={ref}
+      onPointerMove={onMove}
+      onPointerLeave={reset}
+      style={{ x, y }}
+      className={`inline-flex ${className}`}
+    >
+      {children}
+    </motion.span>
   );
 }
