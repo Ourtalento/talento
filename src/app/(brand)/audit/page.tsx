@@ -8,7 +8,7 @@ import { AUDIT_CREDIT_WINDOW_DAYS, getOffer } from "../../../lib/offers";
 export const metadata: Metadata = {
   title: "Brand Clarity Audit",
   description:
-    "A 60-minute session and one-page audit naming the three fixes that stand between you and greatness. ₦25,000, credited toward Brand Build.",
+    "Two 60-minute strategy sessions with Precious and a brand audit that gives you clear direction on your next 3 steps. ₦25,000, credited toward Brand Build Coaching.",
 };
 
 const offer = getOffer("audit");
@@ -20,11 +20,10 @@ export default function AuditPage() {
         eyebrow="Brand Clarity Audit · Start here"
         title="See exactly what stands between you and"
         accent="greatness."
-        intro="In one focused hour with Precious, you'll know what's holding your brand back and the three moves that change it fastest."
+        intro={offer.summary}
         price={offer.priceLabel}
-        priceNote={`One-time · Credited in full toward Brand Build within ${AUDIT_CREDIT_WINDOW_DAYS} days`}
+        priceNote={`One-time · Credited in full to Brand Build if you sign up within ${AUDIT_CREDIT_WINDOW_DAYS} days`}
         cta={offer.cta}
-        secondary={{ label: "What happens after", href: "/brand-build" }}
       />
 
       <IncludesGrid
@@ -34,9 +33,10 @@ export default function AuditPage() {
           </>
         }
         items={[
-          { name: "A 60-minute strategy session", line: "One-on-one with Precious, online, focused entirely on you." },
-          { name: "Your one-page audit", line: "A clear read of your positioning, visibility and value today." },
-          { name: "Three priority fixes", line: "The moves that matter most, in the order to make them." },
+          { name: "60-minute 1:1 strategy session (twice)", line: "Two focused sessions with Precious over two weeks, online and all about you." },
+          { name: "Clear direction on your next 3 steps", line: "The moves that matter most, in the order to make them." },
+          { name: "All your brand problems fixed", line: "A clear read of your positioning, visibility and value, and what to change." },
+          { name: "Fee credited to Brand Build", line: `Your ₦25,000 comes off Brand Build Coaching in full if you sign up within ${AUDIT_CREDIT_WINDOW_DAYS} days of your first session.` },
         ]}
       />
 
@@ -47,10 +47,10 @@ export default function AuditPage() {
           </>
         }
         steps={[
-          { name: "Create your account", line: "Sign up in under a minute and verify your email." },
+          { name: "Share your details", line: "Your name, email and WhatsApp number. No account needed yet." },
           { name: "Pay ₦25,000", line: "Secure checkout through Paystack." },
-          { name: "Pick your time", line: "Choose a slot from Precious's live calendar." },
-          { name: "Get your audit", line: `Your audit lands in your dashboard. Your ${AUDIT_CREDIT_WINDOW_DAYS}-day credit starts then.` },
+          { name: "Book your sessions", line: "Your booking link arrives by email with your receipt. Pick two times with Precious." },
+          { name: "Get your direction", line: `Your audit lands in your dashboard. Your ${AUDIT_CREDIT_WINDOW_DAYS}-day credit starts after your first session.` },
         ]}
       />
 
@@ -58,7 +58,7 @@ export default function AuditPage() {
         items={[
           {
             q: "How does the credit work?",
-            a: `If you join Brand Build within ${AUDIT_CREDIT_WINDOW_DAYS} days of your audit, the full ₦25,000 comes off your Brand Build fee automatically.`,
+            a: `If you sign up for Brand Build Coaching within ${AUDIT_CREDIT_WINDOW_DAYS} days of your first audit session, the full ₦25,000 comes off your Brand Build fee automatically.`,
           },
           {
             q: "What should I prepare?",

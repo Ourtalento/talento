@@ -22,6 +22,14 @@ export async function POST(request: Request) {
       return fail("Invalid email or password.", 401);
     }
 
+    // Paid without an account and hasn't chosen a password yet.
+    if (user.needsPasswordSetup) {
+      return fail("Set up your dashboard first. We emailed you a link when you paid.", 403, {
+        setupRequired: true,
+        email: user.email,
+      });
+    }
+
     const passwordMatches = await comparePassword(password, user.passwordHash);
     if (!passwordMatches) {
       return fail("Invalid email or password.", 401);

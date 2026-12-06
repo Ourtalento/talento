@@ -23,7 +23,17 @@ export default async function CoachLayout({ children }: { children: React.ReactN
         { href: "/coach/circle/sessions", label: "Live sessions", icon: "live" },
       ],
     },
-    ...(lead ? [{ title: "Manage", items: [{ href: "/coach/team", label: "Coaching team", icon: "users" as const }] }] : []),
+    ...(lead
+      ? [
+          {
+            title: "Manage",
+            items: [
+              { href: "/coach/payments", label: "Manual payments", icon: "billing" as const },
+              { href: "/coach/team", label: "Coaching team", icon: "users" as const },
+            ],
+          },
+        ]
+      : []),
     ...(user.role === "admin"
       ? [{ title: "Admin", items: [{ href: "/silencekeepsitgoingtalentoprecious/dashboard", label: "Admin dashboard", icon: "shield" as const }] }]
       : []),

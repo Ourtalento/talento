@@ -8,7 +8,7 @@ import { Accent, Container, Eyebrow } from "../../../components/brand/primitives
 export const metadata: Metadata = {
   title: "Talent to Value Workshops",
   description:
-    "Personal brand workshops for universities, student unions, NGOs and companies, built on the T.R.U.E. Method™.",
+    "Personal brand workshops for universities, student unions, NGOs and companies.",
 };
 
 const AUDIENCES = [
@@ -25,7 +25,7 @@ export default function WorkshopsPage() {
         eyebrow="Talent to Value workshops · For institutions"
         title="Turn your people's talent into"
         accent="value."
-        intro="Interactive workshops built on the T.R.U.E. Method™. Your people leave clear on who they are, visible to the right audience and ready to create value."
+        intro="Interactive, practical workshops. Your people leave clear on who they are, visible to the right audience and ready to create value."
         cta={{ label: "Request a proposal", href: "#enquire" }}
         aside={
           <div className="rounded-[2rem] bg-ink-900/80 p-8 ring-1 ring-white/10 backdrop-blur-xl">
@@ -36,7 +36,7 @@ export default function WorkshopsPage() {
         }
       />
 
-      <section className="py-24 sm:py-32">
+      <section className="py-14 sm:py-32">
         <Container>
           <h2 className="max-w-3xl text-4xl font-semibold leading-[1.02] text-bone sm:text-5xl">
             Who we <Accent>work with.</Accent>
@@ -71,7 +71,7 @@ export default function WorkshopsPage() {
         ]}
       />
 
-      <section id="enquire" className="scroll-mt-24 py-24 sm:py-32">
+      <section id="enquire" className="scroll-mt-10 py-14 sm:mt-24 sm:py-32">
         <Container className="grid gap-14 lg:grid-cols-[1fr_1.4fr]">
           <div>
             <Eyebrow>Enquire</Eyebrow>

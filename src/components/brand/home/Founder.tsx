@@ -3,7 +3,7 @@ import { Reveal } from "../motion";
 
 export default function Founder() {
   return (
-    <section className="py-28 sm:py-36">
+    <section className="py-16 sm:py-36">
       <Container className="grid items-center gap-14 lg:grid-cols-[1fr_1.1fr]">
         <Reveal>
           <div className="relative">

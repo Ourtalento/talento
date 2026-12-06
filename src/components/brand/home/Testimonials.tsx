@@ -22,12 +22,6 @@ const TESTIMONIALS = [
     role: "Ourtalento participant",
   },
   {
-    quote:
-      "I felt stuck and reached out, and from the very first session it really felt therapeutic.",
-    name: "Joyous Joy",
-    role: "Ourtalento's first client",
-  },
-  {
     quote: "It was really an impactful experience. I'd love to know when you're doing the next one.",
     name: "Tejiri O.",
     role: "Workshop attendee, Abraka",
@@ -36,17 +30,17 @@ const TESTIMONIALS = [
 
 export default function Testimonials() {
   return (
-    <section className="py-28 sm:py-36">
+    <section className="py-16 sm:py-36">
       <Container>
         <SectionHeader
           eyebrow="Proof"
           title={
             <>
-              Clarity they could <Accent>feel.</Accent>
+              Clarity they could translate to <Accent>actionable steps.</Accent>
             </>
           }
         />
-        <div className="mt-16 columns-1 gap-4 md:columns-2 lg:columns-3 [&>*]:mb-4">
+        <div className="mt-10 sm:mt-16 columns-1 gap-4 md:columns-2 lg:columns-3 [&>*]:mb-4">
           {TESTIMONIALS.map((item, index) => (
             <Reveal key={item.name} delay={(index % 3) * 0.08} className="break-inside-avoid">
               <figure

@@ -75,7 +75,7 @@ export function JoinCircle({ inBrandBuild = false }: { inBrandBuild?: boolean })
             <p className="mt-4 text-center text-xs text-smoke">
               {inBrandBuild
                 ? "Brand Build clients get 3 months free after the programme."
-                : "Or get 3 months free with the Brand Build Programme."}
+                : "Or get 3 months free with Brand Build Coaching."}
             </p>
           </div>
         </div>

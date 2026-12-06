@@ -19,10 +19,10 @@ export default function BrandHomePage() {
       <Marquee />
       <Shift />
       <Pillars />
-      <Method />
       <OfferLadder />
       <WeeksTimeline />
       <Audiences />
+      <Method />
       <Testimonials />
       <Founder />
       <Ecosystem />

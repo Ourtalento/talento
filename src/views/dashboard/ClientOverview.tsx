@@ -16,7 +16,7 @@ import { Accent } from "../../components/brand/primitives";
 import type { ClientDashboard } from "../../lib/client-dashboard";
 import { getCheckInWeek } from "../../lib/coaching";
 import { daysUntil, formatDate } from "../../lib/format";
-import { NAIRA } from "../../lib/offers";
+import { NAIRA, getOffer } from "../../lib/offers";
 
 type ActionItem = { icon: React.ElementType; title: string; body: string; href: string; cta: string; external?: boolean };
 
@@ -34,14 +34,14 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
               Your greatness starts with <Accent>clarity.</Accent>
             </>
           }
-          description="Book your Brand Clarity Audit to see exactly what stands between you and greatness."
+          description="Book your Brand Audit for clear direction on your next 3 steps."
         />
         <Panel>
           <EmptyState
-            title={pending?.offer === "brand_build" ? "Finish starting your Brand Build" : "Book your Brand Clarity Audit"}
+            title={pending?.offer === "brand_build" ? "Finish starting Brand Build Coaching" : "Book your Brand Audit"}
             body="Pay securely, pick a time with Precious, and your programme will appear here."
             action={{
-              label: pending?.offer === "brand_build" ? "Continue to checkout" : "Book your audit · ₦25,000",
+              label: pending?.offer === "brand_build" ? "Continue to checkout" : "Book your Brand Audit · ₦25,000",
               href: `/checkout?offer=${pending?.offer ?? "audit"}&plan=${pending?.plan ?? "full"}`,
             }}
           />
@@ -58,17 +58,17 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
       name: "Brand Clarity Audit",
       detail: audit
         ? audit.status === "completed"
-          ? "Done. Your three priority fixes are in the vault."
+          ? "Done. Your next 3 steps are in the vault."
           : nextSession && nextSession.engagementId === audit.id
             ? `Session on ${formatDate(nextSession.startsAt)}`
-            : "Paid. Pick your session time."
+            : "Paid. Book your two sessions."
         : brandBuild
-          ? "Skipped, straight to Brand Build."
+          ? "Skipped, straight to Brand Build Coaching."
           : "Start here.",
       state: (audit?.status === "completed" || brandBuild ? "done" : "current") as "done" | "current",
     },
     {
-      name: "Brand Build",
+      name: "Brand Build Coaching",
       detail: brandBuild
         ? brandBuild.status === "completed"
           ? "Complete. Your brand is built."
@@ -83,7 +83,7 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
       href: "/dashboard/circle",
       detail: brandBuild
         ? `You're in now, plus ${brandBuild.growthCircleMonthsIncluded} free months after Brand Build.`
-        : "Stay great, with your people. ₦10,000/month.",
+        : `Stay great, with your people. ${NAIRA.format(getOffer("growth_circle").price)}/month.`,
       state: (brandBuild?.status === "completed" ? "current" : "next") as "current" | "next",
     },
   ];
@@ -159,11 +159,11 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
             <p className="text-sm text-ash">
               {creditDays !== null
                 ? `${Math.max(creditDays, 0)} day${creditDays === 1 ? "" : "s"} left, until ${formatDate(credit.deadline)}.`
-                : "The 14-day window starts after your audit session."}
+                : "The 14-day window starts after your first audit session."}
             </p>
           </div>
           <GoldLink href="/checkout?offer=brand_build">
-            Start Brand Build <ArrowUpRight className="size-4" />
+            Start Brand Build Coaching <ArrowUpRight className="size-4" />
           </GoldLink>
         </div>
       ) : null}

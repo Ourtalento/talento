@@ -6,23 +6,23 @@ export type FaqItem = { q: string; a: string };
 export const HOME_FAQ: FaqItem[] = [
   {
     q: "Where should I start?",
-    a: "With the Brand Clarity Audit. In 60 minutes you'll know exactly what to fix first, and the ₦25,000 is credited in full if you join Brand Build within 14 days.",
+    a: "Wherever you are. Most people start with the Brand Audit: two 60-minute sessions that give you clear direction on your next 3 steps. The ₦25,000 is credited in full if you sign up for Brand Build within 14 days of your first session.",
   },
   {
-    q: "Who is Brand Build for?",
+    q: "Who is Brand Build Coaching for?",
     a: "Professionals, emerging talent and founders who are ready to be known for something clear. Founders spend weeks 5 and 6 on offer design and monetisation.",
   },
   {
-    q: "Can I pay for Brand Build in instalments?",
-    a: "Yes. Pay ₦180,000 in full, or two instalments of ₦95,000. The second instalment is due before week 4.",
+    q: "Can I pay for Brand Build Coaching in instalments?",
+    a: "Yes. Pay ₦180,000 in full, or two instalments of ₦95,000. The second instalment is due before week 4. You can also pay manually by bank transfer through WhatsApp.",
   },
   {
     q: "What is the Growth Circle?",
-    a: "Our monthly community for group coaching, accountability, training and opportunities. Join on the web today for ₦10,000 a month; it's coming to the Ourtalento app too. Brand Build clients get it free during the programme and for 3 months after.",
+    a: "Our monthly community for group coaching, accountability, training and opportunities. Join on the web today for ₦5,000 a month; it's coming to the Ourtalento app soon. Brand Build clients get it free during their six weeks and for 3 months after.",
   },
   {
     q: "How are sessions held?",
-    a: "Online, one-on-one with Precious. After you pay, you'll pick a time from the live calendar in your dashboard.",
+    a: "Online, one-on-one with Precious. After you pay, your booking link arrives by email so you can pick a time from the live calendar. It's in your dashboard too.",
   },
   {
     q: "Do you work with universities and organisations?",
@@ -32,8 +32,8 @@ export const HOME_FAQ: FaqItem[] = [
 
 export default function Faq({ items = HOME_FAQ }: { items?: FaqItem[] }) {
   return (
-    <section className="py-28 sm:py-36">
-      <Container className="grid gap-14 lg:grid-cols-[1fr_1.4fr]">
+    <section className="py-16 sm:py-36">
+      <Container className="grid gap-10 lg:gap-14 lg:grid-cols-[1fr_1.4fr]">
         <SectionHeader
           eyebrow="Questions"
           title={

@@ -113,6 +113,9 @@ const userSchema = new Schema(
     },
     verificationOtp: { type: verificationSchema, default: () => ({}) },
     resetPasswordOtp: { type: verificationSchema, default: () => ({}) },
+    // Clients who paid without an account get an emailed link to set a password.
+    needsPasswordSetup: { type: Boolean, default: false },
+    accountSetupToken: { type: verificationSchema, default: () => ({}) },
   },
   { timestamps: true }
 );

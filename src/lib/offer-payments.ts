@@ -1,6 +1,7 @@
 import { applyOfferPayment, buildBookingUrl } from "./consulting";
 import { sendCircleWelcomeEmail, sendOfferPaymentEmail } from "./mailer";
-import { getOffer } from "./offers";
+import { createAccountSetupUrl } from "./guest-checkout";
+import { AUDIT_SESSIONS, getOffer } from "./offers";
 import { getSiteUrl } from "./subscriptions";
 import { Membership } from "../models/Membership";
 import { Order } from "../models/Order";
@@ -26,6 +27,9 @@ export async function sendOfferPaymentEmailIfNeeded(result: Applied) {
   if (!user) return { sent: false };
 
   try {
+    // Paid without an account: include the link to set a password.
+    const setupUrl = user.needsPasswordSetup ? await createAccountSetupUrl(user._id) : null;
+
     if (isCircle) {
       const membership = await Membership.findOne({ userId: user._id });
       await sendCircleWelcomeEmail({
@@ -34,6 +38,7 @@ export async function sendOfferPaymentEmailIfNeeded(result: Applied) {
         renewal: (membership?.paidMonths ?? 0) > 1,
         accessEndsAt: membership?.accessEndsAt ?? null,
         circleUrl: `${getSiteUrl()}/dashboard/circle`,
+        setupUrl,
       });
       return { sent: true };
     }
@@ -54,6 +59,8 @@ export async function sendOfferPaymentEmailIfNeeded(result: Applied) {
         email: user.email,
       }),
       programmeUrl: `${getSiteUrl()}/dashboard`,
+      setupUrl,
+      sessionCount: engagement.offer === "audit" ? AUDIT_SESSIONS : 1,
     });
     return { sent: true };
   } catch (error) {

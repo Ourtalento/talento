@@ -16,7 +16,7 @@ const CHANNELS = [
 
 export default function ContactPage() {
   return (
-    <section className="relative overflow-hidden pb-24 pt-40 sm:pt-48">
+    <section className="relative overflow-hidden pb-14 pt-32 sm:pb-24 sm:pt-48">
       <div aria-hidden className="brand-grid-bg absolute inset-0" />
       <div aria-hidden className="absolute -top-48 left-1/3 h-[36rem] w-[50rem] -translate-x-1/2 rounded-full bg-gold/15 blur-[140px]" />
       <Container className="relative grid gap-14 lg:grid-cols-[1fr_1.3fr]">
@@ -26,7 +26,7 @@ export default function ContactPage() {
             Let&apos;s <Accent>talk.</Accent>
           </h1>
           <p className="mt-6 max-w-md text-lg text-ash">
-            Questions about the Audit or Brand Build, partnerships, or anything else.
+            Questions about the Brand Audit or Brand Build Coaching, partnerships, or anything else.
             We reply within two working days.
           </p>
           <ul className="mt-12 space-y-3">
@@ -61,7 +61,7 @@ export default function ContactPage() {
               label: "What's this about?",
               type: "select",
               wide: true,
-              options: ["Brand Clarity Audit", "Brand Build Programme", "Growth Circle", "Workshops and partnerships", "Support", "Something else"],
+              options: ["Brand Audit", "Brand Build Coaching", "Growth Circle", "Workshops and partnerships", "Support", "Something else"],
             },
             { name: "message", label: "Message", type: "textarea", required: true, placeholder: "Tell us a little about what you need." },
           ]}

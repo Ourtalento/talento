@@ -37,6 +37,12 @@ export async function POST(request: Request) {
 
     user.passwordHash = await hashPassword(password);
     user.resetPasswordOtp = { codeHash: null, expiresAt: null };
+    // The emailed code proves the address, which also finishes a guest's setup.
+    if (user.needsPasswordSetup) {
+      user.needsPasswordSetup = false;
+      user.emailVerified = true;
+      user.accountSetupToken = { codeHash: null, expiresAt: null };
+    }
     await user.save();
 
     return ok({ reset: true });

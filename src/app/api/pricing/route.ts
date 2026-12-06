@@ -1,6 +1,6 @@
 import { ok } from "../../../lib/http";
 import {
-  PROGRAMS,
+  getAvailablePrograms,
   getCountryFromHeaders,
   getProgramPriceForCountry,
   getPricingRegion,
@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   return ok({
     country,
     pricingRegion: getPricingRegion(country),
-    plans: PROGRAMS.map((program) => {
+    plans: getAvailablePrograms(country).map((program) => {
       const pricing = getProgramPriceForCountry(program.code, country);
       return {
         code: program.code,

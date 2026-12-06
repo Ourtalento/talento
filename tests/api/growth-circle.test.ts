@@ -10,6 +10,7 @@ import { POST as like } from "../../src/app/api/circle/posts/[id]/like/route";
 import { PATCH as patchEngagement } from "../../src/app/api/coach/engagements/[id]/route";
 import { POST as checkout } from "../../src/app/api/offers/checkout/route";
 import { POST as verifyOffer } from "../../src/app/api/offers/verify/route";
+import { getSession } from "../../src/lib/session";
 import { POST as paystackWebhook } from "../../src/app/api/paystack/webhook/route";
 import { addMonths, getCircleAccess } from "../../src/lib/circle";
 import { runConsultingReminders } from "../../src/lib/consulting-emails";
@@ -55,6 +56,8 @@ const params = <T extends Record<string, string>>(value: T) => ({ params: Promis
 function signInAs(user: unknown) {
   jest.mocked(getCurrentUserDocument).mockResolvedValue(user as never);
   jest.mocked(requireAuthenticatedUser).mockResolvedValue(user as never);
+  const doc = user as { _id: unknown; role: string };
+  jest.mocked(getSession).mockResolvedValue({ userId: String(doc._id), role: doc.role } as never);
 }
 
 async function runDeferred() {
@@ -157,7 +160,7 @@ describe("paying for the Growth Circle", () => {
     const started = await checkout(jsonRequest("/x", "POST", { offer: "growth_circle" }));
     expect(started.status).toBe(200);
     const order = (await Order.findOne({ userId: user._id }))!;
-    expect(order).toMatchObject({ offer: "growth_circle", amount: 10000, engagementId: null });
+    expect(order).toMatchObject({ offer: "growth_circle", amount: 5000, engagementId: null });
 
     const tx = successfulTransaction(order);
     await paystackWebhook(signedPaystack(tx));

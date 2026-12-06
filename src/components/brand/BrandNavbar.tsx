@@ -8,8 +8,8 @@ import { Menu, X } from "lucide-react";
 import { ButtonLink } from "./primitives";
 
 const LINKS = [
-  { href: "/audit", label: "Audit" },
-  { href: "/brand-build", label: "Brand Build" },
+  { href: "/audit", label: "Brand Audit" },
+  { href: "/brand-build", label: "Brand Build Coaching" },
   { href: "/growth-circle", label: "Growth Circle" },
   { href: "/workshops", label: "Workshops" },
   { href: "/about", label: "About" },
@@ -77,14 +77,14 @@ export default function BrandNavbar() {
             <img src="/logo.svg" alt="Ourtalento" className="h-5 w-auto invert sm:h-6" />
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Main" className="hidden items-center gap-1 xl:flex">
             {LINKS.map((link) => {
               const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`rounded-full px-4 py-2 text-sm transition-colors ${
+                  className={`whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors ${
                     active ? "text-bone" : "text-ash hover:text-bone"
                   }`}
                 >
@@ -94,17 +94,17 @@ export default function BrandNavbar() {
             })}
           </nav>
 
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden items-center gap-2 xl:flex">
             {user ? (
-              <Link href={dashboardHref} className="px-4 text-sm text-ash hover:text-bone">
+              <Link href={dashboardHref} className="whitespace-nowrap px-4 text-sm text-ash hover:text-bone">
                 Dashboard
               </Link>
             ) : (
-              <Link href="/login" className="px-4 text-sm text-ash hover:text-bone">
+              <Link href="/login" className="whitespace-nowrap px-4 text-sm text-ash hover:text-bone">
                 Log in
               </Link>
             )}
-            <ButtonLink href="/start?offer=audit">Book your audit</ButtonLink>
+            <ButtonLink href="/start?offer=audit">Book your Brand Audit</ButtonLink>
           </div>
 
           <button
@@ -112,7 +112,7 @@ export default function BrandNavbar() {
             onClick={() => setOpen(!open)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
-            className="grid size-11 place-items-center rounded-full text-bone ring-1 ring-white/15 lg:hidden"
+            className="grid size-11 place-items-center rounded-full text-bone ring-1 ring-white/15 xl:hidden"
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -125,7 +125,7 @@ export default function BrandNavbar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 top-0 -z-10 flex flex-col bg-ink-950/95 px-6 pb-10 pt-28 backdrop-blur-xl lg:hidden"
+            className="fixed inset-0 top-0 -z-10 flex flex-col bg-ink-950/95 px-6 pb-10 pt-28 backdrop-blur-xl xl:hidden"
           >
             <nav aria-label="Mobile" className="flex flex-col">
               {LINKS.map((link, index) => (
@@ -146,7 +146,7 @@ export default function BrandNavbar() {
             </nav>
             <div className="mt-auto flex flex-col gap-3">
               <ButtonLink href="/start?offer=audit" size="lg">
-                Book your audit
+                Book your Brand Audit
               </ButtonLink>
               <ButtonLink href={user ? dashboardHref : "/login"} variant="ghost" size="lg" arrow={false}>
                 {user ? "Dashboard" : "Log in"}

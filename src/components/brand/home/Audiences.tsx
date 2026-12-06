@@ -4,7 +4,7 @@ import { Reveal } from "../motion";
 
 export default function Audiences() {
   return (
-    <section className="border-y border-white/10 bg-ink-900 py-28 sm:py-36">
+    <section className="border-y border-white/10 bg-ink-900 py-16 sm:py-36">
       <Container>
         <SectionHeader
           eyebrow="Who it's for"
@@ -14,7 +14,7 @@ export default function Audiences() {
             </>
           }
         />
-        <div className="mt-16 grid gap-px overflow-hidden rounded-[2rem] bg-white/10 ring-1 ring-white/10 md:grid-cols-3">
+        <div className="mt-10 sm:mt-16 grid gap-px overflow-hidden rounded-[2rem] bg-white/10 ring-1 ring-white/10 md:grid-cols-3">
           {AUDIENCES.map((audience, index) => (
             <div key={audience.name} className="bg-ink-900 p-8 sm:p-10">
               <Reveal delay={index * 0.08}>

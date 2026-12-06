@@ -34,32 +34,26 @@ export type ProgramPricing = {
 export const PLAN_TYPES = ["monthly", "yearly", "three_months"] as const;
 
 // International prices converted from NGN using open.er-api.com rates on 2026-11-12.
+// Europe (EUR) and other countries (USD) keep the existing community plans.
+// Nigeria has one community plan: the Growth Circle, ₦5,000 a month. Older
+// Nigerian plans (yearly ₦40,000, three-month ₦30,000, monthly ₦3,400) are
+// retired, so any member still on one renews at this price.
+export const NIGERIA_COMMUNITY_MONTHLY = 5000;
+
+const NIGERIA_PLAN: PlanConfig = {
+  currency: "NGN",
+  initialAmount: NIGERIA_COMMUNITY_MONTHLY,
+  initialCycleMonths: 1,
+  initialRequiredPaidMonths: 1,
+  renewalAmount: NIGERIA_COMMUNITY_MONTHLY,
+  renewalCycleMonths: 1,
+};
+
 export const PLANS: Record<PricingRegion, Record<PlanType, PlanConfig>> = {
   NG: {
-    yearly: {
-      currency: "NGN",
-      initialAmount: 40000,
-      initialCycleMonths: 12,
-      initialRequiredPaidMonths: 12,
-      renewalAmount: 40000,
-      renewalCycleMonths: 12,
-    },
-    monthly: {
-      currency: "NGN",
-      initialAmount: 3400,
-      initialCycleMonths: 1,
-      initialRequiredPaidMonths: 1,
-      renewalAmount: 3400,
-      renewalCycleMonths: 1,
-    },
-    three_months: {
-      currency: "NGN",
-      initialAmount: 30000,
-      initialCycleMonths: 1,
-      initialRequiredPaidMonths: 1,
-      renewalAmount: 30000,
-      renewalCycleMonths: 1,
-    },
+    yearly: NIGERIA_PLAN,
+    monthly: NIGERIA_PLAN,
+    three_months: NIGERIA_PLAN,
   },
   USD: {
     yearly: {
@@ -528,8 +522,7 @@ export function verifyPaystackTransaction(
   const pricingRegion = getPricingRegion(billable.country);
 
   if (pricingRegion === "NG") {
-    return billable.amount === chargedAmount ||
-      (planType === "monthly" && chargedAmount === 7000);
+    return billable.amount === chargedAmount;
   }
 
   const metadataDisplayAmount = Number(transaction.metadata?.displayAmount);
@@ -581,11 +574,21 @@ export function getProgramPriceForCountry(
   };
 }
 
+/** Community plans someone in this country can sign up for. Nigeria has only the monthly Growth Circle. */
+export function getAvailablePrograms(country: string | null | undefined) {
+  return getPricingRegion(country) === "NG"
+    ? PROGRAMS.filter((program) => program.code === "monthly")
+    : PROGRAMS;
+}
+
 export function getProgramLabelForCountry(
   program: ProgramOption,
   country: string | null | undefined
 ) {
   const pricing = getProgramPriceForCountry(program.code, country);
+  if (getPricingRegion(country) === "NG") {
+    return `Growth Circle (${pricing?.formatted ?? formatNaira(NIGERIA_COMMUNITY_MONTHLY)}/month)`;
+  }
   if (program.code === "yearly") {
     return `${program.name} (${pricing?.formatted ?? program.label}/year)`;
   }

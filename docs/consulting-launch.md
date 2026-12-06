@@ -1,9 +1,19 @@
 # Consulting launch checklist
 
-Ourtalento now sells three offers in Nigeria: the Brand Clarity Audit (₦25,000),
-the Brand Build Programme (₦180,000 or 2 × ₦95,000) and the Growth Circle
-(₦10,000/month, live on the web now and coming to the Ourtalento app). Prices
-live in `src/lib/offers.ts`.
+Ourtalento now sells three offers in Nigeria: the Brand Clarity Audit (₦25,000,
+two 60-minute sessions), Brand Build Coaching (₦180,000 or 2 × ₦95,000) and the
+Growth Circle (₦5,000/month, live on the web now and coming to the Ourtalento
+app). Prices live in `src/lib/offers.ts`.
+
+The Growth Circle is the only Nigerian community plan. Older Nigerian plans
+(₦3,400 monthly, ₦30,000, ₦40,000 yearly) are retired: anyone still on one
+renews at ₦5,000/month. Europe keeps its euro community plans.
+
+Visitors from Europe (euro countries plus the UK, Switzerland, the Nordics and
+central Europe, detected by Vercel's `x-vercel-ip-country`) see `/europe`, the
+community page, instead of the consulting homepage; the offer pages send them
+there too. `/?region=ng` or `/?region=eu` overrides this for 30 days. The
+Bunny static mirror has no middleware, so this only happens on Vercel.
 
 ## 1. Environment variables
 
@@ -18,6 +28,8 @@ live in `src/lib/offers.ts`.
 | `CLOUDINARY_*` | File uploads to the Brand Vault (links and text work without it) |
 | `SMTP_*`, `MAIL_FROM` | Payment, reminder and coaching emails |
 | `NEXT_PUBLIC_SITE_URL` | Links in emails |
+| `NEXT_PUBLIC_MANUAL_PAYMENT_WHATSAPP` | WhatsApp number for "Pay manually" (default 2349049618956) |
+| `TEAM_NOTIFICATIONS_EMAIL` | Who is emailed about manual payment requests (default contact@ourtalento.com) |
 
 ## 2. Paystack
 
@@ -59,7 +71,8 @@ Admins can also open the coach portal from the admin dashboard.
 
 ## 6. Growth Circle (web community)
 
-- Members pay ₦10,000 at `/checkout?offer=growth_circle`. Each payment adds one
+- Members pay ₦5,000 at `/start?offer=growth_circle` (no account needed) or
+  `/checkout?offer=growth_circle` when signed in. Each payment adds one
   calendar month; paying early adds to the end. Nothing auto-renews.
 - Access: paying members, anyone with gifted or included months, Brand Build
   clients while their programme runs (plus 3 free months once it's marked
@@ -76,13 +89,22 @@ Admins can also open the coach portal from the admin dashboard.
 
 ## 7. How a client moves through the system
 
-1. `/start?offer=…` → account → email verification → `/checkout` → Paystack.
-2. The client books on cal.com from their dashboard, and fills in the intake.
-3. The coach runs the engagement at `/coach/clients/[id]`:
+1. `/start?offer=…`: name, email and WhatsApp number, then Paystack. No account
+   is needed. The receipt email has the cal.com booking link and a "Set up your
+   dashboard" link (valid 30 days) where the client chooses a password. They can
+   ask for a new link from the login page or `/setup-account`.
+2. Brand Build can also be paid manually: "Pay manually" opens WhatsApp with a
+   prepared message and emails the team. Once the transfer arrives, the lead
+   coach clicks **Payment received** at `/coach/payments`, which sends the
+   receipt, booking link and setup link. **Dismiss** clears requests nobody paid.
+3. The client books on cal.com (the audit has two sessions, booked with the same
+   link) and fills in the intake from their dashboard.
+4. The coach runs the engagement at `/coach/clients/[id]`:
    start the programme, set the week, deliver work to the Brand Vault, reply to
    check-ins, mark sessions done, and mark the engagement complete.
-4. Completing an audit starts the 14-day Brand Build credit and emails the client.
-5. Brand Build instalment 2 unlocks weeks 4 to 6.
+5. The 14-day Brand Build credit runs from the client's first audit session.
+   Completing an audit emails the client.
+6. Brand Build instalment 2 unlocks weeks 4 to 6.
 
 ## 8. Before launch
 

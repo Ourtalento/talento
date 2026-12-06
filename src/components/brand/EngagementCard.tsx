@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarClock, CalendarPlus, CreditCard, Sparkles, Video } from "lucide-react";
 import type { ClientEngagement } from "../../lib/consulting";
-import { NAIRA } from "../../lib/offers";
+import { AUDIT_SESSIONS, NAIRA } from "../../lib/offers";
 
 const STATUS_LABELS: Record<string, string> = {
   awaiting_payment: "Awaiting payment",
@@ -32,11 +32,24 @@ function formatDate(value: string | Date) {
   });
 }
 
-export default function EngagementCard({ engagement }: { engagement: ClientEngagement }) {
+export default function EngagementCard({
+  engagement,
+  showDashboardLink = true,
+}: {
+  engagement: ClientEngagement;
+  /** False for guests who haven't set up their dashboard, so account-only links are hidden. */
+  showDashboardLink?: boolean;
+}) {
   const upcoming = engagement.sessions
     .filter((session) => session.status === "scheduled")
     .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
-  const secondInstalmentDue = engagement.plan === "instalments" && engagement.instalmentsPaid === 1;
+  const secondInstalmentDue =
+    showDashboardLink && engagement.plan === "instalments" && engagement.instalmentsPaid === 1;
+  const auditSessionsBooked = engagement.sessions.filter((session) => session.status !== "cancelled").length;
+  const canBook =
+    engagement.status === "awaiting_booking" ||
+    engagement.offer === "brand_build" ||
+    (engagement.offer === "audit" && auditSessionsBooked < AUDIT_SESSIONS);
 
   return (
     <article className="rounded-[2rem] bg-ink-900 p-6 ring-1 ring-white/10 sm:p-10">
@@ -79,7 +92,7 @@ export default function EngagementCard({ engagement }: { engagement: ClientEngag
       ) : null}
 
       <div className="mt-8 flex flex-wrap gap-3">
-        {engagement.bookingUrl && (engagement.status === "awaiting_booking" || engagement.offer === "brand_build") ? (
+        {engagement.bookingUrl && canBook ? (
           <a
             href={engagement.bookingUrl}
             target="_blank"
@@ -87,7 +100,13 @@ export default function EngagementCard({ engagement }: { engagement: ClientEngag
             className="inline-flex h-12 items-center gap-2 rounded-full bg-gold px-6 font-medium text-on-gold transition-colors hover:bg-gold-bright"
           >
             <CalendarPlus className="size-4" />
-            {upcoming.length ? "Book another session" : "Book your session"}
+            {engagement.offer === "audit"
+              ? auditSessionsBooked
+                ? "Book your second session"
+                : "Book your first session"
+              : upcoming.length
+                ? "Book another session"
+                : "Book your session"}
           </a>
         ) : null}
         {secondInstalmentDue ? (
@@ -104,7 +123,7 @@ export default function EngagementCard({ engagement }: { engagement: ClientEngag
         <p className="mt-4 text-sm text-ash">Instalment 2 is due by {formatDate(engagement.nextInstalmentDueAt)}.</p>
       ) : null}
 
-      {engagement.auditCredit?.available ? (
+      {showDashboardLink && engagement.auditCredit?.available ? (
         <div className="mt-8 flex flex-wrap items-center gap-4 rounded-2xl bg-gold/10 p-5 ring-1 ring-gold/30">
           <Sparkles className="size-5 text-gold" />
           <p className="flex-1 text-sm text-bone">
@@ -112,7 +131,7 @@ export default function EngagementCard({ engagement }: { engagement: ClientEngag
             {engagement.auditCredit.deadline ? ` until ${formatDate(engagement.auditCredit.deadline)}` : ""}.
           </p>
           <Link href="/checkout?offer=brand_build" className="text-sm font-medium text-gold hover:underline">
-            Start Brand Build
+            Start Brand Build Coaching
           </Link>
         </div>
       ) : null}
