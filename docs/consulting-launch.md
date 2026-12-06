@@ -29,7 +29,7 @@ Bunny static mirror has no middleware, so this only happens on Vercel.
 | `SMTP_*`, `MAIL_FROM` | Payment, reminder and coaching emails |
 | `NEXT_PUBLIC_SITE_URL` | Links in emails |
 | `NEXT_PUBLIC_MANUAL_PAYMENT_WHATSAPP` | WhatsApp number for "Pay manually" (default 2349049618956) |
-| `TEAM_NOTIFICATIONS_EMAIL` | Who is emailed about manual payment requests (default contact@ourtalento.com) |
+| `TEAM_NOTIFICATIONS_EMAIL` | Who is emailed about manual payment requests (default evapreciou@gmail.com) |
 
 ## 2. Paystack
 
