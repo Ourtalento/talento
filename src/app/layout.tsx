@@ -5,7 +5,7 @@ import "../index.css";
 import AppToaster from "../components/AppToaster";
 import GoogleTranslateSwitcher from "../components/GoogleTranslateSwitcher";
 import MuiDarkProvider from "../components/MuiDarkProvider";
-import { SITE } from "../lib/site";
+import { SITE, getSiteJsonLd } from "../lib/site";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -28,11 +28,34 @@ const instrument = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
+  applicationName: SITE.name,
   title: {
     default: SITE.title,
     template: `%s | ${SITE.name}`,
   },
   description: SITE.description,
+  keywords: [
+    "Ourtalento",
+    "personal brand consulting",
+    "personal branding Nigeria",
+    "personal brand coach",
+    "brand audit",
+    "Precious Evans",
+    "career visibility",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    locale: "en_NG",
+    title: SITE.title,
+    description: SITE.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE.title,
+    description: SITE.description,
+  },
   icons: {
     icon: "/ourtalento-favicon.png",
     shortcut: "/ourtalento-favicon.png",
@@ -51,6 +74,11 @@ export default function RootLayout({
       className={`${bricolage.variable} ${geist.variable} ${instrument.variable}`}
     >
       <body className="brand-theme bg-ink-950 text-bone">
+        <script
+          type="application/ld+json"
+          // Static, server-built JSON: tells search engines the site is "Ourtalento".
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(getSiteJsonLd()) }}
+        />
         <AppRouterCacheProvider>
           <MuiDarkProvider>
             <AppToaster />

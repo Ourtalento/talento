@@ -3,7 +3,7 @@ import BrandFooter from "../../components/brand/BrandFooter";
 import BrandNavbar from "../../components/brand/BrandNavbar";
 
 export const metadata: Metadata = {
-  title: { default: "Ourtalento | Impossible not to be great", template: "%s | Ourtalento" },
+  title: { default: "Ourtalento | Personal Brand Consulting & Coaching", template: "%s | Ourtalento" },
 };
 
 /** Public marketing site: dark navbar, footer and film grain. */

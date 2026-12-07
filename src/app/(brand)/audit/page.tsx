@@ -6,7 +6,7 @@ import { Accent } from "../../../components/brand/primitives";
 import { AUDIT_CREDIT_WINDOW_DAYS, getOffer } from "../../../lib/offers";
 
 export const metadata: Metadata = {
-  title: "Brand Clarity Audit",
+  title: "Book Brand Audit",
   description:
     "Two 60-minute strategy sessions with Precious and a brand audit that gives you clear direction on your next 3 steps. ₦25,000, credited toward Brand Build Coaching.",
 };
