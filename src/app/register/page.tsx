@@ -4,9 +4,10 @@ import { Suspense } from "react";
 import RegistrationPage from "../../views/RegistrationPage";
 
 export const metadata: Metadata = {
-  title: "Register",
+  title: "Join the community",
   description:
-    "Apply to join Ourtalento and begin a more intentional growth journey with structure, clarity, and support.",
+    "Join the Ourtalento community: the Growth Circle in Nigeria, or the Spain and Europe community.",
+  robots: { index: false },
 };
 
 export default async function Page({

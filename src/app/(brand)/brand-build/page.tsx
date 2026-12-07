@@ -15,7 +15,7 @@ import {
 } from "../../../lib/offers";
 
 export const metadata: Metadata = {
-  title: "Brand Build Coaching",
+  title: "Join Brand Build Coaching",
   description:
     "Six weeks of one-on-one coaching. Leave with a clear understanding of the brand you're building, positioning, messaging, content pillars, a 30-day content plan and a 90-day roadmap.",
 };

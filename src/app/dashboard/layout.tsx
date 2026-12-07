@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import DashboardShell, { type ShellNavSection } from "../../components/portal/DashboardShell";
 import { canAccessBookCall, hasCompletedRequiredOnboarding, requiresCoreOnboarding } from "../../lib/programs";
 import { getCurrentUserDocument } from "../../lib/server-auth";
 import { Engagement } from "../../models/Engagement";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /** Client dashboard. The nav shows the consulting area, the community area, or both. */
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
