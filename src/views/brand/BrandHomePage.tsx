@@ -6,6 +6,7 @@ import Method from "../../components/brand/home/Method";
 import OfferLadder from "../../components/brand/OfferLadder";
 import WeeksTimeline from "../../components/brand/WeeksTimeline";
 import Audiences from "../../components/brand/home/Audiences";
+import VideoTestimonial from "../../components/brand/home/VideoTestimonial";
 import Testimonials from "../../components/brand/home/Testimonials";
 import Founder from "../../components/brand/home/Founder";
 import Ecosystem from "../../components/brand/home/Ecosystem";
@@ -23,6 +24,7 @@ export default function BrandHomePage() {
       <WeeksTimeline />
       <Audiences />
       <Method />
+      <VideoTestimonial />
       <Testimonials />
       <Founder />
       <Ecosystem />
