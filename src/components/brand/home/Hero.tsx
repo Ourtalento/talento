@@ -51,7 +51,7 @@ export default function Hero() {
             Book your Brand Audit
           </ButtonLink>
           <ButtonLink href="/brand-build" variant="ghost" size="lg">
-            See Brand Build Coaching
+            See Brand Build
           </ButtonLink>
         </motion.div>
       </Container>

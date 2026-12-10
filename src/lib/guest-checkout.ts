@@ -33,8 +33,8 @@ export function buildManualPaymentWhatsappUrl({
   const what =
     offer === "brand_build"
       ? plan === "instalments"
-        ? `Brand Build Coaching (first instalment of ${NAIRA.format(amount)})`
-        : `Brand Build Coaching (${NAIRA.format(amount)}, paid in full)`
+        ? `Brand Build (first monthly instalment of ${NAIRA.format(amount)})`
+        : `Brand Build (${NAIRA.format(amount)}, paid in full)`
       : `${getOffer(offer).name} (${NAIRA.format(amount)})`;
   const message = [
     `Hello Ourtalento, I'd like to pay manually for ${what}.`,

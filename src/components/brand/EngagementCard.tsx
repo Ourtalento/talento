@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarClock, CalendarPlus, CreditCard, Sparkles, Video } from "lucide-react";
 import type { ClientEngagement } from "../../lib/consulting";
-import { AUDIT_SESSIONS, NAIRA } from "../../lib/offers";
+import { AUDIT_SESSIONS, NAIRA, getNextInstalmentNumber } from "../../lib/offers";
 
 const STATUS_LABELS: Record<string, string> = {
   awaiting_payment: "Awaiting payment",
@@ -43,8 +43,7 @@ export default function EngagementCard({
   const upcoming = engagement.sessions
     .filter((session) => session.status === "scheduled")
     .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
-  const secondInstalmentDue =
-    showDashboardLink && engagement.plan === "instalments" && engagement.instalmentsPaid === 1;
+  const nextInstalment = showDashboardLink ? getNextInstalmentNumber(engagement) : null;
   const auditSessionsBooked = engagement.sessions.filter((session) => session.status !== "cancelled").length;
   const canBook =
     engagement.status === "awaiting_booking" ||
@@ -59,7 +58,7 @@ export default function EngagementCard({
           <p className="mt-2 text-sm text-ash">
             Paid {NAIRA.format(engagement.amountPaid)}
             {engagement.creditApplied > 0 ? ` · ${NAIRA.format(engagement.creditApplied)} audit credit` : ""}
-            {engagement.plan === "instalments" ? ` · Instalment ${engagement.instalmentsPaid} of 2` : ""}
+            {engagement.plan === "instalments" ? ` · Instalment ${engagement.instalmentsPaid} of ${engagement.instalmentCount}` : ""}
           </p>
         </div>
         <span className="rounded-full bg-gold/10 px-4 py-1.5 text-sm text-gold ring-1 ring-gold/30">
@@ -101,26 +100,29 @@ export default function EngagementCard({
           >
             <CalendarPlus className="size-4" />
             {engagement.offer === "audit"
-              ? auditSessionsBooked
-                ? "Book your second session"
-                : "Book your first session"
+              ? AUDIT_SESSIONS > 1 && auditSessionsBooked
+                ? "Book your next session"
+                : "Book your session"
               : upcoming.length
                 ? "Book another session"
                 : "Book your session"}
           </a>
         ) : null}
-        {secondInstalmentDue ? (
+        {nextInstalment ? (
           <Link
             href="/checkout?offer=brand_build&plan=instalments"
             className="inline-flex h-12 items-center gap-2 rounded-full px-6 text-bone ring-1 ring-white/15 hover:ring-gold/60"
           >
-            <CreditCard className="size-4" /> Pay instalment 2
+            <CreditCard className="size-4" /> Pay instalment {nextInstalment}
           </Link>
         ) : null}
       </div>
 
-      {secondInstalmentDue && engagement.nextInstalmentDueAt ? (
-        <p className="mt-4 text-sm text-ash">Instalment 2 is due by {formatDate(engagement.nextInstalmentDueAt)}.</p>
+      {nextInstalment && engagement.nextInstalmentDueAt ? (
+        <p className="mt-4 text-sm text-ash">
+          Instalment {nextInstalment} of {engagement.instalmentCount} ({NAIRA.format(engagement.instalmentAmount)}) is due by{" "}
+          {formatDate(engagement.nextInstalmentDueAt)}.
+        </p>
       ) : null}
 
       {showDashboardLink && engagement.auditCredit?.available ? (
@@ -131,7 +133,7 @@ export default function EngagementCard({
             {engagement.auditCredit.deadline ? ` until ${formatDate(engagement.auditCredit.deadline)}` : ""}.
           </p>
           <Link href="/checkout?offer=brand_build" className="text-sm font-medium text-gold hover:underline">
-            Start Brand Build Coaching
+            Start Brand Build
           </Link>
         </div>
       ) : null}

@@ -4,7 +4,7 @@ import Shift from "../../components/brand/home/Shift";
 import Pillars from "../../components/brand/home/Pillars";
 import Method from "../../components/brand/home/Method";
 import OfferLadder from "../../components/brand/OfferLadder";
-import WeeksTimeline from "../../components/brand/WeeksTimeline";
+import MonthsTimeline from "../../components/brand/MonthsTimeline";
 import Audiences from "../../components/brand/home/Audiences";
 import VideoTestimonial from "../../components/brand/home/VideoTestimonial";
 import Testimonials from "../../components/brand/home/Testimonials";
@@ -21,7 +21,7 @@ export default function BrandHomePage() {
       <Shift />
       <Pillars />
       <OfferLadder />
-      <WeeksTimeline />
+      <MonthsTimeline />
       <Audiences />
       <Method />
       <VideoTestimonial />

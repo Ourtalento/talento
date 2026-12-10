@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowUpRight, Loader2, Lock, MessageCircle, Sparkles } from "lucide-react";
-import { BRAND_BUILD_INSTALMENT, NAIRA, getOffer } from "../../lib/offers";
+import { BRAND_BUILD_INSTALMENT, BRAND_BUILD_INSTALMENTS, NAIRA, getOffer } from "../../lib/offers";
 
 type Quote = {
   offer: "audit" | "brand_build" | "growth_circle";
@@ -18,7 +18,7 @@ type Quote = {
 
 const PLAN_LABELS = {
   full: { name: "One-time payment", note: "Pay once, all done" },
-  instalments: { name: "Two instalments", note: "Second due before week 4" },
+  instalments: { name: "Monthly", note: `${BRAND_BUILD_INSTALMENTS} payments, one each month` },
 };
 
 export default function CheckoutPanel({
@@ -118,8 +118,11 @@ export default function CheckoutPanel({
     );
   }
 
-  const isSecondInstalment = quote?.instalmentNumber === 2;
-  const showPlans = offer === "brand_build" && !isSecondInstalment;
+  const isLaterInstalment = (quote?.instalmentNumber ?? 1) > 1;
+  const showPlans = offer === "brand_build" && !isLaterInstalment;
+  // Instalments split the total evenly, so the count follows from the two.
+  const instalmentCount =
+    quote && quote.plan === "instalments" && quote.listPrice ? Math.round(quote.totalPrice / quote.listPrice) : BRAND_BUILD_INSTALMENTS;
 
   return (
     <div className="rounded-[2rem] bg-ink-900 p-6 ring-1 ring-white/10 sm:p-10">
@@ -156,15 +159,15 @@ export default function CheckoutPanel({
       <dl className={`space-y-4 ${showPlans ? "mt-8 border-t border-white/10 pt-8" : ""}`}>
         <Row
           label={
-            isSecondInstalment
-              ? "Brand Build, instalment 2 of 2"
+            isLaterInstalment
+              ? `Brand Build, instalment ${quote?.instalmentNumber} of ${instalmentCount}`
               : offer === "brand_build" && plan === "instalments"
-                ? "Brand Build, instalment 1 of 2"
+                ? `Brand Build, instalment 1 of ${instalmentCount}`
                 : offer === "brand_build"
-                  ? "Brand Build Coaching"
+                  ? "Brand Build"
                   : offer === "growth_circle"
                     ? "Growth Circle, 1 month"
-                    : "Brand Clarity Audit"
+                    : "Brand Audit"
           }
           value={quote ? NAIRA.format(quote.listPrice) : "…"}
         />
@@ -186,9 +189,9 @@ export default function CheckoutPanel({
         </div>
       </dl>
 
-      {quote && offer === "brand_build" && plan === "instalments" && !isSecondInstalment ? (
+      {quote && offer === "brand_build" && plan === "instalments" && !isLaterInstalment ? (
         <p className="mt-4 text-sm text-ash">
-          Then {NAIRA.format(quote.totalPrice / 2)} before week 4.
+          Then {NAIRA.format(quote.listPrice)} a month for the next {instalmentCount - 1} months.
         </p>
       ) : null}
 

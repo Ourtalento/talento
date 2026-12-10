@@ -34,7 +34,7 @@ const sessionSchema = new Schema(
 );
 
 /**
- * One client's Brand Clarity Audit or Brand Build Programme: what they bought,
+ * One client's Brand Audit or Brand Build: what they bought,
  * how much is paid, and where they are in delivery.
  */
 const engagementSchema = new Schema(
@@ -55,6 +55,9 @@ const engagementSchema = new Schema(
     totalPrice: { type: Number, required: true },
     creditApplied: { type: Number, default: 0 },
     amountPaid: { type: Number, default: 0 },
+    // Payments the price is split into. Unset on Brand Builds bought before
+    // monthly payments, which were split in two.
+    instalmentCount: { type: Number, default: null },
     instalmentsPaid: { type: Number, default: 0 },
     nextInstalmentDueAt: { type: Date, default: null },
     paidAt: { type: Date, default: null },

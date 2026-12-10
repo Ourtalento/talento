@@ -1,7 +1,7 @@
 import { Types } from "mongoose";
 import { coachEngagementFilter, getCoachDirectory, isLeadOrAdmin, toClientCheckIn, toClientDeliverable } from "./coaching";
 import { getAuditCreditDeadline, isAuditCreditAvailable } from "./consulting";
-import { getOffer } from "./offers";
+import { getNextInstalmentNumber, getOffer } from "./offers";
 import { CheckIn } from "../models/CheckIn";
 import { Deliverable } from "../models/Deliverable";
 import { Engagement } from "../models/Engagement";
@@ -53,9 +53,10 @@ export async function loadPipeline(coach: Coach, now = new Date()) {
       if (!engagement.intake?.submittedAt && engagement.status !== "completed") flags.push({ label: "No intake", tone: "muted" });
       const replies = repliesById.get(String(engagement._id)) ?? 0;
       if (replies) flags.push({ label: `${replies} check-in${replies > 1 ? "s" : ""} to answer`, tone: "gold" });
-      if (engagement.plan === "instalments" && engagement.instalmentsPaid === 1 && engagement.nextInstalmentDueAt) {
+      const nextInstalment = getNextInstalmentNumber(engagement);
+      if (nextInstalment && engagement.nextInstalmentDueAt) {
         const overdue = new Date(engagement.nextInstalmentDueAt).getTime() < now.getTime();
-        flags.push({ label: overdue ? "Instalment overdue" : "Instalment 2 pending", tone: overdue ? "red" : "muted" });
+        flags.push({ label: overdue ? "Instalment overdue" : `Instalment ${nextInstalment} pending`, tone: overdue ? "red" : "muted" });
       }
       if (engagement.offer === "audit" && engagement.status === "completed" && isAuditCreditAvailable(engagement, now) && !brandBuildUsers.has(String(engagement.userId))) {
         const deadline = getAuditCreditDeadline(engagement, now);

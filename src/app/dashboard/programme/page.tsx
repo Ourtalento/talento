@@ -6,7 +6,15 @@ import { BookButton, EmptyState, Panel, StatusPill } from "../../../components/d
 import { DashboardHeading } from "../../../components/portal/DashboardHeading";
 import { getClientDashboard } from "../../../lib/client-dashboard";
 import { formatDate } from "../../../lib/format";
-import { BRAND_BUILD_WEEKS, NAIRA } from "../../../lib/offers";
+import {
+  AUDIT_SESSION_MINUTES,
+  BRAND_BUILD_PHASES,
+  BRAND_BUILD_WEEKS_PER_MONTH,
+  NAIRA,
+  getBrandBuildMonth,
+  getInstalmentsNeededForWeek,
+  isWeekLocked,
+} from "../../../lib/offers";
 
 export const metadata: Metadata = { title: "Programme" };
 
@@ -41,7 +49,7 @@ export default async function ProgrammePage() {
         <Panel>
           <EmptyState
             title="No programme yet"
-            body="Start with a Brand Clarity Audit, or go straight to six weeks of Brand Build Coaching."
+            body="Start with a Brand Audit, or go straight to three months of Brand Build."
             action={{ label: "Book your audit", href: "/checkout?offer=audit" }}
           />
         </Panel>
@@ -63,40 +71,61 @@ export default async function ProgrammePage() {
         <Panel
           title={
             <span className="flex flex-wrap items-center gap-3">
-              Brand Build Coaching
+              Brand Build
               <StatusPill>{STATUS[brandBuild.status] ?? brandBuild.status}</StatusPill>
               {brandBuild.founderTrack ? <StatusPill tone="muted">Founder track</StatusPill> : null}
             </span>
           }
           action={brandBuild.bookingUrl ? <BookButton href={brandBuild.bookingUrl} /> : null}
         >
-          <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {BRAND_BUILD_WEEKS.map((week) => {
-              const done = brandBuild.status === "completed" || week.week < brandBuild.currentWeek;
-              const current = brandBuild.status !== "completed" && week.week === brandBuild.currentWeek;
-              const locked = brandBuild.plan === "instalments" && brandBuild.instalmentsPaid < 2 && week.week >= 4;
-              const checkedIn = data.checkIns.some((checkIn) => checkIn.engagementId === brandBuild.id && checkIn.week === week.week);
+          <ol className="grid gap-3 lg:grid-cols-3">
+            {BRAND_BUILD_PHASES.map((phase) => {
+              const firstWeek = (phase.month - 1) * BRAND_BUILD_WEEKS_PER_MONTH + 1;
+              const lastWeek = phase.month * BRAND_BUILD_WEEKS_PER_MONTH;
+              const started = brandBuild.currentWeek > 0;
+              const done = brandBuild.status === "completed" || (started && brandBuild.currentWeek > lastWeek);
+              const current = brandBuild.status !== "completed" && started && getBrandBuildMonth(brandBuild.currentWeek) === phase.month;
+              const locked = isWeekLocked(brandBuild, firstWeek);
+              const checkIns = new Set(
+                data.checkIns
+                  .filter((checkIn) => checkIn.engagementId === brandBuild.id && checkIn.week >= firstWeek && checkIn.week <= lastWeek)
+                  .map((checkIn) => checkIn.week)
+              ).size;
               return (
                 <li
-                  key={week.week}
+                  key={phase.month}
                   className={`rounded-2xl p-5 ring-1 ${
                     current ? "bg-gradient-to-b from-gold/[0.14] to-ink-850 ring-gold/50" : done ? "bg-ink-850 ring-white/10" : "bg-ink-950 ring-white/5"
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs uppercase tracking-[0.2em] text-gold">Week {week.week}</span>
+                    <span className="text-xs uppercase tracking-[0.2em] text-gold">Month {phase.month}</span>
                     {done ? (
                       <Check className="size-4 text-gold" />
                     ) : locked ? (
-                      <Lock className="size-4 text-smoke" aria-label="Unlocks after instalment 2" />
+                      <Lock
+                        className="size-4 text-smoke"
+                        aria-label={`Unlocks after instalment ${getInstalmentsNeededForWeek(brandBuild, firstWeek)}`}
+                      />
                     ) : null}
                   </div>
-                  <h3 className={`mt-3 text-lg font-semibold ${done || current ? "text-bone" : "text-ash"}`}>{week.title}</h3>
-                  <p className="mt-1 text-sm text-ash">{week.outcome}</p>
+                  <h3 className={`mt-3 text-lg font-semibold ${done || current ? "text-bone" : "text-ash"}`}>{phase.title}</h3>
+                  <p className="mt-1 text-sm text-ash">{phase.line}</p>
+                  <ul className="mt-4 space-y-1.5 text-sm text-bone/80">
+                    {phase.items.map((item) => (
+                      <li key={item} className="flex gap-2">
+                        <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-gold/70" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
                   <div className="mt-4 flex flex-wrap gap-2">
-                    {week.founder && brandBuild.founderTrack ? <StatusPill tone="muted">Founder focus</StatusPill> : null}
-                    {checkedIn ? <StatusPill tone="green">Checked in</StatusPill> : null}
-                    {current ? <StatusPill>This week</StatusPill> : null}
+                    {current ? <StatusPill>Week {brandBuild.currentWeek}</StatusPill> : null}
+                    {checkIns ? (
+                      <StatusPill tone="green">
+                        {checkIns} of {BRAND_BUILD_WEEKS_PER_MONTH} check-ins
+                      </StatusPill>
+                    ) : null}
                   </div>
                 </li>
               );
@@ -125,7 +154,7 @@ export default async function ProgrammePage() {
         <Panel
           title={
             <span className="flex flex-wrap items-center gap-3">
-              Brand Clarity Audit <StatusPill>{STATUS[audit.status] ?? audit.status}</StatusPill>
+              Brand Audit <StatusPill>{STATUS[audit.status] ?? audit.status}</StatusPill>
             </span>
           }
           action={audit.status === "awaiting_booking" && audit.bookingUrl ? <BookButton href={audit.bookingUrl} /> : null}
@@ -133,7 +162,7 @@ export default async function ProgrammePage() {
           <p className="text-ash">
             {audit.status === "completed"
               ? `Completed ${formatDate(audit.completedAt)}. Your audit report is in the Brand Vault.`
-              : "Two 60-minute sessions with Precious over two weeks, and clear direction on your next 3 steps."}
+              : `A focused ${AUDIT_SESSION_MINUTES}-minute session: where your brand stands, what needs to change and how to change it.`}
           </p>
           {!brandBuild && audit.auditCredit?.available ? (
             <p className="mt-4 text-sm text-gold">

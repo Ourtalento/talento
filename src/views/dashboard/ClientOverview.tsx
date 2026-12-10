@@ -16,7 +16,7 @@ import { Accent } from "../../components/brand/primitives";
 import type { ClientDashboard } from "../../lib/client-dashboard";
 import { getCheckInWeek } from "../../lib/coaching";
 import { daysUntil, formatDate } from "../../lib/format";
-import { NAIRA, getOffer } from "../../lib/offers";
+import { BRAND_BUILD_TOTAL_WEEKS, NAIRA, getBrandBuildMonth, getNextInstalmentNumber, getOffer } from "../../lib/offers";
 
 type ActionItem = { icon: React.ElementType; title: string; body: string; href: string; cta: string; external?: boolean };
 
@@ -38,7 +38,7 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
         />
         <Panel>
           <EmptyState
-            title={pending?.offer === "brand_build" ? "Finish starting Brand Build Coaching" : "Book your Brand Audit"}
+            title={pending?.offer === "brand_build" ? "Finish starting Brand Build" : "Book your Brand Audit"}
             body="Pay securely, pick a time with Precious, and your programme will appear here."
             action={{
               label: pending?.offer === "brand_build" ? "Continue to checkout" : "Book your Brand Audit · ₦25,000",
@@ -55,27 +55,27 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
 
   const steps = [
     {
-      name: "Brand Clarity Audit",
+      name: "Brand Audit",
       detail: audit
         ? audit.status === "completed"
           ? "Done. Your next 3 steps are in the vault."
           : nextSession && nextSession.engagementId === audit.id
             ? `Session on ${formatDate(nextSession.startsAt)}`
-            : "Paid. Book your two sessions."
+            : "Paid. Book your session."
         : brandBuild
-          ? "Skipped, straight to Brand Build Coaching."
+          ? "Skipped, straight to Brand Build."
           : "Start here.",
       state: (audit?.status === "completed" || brandBuild ? "done" : "current") as "done" | "current",
     },
     {
-      name: "Brand Build Coaching",
+      name: "Brand Build",
       detail: brandBuild
         ? brandBuild.status === "completed"
           ? "Complete. Your brand is built."
           : brandBuild.currentWeek
-            ? `Week ${brandBuild.currentWeek} of 6`
+            ? `Month ${getBrandBuildMonth(brandBuild.currentWeek)} · week ${brandBuild.currentWeek} of ${BRAND_BUILD_TOTAL_WEEKS}`
             : "Paid. Book your first session."
-        : "Six weeks to lock greatness in.",
+        : "Three months to build a brand that stands out.",
       state: (brandBuild ? (brandBuild.status === "completed" ? "done" : "current") : "next") as "done" | "current" | "next",
     },
     {
@@ -111,12 +111,13 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
       });
     }
   }
-  if (brandBuild && brandBuild.plan === "instalments" && brandBuild.instalmentsPaid === 1) {
+  const nextInstalment = brandBuild ? getNextInstalmentNumber(brandBuild) : null;
+  if (brandBuild && nextInstalment) {
     const days = daysUntil(brandBuild.nextInstalmentDueAt);
     actions.push({
       icon: CreditCard,
-      title: `Instalment 2 ${days !== null && days < 0 ? "is overdue" : "due"}`,
-      body: `${NAIRA.format(brandBuild.totalPrice / 2)} by ${formatDate(brandBuild.nextInstalmentDueAt)}. Weeks 4 to 6 unlock once it's paid.`,
+      title: `Instalment ${nextInstalment} of ${brandBuild.instalmentCount} ${days !== null && days < 0 ? "is overdue" : "due"}`,
+      body: `${NAIRA.format(brandBuild.instalmentAmount)} by ${formatDate(brandBuild.nextInstalmentDueAt)}. Your programme continues once it's paid.`,
       href: "/checkout?offer=brand_build&plan=instalments",
       cta: "Pay now",
     });
@@ -163,7 +164,7 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
             </p>
           </div>
           <GoldLink href="/checkout?offer=brand_build">
-            Start Brand Build Coaching <ArrowUpRight className="size-4" />
+            Start Brand Build <ArrowUpRight className="size-4" />
           </GoldLink>
         </div>
       ) : null}

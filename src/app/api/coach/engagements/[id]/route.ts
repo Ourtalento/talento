@@ -4,6 +4,7 @@ import { canCoachEngagement, isActiveCoach, isLeadOrAdmin, requireCoach } from "
 import { coachRouteError } from "../../../../../lib/coach-route";
 import { fail, ok } from "../../../../../lib/http";
 import { sendAuditCompletedEmailIfNeeded } from "../../../../../lib/consulting-emails";
+import { BRAND_BUILD_TOTAL_WEEKS, getInstalmentsNeededForWeek, isWeekLocked } from "../../../../../lib/offers";
 import { Engagement } from "../../../../../models/Engagement";
 import { User } from "../../../../../models/User";
 
@@ -37,7 +38,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         justCompleted = engagement.status !== "completed";
         engagement.status = "completed";
         engagement.completedAt = now;
-        if (engagement.offer === "brand_build") engagement.currentWeek = 6;
+        if (engagement.offer === "brand_build") engagement.currentWeek = BRAND_BUILD_TOTAL_WEEKS;
       } else if (body.action === "cancel") {
         engagement.status = "cancelled";
         engagement.cancelledAt = now;
@@ -51,9 +52,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (body.currentWeek !== undefined) {
       if (engagement.offer !== "brand_build") return fail("Weeks only apply to Brand Build.");
       const week = Number(body.currentWeek);
-      if (!Number.isInteger(week) || week < 0 || week > 6) return fail("Week must be between 0 and 6.");
-      if (week >= 4 && engagement.plan === "instalments" && engagement.instalmentsPaid < 2) {
-        return fail("Weeks 4 to 6 unlock once the second instalment is paid.", 409);
+      if (!Number.isInteger(week) || week < 0 || week > BRAND_BUILD_TOTAL_WEEKS) {
+        return fail(`Week must be between 0 and ${BRAND_BUILD_TOTAL_WEEKS}.`);
+      }
+      if (week > 0 && isWeekLocked(engagement, week)) {
+        return fail(`Week ${week} unlocks once instalment ${getInstalmentsNeededForWeek(engagement, week)} is paid.`, 409);
       }
       engagement.currentWeek = week;
       if (week > 0 && engagement.status !== "completed") {

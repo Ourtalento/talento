@@ -14,7 +14,15 @@ import { loadEngagementForCoach } from "../../../../../lib/coach-dashboard";
 import { canCoachEngagement, getCoachDirectory, isLeadOrAdmin, requireCoach } from "../../../../../lib/coaching";
 import { getAuditCreditDeadline } from "../../../../../lib/consulting";
 import { formatDate, formatDateTime } from "../../../../../lib/format";
-import { BRAND_BUILD_WEEKS, NAIRA, getOffer } from "../../../../../lib/offers";
+import {
+  BRAND_BUILD_PHASES,
+  BRAND_BUILD_TOTAL_WEEKS,
+  NAIRA,
+  getBrandBuildMonth,
+  getInstalmentCount,
+  getNextInstalmentNumber,
+  getOffer,
+} from "../../../../../lib/offers";
 
 export const metadata: Metadata = { title: "Client" };
 
@@ -49,7 +57,8 @@ export default async function CoachClientPage({ params }: { params: Promise<{ id
   );
   const intake = engagement.intake?.submittedAt ? engagement.intake : null;
   const creditDeadline = engagement.offer === "audit" ? getAuditCreditDeadline(engagement) : null;
-  const weeksLocked = engagement.plan === "instalments" && engagement.instalmentsPaid < 2;
+  const instalmentCount = getInstalmentCount(engagement);
+  const nextInstalment = getNextInstalmentNumber(engagement);
 
   return (
     <div className="space-y-8">
@@ -64,11 +73,15 @@ export default async function CoachClientPage({ params }: { params: Promise<{ id
           <div className="mt-4 flex flex-wrap gap-2">
             <StatusPill>{STATUS_LABELS[engagement.status] ?? engagement.status}</StatusPill>
             {engagement.offer === "brand_build" && engagement.currentWeek ? (
-              <StatusPill tone="muted">Week {engagement.currentWeek} of 6</StatusPill>
+              <StatusPill tone="muted">
+                Week {engagement.currentWeek} of {BRAND_BUILD_TOTAL_WEEKS} · Month {getBrandBuildMonth(engagement.currentWeek)}
+              </StatusPill>
             ) : null}
             {engagement.founderTrack ? <StatusPill tone="muted">Founder track</StatusPill> : null}
             {engagement.plan === "instalments" ? (
-              <StatusPill tone={weeksLocked ? "red" : "green"}>Instalment {engagement.instalmentsPaid} of 2 paid</StatusPill>
+              <StatusPill tone={nextInstalment ? "red" : "green"}>
+                Instalment {engagement.instalmentsPaid} of {instalmentCount} paid
+              </StatusPill>
             ) : null}
           </div>
         </div>
@@ -174,7 +187,7 @@ export default async function CoachClientPage({ params }: { params: Promise<{ id
                     <li key={checkIn.id} className="rounded-2xl bg-ink-950 p-5 ring-1 ring-white/10">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-display text-lg text-bone">
-                          Week {checkIn.week}: {BRAND_BUILD_WEEKS[checkIn.week - 1]?.title}
+                          Week {checkIn.week}: {BRAND_BUILD_PHASES[getBrandBuildMonth(checkIn.week) - 1]?.title}
                         </span>
                         <StatusPill tone="muted">Confidence {checkIn.confidence}/5</StatusPill>
                         {checkIn.coachReply ? <StatusPill tone="green">Replied</StatusPill> : <StatusPill>Needs reply</StatusPill>}
@@ -218,7 +231,11 @@ export default async function CoachClientPage({ params }: { params: Promise<{ id
               coachId={engagement.coachId ? String(engagement.coachId) : null}
               coaches={coaches}
               canAssign={lead}
-              weeksLocked={weeksLocked}
+              payment={{
+                plan: engagement.plan,
+                instalmentCount: engagement.instalmentCount ?? null,
+                instalmentsPaid: engagement.instalmentsPaid ?? 0,
+              }}
             />
           </Panel>
 
@@ -238,8 +255,8 @@ export default async function CoachClientPage({ params }: { params: Promise<{ id
                 </li>
               ))}
             </ul>
-            {engagement.plan === "instalments" && engagement.instalmentsPaid === 1 && engagement.nextInstalmentDueAt ? (
-              <p className="mt-4 text-sm text-ash">Instalment 2 due {formatDate(engagement.nextInstalmentDueAt)}.</p>
+            {nextInstalment && engagement.nextInstalmentDueAt ? (
+              <p className="mt-4 text-sm text-ash">Instalment {nextInstalment} due {formatDate(engagement.nextInstalmentDueAt)}.</p>
             ) : null}
             {creditDeadline && !engagement.creditRedeemedBy ? (
               <p className="mt-4 text-sm text-gold">Brand Build credit open until {formatDate(creditDeadline)}.</p>

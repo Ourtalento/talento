@@ -162,7 +162,7 @@ describe("checking out without an account", () => {
     const email = jest.mocked(sendOfferPaymentEmail).mock.calls[0][0];
     expect(email.bookingUrl).toBeTruthy();
     expect(email.setupUrl).toMatch(/\/setup-account\?token=/);
-    expect(email.sessionCount).toBe(2);
+    expect(email.sessionCount).toBe(1);
   });
 
   it("lets the guest set a password from the emailed link, once", async () => {
@@ -222,8 +222,8 @@ describe("paying manually for Brand Build", () => {
 
     expect(response.status).toBe(200);
     expect(body.data.whatsappUrl).toMatch(/^https:\/\/wa\.me\/2349049618956\?text=/);
-    expect(decodeURIComponent(body.data.whatsappUrl)).toContain("first instalment of ₦95,000");
-    expect(await Order.findOne({ offer: "brand_build" })).toMatchObject({ method: "manual", status: "pending", amount: 95000 });
+    expect(decodeURIComponent(body.data.whatsappUrl)).toContain("first monthly instalment of ₦150,000");
+    expect(await Order.findOne({ offer: "brand_build" })).toMatchObject({ method: "manual", status: "pending", amount: 150000 });
     expect(sendManualPaymentRequestEmail).toHaveBeenCalledTimes(1);
     expect(initMock).not.toHaveBeenCalled();
   });
@@ -239,7 +239,7 @@ describe("paying manually for Brand Build", () => {
     expect(again.status).toBe(409);
 
     expect(await Order.findById(order._id)).toMatchObject({ status: "paid", confirmedBy: coach._id });
-    expect(await Engagement.findById(order.engagementId)).toMatchObject({ status: "awaiting_booking", amountPaid: 180000 });
+    expect(await Engagement.findById(order.engagementId)).toMatchObject({ status: "awaiting_booking", amountPaid: 450000 });
     expect(sendOfferPaymentEmail).toHaveBeenCalledTimes(1);
     expect(jest.mocked(sendOfferPaymentEmail).mock.calls[0][0].setupUrl).toMatch(/\/setup-account\?token=/);
   });

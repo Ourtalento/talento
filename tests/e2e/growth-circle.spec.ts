@@ -102,11 +102,11 @@ test("a client pays for Brand Build manually, the lead coach confirms it and the
   await clearInbox(request);
   const email = `manual-${Date.now()}@ourtalento.test`;
 
-  // 1. The client chooses instalments and "Pay manually".
+  // 1. The client chooses monthly payments and "Pay manually".
   await page.goto("/start?offer=brand_build");
   await fillGuestDetails(page, email);
-  await page.getByText("Two instalments").click();
-  await expect(page.getByRole("button", { name: "Pay ₦95,000" })).toBeVisible();
+  await page.getByText("Monthly", { exact: true }).click();
+  await expect(page.getByRole("button", { name: "Pay ₦150,000" })).toBeVisible();
   await page.getByRole("button", { name: "Pay manually" }).click();
   const whatsapp = page.getByRole("link", { name: /Continue on WhatsApp/ });
   await expect(whatsapp).toBeVisible({ timeout: 45000 });
@@ -119,7 +119,7 @@ test("a client pays for Brand Build manually, the lead coach confirms it and the
   admin.on("dialog", (dialog) => dialog.accept());
   await admin.goto("/coach/payments");
   const row = admin.getByRole("listitem").filter({ hasText: email });
-  await expect(row).toContainText("₦95,000", { timeout: 60000 });
+  await expect(row).toContainText("₦150,000", { timeout: 60000 });
   await row.getByRole("button", { name: "Payment received" }).click();
   await expect(admin.getByText("Nothing waiting")).toBeVisible({ timeout: 45000 });
   await adminContext.close();
@@ -138,7 +138,7 @@ test("a client pays for Brand Build manually, the lead coach confirms it and the
   await page.getByLabel("Confirm password", { exact: true }).fill("ManualClient123!");
   await page.getByRole("button", { name: "Open my dashboard" }).click();
   await page.waitForURL(/\/dashboard/, { timeout: 60000 });
-  await expect(page.getByText("Brand Build Coaching").first()).toBeVisible({ timeout: 45000 });
+  await expect(page.getByText("Brand Build", { exact: true }).first()).toBeVisible({ timeout: 45000 });
 });
 
 test("visitors from Europe see the community plans instead of the consulting offers", async ({ browser }) => {

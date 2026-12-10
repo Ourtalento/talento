@@ -14,6 +14,7 @@ export type Offer = {
   priceNote: string;
   summary: string;
   includes: string[];
+  outcome: string;
   hook: string;
   cta: { label: string; href: string };
   featured?: boolean;
@@ -26,8 +27,11 @@ export const NAIRA = new Intl.NumberFormat("en-NG", {
 });
 
 export const AUDIT_CREDIT_WINDOW_DAYS = 14;
-export const AUDIT_SESSIONS = 2;
-export const BRAND_BUILD_INSTALMENT = 95000;
+export const AUDIT_SESSIONS = 1;
+export const AUDIT_SESSION_MINUTES = 90;
+export const BRAND_BUILD_MONTHS = 3;
+export const BRAND_BUILD_INSTALMENTS = 3;
+export const BRAND_BUILD_INSTALMENT = 150000;
 export const BRAND_BUILD_FREE_CIRCLE_MONTHS = 3;
 
 export const OFFERS: Offer[] = [
@@ -35,44 +39,55 @@ export const OFFERS: Offer[] = [
     code: "audit",
     slug: "/audit",
     stage: "Start here",
-    name: "Brand Clarity Audit",
+    name: "Brand Audit",
     tagline: "See exactly what stands between you and greatness.",
     price: 25000,
     priceLabel: "₦25,000",
-    priceNote: "One-time",
-    summary:
-      "A focused 60-minute session with Precious and brand audit. Get a clear direction on your next 3 steps.",
+    priceNote: "One-time payment",
+    summary: `A focused ${AUDIT_SESSION_MINUTES}-minute session for people who have a personal brand or want to build one but need clarity on their direction.`,
     includes: [
-      "60-minute 1:1 strategy session (twice)",
-      "Clear direction on your next 3 steps",
-      "All your brand problems fixed",
+      "Personal/business brand assessment",
+      "Identity and positioning review",
+      "Messaging assessment",
+      "Content and visibility review",
+      "Identification of gaps and opportunities",
+      "Personalised recommendations",
       `Fee credited in full to Brand Build if you sign up within ${AUDIT_CREDIT_WINDOW_DAYS} days`,
     ],
-    hook: `100% credited toward Brand Build Coaching if you sign up within ${AUDIT_CREDIT_WINDOW_DAYS} days.`,
+    outcome:
+      "A clear understanding of where your brand stands, what needs to change and, step by step, how to change it.",
+    hook: `100% credited toward Brand Build if you sign up within ${AUDIT_CREDIT_WINDOW_DAYS} days.`,
     cta: { label: "Book your Brand Audit", href: "/start?offer=audit" },
   },
   {
     code: "brand_build",
     slug: "/brand-build",
-    stage: "The transformation",
-    name: "Brand Build Coaching",
-    tagline: "Six weeks that lock greatness in.",
-    price: 180000,
-    priceLabel: "₦180,000",
-    priceNote: "or 2 × ₦95,000",
+    stage: "The flagship",
+    name: "Brand Build",
+    tagline: "Three months to build a brand that stands out.",
+    price: 450000,
+    priceLabel: "₦450,000",
+    priceNote: "or ₦150,000 monthly",
     summary:
-      "Six weeks of one-on-one coaching built to take your brand from wherever it is now to 7x where you desire, with a clear understanding and blueprint.",
+      "Three months of personalised brand development, combining hands-on strategy, creative execution and one-on-one coaching to take your personal brand from an idea or existing presence to a clearly positioned and consistently executed brand.",
     includes: [
-      "Clear understanding and insight on what brand you're building",
-      "6 weeks of 1:1 strategy with weekly accountability",
-      "Positioning and messaging framework",
-      "Content pillars and a 30-day content plan",
-      "A 90-day roadmap",
-      "Founder track: offer design and monetisation in weeks 5–6",
-      `${BRAND_BUILD_FREE_CIRCLE_MONTHS} months of Growth Circle included`,
+      "Comprehensive brand research and audit",
+      "Brand identity and positioning",
+      "Messaging and differentiation",
+      "Personal brand strategy",
+      "Content pillars and content development",
+      "A month of done-for-you content, then a month where you execute with our guidance",
+      "60-day content calendar",
+      "Content direction and creative guidance",
+      "One-on-one coaching",
+      "Guided implementation",
+      "Weekly accountability",
+      `${BRAND_BUILD_FREE_CIRCLE_MONTHS} months of Growth Circle`,
     ],
+    outcome:
+      "A developed personal brand with a clear strategy, content direction and practical implementation experience.",
     hook: `Includes ${BRAND_BUILD_FREE_CIRCLE_MONTHS} months of Growth Circle, free.`,
-    cta: { label: "Start Brand Build Coaching", href: "/start?offer=brand_build" },
+    cta: { label: "Start Brand Build", href: "/start?offer=brand_build" },
     featured: true,
   },
   {
@@ -85,13 +100,17 @@ export const OFFERS: Offer[] = [
     priceLabel: "₦5,000",
     priceNote: "per month",
     summary:
-      "Monthly group coaching, accountability, training and opportunities, with people who are building too.",
+      "A community for people committed to developing themselves, building their personal brands and creating opportunities.",
     includes: [
-      "Monthly group coaching with Precious and other coaches",
-      "Accountability check-ins",
-      "Training and live sessions",
-      "Opportunities shared first with members",
+      "Monthly practical training",
+      "Personal development sessions",
+      "Personal branding education",
+      "Group consultations",
+      "Accountability",
+      "Networking and collaboration",
+      "Resources and opportunities",
     ],
+    outcome: "Consistent development, learning, accountability and community.",
     hook: "Cancel anytime. Coming to the Ourtalento app soon.",
     cta: { label: "Join the Growth Circle", href: "/start?offer=growth_circle" },
   },
@@ -99,6 +118,49 @@ export const OFFERS: Offer[] = [
 
 export function getOffer(code: OfferCode) {
   return OFFERS.find((offer) => offer.code === code)!;
+}
+
+// ---- Brand Build instalments -------------------------------------------
+// Pure helpers, safe to use in client components.
+
+type InstalmentPlan = {
+  plan?: string | null;
+  instalmentCount?: number | null;
+  instalmentsPaid?: number | null;
+  totalPrice?: number | null;
+};
+
+// Brand Builds bought before the switch to monthly payments were split in two.
+const LEGACY_INSTALMENT_COUNT = 2;
+export const BRAND_BUILD_INSTALMENT_INTERVAL_DAYS = 30;
+
+/** How many payments this engagement is split into (1 when paid in full). */
+export function getInstalmentCount(engagement: InstalmentPlan) {
+  if (engagement.plan !== "instalments") return 1;
+  return engagement.instalmentCount || LEGACY_INSTALMENT_COUNT;
+}
+
+/** The amount of each instalment. */
+export function getInstalmentAmount(engagement: InstalmentPlan) {
+  return Math.round((engagement.totalPrice ?? 0) / getInstalmentCount(engagement));
+}
+
+/** The instalment the client owes next, or null when nothing is owed. */
+export function getNextInstalmentNumber(engagement: InstalmentPlan) {
+  const paid = engagement.instalmentsPaid ?? 0;
+  if (engagement.plan !== "instalments" || paid < 1 || paid >= getInstalmentCount(engagement)) return null;
+  return paid + 1;
+}
+
+/** Instalments that must be paid before a client can move on to this programme week. */
+export function getInstalmentsNeededForWeek(engagement: InstalmentPlan, week: number) {
+  const count = getInstalmentCount(engagement);
+  const weeksPerInstalment = Math.ceil(BRAND_BUILD_TOTAL_WEEKS / count);
+  return Math.min(count, Math.max(1, Math.ceil(week / weeksPerInstalment)));
+}
+
+export function isWeekLocked(engagement: InstalmentPlan, week: number) {
+  return getInstalmentsNeededForWeek(engagement, week) > (engagement.instalmentsPaid ?? 0);
 }
 
 // The four pillars that make greatness inevitable.
@@ -141,13 +203,67 @@ export const TRUE_METHOD = [
   { letter: "E", word: "Exchange", line: "Turn attention into opportunities, clients and income." },
 ] as const;
 
-export const BRAND_BUILD_WEEKS = [
-  { week: 1, title: "Discovery", outcome: "Your story, strengths and the value only you carry.", founder: false },
-  { week: 2, title: "Positioning", outcome: "A positioning statement that makes you the obvious choice.", founder: false },
-  { week: 3, title: "Messaging", outcome: "The words that make people get it, and want it.", founder: false },
-  { week: 4, title: "Visibility system", outcome: "Content pillars and your 30-day content plan.", founder: false },
-  { week: 5, title: "Value and offers", outcome: "What you sell, who buys it and how. Founders design their offer.", founder: true },
-  { week: 6, title: "The 90-day roadmap", outcome: "A clear plan, and the accountability to execute it.", founder: true },
+// Brand Build, month by month. Weekly check-ins run across all three months.
+export const BRAND_BUILD_WEEKS_PER_MONTH = 4;
+export const BRAND_BUILD_TOTAL_WEEKS = BRAND_BUILD_MONTHS * BRAND_BUILD_WEEKS_PER_MONTH;
+
+export const BRAND_BUILD_PHASES = [
+  {
+    month: 1,
+    title: "Discovery & Foundation",
+    line: "We get to understand you before we build anything.",
+    items: [
+      "Personal brand discovery",
+      "Comprehensive brand audit",
+      "Identity and positioning",
+      "Brand messaging and narrative",
+      "Audience and market research",
+    ],
+  },
+  {
+    month: 2,
+    title: "Strategy & Development",
+    line: "We turn your identity and positioning into a practical brand strategy.",
+    items: [
+      "Brand strategy development",
+      "Content pillars and direction",
+      "Platform strategy",
+      "Content development",
+      "Visual and creative direction",
+      "60-day content calendar",
+    ],
+  },
+  {
+    month: 3,
+    title: "Execution & Growth",
+    line: "We move from planning to implementation.",
+    items: [
+      "Guided brand implementation",
+      "Content and visibility execution",
+      "Weekly accountability",
+      "Performance reviews",
+      "Strategic feedback and adjustments",
+      "Continued growth roadmap",
+    ],
+  },
+] as const;
+
+/** The month of Brand Build a given week (1-based) falls in. */
+export function getBrandBuildMonth(week: number) {
+  return Math.min(BRAND_BUILD_MONTHS, Math.max(1, Math.ceil(week / BRAND_BUILD_WEEKS_PER_MONTH)));
+}
+
+// What the Brand Build delivers, in order.
+export const BRAND_BUILD_DELIVERABLES = [
+  { name: "Brand Discovery", line: "A deep understanding of who you are, what you offer, your strengths and the value you bring." },
+  { name: "Brand Audit", line: "A comprehensive assessment of your existing brand, identifying gaps, opportunities and areas for improvement." },
+  { name: "Positioning & Identity", line: "A clear positioning statement, brand identity and messaging framework that differentiates you." },
+  { name: "Brand Strategy", line: "A personalised strategy that defines your audience, direction, objectives and growth opportunities." },
+  { name: "Content Strategy", line: "Content pillars, platform direction and a 60-day content calendar designed around your positioning." },
+  { name: "Content Development", line: "Content ideas, scripts, messaging and creative direction to help you communicate your brand consistently." },
+  { name: "Guided Implementation", line: "Work alongside our team as we bring your brand strategy to life through practical execution." },
+  { name: "Accountability & Growth", line: "Regular check-ins, strategic feedback, progress tracking and adjustments to keep your brand moving." },
+  { name: "Growth Circle", line: `${BRAND_BUILD_FREE_CIRCLE_MONTHS} months of Growth Circle membership included at no additional cost.` },
 ] as const;
 
 export const AUDIENCES = [

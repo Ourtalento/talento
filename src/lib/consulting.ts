@@ -3,6 +3,11 @@ import {
   AUDIT_CREDIT_WINDOW_DAYS,
   BRAND_BUILD_FREE_CIRCLE_MONTHS,
   BRAND_BUILD_INSTALMENT,
+  BRAND_BUILD_INSTALMENT_INTERVAL_DAYS,
+  BRAND_BUILD_INSTALMENTS,
+  getInstalmentAmount,
+  getInstalmentCount,
+  getNextInstalmentNumber,
   getOffer,
 } from "./offers";
 import { addPaidCircleMonth } from "./circle";
@@ -17,8 +22,8 @@ import { User } from "../models/User";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// Second Brand Build instalment is due before week 4.
-export const SECOND_INSTALMENT_DUE_DAYS = 21;
+// Each Brand Build instalment after the first is due a month after the last.
+export const NEXT_INSTALMENT_DUE_DAYS = BRAND_BUILD_INSTALMENT_INTERVAL_DAYS;
 
 export const AUDIT_PRICE = getOffer("audit").price;
 export const BRAND_BUILD_PRICE = getOffer("brand_build").price;
@@ -156,17 +161,19 @@ export async function quoteCheckout({
     };
   }
 
-  // Brand Build: second instalment of an engagement already under way.
+  // Brand Build: the next instalment of an engagement already under way.
   if (open && open.status !== "awaiting_payment") {
-    if (open.plan === "instalments" && open.instalmentsPaid === 1) {
+    const nextInstalment = getNextInstalmentNumber(open);
+    if (nextInstalment) {
+      const instalment = getInstalmentAmount(open);
       return {
         ok: true,
         offer,
         plan: "instalments",
-        instalmentNumber: 2,
-        listPrice: BRAND_BUILD_INSTALMENT,
+        instalmentNumber: nextInstalment,
+        listPrice: instalment,
         credit: 0,
-        amount: BRAND_BUILD_INSTALMENT,
+        amount: instalment,
         totalPrice: open.totalPrice,
         engagementId: String(open._id),
         creditSourceEngagementId: null,
@@ -188,7 +195,7 @@ export async function quoteCheckout({
     listPrice,
     credit,
     amount: listPrice - credit,
-    totalPrice: plan === "full" ? BRAND_BUILD_PRICE : BRAND_BUILD_INSTALMENT * 2,
+    totalPrice: plan === "full" ? BRAND_BUILD_PRICE : BRAND_BUILD_INSTALMENT * BRAND_BUILD_INSTALMENTS,
     engagementId: open ? String(open._id) : null,
     creditSourceEngagementId: audit ? String(audit._id) : null,
     creditDeadline: audit ? getAuditCreditDeadline(audit, now) : null,
@@ -212,6 +219,7 @@ export async function createPendingOrder(
       plan: quote.plan,
       status: "awaiting_payment",
       totalPrice: quote.totalPrice,
+      instalmentCount: quote.plan === "instalments" ? BRAND_BUILD_INSTALMENTS : 1,
       creditSourceEngagementId: quote.creditSourceEngagementId,
       growthCircleMonthsIncluded: quote.offer === "brand_build" ? BRAND_BUILD_FREE_CIRCLE_MONTHS : 0,
     });
@@ -224,6 +232,7 @@ export async function createPendingOrder(
         $set: {
           plan: quote.plan,
           totalPrice: quote.totalPrice,
+          instalmentCount: quote.plan === "instalments" ? BRAND_BUILD_INSTALMENTS : 1,
           creditSourceEngagementId: quote.creditSourceEngagementId,
         },
       }
@@ -353,8 +362,8 @@ async function applyPaidOrder(order: OrderRef, paidAt: Date) {
   const set: Record<string, unknown> = {
     instalmentsPaid,
     nextInstalmentDueAt:
-      engagement.plan === "instalments" && instalmentsPaid < 2
-        ? new Date(paidAt.getTime() + SECOND_INSTALMENT_DUE_DAYS * DAY_MS)
+      engagement.plan === "instalments" && instalmentsPaid < getInstalmentCount(engagement)
+        ? new Date(paidAt.getTime() + NEXT_INSTALMENT_DUE_DAYS * DAY_MS)
         : null,
   };
   if (!engagement.paidAt) set.paidAt = paidAt;
@@ -507,6 +516,7 @@ export function toClientEngagement(
     creditApplied?: number;
     amountPaid?: number;
     instalmentsPaid?: number;
+    instalmentCount?: number | null;
     nextInstalmentDueAt?: Date | null;
     paidAt?: Date | null;
     completedAt?: Date | null;
@@ -536,6 +546,8 @@ export function toClientEngagement(
     creditApplied: engagement.creditApplied ?? 0,
     amountPaid: engagement.amountPaid ?? 0,
     instalmentsPaid: engagement.instalmentsPaid ?? 0,
+    instalmentCount: getInstalmentCount(engagement),
+    instalmentAmount: getInstalmentAmount(engagement),
     nextInstalmentDueAt: engagement.nextInstalmentDueAt ?? null,
     paidAt: engagement.paidAt ?? null,
     growthCircleMonthsIncluded: engagement.growthCircleMonthsIncluded ?? 0,

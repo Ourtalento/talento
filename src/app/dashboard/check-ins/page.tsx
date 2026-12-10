@@ -34,7 +34,7 @@ export default async function CheckInsPage() {
         <Panel>
           <EmptyState
             title="Check-ins come with Brand Build"
-            body="Weekly accountability is part of the six-week programme."
+            body="Weekly accountability runs through all three months of Brand Build."
             action={{ label: "See Brand Build", href: "/brand-build" }}
           />
         </Panel>

@@ -43,7 +43,7 @@ export function getSiteJsonLd() {
           name: "Personal brand consulting and coaching",
           itemListElement: [
             { "@type": "Offer", name: "Brand Audit", price: 25000, priceCurrency: "NGN", url: `${SITE.url}/audit` },
-            { "@type": "Offer", name: "Brand Build Coaching", price: 180000, priceCurrency: "NGN", url: `${SITE.url}/brand-build` },
+            { "@type": "Offer", name: "Brand Build", price: 450000, priceCurrency: "NGN", url: `${SITE.url}/brand-build` },
             { "@type": "Offer", name: "Growth Circle", price: 5000, priceCurrency: "NGN", url: `${SITE.url}/growth-circle` },
           ],
         },

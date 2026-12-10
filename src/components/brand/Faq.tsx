@@ -6,23 +6,23 @@ export type FaqItem = { q: string; a: string };
 export const HOME_FAQ: FaqItem[] = [
   {
     q: "Where should I start?",
-    a: "Wherever you are. Most people start with the Brand Audit: two 60-minute sessions that give you clear direction on your next 3 steps. The ₦25,000 is credited in full if you sign up for Brand Build within 14 days of your first session.",
+    a: "Wherever you are. Most people start with the Brand Audit: a focused 90-minute session that shows where your brand stands, what needs to change and how to change it. The ₦25,000 is credited in full if you sign up for Brand Build within 14 days of your audit session.",
   },
   {
-    q: "Who is Brand Build Coaching for?",
-    a: "Professionals, emerging talent and founders who are ready to be known for something clear. Founders spend weeks 5 and 6 on offer design and monetisation.",
+    q: "Who is Brand Build for?",
+    a: "Entrepreneurs, founders, professionals, creatives and individuals who want to establish a strong personal brand and create more opportunities through their expertise.",
   },
   {
-    q: "Can I pay for Brand Build Coaching in instalments?",
-    a: "Yes. Pay ₦180,000 in full, or two instalments of ₦95,000. The second instalment is due before week 4. You can also pay manually by bank transfer through WhatsApp.",
+    q: "Can I pay for Brand Build monthly?",
+    a: "Yes. Pay ₦450,000 in full, or ₦150,000 a month for the three months. You can also pay manually by bank transfer through WhatsApp.",
   },
   {
     q: "What is the Growth Circle?",
-    a: "Our monthly community for group coaching, accountability, training and opportunities. Join on the web today for ₦5,000 a month; it's coming to the Ourtalento app soon. Brand Build clients get it free during their six weeks and for 3 months after.",
+    a: "A community for people committed to developing themselves, building their personal brands and creating opportunities: monthly practical training, group consultations, accountability and networking. ₦5,000 a month on the web today, and coming to the Ourtalento app soon. Brand Build includes 3 months of Growth Circle at no extra cost.",
   },
   {
     q: "How are sessions held?",
-    a: "Online, one-on-one with Precious. After you pay, your booking link arrives by email so you can pick a time from the live calendar. It's in your dashboard too.",
+    a: "Online. After you pay, your booking link arrives by email so you can pick a time from the live calendar. It's in your dashboard too.",
   },
   {
     q: "Do you work with universities and organisations?",
