@@ -149,8 +149,8 @@ describe("pricing and the audit credit", () => {
     const split = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "instalments" });
 
     expect(audit).toMatchObject({ ok: true, amount: 25000 });
-    expect(full).toMatchObject({ ok: true, amount: 180000, credit: 0, totalPrice: 180000 });
-    expect(split).toMatchObject({ ok: true, amount: 95000, credit: 0, totalPrice: 190000 });
+    expect(full).toMatchObject({ ok: true, amount: 450000, credit: 0, totalPrice: 450000 });
+    expect(split).toMatchObject({ ok: true, amount: 150000, credit: 0, totalPrice: 450000 });
   });
 
   it("credits the audit fee within 14 days of the audit", async () => {
@@ -160,8 +160,8 @@ describe("pricing and the audit credit", () => {
     const full = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "full" });
     const split = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "instalments" });
 
-    expect(full).toMatchObject({ ok: true, credit: 25000, amount: 155000 });
-    expect(split).toMatchObject({ ok: true, credit: 25000, amount: 70000 });
+    expect(full).toMatchObject({ ok: true, credit: 25000, amount: 425000 });
+    expect(split).toMatchObject({ ok: true, credit: 25000, amount: 125000 });
   });
 
   it("keeps the credit open while the audit session hasn't happened yet", async () => {
@@ -186,7 +186,7 @@ describe("pricing and the audit credit", () => {
     await pastAudit(user.id, 3, { creditRedeemedBy: user._id });
 
     const quote = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "full" });
-    expect(quote).toMatchObject({ ok: true, credit: 0, amount: 180000 });
+    expect(quote).toMatchObject({ ok: true, credit: 0, amount: 450000 });
   });
 
   it("does not sell a second audit while one is in progress", async () => {
@@ -205,13 +205,13 @@ describe("checkout", () => {
 
     const { response, body } = await startCheckout("brand_build", "full");
     expect(response.status).toBe(200);
-    expect(body.data.amount).toBe(155000);
+    expect(body.data.amount).toBe(425000);
 
     const order = await Order.findOne({ userId: user.id });
-    expect(order).toMatchObject({ amount: 155000, creditApplied: 25000, status: "pending" });
+    expect(order).toMatchObject({ amount: 425000, creditApplied: 25000, status: "pending" });
     expect(initMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        amount: 155000,
+        amount: 425000,
         currency: "NGN",
         reference: order!.reference,
         metadata: expect.objectContaining({ kind: "offer", orderId: String(order!._id) }),
@@ -274,31 +274,56 @@ describe("paying for an offer", () => {
     await paystackWebhook(signedPaystack(successfulTransaction(order)));
 
     const brandBuild = await Engagement.findById(order.engagementId);
-    expect(brandBuild).toMatchObject({ creditApplied: 25000, amountPaid: 155000, growthCircleMonthsIncluded: 3 });
+    expect(brandBuild).toMatchObject({ creditApplied: 25000, amountPaid: 425000, growthCircleMonthsIncluded: 3 });
     expect(String((await Engagement.findById(audit._id))!.creditRedeemedBy)).toBe(String(brandBuild!._id));
   });
 
-  it("takes Brand Build in two instalments", async () => {
+  it("takes Brand Build in three monthly instalments", async () => {
     const user = await signedInClient();
     await startCheckout("brand_build", "instalments");
     const first = (await Order.findOne({ userId: user.id }))!;
+    expect(first.amount).toBe(150000);
     await paystackWebhook(signedPaystack(successfulTransaction(first)));
 
     let engagement = (await Engagement.findById(first.engagementId))!;
-    expect(engagement.instalmentsPaid).toBe(1);
-    expect(engagement.nextInstalmentDueAt!.getTime()).toBeGreaterThan(Date.now() + 20 * DAY);
+    expect(engagement).toMatchObject({ instalmentsPaid: 1, instalmentCount: 3 });
+    expect(engagement.nextInstalmentDueAt!.getTime()).toBeGreaterThan(Date.now() + 29 * DAY);
 
-    const quote = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "full" });
-    expect(quote).toMatchObject({ ok: true, instalmentNumber: 2, amount: 95000 });
-
-    await startCheckout("brand_build", "instalments");
-    const second = (await Order.findOne({ userId: user.id, instalmentNumber: 2 }))!;
-    await paystackWebhook(signedPaystack(successfulTransaction(second)));
+    for (const number of [2, 3]) {
+      const quote = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "full" });
+      expect(quote).toMatchObject({ ok: true, instalmentNumber: number, amount: 150000 });
+      await startCheckout("brand_build", "instalments");
+      const order = (await Order.findOne({ userId: user.id, instalmentNumber: number }))!;
+      await paystackWebhook(signedPaystack(successfulTransaction(order)));
+    }
 
     engagement = (await Engagement.findById(first.engagementId))!;
-    expect(engagement).toMatchObject({ instalmentsPaid: 2, amountPaid: 190000, nextInstalmentDueAt: null });
+    expect(engagement).toMatchObject({ instalmentsPaid: 3, amountPaid: 450000, nextInstalmentDueAt: null });
     const again = await startCheckout("brand_build", "instalments");
     expect(again.response.status).toBe(409);
+  });
+
+  it("keeps Brand Builds bought on the old two-payment plan at two payments", async () => {
+    const user = await signedInClient();
+    // Bought before monthly payments: no instalmentCount, ₦190,000 in two.
+    const legacy = await Engagement.create({
+      userId: user.id,
+      offer: "brand_build",
+      plan: "instalments",
+      status: "in_progress",
+      totalPrice: 190000,
+      amountPaid: 95000,
+      instalmentsPaid: 1,
+      paidAt: new Date(),
+    });
+
+    const quote = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "instalments" });
+    expect(quote).toMatchObject({ ok: true, instalmentNumber: 2, amount: 95000, totalPrice: 190000 });
+
+    await startCheckout("brand_build", "instalments");
+    const order = (await Order.findOne({ userId: user.id, instalmentNumber: 2 }))!;
+    await paystackWebhook(signedPaystack(successfulTransaction(order)));
+    expect(await Engagement.findById(legacy._id)).toMatchObject({ instalmentsPaid: 2, amountPaid: 190000, nextInstalmentDueAt: null });
   });
 });
 

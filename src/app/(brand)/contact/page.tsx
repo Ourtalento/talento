@@ -26,7 +26,7 @@ export default function ContactPage() {
             Let&apos;s <Accent>talk.</Accent>
           </h1>
           <p className="mt-6 max-w-md text-lg text-ash">
-            Questions about the Brand Audit or Brand Build Coaching, partnerships, or anything else.
+            Questions about the Brand Audit or Brand Build, partnerships, or anything else.
             We reply within two working days.
           </p>
           <ul className="mt-12 space-y-3">
@@ -61,7 +61,7 @@ export default function ContactPage() {
               label: "What's this about?",
               type: "select",
               wide: true,
-              options: ["Brand Audit", "Brand Build Coaching", "Growth Circle", "Workshops and partnerships", "Support", "Something else"],
+              options: ["Brand Audit", "Brand Build", "Growth Circle", "Workshops and partnerships", "Support", "Something else"],
             },
             { name: "message", label: "Message", type: "textarea", required: true, placeholder: "Tell us a little about what you need." },
           ]}

@@ -4,14 +4,14 @@ import { EmptyState, GoldLink, Panel } from "../../../components/dashboard/clien
 import { DashboardHeading } from "../../../components/portal/DashboardHeading";
 import { getClientDashboard } from "../../../lib/client-dashboard";
 import { formatDate } from "../../../lib/format";
-import { NAIRA, getOffer } from "../../../lib/offers";
+import { NAIRA, getNextInstalmentNumber, getOffer } from "../../../lib/offers";
 
 export const metadata: Metadata = { title: "Billing" };
 
 export default async function BillingPage() {
   const data = await getClientDashboard();
   const brandBuild = data.brandBuild;
-  const instalmentDue = brandBuild && brandBuild.plan === "instalments" && brandBuild.instalmentsPaid === 1;
+  const nextInstalment = brandBuild ? getNextInstalmentNumber(brandBuild) : null;
 
   return (
     <div className="space-y-8">
@@ -25,15 +25,17 @@ export default async function BillingPage() {
         description="Every payment you've made to Ourtalento. Paystack also emails a receipt for each one."
       />
 
-      {instalmentDue ? (
+      {brandBuild && nextInstalment ? (
         <div className="flex flex-wrap items-center gap-4 rounded-[1.75rem] bg-gradient-to-r from-gold/20 via-gold/10 to-transparent p-6 ring-1 ring-gold/40">
           <div className="flex-1">
-            <p className="font-display text-lg text-bone">Brand Build, instalment 2 of 2</p>
+            <p className="font-display text-lg text-bone">
+              Brand Build, instalment {nextInstalment} of {brandBuild.instalmentCount}
+            </p>
             <p className="text-sm text-ash">
-              {NAIRA.format(brandBuild.totalPrice / 2)} due by {formatDate(brandBuild.nextInstalmentDueAt)}
+              {NAIRA.format(brandBuild.instalmentAmount)} due by {formatDate(brandBuild.nextInstalmentDueAt)}
             </p>
           </div>
-          <GoldLink href="/checkout?offer=brand_build&plan=instalments">Pay instalment 2</GoldLink>
+          <GoldLink href="/checkout?offer=brand_build&plan=instalments">Pay instalment {nextInstalment}</GoldLink>
         </div>
       ) : null}
 

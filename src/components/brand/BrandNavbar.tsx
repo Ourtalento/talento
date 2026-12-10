@@ -9,7 +9,7 @@ import { ButtonLink } from "./primitives";
 
 const LINKS = [
   { href: "/audit", label: "Brand Audit" },
-  { href: "/brand-build", label: "Brand Build Coaching" },
+  { href: "/brand-build", label: "Brand Build" },
   { href: "/growth-circle", label: "Growth Circle" },
   { href: "/workshops", label: "Workshops" },
   { href: "/about", label: "About" },

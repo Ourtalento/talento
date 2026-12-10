@@ -7,7 +7,7 @@ import {
   sendDeliverableAddedEmail,
   sendInstalmentReminderEmail,
 } from "./mailer";
-import { BRAND_BUILD_INSTALMENT } from "./offers";
+import { getInstalmentAmount, getInstalmentCount, getNextInstalmentNumber } from "./offers";
 import { getSiteUrl } from "./subscriptions";
 import { Engagement } from "../models/Engagement";
 import { Membership } from "../models/Membership";
@@ -102,9 +102,21 @@ export const INSTALMENT_REMINDERS = [
   { key: "instalment_overdue", daysBefore: -3 },
 ] as const;
 
-export function dueInstalmentReminder(dueAt: Date, sent: readonly string[], now = new Date()) {
+/**
+ * Reminder keys are per instalment ("instalment_3_3_days"). Instalment 2 uses
+ * the original unnumbered keys, so reminders already sent before Brand Build
+ * moved to three payments are never sent again.
+ */
+function reminderKey(key: string, instalmentNumber: number) {
+  return instalmentNumber === 2 ? key : key.replace("instalment_", `instalment_${instalmentNumber}_`);
+}
+
+export function dueInstalmentReminder(dueAt: Date, sent: readonly string[], now = new Date(), instalmentNumber = 2) {
   const daysLeft = Math.floor((dueAt.getTime() - now.getTime()) / DAY_MS);
-  const applicable = INSTALMENT_REMINDERS.filter((reminder) => daysLeft <= reminder.daysBefore);
+  const applicable = INSTALMENT_REMINDERS.filter((reminder) => daysLeft <= reminder.daysBefore).map((reminder) => ({
+    ...reminder,
+    key: reminderKey(reminder.key, instalmentNumber),
+  }));
   const latest = applicable[applicable.length - 1];
   if (!latest || sent.includes(latest.key)) return null;
   // Mark skipped earlier reminders as handled so they never go out late.
@@ -119,13 +131,15 @@ export async function runConsultingReminders(now = new Date()) {
   const owing = await Engagement.find({
     offer: "brand_build",
     plan: "instalments",
-    instalmentsPaid: 1,
+    instalmentsPaid: { $gte: 1 },
     nextInstalmentDueAt: { $ne: null, $lte: new Date(now.getTime() + 3 * DAY_MS) },
     status: { $nin: ["cancelled", "completed"] },
   });
 
   for (const engagement of owing) {
-    const due = dueInstalmentReminder(engagement.nextInstalmentDueAt, engagement.emailsSent ?? [], now);
+    const instalmentNumber = getNextInstalmentNumber(engagement);
+    if (!instalmentNumber) continue;
+    const due = dueInstalmentReminder(engagement.nextInstalmentDueAt, engagement.emailsSent ?? [], now, instalmentNumber);
     if (!due) continue;
     const user = await User.findById(engagement.userId);
     if (!user) continue;
@@ -133,7 +147,9 @@ export async function runConsultingReminders(now = new Date()) {
       sendInstalmentReminderEmail({
         email: user.email,
         firstName: user.firstName,
-        amount: BRAND_BUILD_INSTALMENT,
+        amount: getInstalmentAmount(engagement),
+        instalmentNumber,
+        totalInstalments: getInstalmentCount(engagement),
         dueAt: engagement.nextInstalmentDueAt,
         overdue: due.overdue,
         payUrl: `${getSiteUrl()}/checkout?offer=brand_build&plan=instalments`,

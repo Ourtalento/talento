@@ -28,7 +28,7 @@ type OrderRow = {
 function describe(order: OrderRow) {
   const name = getOffer(order.offer).name;
   if (order.offer !== "brand_build") return name;
-  if (order.plan === "instalments") return `${name}, instalment ${order.instalmentNumber} of 2`;
+  if (order.plan === "instalments") return `${name}, instalment ${order.instalmentNumber}`;
   return `${name}, paid in full`;
 }
 

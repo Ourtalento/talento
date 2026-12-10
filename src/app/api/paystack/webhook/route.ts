@@ -78,7 +78,7 @@ export async function POST(request: Request) {
 
   await connectToDatabase();
 
-  // Consulting offers (Brand Clarity Audit, Brand Build).
+  // Consulting offers (Brand Audit, Brand Build).
   if (isOfferTransaction(transaction)) {
     const result = await applyOfferPayment(transaction);
     if (!result.ok) {

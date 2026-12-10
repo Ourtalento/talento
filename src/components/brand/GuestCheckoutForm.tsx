@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ArrowUpRight, Loader2, Lock, MessageCircle } from "lucide-react";
-import { BRAND_BUILD_INSTALMENT, NAIRA, getOffer, type OfferCode } from "../../lib/offers";
+import { BRAND_BUILD_INSTALMENT, BRAND_BUILD_INSTALMENTS, NAIRA, getOffer, type OfferCode } from "../../lib/offers";
 import { brandInputClass } from "./primitives";
 
 type Plan = "full" | "instalments";
@@ -112,9 +112,9 @@ export default function GuestCheckoutForm({ offer, initialPlan }: { offer: Offer
                 { value: "full", name: "One-time payment", price: NAIRA.format(details.price), note: "Pay once, all done" },
                 {
                   value: "instalments",
-                  name: "Two instalments",
+                  name: "Monthly",
                   price: `${NAIRA.format(BRAND_BUILD_INSTALMENT)} now`,
-                  note: `Then ${NAIRA.format(BRAND_BUILD_INSTALMENT)} before week 4`,
+                  note: `Then ${NAIRA.format(BRAND_BUILD_INSTALMENT)} a month for ${BRAND_BUILD_INSTALMENTS - 1} more months`,
                 },
               ] as const
             ).map((option) => (

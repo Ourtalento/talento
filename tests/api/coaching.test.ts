@@ -71,8 +71,8 @@ async function paidEngagement(userId: string, extra: Record<string, unknown> = {
     offer: "brand_build",
     plan: "full",
     status: "booked",
-    totalPrice: 180000,
-    amountPaid: 180000,
+    totalPrice: 450000,
+    amountPaid: 450000,
     instalmentsPaid: 1,
     paidAt: new Date(),
     ...extra,
@@ -145,17 +145,28 @@ describe("coach access", () => {
 });
 
 describe("running a programme", () => {
-  it("keeps weeks 4 to 6 locked until the second instalment is paid", async () => {
+  it("unlocks each month of Brand Build as its instalment is paid", async () => {
     const client = await createStudent();
-    const engagement = await paidEngagement(client.id, { plan: "instalments", totalPrice: 190000, amountPaid: 95000 });
+    const engagement = await paidEngagement(client.id, {
+      plan: "instalments",
+      instalmentCount: 3,
+      totalPrice: 450000,
+      amountPaid: 150000,
+    });
     signInAs(await makeCoach({ isLeadCoach: true }));
+    const setWeek = (week: number) =>
+      patchEngagement(jsonRequest("/x", "PATCH", { currentWeek: week }), params({ id: engagement.id }));
 
-    const locked = await patchEngagement(jsonRequest("/x", "PATCH", { currentWeek: 4 }), params({ id: engagement.id }));
-    expect(locked.status).toBe(409);
+    expect((await setWeek(4)).status).toBe(200);
+    expect((await setWeek(5)).status).toBe(409);
 
     await Engagement.updateOne({ _id: engagement._id }, { instalmentsPaid: 2 });
-    const open = await patchEngagement(jsonRequest("/x", "PATCH", { currentWeek: 4 }), params({ id: engagement.id }));
-    expect(open.status).toBe(200);
+    expect((await setWeek(8)).status).toBe(200);
+    expect((await setWeek(9)).status).toBe(409);
+
+    await Engagement.updateOne({ _id: engagement._id }, { instalmentsPaid: 3 });
+    expect((await setWeek(12)).status).toBe(200);
+    expect((await setWeek(13)).status).toBe(400);
   });
 
   it("emails the audit-complete note once and starts the credit window", async () => {
@@ -272,6 +283,8 @@ describe("daily consulting reminders", () => {
     expect(dueInstalmentReminder(due(-0.5), ["instalment_3_days"], now)).toMatchObject({ key: "instalment_due" });
     expect(dueInstalmentReminder(due(-5), [], now)).toMatchObject({ key: "instalment_overdue", overdue: true });
     expect(dueInstalmentReminder(due(-5), ["instalment_overdue"], now)).toBeNull();
+    // Instalment 3 has its own keys, so instalment 2's reminders don't block it.
+    expect(dueInstalmentReminder(due(2.5), ["instalment_3_days"], now, 3)).toMatchObject({ key: "instalment_3_3_days" });
   });
 
   it("sends each reminder once", async () => {

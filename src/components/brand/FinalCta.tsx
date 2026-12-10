@@ -3,7 +3,7 @@ import { Reveal } from "./motion";
 
 export default function FinalCta({
   title,
-  body = "Start with a Brand Audit: two 60-minute sessions with Precious. Sign up for Brand Build within 14 days of your first session and it's free.",
+  body = "Start with a Brand Audit: a focused 90-minute session on where your brand stands and how to change it. Sign up for Brand Build within 14 days and your ₦25,000 is credited in full.",
   ctaLabel = "Book your Brand Audit · ₦25,000",
   ctaHref = "/start?offer=audit",
 }: {

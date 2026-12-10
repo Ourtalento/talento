@@ -1,7 +1,7 @@
 # Consulting launch checklist
 
-Ourtalento now sells three offers in Nigeria: the Brand Clarity Audit (₦25,000,
-two 60-minute sessions), Brand Build Coaching (₦180,000 or 2 × ₦95,000) and the
+Ourtalento now sells three offers in Nigeria: the Brand Audit (₦25,000, one
+90-minute session), Brand Build (three months, ₦450,000 or 3 × ₦150,000 monthly) and the
 Growth Circle (₦5,000/month, live on the web now and coming to the Ourtalento
 app). Prices live in `src/lib/offers.ts`.
 
@@ -97,14 +97,17 @@ Admins can also open the coach portal from the admin dashboard.
    prepared message and emails the team. Once the transfer arrives, the lead
    coach clicks **Payment received** at `/coach/payments`, which sends the
    receipt, booking link and setup link. **Dismiss** clears requests nobody paid.
-3. The client books on cal.com (the audit has two sessions, booked with the same
-   link) and fills in the intake from their dashboard.
+3. The client books on cal.com (the audit is one 90-minute session) and fills in
+   the intake from their dashboard.
 4. The coach runs the engagement at `/coach/clients/[id]`:
-   start the programme, set the week, deliver work to the Brand Vault, reply to
+   start the programme, set the week (1 to 12, four weeks a month), deliver work to the Brand Vault, reply to
    check-ins, mark sessions done, and mark the engagement complete.
 5. The 14-day Brand Build credit runs from the client's first audit session.
    Completing an audit emails the client.
-6. Brand Build instalment 2 unlocks weeks 4 to 6.
+6. Monthly Brand Build payments unlock one month each: instalment 2 unlocks weeks
+   5 to 8 and instalment 3 unlocks weeks 9 to 12. Each instalment is due 30 days
+   after the last one. Brand Builds bought before monthly payments keep their
+   two payments of ₦95,000.
 
 ## 8. Before launch
 

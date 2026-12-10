@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Check, Loader2, Paperclip, Trash2 } from "lucide-react";
 import { brandInputClass } from "../brand/primitives";
+import { BRAND_BUILD_TOTAL_WEEKS, getBrandBuildMonth, getInstalmentsNeededForWeek, isWeekLocked } from "../../lib/offers";
 
 async function send(url: string, init: RequestInit) {
   const response = await fetch(url, init);
@@ -100,7 +101,7 @@ export function EngagementControls({
   coachId,
   coaches,
   canAssign,
-  weeksLocked,
+  payment,
 }: {
   engagementId: string;
   offer: string;
@@ -111,7 +112,7 @@ export function EngagementControls({
   coachId: string | null;
   coaches: { id: string; name: string; active: boolean }[];
   canAssign: boolean;
-  weeksLocked: boolean;
+  payment: { plan: string; instalmentCount?: number | null; instalmentsPaid: number };
 }) {
   const { busy, error, run } = useAction();
   const [notes, setNotes] = useState(coachNotes);
@@ -169,12 +170,15 @@ export function EngagementControls({
               className={brandInputClass}
             >
               <option value={0}>Not started</option>
-              {[1, 2, 3, 4, 5, 6].map((week) => (
-                <option key={week} value={week} disabled={weeksLocked && week >= 4}>
-                  Week {week}
-                  {weeksLocked && week >= 4 ? " (after instalment 2)" : ""}
-                </option>
-              ))}
+              {Array.from({ length: BRAND_BUILD_TOTAL_WEEKS }, (_, index) => index + 1).map((week) => {
+                const locked = isWeekLocked(payment, week);
+                return (
+                  <option key={week} value={week} disabled={locked}>
+                    Week {week} · Month {getBrandBuildMonth(week)}
+                    {locked ? ` (after instalment ${getInstalmentsNeededForWeek(payment, week)})` : ""}
+                  </option>
+                );
+              })}
             </select>
           </label>
           <label className="flex items-center gap-3 self-end rounded-2xl bg-ink-950 px-4 py-3.5 ring-1 ring-white/10">
@@ -185,7 +189,7 @@ export function EngagementControls({
               onChange={(event) => patch("founder", { founderTrack: event.target.checked })}
               className="size-4 accent-[#F5B83D]"
             />
-            <span className="text-sm text-bone">Founder track (weeks 5–6 on offers)</span>
+            <span className="text-sm text-bone">Founder track (offer design and monetisation)</span>
           </label>
         </div>
       ) : null}
@@ -264,7 +268,7 @@ const DELIVERABLE_OPTIONS: [string, string][] = [
   ["positioning", "Positioning statement"],
   ["messaging", "Messaging framework"],
   ["content_pillars", "Content pillars"],
-  ["content_plan", "30-day content plan"],
+  ["content_plan", "60-day content calendar"],
   ["roadmap", "90-day roadmap"],
   ["offer", "Offer design"],
   ["other", "Other resource"],

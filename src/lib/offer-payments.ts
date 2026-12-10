@@ -1,7 +1,7 @@
 import { applyOfferPayment, buildBookingUrl } from "./consulting";
 import { sendCircleWelcomeEmail, sendOfferPaymentEmail } from "./mailer";
 import { createAccountSetupUrl } from "./guest-checkout";
-import { AUDIT_SESSIONS, getOffer } from "./offers";
+import { AUDIT_SESSIONS, getInstalmentCount, getOffer } from "./offers";
 import { getSiteUrl } from "./subscriptions";
 import { Membership } from "../models/Membership";
 import { Order } from "../models/Order";
@@ -50,7 +50,7 @@ export async function sendOfferPaymentEmailIfNeeded(result: Applied) {
       offerName: getOffer(engagement.offer).name,
       amount: claimed.amount,
       instalmentNumber: claimed.instalmentNumber,
-      totalInstalments: engagement.plan === "instalments" ? 2 : 1,
+      totalInstalments: getInstalmentCount(engagement),
       nextInstalmentDueAt: engagement.nextInstalmentDueAt ?? null,
       bookingUrl: buildBookingUrl({
         engagementId: String(engagement._id),

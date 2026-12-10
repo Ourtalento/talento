@@ -12,6 +12,7 @@ export default function OfferHero({
   cta,
   secondary,
   aside,
+  longTitle = false,
 }: {
   eyebrow: string;
   title: string;
@@ -22,6 +23,8 @@ export default function OfferHero({
   cta: { label: string; href: string };
   secondary?: { label: string; href: string };
   aside?: ReactNode;
+  /** A smaller size for headlines that run past a short phrase. */
+  longTitle?: boolean;
 }) {
   return (
     <section className="relative overflow-hidden pb-14 pt-32 sm:pb-24 sm:pt-48">
@@ -33,7 +36,11 @@ export default function OfferHero({
       <Container className="relative grid items-end gap-14 lg:grid-cols-[1.4fr_1fr]">
         <Reveal>
           <Eyebrow>{eyebrow}</Eyebrow>
-          <h1 className="mt-6 text-[clamp(3rem,7vw,6rem)] font-semibold leading-[0.95] text-bone">
+          <h1
+            className={`mt-6 font-semibold text-bone ${
+              longTitle ? "text-[clamp(2.5rem,5vw,4.5rem)] leading-[1]" : "text-[clamp(3rem,7vw,6rem)] leading-[0.95]"
+            }`}
+          >
             {title} <Accent>{accent}</Accent>
           </h1>
           <p className="mt-8 max-w-xl text-lg leading-relaxed text-ash sm:text-xl">{intro}</p>
@@ -63,14 +70,27 @@ export default function OfferHero({
   );
 }
 
-export function IncludesGrid({ title, items }: { title: ReactNode; items: { name: string; line: string }[] }) {
+export function IncludesGrid({
+  title,
+  items,
+  outcome,
+}: {
+  title: ReactNode;
+  items: readonly { name: string; line: string }[];
+  outcome?: string;
+}) {
+  const threeUp = items.length % 3 === 0;
   return (
     <section className="py-14 sm:py-32">
       <Container>
         <h2 className="max-w-3xl text-4xl font-semibold leading-[1.02] text-bone sm:text-5xl">{title}</h2>
-        <div className={`mt-10 grid gap-px overflow-hidden rounded-[2rem] bg-white/10 ring-1 ring-white/10 sm:mt-14 sm:grid-cols-2 ${items.length % 3 === 0 ? "lg:grid-cols-3" : ""}`}>
+        <div className={`mt-10 grid gap-px overflow-hidden rounded-[2rem] bg-white/10 ring-1 ring-white/10 sm:mt-14 sm:grid-cols-2 ${threeUp ? "lg:grid-cols-3" : ""}`}>
           {items.map((item, index) => (
-            <div key={item.name} className="bg-ink-900 p-8">
+            <div
+              key={item.name}
+              // An odd last card spans the row, so the grid never ends on a gap.
+              className={`bg-ink-900 p-8 ${!threeUp && items.length % 2 === 1 && index === items.length - 1 ? "sm:col-span-2" : ""}`}
+            >
               <Reveal delay={(index % 3) * 0.06}>
                 <p className="font-serif-accent text-4xl italic text-gold/70">0{index + 1}</p>
                 <h3 className="mt-8 text-xl font-semibold text-bone">{item.name}</h3>
@@ -79,6 +99,14 @@ export function IncludesGrid({ title, items }: { title: ReactNode; items: { name
             </div>
           ))}
         </div>
+        {outcome ? (
+          <Reveal>
+            <div className="mt-4 flex flex-col gap-3 rounded-[2rem] bg-gradient-to-r from-gold/[0.14] to-ink-900 p-8 ring-1 ring-gold/40 sm:flex-row sm:items-baseline sm:gap-8 sm:p-10">
+              <p className="shrink-0 text-xs uppercase tracking-[0.2em] text-gold">Outcome</p>
+              <p className="text-xl leading-relaxed text-bone sm:text-2xl">{outcome}</p>
+            </div>
+          </Reveal>
+        ) : null}
       </Container>
     </section>
   );

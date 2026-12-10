@@ -34,7 +34,7 @@ export async function POST(request: Request) {
       return fail("Choose a valid offer and plan.");
     }
     if (method === "manual" && offer !== "brand_build") {
-      return fail("Manual payment is only available for Brand Build Coaching.");
+      return fail("Manual payment is only available for Brand Build.");
     }
 
     const parsed = parseGuestDetails(body);

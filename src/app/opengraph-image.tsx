@@ -32,7 +32,7 @@ export default function Image() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontSize: 30 }}>
           <span style={{ fontSize: 52, fontWeight: 700 }}>ourtalento</span>
-          <span style={{ color: "#a8a49b" }}>Brand Audit · Brand Build Coaching · Growth Circle</span>
+          <span style={{ color: "#a8a49b" }}>Brand Audit · Brand Build · Growth Circle</span>
         </div>
       </div>
     ),

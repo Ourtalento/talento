@@ -1086,7 +1086,7 @@ export async function sendAuditCompletedEmail({
   vaultUrl: string;
   brandBuildUrl: string;
 }) {
-  const subject = "Your Brand Clarity Audit is complete";
+  const subject = "Your Brand Audit is complete";
   await sendMail({
     to: email,
     subject,
@@ -1094,8 +1094,8 @@ export async function sendAuditCompletedEmail({
       preheader: subject,
       children:
         consultingEmail(firstName, [
-          "Thank you for your Brand Clarity Audit. Your audit and your next 3 steps are waiting in your Brand Vault.",
-          `Ready to build on it? Your ₦25,000 counts in full toward Brand Build Coaching until <strong>${formatLagosDate(creditDeadline)}</strong>.`,
+          "Thank you for your Brand Audit. Your audit and your next 3 steps are waiting in your Brand Vault.",
+          `Ready to build on it? Your ₦25,000 counts in full toward Brand Build until <strong>${formatLagosDate(creditDeadline)}</strong>.`,
         ], { href: vaultUrl, label: "Open my Brand Vault" }) + cta(brandBuildUrl, "Start Brand Build"),
     }),
   });
@@ -1156,6 +1156,8 @@ export async function sendInstalmentReminderEmail({
   dueAt,
   overdue,
   payUrl,
+  instalmentNumber = 2,
+  totalInstalments = 2,
 }: {
   email: string;
   firstName: string;
@@ -1163,10 +1165,13 @@ export async function sendInstalmentReminderEmail({
   dueAt: Date;
   overdue: boolean;
   payUrl: string;
+  instalmentNumber?: number;
+  totalInstalments?: number;
 }) {
+  const which = `instalment ${instalmentNumber} of ${totalInstalments}`;
   const subject = overdue
     ? "Your Brand Build instalment is overdue"
-    : "Your second Brand Build instalment is due soon";
+    : `Your Brand Build ${which} is due soon`;
   await sendMail({
     to: email,
     subject,
@@ -1174,9 +1179,9 @@ export async function sendInstalmentReminderEmail({
       preheader: subject,
       children: consultingEmail(firstName, [
         overdue
-          ? `Your second instalment of <strong>${NGN_FORMAT.format(amount)}</strong> was due on ${formatLagosDate(dueAt)}. Weeks 4 to 6 of your Brand Build unlock once it's paid.`
-          : `Your second instalment of <strong>${NGN_FORMAT.format(amount)}</strong> is due by <strong>${formatLagosDate(dueAt)}</strong>. It unlocks weeks 4 to 6 of your Brand Build.`,
-      ], { href: payUrl, label: "Pay instalment 2" }),
+          ? `Your Brand Build ${which}, <strong>${NGN_FORMAT.format(amount)}</strong>, was due on ${formatLagosDate(dueAt)}. Your programme continues once it's paid.`
+          : `Your Brand Build ${which}, <strong>${NGN_FORMAT.format(amount)}</strong>, is due by <strong>${formatLagosDate(dueAt)}</strong>. Paying on time keeps your programme moving without a pause.`,
+      ], { href: payUrl, label: `Pay instalment ${instalmentNumber}` }),
     }),
   });
 }
@@ -1199,8 +1204,8 @@ export async function sendAuditCreditExpiringEmail({
     html: emailShell({
       preheader: subject,
       children: consultingEmail(firstName, [
-        `Your Brand Clarity Audit fee still counts in full toward Brand Build Coaching, but only until <strong>${formatLagosDate(deadline)}</strong>.`,
-        "Six weeks from now, you could be undeniable.",
+        `Your Brand Audit fee still counts in full toward Brand Build, but only until <strong>${formatLagosDate(deadline)}</strong>.`,
+        "Three months from now, you could have a brand that stands out.",
       ], { href: brandBuildUrl, label: "Start Brand Build" }),
     }),
   });
@@ -1231,7 +1236,7 @@ export async function sendCircleWelcomeEmail({
       children: consultingEmail(firstName, [
         renewal
           ? "Thanks for staying in the room. Your Growth Circle membership is renewed."
-          : "You're in. The Growth Circle is where greatness stays locked: monthly group coaching, accountability, training and opportunities, with people who are building too.",
+          : "You're in. The Growth Circle is where greatness stays locked: monthly practical training, personal development, group consultations, accountability and opportunities, with people who are building too.",
         accessEndsAt ? `Your access runs until <strong>${formatLagosDate(accessEndsAt)}</strong>.` : "",
         renewal ? "" : "Start by introducing yourself and sharing one goal for this month.",
         setupUrl ? "First, set a password for your Ourtalento dashboard. That's where the Circle lives." : "",

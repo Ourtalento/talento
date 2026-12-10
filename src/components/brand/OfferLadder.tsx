@@ -54,8 +54,12 @@ export default function OfferLadder({ showHeader = true }: { showHeader?: boolea
                   ))}
                 </ul>
 
-                <div className="mt-auto pt-10">
-                  <p className="mb-4 text-xs text-ash">{offer.hook}</p>
+                <div className="mt-auto pt-8">
+                  <div className="rounded-2xl bg-white/[0.03] p-5 ring-1 ring-white/10">
+                    <p className="text-xs uppercase tracking-[0.2em] text-gold">Outcome</p>
+                    <p className="mt-2 text-sm leading-relaxed text-bone/85">{offer.outcome}</p>
+                  </div>
+                  <p className="mb-4 mt-6 text-xs text-ash">{offer.hook}</p>
                   <ButtonLink
                     href={offer.cta.href}
                     variant={offer.featured ? "gold" : "ghost"}

@@ -8,7 +8,7 @@ import { BRAND_BUILD_FREE_CIRCLE_MONTHS, getOffer } from "../../../lib/offers";
 export const metadata: Metadata = {
   title: "Growth Circle",
   description:
-    "Monthly group coaching, accountability, training and opportunities, with people who are building too. ₦5,000 a month.",
+    "A community for people committed to developing themselves, building their personal brands and creating opportunities. Monthly training, group consultations, accountability and networking. ₦5,000 a month.",
 };
 
 const offer = getOffer("growth_circle");
@@ -20,7 +20,7 @@ export default function GrowthCirclePage() {
         eyebrow="Growth Circle · The Ourtalento community"
         title="The room that keeps greatness"
         accent="locked."
-        intro="Greatness isn't a moment. It's a habit. The Growth Circle gives you monthly coaching, real accountability and people who are building too."
+        intro={offer.summary}
         price={offer.priceLabel}
         priceNote={`per month · Free for ${BRAND_BUILD_FREE_CIRCLE_MONTHS} months with Brand Build`}
         cta={{ label: "Join the Growth Circle", href: offer.cta.href }}
@@ -34,13 +34,15 @@ export default function GrowthCirclePage() {
           </>
         }
         items={[
-          { name: "Monthly group coaching", line: "Live sessions with Precious and other coaches on what's working right now." },
-          { name: "Accountability", line: "Share what you'll do this week, and show up to say you did it." },
-          { name: "Training", line: "New playbooks on positioning, content and monetisation, with replays." },
-          { name: "Opportunities", line: "Roles, gigs and collaborations, shared with members first." },
-          { name: "Questions answered", line: "Ask the room. Someone here has solved it already." },
-          { name: "Your people", line: "A room full of people who refuse to stay small." },
+          { name: "Monthly practical training", line: "Hands-on sessions on positioning, content and growth, with replays." },
+          { name: "Personal development sessions", line: "Grow the person behind the brand, not just the brand." },
+          { name: "Personal branding education", line: "Learn how to build, position and communicate your brand with intent." },
+          { name: "Group consultations", line: "Bring your questions and get direct feedback in a group setting." },
+          { name: "Accountability", line: "Share what you'll do, and show up to say you did it." },
+          { name: "Networking and collaboration", line: "Meet people who are building too, and build together." },
+          { name: "Resources and opportunities", line: "Tools, templates, roles, gigs and collaborations, shared with members first." },
         ]}
+        outcome={offer.outcome}
       />
 
       <Steps
@@ -53,7 +55,7 @@ export default function GrowthCirclePage() {
           { name: "Share your details", line: "Your name, email and WhatsApp number. Takes under a minute." },
           { name: "Pay ₦5,000", line: "Secure checkout with Paystack. No auto-renewal surprises. We email you a link to set up your dashboard." },
           { name: "Introduce yourself", line: "Post your first win or goal in the community feed." },
-          { name: "Show up live", line: "RSVP to the next group coaching session and join from your dashboard." },
+          { name: "Show up live", line: "RSVP to the next training or group session and join from your dashboard." },
         ]}
       />
 
@@ -68,8 +70,8 @@ export default function GrowthCirclePage() {
             a: "No. Each payment adds a month. We'll remind you before your access ends, and you can add a month early without losing any days.",
           },
           {
-            q: "I'm doing Brand Build Coaching. Do I need to pay?",
-            a: `No. Brand Build clients are in the Circle for all six weeks, plus ${BRAND_BUILD_FREE_CIRCLE_MONTHS} free months after it ends.`,
+            q: "I'm on Brand Build. Do I need to pay?",
+            a: `No. You're in the Circle throughout your Brand Build, and it includes ${BRAND_BUILD_FREE_CIRCLE_MONTHS} months of Growth Circle membership at no additional cost.`,
           },
           {
             q: "Who's in the room?",
