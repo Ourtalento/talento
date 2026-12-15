@@ -115,8 +115,8 @@ async function pastAudit(userId: string, daysAgo: number, extra: Record<string, 
     userId,
     offer: "audit",
     status: "completed",
-    totalPrice: 25000,
-    amountPaid: 25000,
+    totalPrice: 24700,
+    amountPaid: 24700,
     instalmentsPaid: 1,
     paidAt: new Date(at.getTime() - DAY),
     completedAt: at,
@@ -148,9 +148,9 @@ describe("pricing and the audit credit", () => {
     const full = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "full" });
     const split = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "instalments" });
 
-    expect(audit).toMatchObject({ ok: true, amount: 25000 });
-    expect(full).toMatchObject({ ok: true, amount: 450000, credit: 0, totalPrice: 450000 });
-    expect(split).toMatchObject({ ok: true, amount: 150000, credit: 0, totalPrice: 450000 });
+    expect(audit).toMatchObject({ ok: true, amount: 24700 });
+    expect(full).toMatchObject({ ok: true, amount: 463000, credit: 0, totalPrice: 463000 });
+    expect(split).toMatchObject({ ok: true, amount: 155000, credit: 0, totalPrice: 465000 });
   });
 
   it("credits the audit fee within 14 days of the audit", async () => {
@@ -160,8 +160,31 @@ describe("pricing and the audit credit", () => {
     const full = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "full" });
     const split = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "instalments" });
 
-    expect(full).toMatchObject({ ok: true, credit: 25000, amount: 425000 });
-    expect(split).toMatchObject({ ok: true, credit: 25000, amount: 125000 });
+    expect(full).toMatchObject({ ok: true, credit: 24700, amount: 438300 });
+    expect(split).toMatchObject({ ok: true, credit: 24700, amount: 130300 });
+  });
+
+  it("prices in dollars for dollar-country buyers, and keeps an audit credit in its own currency", async () => {
+    const user = await signedInClient();
+    const audit = await quoteCheckout({ userId: user.id, offer: "audit", plan: "full", currency: "USD" });
+    const circle = await quoteCheckout({ userId: user.id, offer: "growth_circle", plan: "full", currency: "USD" });
+    expect(audit).toMatchObject({ ok: true, currency: "USD", amount: 12 });
+    expect(circle).toMatchObject({ ok: true, currency: "USD", amount: 3 });
+
+    // A naira audit credit is paid back in naira, even when buying from a dollar country.
+    await pastAudit(user.id, 10);
+    const full = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "full", currency: "USD" });
+    expect(full).toMatchObject({ ok: true, currency: "NGN", credit: 24700, amount: 438300 });
+  });
+
+  it("credits a dollar audit against a dollar Brand Build", async () => {
+    const user = await signedInClient();
+    const audit = await pastAudit(user.id, 10);
+    await Engagement.updateOne({ _id: audit._id }, { $set: { currency: "USD", totalPrice: 12, amountPaid: 12 } });
+    const full = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "full" });
+    const split = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "instalments" });
+    expect(full).toMatchObject({ ok: true, currency: "USD", credit: 12, amount: 343, totalPrice: 355 });
+    expect(split).toMatchObject({ ok: true, currency: "USD", credit: 12, amount: 108, totalPrice: 360 });
   });
 
   it("keeps the credit open while the audit session hasn't happened yet", async () => {
@@ -170,14 +193,14 @@ describe("pricing and the audit credit", () => {
       userId: user.id,
       offer: "audit",
       status: "booked",
-      totalPrice: 25000,
-      amountPaid: 25000,
+      totalPrice: 24700,
+      amountPaid: 24700,
       paidAt: new Date(Date.now() - 30 * DAY),
       sessions: [{ calBookingUid: "future", startsAt: new Date(Date.now() + 2 * DAY) }],
     });
 
     const quote = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "full" });
-    expect(quote).toMatchObject({ ok: true, credit: 25000 });
+    expect(quote).toMatchObject({ ok: true, credit: 24700 });
   });
 
   it("does not credit an audit older than 14 days, or one already used", async () => {
@@ -186,7 +209,7 @@ describe("pricing and the audit credit", () => {
     await pastAudit(user.id, 3, { creditRedeemedBy: user._id });
 
     const quote = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "full" });
-    expect(quote).toMatchObject({ ok: true, credit: 0, amount: 450000 });
+    expect(quote).toMatchObject({ ok: true, credit: 0, amount: 463000 });
   });
 
   it("does not sell a second audit while one is in progress", async () => {
@@ -205,13 +228,13 @@ describe("checkout", () => {
 
     const { response, body } = await startCheckout("brand_build", "full");
     expect(response.status).toBe(200);
-    expect(body.data.amount).toBe(425000);
+    expect(body.data.amount).toBe(438300);
 
     const order = await Order.findOne({ userId: user.id });
-    expect(order).toMatchObject({ amount: 425000, creditApplied: 25000, status: "pending" });
+    expect(order).toMatchObject({ amount: 438300, creditApplied: 24700, status: "pending" });
     expect(initMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        amount: 425000,
+        amount: 438300,
         currency: "NGN",
         reference: order!.reference,
         metadata: expect.objectContaining({ kind: "offer", orderId: String(order!._id) }),
@@ -242,7 +265,7 @@ describe("paying for an offer", () => {
     await runDeferred();
 
     const engagement = await Engagement.findById(order.engagementId);
-    expect(engagement).toMatchObject({ status: "awaiting_booking", amountPaid: 25000, instalmentsPaid: 1 });
+    expect(engagement).toMatchObject({ status: "awaiting_booking", amountPaid: 24700, instalmentsPaid: 1 });
     expect(emailMock).toHaveBeenCalledTimes(1);
     expect(emailMock.mock.calls[0][0].bookingUrl).toContain(`metadata%5BengagementId%5D=${order.engagementId}`);
 
@@ -274,7 +297,7 @@ describe("paying for an offer", () => {
     await paystackWebhook(signedPaystack(successfulTransaction(order)));
 
     const brandBuild = await Engagement.findById(order.engagementId);
-    expect(brandBuild).toMatchObject({ creditApplied: 25000, amountPaid: 425000, growthCircleMonthsIncluded: 3 });
+    expect(brandBuild).toMatchObject({ creditApplied: 24700, amountPaid: 438300, growthCircleMonthsIncluded: 3 });
     expect(String((await Engagement.findById(audit._id))!.creditRedeemedBy)).toBe(String(brandBuild!._id));
   });
 
@@ -282,7 +305,7 @@ describe("paying for an offer", () => {
     const user = await signedInClient();
     await startCheckout("brand_build", "instalments");
     const first = (await Order.findOne({ userId: user.id }))!;
-    expect(first.amount).toBe(150000);
+    expect(first.amount).toBe(155000);
     await paystackWebhook(signedPaystack(successfulTransaction(first)));
 
     let engagement = (await Engagement.findById(first.engagementId))!;
@@ -291,14 +314,14 @@ describe("paying for an offer", () => {
 
     for (const number of [2, 3]) {
       const quote = await quoteCheckout({ userId: user.id, offer: "brand_build", plan: "full" });
-      expect(quote).toMatchObject({ ok: true, instalmentNumber: number, amount: 150000 });
+      expect(quote).toMatchObject({ ok: true, instalmentNumber: number, amount: 155000 });
       await startCheckout("brand_build", "instalments");
       const order = (await Order.findOne({ userId: user.id, instalmentNumber: number }))!;
       await paystackWebhook(signedPaystack(successfulTransaction(order)));
     }
 
     engagement = (await Engagement.findById(first.engagementId))!;
-    expect(engagement).toMatchObject({ instalmentsPaid: 3, amountPaid: 450000, nextInstalmentDueAt: null });
+    expect(engagement).toMatchObject({ instalmentsPaid: 3, amountPaid: 465000, nextInstalmentDueAt: null });
     const again = await startCheckout("brand_build", "instalments");
     expect(again.response.status).toBe(409);
   });
@@ -334,8 +357,8 @@ describe("cal.com bookings", () => {
       userId: user.id,
       offer: "audit",
       status: "awaiting_booking",
-      totalPrice: 25000,
-      amountPaid: 25000,
+      totalPrice: 24700,
+      amountPaid: 24700,
       paidAt: new Date(),
     });
     return { user, engagement };
@@ -400,7 +423,7 @@ describe("cal.com bookings", () => {
 
   it("ignores bookings for unpaid engagements", async () => {
     const user = await createStudent();
-    const unpaid = await Engagement.create({ userId: user.id, offer: "audit", totalPrice: 25000 });
+    const unpaid = await Engagement.create({ userId: user.id, offer: "audit", totalPrice: 24700 });
 
     const response = await calWebhook(
       signedCal(

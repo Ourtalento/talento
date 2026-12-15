@@ -6,7 +6,7 @@ import { EmptyState, Panel } from "../../../../components/dashboard/client/ui";
 import { DashboardHeading } from "../../../../components/portal/DashboardHeading";
 import { isLeadOrAdmin, requireCoach } from "../../../../lib/coaching";
 import { formatDate } from "../../../../lib/format";
-import { NAIRA, getOffer, type OfferCode } from "../../../../lib/offers";
+import { asOfferCurrency, formatOfferMoney, getOffer, type OfferCode } from "../../../../lib/offers";
 import { Order } from "../../../../models/Order";
 import { User } from "../../../../models/User";
 
@@ -19,6 +19,7 @@ type OrderRow = {
   plan: string;
   instalmentNumber: number;
   amount: number;
+  currency?: string | null;
   reference: string;
   status: string;
   createdAt: Date;
@@ -68,7 +69,7 @@ export default async function CoachPaymentsPage() {
                   <div className="min-w-0 flex-1">
                     <p className="text-bone">
                       {client ? `${client.firstName} ${client.lastName}` : "Unknown client"} ·{" "}
-                      <span className="font-display">{NAIRA.format(order.amount)}</span>
+                      <span className="font-display">{formatOfferMoney(order.amount, asOfferCurrency(order.currency))}</span>
                     </p>
                     <p className="text-sm text-ash">{describe(order)}</p>
                     <p className="mt-1 text-xs text-smoke">
@@ -76,7 +77,7 @@ export default async function CoachPaymentsPage() {
                       {formatDate(order.createdAt)}
                     </p>
                   </div>
-                  <ManualPaymentActions orderId={String(order._id)} amount={NAIRA.format(order.amount)} />
+                  <ManualPaymentActions orderId={String(order._id)} amount={formatOfferMoney(order.amount, asOfferCurrency(order.currency))} />
                 </li>
               );
             })}
@@ -97,7 +98,7 @@ export default async function CoachPaymentsPage() {
                     {client ? `${client.firstName} ${client.lastName}` : "Unknown client"} · {describe(order)}
                   </span>
                   <span className="text-ash">
-                    {NAIRA.format(order.amount)} · {order.paidAt ? formatDate(order.paidAt) : ""}
+                    {formatOfferMoney(order.amount, asOfferCurrency(order.currency))} · {order.paidAt ? formatDate(order.paidAt) : ""}
                   </span>
                 </li>
               );

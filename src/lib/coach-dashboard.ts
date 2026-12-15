@@ -1,7 +1,7 @@
 import { Types } from "mongoose";
 import { coachEngagementFilter, getCoachDirectory, isLeadOrAdmin, toClientCheckIn, toClientDeliverable } from "./coaching";
 import { getAuditCreditDeadline, isAuditCreditAvailable } from "./consulting";
-import { getNextInstalmentNumber, getOffer } from "./offers";
+import { asOfferCurrency, getNextInstalmentNumber, getOffer } from "./offers";
 import { CheckIn } from "../models/CheckIn";
 import { Deliverable } from "../models/Deliverable";
 import { Engagement } from "../models/Engagement";
@@ -86,13 +86,13 @@ export async function loadPipeline(coach: Coach, now = new Date()) {
   const orderScope = scopedEngagementIds ? { engagementId: { $in: scopedEngagementIds } } : {};
 
   const [monthRevenue, allRevenue, auditsPaid, auditsConverted, creditConflicts] = await Promise.all([
-    Order.aggregate<{ total: number }>([
+    Order.aggregate<{ _id: string | null; total: number }>([
       { $match: { ...orderScope, status: "paid", paidAt: { $gte: monthStart } } },
-      { $group: { _id: null, total: { $sum: "$amount" } } },
+      { $group: { _id: "$currency", total: { $sum: "$amount" } } },
     ]),
-    Order.aggregate<{ total: number }>([
+    Order.aggregate<{ _id: string | null; total: number }>([
       { $match: { ...orderScope, status: "paid" } },
-      { $group: { _id: null, total: { $sum: "$amount" } } },
+      { $group: { _id: "$currency", total: { $sum: "$amount" } } },
     ]),
     Engagement.countDocuments({ ...coachEngagementFilter(coach), offer: "audit", paidAt: { $ne: null } }),
     Engagement.countDocuments({ ...coachEngagementFilter(coach), offer: "audit", creditRedeemedBy: { $ne: null } }),
@@ -105,8 +105,9 @@ export async function loadPipeline(coach: Coach, now = new Date()) {
       cards: cards.filter((card) => card.status === column.status),
     })),
     metrics: {
-      revenueThisMonth: monthRevenue[0]?.total ?? 0,
-      revenueAllTime: allRevenue[0]?.total ?? 0,
+      // Naira and dollar payments are kept apart; they are never added together.
+      revenueThisMonth: splitRevenue(monthRevenue),
+      revenueAllTime: splitRevenue(allRevenue),
       activeClients: cards.filter((card) => card.status !== "completed").length,
       checkInsToAnswer: [...repliesById.values()].reduce((sum, count) => sum + count, 0),
       auditConversion: auditsPaid ? Math.round((auditsConverted / auditsPaid) * 100) : 0,
@@ -147,6 +148,7 @@ export async function loadEngagementForCoach(id: string) {
       amount: order.amount as number,
       instalmentNumber: order.instalmentNumber as number,
       creditApplied: order.creditApplied as number,
+      currency: asOfferCurrency(order.currency),
       creditConflict: Boolean(order.creditConflict),
       reference: order.reference as string,
       paidAt: order.paidAt as Date | null,
@@ -157,4 +159,11 @@ export async function loadEngagementForCoach(id: string) {
       status: other.status as string,
     })),
   };
+}
+
+/** Revenue totals per currency (orders from before dollar pricing count as naira). */
+function splitRevenue(rows: { _id: string | null; total: number }[]) {
+  const total = (currency: string) =>
+    rows.filter((row) => (row._id ?? "NGN") === currency).reduce((sum, row) => sum + row.total, 0);
+  return { NGN: total("NGN"), USD: total("USD") };
 }

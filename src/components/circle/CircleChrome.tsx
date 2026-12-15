@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { Accent } from "../brand/primitives";
 import { DashboardHeading } from "../portal/DashboardHeading";
 import { getOffer } from "../../lib/offers";
+import DollarPrice from "../brand/DollarPrice";
 
 export function CircleTabs({ base, active }: { base: string; active: "feed" | "sessions" | "membership" }) {
   const tabs = [
@@ -66,6 +67,9 @@ export function JoinCircle({ inBrandBuild = false }: { inBrandBuild?: boolean })
           <div className="self-end rounded-[1.5rem] bg-ink-950/70 p-6 ring-1 ring-white/10 backdrop-blur">
             <p className="font-display text-5xl font-semibold text-bone">{offer.priceLabel}</p>
             <p className="mt-1 text-ash">{offer.priceNote}</p>
+            <DollarPrice className="mt-2 block font-display text-2xl font-semibold text-gold">
+              {offer.usdPriceLabel} <span className="font-sans text-sm font-normal text-ash">{offer.usdPriceNote}</span>
+            </DollarPrice>
             <Link
               href="/checkout?offer=growth_circle"
               className="mt-6 flex h-12 items-center justify-center rounded-full bg-gold font-medium text-on-gold hover:bg-gold-bright"

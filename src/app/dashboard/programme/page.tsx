@@ -10,7 +10,7 @@ import {
   AUDIT_SESSION_MINUTES,
   BRAND_BUILD_PHASES,
   BRAND_BUILD_WEEKS_PER_MONTH,
-  NAIRA,
+  formatOfferMoney,
   getBrandBuildMonth,
   getInstalmentsNeededForWeek,
   isWeekLocked,
@@ -135,7 +135,8 @@ export default async function ProgrammePage() {
             <div>
               <dt className="text-smoke">Paid</dt>
               <dd className="mt-1 text-bone">
-                {NAIRA.format(brandBuild.amountPaid)} of {NAIRA.format(brandBuild.totalPrice - brandBuild.creditApplied)}
+                {formatOfferMoney(brandBuild.amountPaid, brandBuild.currency)} of{" "}
+                {formatOfferMoney(brandBuild.totalPrice - brandBuild.creditApplied, brandBuild.currency)}
               </dd>
             </div>
             <div>
@@ -166,7 +167,7 @@ export default async function ProgrammePage() {
           </p>
           {!brandBuild && audit.auditCredit?.available ? (
             <p className="mt-4 text-sm text-gold">
-              Your ₦25,000 counts toward Brand Build
+              Your audit fee counts toward Brand Build
               {audit.auditCredit.deadline ? ` until ${formatDate(audit.auditCredit.deadline)}` : ""}.
             </p>
           ) : null}

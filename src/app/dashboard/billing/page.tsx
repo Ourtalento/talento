@@ -4,7 +4,7 @@ import { EmptyState, GoldLink, Panel } from "../../../components/dashboard/clien
 import { DashboardHeading } from "../../../components/portal/DashboardHeading";
 import { getClientDashboard } from "../../../lib/client-dashboard";
 import { formatDate } from "../../../lib/format";
-import { NAIRA, getNextInstalmentNumber, getOffer } from "../../../lib/offers";
+import { asOfferCurrency, formatOfferMoney, getNextInstalmentNumber, getOffer } from "../../../lib/offers";
 
 export const metadata: Metadata = { title: "Billing" };
 
@@ -32,7 +32,7 @@ export default async function BillingPage() {
               Brand Build, instalment {nextInstalment} of {brandBuild.instalmentCount}
             </p>
             <p className="text-sm text-ash">
-              {NAIRA.format(brandBuild.instalmentAmount)} due by {formatDate(brandBuild.nextInstalmentDueAt)}
+              {formatOfferMoney(brandBuild.instalmentAmount, brandBuild.currency)} due by {formatDate(brandBuild.nextInstalmentDueAt)}
             </p>
           </div>
           <GoldLink href="/checkout?offer=brand_build&plan=instalments">Pay instalment {nextInstalment}</GoldLink>
@@ -58,10 +58,10 @@ export default async function BillingPage() {
                     <td className="py-4 text-bone">
                       {getOffer(order.offer as "audit" | "brand_build").name}
                       {order.plan === "instalments" ? ` · instalment ${order.instalmentNumber}` : ""}
-                      {order.creditApplied ? <span className="block text-xs text-gold">{NAIRA.format(order.creditApplied)} audit credit applied</span> : null}
+                      {order.creditApplied ? <span className="block text-xs text-gold">{formatOfferMoney(order.creditApplied, asOfferCurrency(order.currency))} audit credit applied</span> : null}
                     </td>
                     <td className="py-4 font-mono text-xs text-smoke">{order.reference}</td>
-                    <td className="py-4 text-right text-bone">{NAIRA.format(order.amount)}</td>
+                    <td className="py-4 text-right text-bone">{formatOfferMoney(order.amount, asOfferCurrency(order.currency))}</td>
                   </tr>
                 ))}
               </tbody>

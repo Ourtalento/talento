@@ -3,7 +3,15 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ArrowUpRight, Loader2, Lock, MessageCircle } from "lucide-react";
-import { BRAND_BUILD_INSTALMENT, BRAND_BUILD_INSTALMENTS, NAIRA, getOffer, type OfferCode } from "../../lib/offers";
+import {
+  BRAND_BUILD_INSTALMENTS,
+  NAIRA,
+  formatOfferMoney,
+  getBrandBuildInstalment,
+  getOfferPrice,
+  type OfferCode,
+  type OfferCurrency,
+} from "../../lib/offers";
 import { brandInputClass } from "./primitives";
 
 type Plan = "full" | "instalments";
@@ -12,15 +20,30 @@ type Plan = "full" | "instalments";
  * Checkout without an account: name, email and WhatsApp number, then pay.
  * Brand Build can also be paid manually by transfer over WhatsApp.
  */
-export default function GuestCheckoutForm({ offer, initialPlan }: { offer: OfferCode; initialPlan: Plan }) {
-  const details = getOffer(offer);
+/**
+ * `currency` is the buyer's, worked out on the server from their country:
+ * naira, or US dollars in countries that use the dollar (no manual payment).
+ */
+export default function GuestCheckoutForm({
+  offer,
+  initialPlan,
+  currency = "NGN",
+}: {
+  offer: OfferCode;
+  initialPlan: Plan;
+  currency?: OfferCurrency;
+}) {
   const [plan, setPlan] = useState<Plan>(offer === "brand_build" ? initialPlan : "full");
   const [busy, setBusy] = useState<"paystack" | "manual" | null>(null);
   const [error, setError] = useState("");
   const [accountExists, setAccountExists] = useState(false);
   const [manual, setManual] = useState<{ whatsappUrl: string; amount: number } | null>(null);
 
-  const amountNow = offer === "brand_build" && plan === "instalments" ? BRAND_BUILD_INSTALMENT : details.price;
+  const money = (amount: number) => formatOfferMoney(amount, currency);
+  const instalment = getBrandBuildInstalment(currency);
+  const fullPrice = getOfferPrice(offer, currency);
+  const amountNow = offer === "brand_build" && plan === "instalments" ? instalment : fullPrice;
+  const canPayManually = offer === "brand_build" && currency === "NGN";
   const checkoutPath = `/checkout?offer=${offer}&plan=${plan}`;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -109,12 +132,12 @@ export default function GuestCheckoutForm({ offer, initialPlan }: { offer: Offer
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {(
               [
-                { value: "full", name: "One-time payment", price: NAIRA.format(details.price), note: "Pay once, all done" },
+                { value: "full", name: "One-time payment", price: money(fullPrice), note: "Pay once, all done" },
                 {
                   value: "instalments",
                   name: "Monthly",
-                  price: `${NAIRA.format(BRAND_BUILD_INSTALMENT)} now`,
-                  note: `Then ${NAIRA.format(BRAND_BUILD_INSTALMENT)} a month for ${BRAND_BUILD_INSTALMENTS - 1} more months`,
+                  price: `${money(instalment)} now`,
+                  note: `Then ${money(instalment)} a month for ${BRAND_BUILD_INSTALMENTS - 1} more months`,
                 },
               ] as const
             ).map((option) => (
@@ -160,10 +183,10 @@ export default function GuestCheckoutForm({ offer, initialPlan }: { offer: Offer
         className="group mt-8 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gold px-7 font-medium text-on-gold transition-colors hover:bg-gold-bright disabled:opacity-70"
       >
         {busy === "paystack" ? <Loader2 className="size-5 animate-spin" /> : <Lock className="size-4" />}
-        {busy === "paystack" ? "Opening Paystack…" : `Pay ${NAIRA.format(amountNow)}`}
+        {busy === "paystack" ? "Opening Paystack…" : `Pay ${money(amountNow)}`}
       </button>
 
-      {offer === "brand_build" ? (
+      {canPayManually ? (
         <button
           type="submit"
           name="method"
@@ -177,9 +200,11 @@ export default function GuestCheckoutForm({ offer, initialPlan }: { offer: Offer
       ) : null}
 
       <p className="mt-5 text-center text-xs text-smoke">
-        {offer === "brand_build"
+        {canPayManually
           ? "Pay online with Paystack, or manually by bank transfer through WhatsApp. "
-          : "Secure payment by Paystack. "}
+          : currency === "USD"
+            ? "Secure payment in US dollars by Paystack. "
+            : "Secure payment by Paystack. "}
         No account needed: we&apos;ll email you a link to set up your dashboard.
       </p>
       <p className="mt-4 text-center text-sm text-ash">

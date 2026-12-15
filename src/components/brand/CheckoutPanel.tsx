@@ -3,11 +3,18 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowUpRight, Loader2, Lock, MessageCircle, Sparkles } from "lucide-react";
-import { BRAND_BUILD_INSTALMENT, BRAND_BUILD_INSTALMENTS, NAIRA, getOffer } from "../../lib/offers";
+import {
+  BRAND_BUILD_INSTALMENTS,
+  formatOfferMoney,
+  getBrandBuildInstalment,
+  getOfferPrice,
+  type OfferCurrency,
+} from "../../lib/offers";
 
 type Quote = {
   offer: "audit" | "brand_build" | "growth_circle";
   plan: "full" | "instalments";
+  currency: OfferCurrency;
   instalmentNumber: number;
   listPrice: number;
   credit: number;
@@ -24,9 +31,12 @@ const PLAN_LABELS = {
 export default function CheckoutPanel({
   offer,
   initialPlan,
+  currency: buyerCurrency = "NGN",
 }: {
   offer: "audit" | "brand_build" | "growth_circle";
   initialPlan: "full" | "instalments";
+  /** From the buyer's country. The quote has the final say (an audit credit keeps its own currency). */
+  currency?: OfferCurrency;
 }) {
   const [plan, setPlan] = useState(initialPlan);
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -118,6 +128,8 @@ export default function CheckoutPanel({
     );
   }
 
+  const currency = quote?.currency ?? buyerCurrency;
+  const money = (amount: number) => formatOfferMoney(amount, currency);
   const isLaterInstalment = (quote?.instalmentNumber ?? 1) > 1;
   const showPlans = offer === "brand_build" && !isLaterInstalment;
   // Instalments split the total evenly, so the count follows from the two.
@@ -147,7 +159,9 @@ export default function CheckoutPanel({
                 />
                 <span className="block text-sm text-ash">{PLAN_LABELS[option].name}</span>
                 <span className="mt-1 block font-display text-2xl text-bone">
-                  {option === "full" ? NAIRA.format(getOffer("brand_build").price) : `${NAIRA.format(BRAND_BUILD_INSTALMENT)} now`}
+                  {option === "full"
+                    ? money(getOfferPrice("brand_build", currency))
+                    : `${money(getBrandBuildInstalment(currency))} now`}
                 </span>
                 <span className="mt-1 block text-xs text-smoke">{PLAN_LABELS[option].note}</span>
               </label>
@@ -169,7 +183,7 @@ export default function CheckoutPanel({
                     ? "Growth Circle, 1 month"
                     : "Brand Audit"
           }
-          value={quote ? NAIRA.format(quote.listPrice) : "…"}
+          value={quote ? money(quote.listPrice) : "…"}
         />
         {quote && quote.credit > 0 ? (
           <Row
@@ -178,20 +192,20 @@ export default function CheckoutPanel({
                 <Sparkles className="size-4" /> Audit credit
               </span>
             }
-            value={<span className="text-gold">−{NAIRA.format(quote.credit)}</span>}
+            value={<span className="text-gold">−{money(quote.credit)}</span>}
           />
         ) : null}
         <div className="flex items-baseline justify-between border-t border-white/10 pt-5">
           <dt className="text-bone">Due today</dt>
           <dd className="font-display text-4xl font-semibold text-bone">
-            {quote ? NAIRA.format(quote.amount) : <Loader2 className="size-6 animate-spin text-ash" />}
+            {quote ? money(quote.amount) : <Loader2 className="size-6 animate-spin text-ash" />}
           </dd>
         </div>
       </dl>
 
       {quote && offer === "brand_build" && plan === "instalments" && !isLaterInstalment ? (
         <p className="mt-4 text-sm text-ash">
-          Then {NAIRA.format(quote.listPrice)} a month for the next {instalmentCount - 1} months.
+          Then {money(quote.listPrice)} a month for the next {instalmentCount - 1} months.
         </p>
       ) : null}
 
@@ -208,9 +222,9 @@ export default function CheckoutPanel({
         className="group mt-8 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gold px-7 font-medium text-on-gold transition-colors hover:bg-gold-bright disabled:opacity-70"
       >
         {paying === "paystack" ? <Loader2 className="size-5 animate-spin" /> : <Lock className="size-4" />}
-        {paying === "paystack" ? "Opening Paystack…" : quote ? `Pay ${NAIRA.format(quote.amount)}` : "Loading…"}
+        {paying === "paystack" ? "Opening Paystack…" : quote ? `Pay ${money(quote.amount)}` : "Loading…"}
       </button>
-      {offer === "brand_build" ? (
+      {offer === "brand_build" && currency === "NGN" ? (
         <button
           type="button"
           onClick={() => pay("manual")}
@@ -223,8 +237,8 @@ export default function CheckoutPanel({
       ) : null}
       <p className="mt-4 text-center text-xs text-smoke">
         {offer === "growth_circle"
-          ? "Secure payment by Paystack. Your access starts straight away."
-          : "Secure payment by Paystack. You'll book your session right after."}
+          ? `Secure payment${currency === "USD" ? " in US dollars" : ""} by Paystack. Your access starts straight away.`
+          : `Secure payment${currency === "USD" ? " in US dollars" : ""} by Paystack. You'll book your session right after.`}
       </p>
     </div>
   );

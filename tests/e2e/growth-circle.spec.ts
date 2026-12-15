@@ -91,7 +91,7 @@ test("a visitor books an audit without creating an account", async ({ page }) =>
   await expect(page.getByLabel("Password")).toHaveCount(0);
 
   await fillGuestDetails(page, `audit-${Date.now()}@ourtalento.test`);
-  await page.getByRole("button", { name: "Pay ₦25,000" }).click();
+  await page.getByRole("button", { name: "Pay ₦24,700" }).click();
   // Paystack is switched off in the e2e environment.
   // (Next.js has its own hidden role="alert" route announcer, so match the message.)
   await expect(page.getByText(/Online payment is unavailable/)).toBeVisible({ timeout: 45000 });
@@ -106,7 +106,7 @@ test("a client pays for Brand Build manually, the lead coach confirms it and the
   await page.goto("/start?offer=brand_build");
   await fillGuestDetails(page, email);
   await page.getByText("Monthly", { exact: true }).click();
-  await expect(page.getByRole("button", { name: "Pay ₦150,000" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pay ₦155,000" })).toBeVisible();
   await page.getByRole("button", { name: "Pay manually" }).click();
   const whatsapp = page.getByRole("link", { name: /Continue on WhatsApp/ });
   await expect(whatsapp).toBeVisible({ timeout: 45000 });
@@ -119,7 +119,7 @@ test("a client pays for Brand Build manually, the lead coach confirms it and the
   admin.on("dialog", (dialog) => dialog.accept());
   await admin.goto("/coach/payments");
   const row = admin.getByRole("listitem").filter({ hasText: email });
-  await expect(row).toContainText("₦150,000", { timeout: 60000 });
+  await expect(row).toContainText("₦155,000", { timeout: 60000 });
   await row.getByRole("button", { name: "Payment received" }).click();
   await expect(admin.getByText("Nothing waiting")).toBeVisible({ timeout: 45000 });
   await adminContext.close();
@@ -149,7 +149,7 @@ test("visitors from Europe see the community plans instead of the consulting off
   await page.goto("/", { timeout: 120000 });
   await expect(page.getByText("Ourtalento · Spain & Europe")).toBeVisible({ timeout: 60000 });
   await expect(page.getByText("€2.28")).toBeVisible();
-  await expect(page.getByText("₦25,000")).toHaveCount(0);
+  await expect(page.getByText("₦24,700")).toHaveCount(0);
 
   await page.goto("/audit", { timeout: 120000 });
   await expect(page).toHaveURL(/\/$/);
@@ -170,10 +170,10 @@ test("a member joins the Growth Circle, posts, comments and RSVPs, and the team 
   await page.goto("/growth-circle");
   await page.getByRole("link", { name: "Join the Growth Circle" }).first().click();
   await expect(page).toHaveURL(/\/start\?offer=growth_circle/, { timeout: 60000 });
-  await expect(page.getByRole("button", { name: "Pay ₦5,000" })).toBeVisible({ timeout: 45000 });
+  await expect(page.getByRole("button", { name: "Pay ₦4,800" })).toBeVisible({ timeout: 45000 });
   await signUp(page, request, "growth_circle", email);
   await page.waitForURL(/\/checkout\?offer=growth_circle/, { timeout: 60000 });
-  await expect(page.getByRole("button", { name: "Pay ₦5,000" })).toBeVisible({ timeout: 45000 });
+  await expect(page.getByRole("button", { name: "Pay ₦4,800" })).toBeVisible({ timeout: 45000 });
 
   // 2. Without a membership, the Circle shows the join screen.
   await page.goto("/dashboard/circle");

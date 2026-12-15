@@ -11,6 +11,7 @@ import {
 import { fail, handleRouteError, ok } from "../../../../lib/http";
 import { sendManualPaymentRequestEmail } from "../../../../lib/mailer";
 import { getOffer } from "../../../../lib/offers";
+import { getBuyerCurrencyFromRequest } from "../../../../lib/offer-currency";
 import { getSiteUrl } from "../../../../lib/subscriptions";
 import { initializePaystackPayment, isPaystackEnabled } from "../../../../lib/paystack";
 import { requireAuthenticatedUser } from "../../../../lib/server-auth";
@@ -38,8 +39,11 @@ export async function POST(request: Request) {
     }
 
     const userId = String(user._id);
-    const quote = await quoteCheckout({ userId, offer, plan });
+    const quote = await quoteCheckout({ userId, offer, currency: getBuyerCurrencyFromRequest(request), plan });
     if (!quote.ok) return fail(quote.message, quote.status);
+    if (method === "manual" && quote.currency !== "NGN") {
+      return fail("Manual payment is only available in naira. Pay online with Paystack.");
+    }
 
     const order = await createPendingOrder(userId, quote, { method });
 
@@ -80,7 +84,7 @@ export async function POST(request: Request) {
       const payment = await initializePaystackPayment({
         email: user.email,
         amount: order.amount,
-        currency: "NGN",
+        currency: quote.currency,
         reference: order.reference,
         callbackUrl: `${origin}/checkout/complete?reference=${encodeURIComponent(order.reference)}`,
         metadata: {
@@ -92,6 +96,7 @@ export async function POST(request: Request) {
           plan: quote.plan,
           instalment: String(quote.instalmentNumber),
           amount: String(order.amount),
+          currency: quote.currency,
         },
       });
 
@@ -99,6 +104,7 @@ export async function POST(request: Request) {
         authorizationUrl: payment.authorization_url,
         reference: order.reference,
         amount: order.amount,
+        currency: quote.currency,
       });
     } catch (paystackError) {
       await Order.updateOne({ _id: order._id }, { $set: { status: "failed" } });

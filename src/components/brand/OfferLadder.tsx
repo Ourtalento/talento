@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import { OFFERS } from "../../lib/offers";
 import { Accent, ButtonLink, Container, SectionHeader } from "./primitives";
 import { Reveal, SpotlightCard } from "./motion";
+import DollarPrice from "./DollarPrice";
 
 export default function OfferLadder({ showHeader = true }: { showHeader?: boolean }) {
   return (
@@ -42,6 +43,10 @@ export default function OfferLadder({ showHeader = true }: { showHeader?: boolea
                 <div className="mt-8">
                   <span className="block font-display text-5xl font-semibold text-bone">{offer.priceLabel}</span>
                   <span className="mt-2 block text-sm text-ash">{offer.priceNote}</span>
+                  <DollarPrice className="mt-3 block font-display text-2xl font-semibold text-gold">
+                    {offer.usdPriceLabel}
+                    <span className="ml-2 font-sans text-sm font-normal text-ash">{offer.usdPriceNote}</span>
+                  </DollarPrice>
                 </div>
                 <p className="mt-4 text-ash">{offer.summary}</p>
 

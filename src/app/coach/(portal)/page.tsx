@@ -6,15 +6,20 @@ import { DashboardHeading } from "../../../components/portal/DashboardHeading";
 import { loadPipeline } from "../../../lib/coach-dashboard";
 import { requireCoach } from "../../../lib/coaching";
 import { formatDateTime } from "../../../lib/format";
-import { NAIRA } from "../../../lib/offers";
+import { formatOfferMoney } from "../../../lib/offers";
+
+function revenueLabel(revenue: { NGN: number; USD: number }) {
+  const naira = formatOfferMoney(revenue.NGN, "NGN");
+  return revenue.USD > 0 ? `${naira} · ${formatOfferMoney(revenue.USD, "USD")}` : naira;
+}
 
 export default async function CoachPipelinePage() {
   const coach = await requireCoach();
   const { columns, metrics } = await loadPipeline(coach);
 
   const stats = [
-    { label: "Revenue this month", value: NAIRA.format(metrics.revenueThisMonth) },
-    { label: "Revenue all time", value: NAIRA.format(metrics.revenueAllTime) },
+    { label: "Revenue this month", value: revenueLabel(metrics.revenueThisMonth) },
+    { label: "Revenue all time", value: revenueLabel(metrics.revenueAllTime) },
     { label: "Active clients", value: String(metrics.activeClients) },
     { label: "Audit → Brand Build", value: `${metrics.auditConversion}%` },
     { label: "Check-ins to answer", value: String(metrics.checkInsToAnswer) },

@@ -52,6 +52,8 @@ const engagementSchema = new Schema(
     coachId: { type: Schema.Types.ObjectId, ref: "User", default: null },
 
     // Money, in NGN.
+    // Every amount on the engagement is in this currency.
+    currency: { type: String, enum: ["NGN", "USD"], default: "NGN" },
     totalPrice: { type: Number, required: true },
     creditApplied: { type: Number, default: 0 },
     amountPaid: { type: Number, default: 0 },

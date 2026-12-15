@@ -160,7 +160,7 @@ describe("paying for the Growth Circle", () => {
     const started = await checkout(jsonRequest("/x", "POST", { offer: "growth_circle" }));
     expect(started.status).toBe(200);
     const order = (await Order.findOne({ userId: user._id }))!;
-    expect(order).toMatchObject({ offer: "growth_circle", amount: 5000, engagementId: null });
+    expect(order).toMatchObject({ offer: "growth_circle", amount: 4800, engagementId: null });
 
     const tx = successfulTransaction(order);
     await paystackWebhook(signedPaystack(tx));

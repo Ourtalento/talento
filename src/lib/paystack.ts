@@ -38,7 +38,8 @@ export async function initializePaystackPayment({
     },
     body: JSON.stringify({
       email,
-      amount: amount * 100,
+      // Paystack takes the smallest unit: kobo, or cents for US dollars.
+      amount: Math.round(amount * 100),
       currency,
       reference,
       callback_url: callbackUrl,

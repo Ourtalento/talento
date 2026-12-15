@@ -9,9 +9,14 @@ export type Offer = {
   stage: string;
   name: string;
   tagline: string;
+  /** Naira price, charged to everyone outside dollar countries. */
   price: number;
   priceLabel: string;
   priceNote: string;
+  /** Dollar price, shown and charged only in countries that use the US dollar. */
+  usdPrice: number;
+  usdPriceLabel: string;
+  usdPriceNote: string;
   summary: string;
   includes: string[];
   outcome: string;
@@ -26,12 +31,45 @@ export const NAIRA = new Intl.NumberFormat("en-NG", {
   maximumFractionDigits: 0,
 });
 
+/** Offers are sold in naira, or in US dollars to visitors from dollar countries. */
+export type OfferCurrency = "NGN" | "USD";
+
+export const DOLLAR = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+
+/** "₦24,700" or "$12" (cents only when there are any). */
+export function formatOfferMoney(amount: number, currency: OfferCurrency = "NGN") {
+  return currency === "USD" ? DOLLAR.format(amount) : NAIRA.format(amount);
+}
+
+/** Naira in whole naira, dollars to the cent. */
+export function roundOfferMoney(amount: number, currency: OfferCurrency = "NGN") {
+  return currency === "USD" ? Math.round(amount * 100) / 100 : Math.round(amount);
+}
+
+/**
+ * Cookie the proxy sets for visitors in countries that use the US dollar, so
+ * the marketing pages can show dollar prices. Display only: what we charge is
+ * always worked out on the server from the visitor's country.
+ */
+export const USD_COOKIE = "ot_usd";
+
+export function asOfferCurrency(value: unknown): OfferCurrency {
+  return value === "USD" ? "USD" : "NGN";
+}
+
 export const AUDIT_CREDIT_WINDOW_DAYS = 14;
 export const AUDIT_SESSIONS = 1;
 export const AUDIT_SESSION_MINUTES = 90;
 export const BRAND_BUILD_MONTHS = 3;
 export const BRAND_BUILD_INSTALMENTS = 3;
-export const BRAND_BUILD_INSTALMENT = 150000;
+// Paying monthly costs slightly more than paying in full (3 × ₦155,000 = ₦465,000).
+export const BRAND_BUILD_INSTALMENT = 155000;
+export const BRAND_BUILD_INSTALMENT_USD = 120;
 export const BRAND_BUILD_FREE_CIRCLE_MONTHS = 3;
 
 export const OFFERS: Offer[] = [
@@ -41,9 +79,12 @@ export const OFFERS: Offer[] = [
     stage: "Start here",
     name: "Brand Audit",
     tagline: "See exactly what stands between you and greatness.",
-    price: 25000,
-    priceLabel: "₦25,000",
+    price: 24700,
+    priceLabel: "₦24,700",
     priceNote: "One-time payment",
+    usdPrice: 12,
+    usdPriceLabel: "$12",
+    usdPriceNote: "One-time payment",
     summary: `A focused ${AUDIT_SESSION_MINUTES}-minute session for people who have a personal brand or want to build one but need clarity on their direction.`,
     includes: [
       "Personal/business brand assessment",
@@ -65,9 +106,12 @@ export const OFFERS: Offer[] = [
     stage: "The flagship",
     name: "Brand Build",
     tagline: "Three months to build a brand that stands out.",
-    price: 450000,
-    priceLabel: "₦450,000",
-    priceNote: "or ₦150,000 monthly",
+    price: 463000,
+    priceLabel: "₦463,000",
+    priceNote: "or ₦155,000 monthly",
+    usdPrice: 355,
+    usdPriceLabel: "$355",
+    usdPriceNote: "or $120 monthly",
     summary:
       "Three months of personalised brand development, combining hands-on strategy, creative execution and one-on-one coaching to take your personal brand from an idea or existing presence to a clearly positioned and consistently executed brand.",
     includes: [
@@ -96,9 +140,12 @@ export const OFFERS: Offer[] = [
     stage: "Stay great",
     name: "Growth Circle",
     tagline: "The room that keeps greatness locked.",
-    price: 5000,
-    priceLabel: "₦5,000",
+    price: 4800,
+    priceLabel: "₦4,800",
     priceNote: "per month",
+    usdPrice: 3,
+    usdPriceLabel: "$3",
+    usdPriceNote: "per month",
     summary:
       "A community for people committed to developing themselves, building their personal brands and creating opportunities.",
     includes: [
@@ -120,6 +167,23 @@ export function getOffer(code: OfferCode) {
   return OFFERS.find((offer) => offer.code === code)!;
 }
 
+export function getOfferPrice(code: OfferCode, currency: OfferCurrency = "NGN") {
+  const offer = getOffer(code);
+  return currency === "USD" ? offer.usdPrice : offer.price;
+}
+
+export function getOfferPriceLabel(code: OfferCode, currency: OfferCurrency = "NGN") {
+  const offer = getOffer(code);
+  return currency === "USD"
+    ? { label: offer.usdPriceLabel, note: offer.usdPriceNote }
+    : { label: offer.priceLabel, note: offer.priceNote };
+}
+
+/** One monthly Brand Build payment. */
+export function getBrandBuildInstalment(currency: OfferCurrency = "NGN") {
+  return currency === "USD" ? BRAND_BUILD_INSTALMENT_USD : BRAND_BUILD_INSTALMENT;
+}
+
 // ---- Brand Build instalments -------------------------------------------
 // Pure helpers, safe to use in client components.
 
@@ -128,6 +192,7 @@ type InstalmentPlan = {
   instalmentCount?: number | null;
   instalmentsPaid?: number | null;
   totalPrice?: number | null;
+  currency?: string | null;
 };
 
 // Brand Builds bought before the switch to monthly payments were split in two.
@@ -142,7 +207,10 @@ export function getInstalmentCount(engagement: InstalmentPlan) {
 
 /** The amount of each instalment. */
 export function getInstalmentAmount(engagement: InstalmentPlan) {
-  return Math.round((engagement.totalPrice ?? 0) / getInstalmentCount(engagement));
+  return roundOfferMoney(
+    (engagement.totalPrice ?? 0) / getInstalmentCount(engagement),
+    asOfferCurrency(engagement.currency)
+  );
 }
 
 /** The instalment the client owes next, or null when nothing is owed. */

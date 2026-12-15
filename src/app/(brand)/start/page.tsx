@@ -4,7 +4,8 @@ import GuestCheckoutForm from "../../../components/brand/GuestCheckoutForm";
 import OfferSummary from "../../../components/brand/OfferSummary";
 import { Accent, Container, Eyebrow } from "../../../components/brand/primitives";
 import { isCheckoutOffer, isEngagementPlan } from "../../../lib/consulting";
-import { getOffer } from "../../../lib/offers";
+import { getOffer, getOfferPriceLabel } from "../../../lib/offers";
+import { getBuyerCurrencyForPage } from "../../../lib/offer-currency";
 import { getSession } from "../../../lib/session";
 
 export const metadata: Metadata = {
@@ -26,6 +27,8 @@ export default async function StartPage({
   if (session?.role === "student") redirect(`/checkout?offer=${offer}&plan=${plan}`);
 
   const details = getOffer(offer);
+  const currency = await getBuyerCurrencyForPage();
+  const price = getOfferPriceLabel(offer, currency);
 
   return (
     <section className="relative overflow-hidden pb-16 pt-32 sm:pb-24 sm:pt-44">
@@ -42,13 +45,13 @@ export default async function StartPage({
         </p>
 
         <div className="mt-10 grid items-start gap-6 sm:mt-14 lg:grid-cols-[1.4fr_1fr]">
-          <GuestCheckoutForm offer={offer} initialPlan={plan} />
+          <GuestCheckoutForm offer={offer} initialPlan={plan} currency={currency} />
           <OfferSummary offer={offer}>
             <div className="mt-8 flex items-baseline justify-between border-t border-white/10 pt-6">
               <span className="text-ash">Price</span>
               <span className="font-display text-3xl text-bone">
-                {details.priceLabel}
-                <span className="ml-2 text-sm text-ash">{details.priceNote}</span>
+                {price.label}
+                <span className="ml-2 text-sm text-ash">{price.note}</span>
               </span>
             </div>
           </OfferSummary>
