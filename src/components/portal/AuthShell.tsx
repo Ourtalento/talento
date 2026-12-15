@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import GoBackButton from "../ui/GoBackButton";
+import BrandLogo from "../brand/BrandLogo";
 
 type AuthShellProps = {
   eyebrow: string;
@@ -33,7 +34,7 @@ export default function AuthShell({
       <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col px-5 py-8 sm:px-8">
         <div className="flex items-center justify-between">
           <Link href="/" aria-label="Ourtalento home">
-            <img src="/logo.svg" alt="Ourtalento" className="h-6 w-auto invert" />
+            <BrandLogo className="h-8" />
           </Link>
           {showBackButton ? <GoBackButton fallbackHref={backFallbackHref} /> : null}
         </div>

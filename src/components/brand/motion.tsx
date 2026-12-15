@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion, useSpring } from "framer-motion";
 import { useRef, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { introDelay } from "./intro";
 
 export function Reveal({
   children,
@@ -18,10 +19,19 @@ export function Reveal({
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={reduce ? false : "hidden"}
+      whileInView="shown"
       viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
+      variants={{
+        hidden: { opacity: 0, y },
+        // Worked out when the element scrolls into view, so only what is on
+        // screen during the first-visit intro waits for it to lift.
+        shown: () => ({
+          opacity: 1,
+          y: 0,
+          transition: { duration: 0.7, delay: introDelay() + delay, ease: [0.22, 1, 0.36, 1] },
+        }),
+      }}
     >
       {children}
     </motion.div>

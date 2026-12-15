@@ -16,6 +16,7 @@ import {
   getAvailablePrograms,
   getProgramLabelForCountry,
 } from "../lib/programs";
+import BrandLogo from "../components/brand/BrandLogo";
 
 type CountryOption = {
   name: string;
@@ -246,7 +247,7 @@ export default function RegistrationPage() {
 
       <div className="relative z-10 mx-auto flex max-w-3xl items-center justify-between px-5 pt-8 sm:px-8">
         <Link href="/" aria-label="Ourtalento home">
-          <img src="/logo.svg" alt="Ourtalento" className="h-6 w-auto invert" />
+          <BrandLogo className="h-8" />
         </Link>
         <GoBackButton fallbackHref="/" />
       </div>

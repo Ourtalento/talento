@@ -57,9 +57,12 @@ export const metadata: Metadata = {
     description: SITE.description,
   },
   icons: {
-    icon: "/ourtalento-favicon.png",
-    shortcut: "/ourtalento-favicon.png",
-    apple: "/ourtalento-favicon.png",
+    icon: [
+      { url: "/brand/ourtalento-icon.svg", type: "image/svg+xml" },
+      { url: "/brand/favicon-48.png", sizes: "48x48", type: "image/png" },
+    ],
+    shortcut: "/brand/favicon-48.png",
+    apple: "/brand/apple-touch-icon.png",
   },
 };
 

@@ -194,7 +194,7 @@ export default function StudentAccountSettingsPage() {
 
           <div className="flex items-center gap-4">
             <img
-              src={form.profileImageUrl || "/logo.svg"}
+              src={form.profileImageUrl || "/brand/ourtalento-icon.svg"}
               alt="Profile"
               className="h-20 w-20 rounded-full border-2 border-white/20 object-cover"
             />

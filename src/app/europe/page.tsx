@@ -6,6 +6,7 @@ import { SPAIN_COMMUNITY_URL } from "../../components/brand/home/Ecosystem";
 import { Reveal } from "../../components/brand/motion";
 import { Accent, ButtonLink, Container, Eyebrow, SectionHeader } from "../../components/brand/primitives";
 import { PLANS, formatEuro } from "../../lib/programs";
+import BrandLogo from "../../components/brand/BrandLogo";
 
 export const metadata: Metadata = {
   title: { absolute: "Ourtalento Europe | Impossible not to be great" },
@@ -46,7 +47,7 @@ export default function EuropePage() {
       <header className="relative z-20">
         <Container className="flex items-center justify-between py-6">
           <Link href="/europe" aria-label="Ourtalento Europe">
-            <img src="/logo.svg" alt="Ourtalento" className="h-6 w-auto invert" />
+            <BrandLogo className="h-8" />
           </Link>
           <div className="flex items-center gap-2">
             <Link href="/login" className="rounded-full px-4 py-2 text-sm text-ash hover:text-bone">
