@@ -1,3 +1,4 @@
+import { asOfferCurrency } from "./offers";
 import { redirect } from "next/navigation";
 import {
   computePillarProgress,
@@ -26,6 +27,7 @@ export async function getClientDashboard() {
     plan: order.plan as string,
     amount: order.amount as number,
     creditApplied: order.creditApplied as number,
+    currency: asOfferCurrency(order.currency),
     reference: order.reference as string,
     paidAt: order.paidAt as Date | null,
   }));

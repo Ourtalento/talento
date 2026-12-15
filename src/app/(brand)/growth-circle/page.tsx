@@ -8,7 +8,7 @@ import { BRAND_BUILD_FREE_CIRCLE_MONTHS, getOffer } from "../../../lib/offers";
 export const metadata: Metadata = {
   title: "Growth Circle",
   description:
-    "A community for people committed to developing themselves, building their personal brands and creating opportunities. Monthly training, group consultations, accountability and networking. ₦5,000 a month.",
+    "A community for people committed to developing themselves, building their personal brands and creating opportunities. Monthly training, group consultations, accountability and networking. ₦4,800 a month.",
 };
 
 const offer = getOffer("growth_circle");
@@ -23,6 +23,8 @@ export default function GrowthCirclePage() {
         intro={offer.summary}
         price={offer.priceLabel}
         priceNote={`per month · Free for ${BRAND_BUILD_FREE_CIRCLE_MONTHS} months with Brand Build`}
+        usdPrice={offer.usdPriceLabel}
+        usdPriceNote={offer.usdPriceNote}
         cta={{ label: "Join the Growth Circle", href: offer.cta.href }}
         secondary={{ label: "Get it free with Brand Build", href: "/brand-build" }}
       />
@@ -53,7 +55,7 @@ export default function GrowthCirclePage() {
         }
         steps={[
           { name: "Share your details", line: "Your name, email and WhatsApp number. Takes under a minute." },
-          { name: "Pay ₦5,000", line: "Secure checkout with Paystack. No auto-renewal surprises. We email you a link to set up your dashboard." },
+          { name: "Pay ₦4,800", line: "Secure checkout with Paystack. No auto-renewal surprises. We email you a link to set up your dashboard." },
           { name: "Introduce yourself", line: "Post your first win or goal in the community feed." },
           { name: "Show up live", line: "RSVP to the next training or group session and join from your dashboard." },
         ]}
@@ -86,7 +88,7 @@ export default function GrowthCirclePage() {
             Your people are <Accent gold={false}>already here.</Accent>
           </>
         }
-        body="Join the Growth Circle for ₦5,000 a month. Cancel anytime by simply not renewing."
+        body="Join the Growth Circle for ₦4,800 a month. Cancel anytime by simply not renewing."
         ctaLabel="Join the Growth Circle"
         ctaHref={offer.cta.href}
       />

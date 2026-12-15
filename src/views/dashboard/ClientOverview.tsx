@@ -16,7 +16,7 @@ import { Accent } from "../../components/brand/primitives";
 import type { ClientDashboard } from "../../lib/client-dashboard";
 import { getCheckInWeek } from "../../lib/coaching";
 import { daysUntil, formatDate } from "../../lib/format";
-import { BRAND_BUILD_TOTAL_WEEKS, NAIRA, getBrandBuildMonth, getNextInstalmentNumber, getOffer } from "../../lib/offers";
+import { BRAND_BUILD_TOTAL_WEEKS, NAIRA, formatOfferMoney, getBrandBuildMonth, getNextInstalmentNumber, getOffer } from "../../lib/offers";
 
 type ActionItem = { icon: React.ElementType; title: string; body: string; href: string; cta: string; external?: boolean };
 
@@ -41,7 +41,7 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
             title={pending?.offer === "brand_build" ? "Finish starting Brand Build" : "Book your Brand Audit"}
             body="Pay securely, pick a time with Precious, and your programme will appear here."
             action={{
-              label: pending?.offer === "brand_build" ? "Continue to checkout" : "Book your Brand Audit · ₦25,000",
+              label: pending?.offer === "brand_build" ? "Continue to checkout" : "Book your Brand Audit",
               href: `/checkout?offer=${pending?.offer ?? "audit"}&plan=${pending?.plan ?? "full"}`,
             }}
           />
@@ -117,7 +117,7 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
     actions.push({
       icon: CreditCard,
       title: `Instalment ${nextInstalment} of ${brandBuild.instalmentCount} ${days !== null && days < 0 ? "is overdue" : "due"}`,
-      body: `${NAIRA.format(brandBuild.instalmentAmount)} by ${formatDate(brandBuild.nextInstalmentDueAt)}. Your programme continues once it's paid.`,
+      body: `${formatOfferMoney(brandBuild.instalmentAmount, brandBuild.currency)} by ${formatDate(brandBuild.nextInstalmentDueAt)}. Your programme continues once it's paid.`,
       href: "/checkout?offer=brand_build&plan=instalments",
       cta: "Pay now",
     });
@@ -156,7 +156,7 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
         <div className="flex flex-wrap items-center gap-4 rounded-[1.75rem] bg-gradient-to-r from-gold/20 via-gold/10 to-transparent p-6 ring-1 ring-gold/40">
           <Sparkles className="size-6 text-gold" />
           <div className="flex-1">
-            <p className="font-display text-lg text-bone">Your ₦25,000 counts toward Brand Build.</p>
+            <p className="font-display text-lg text-bone">Your audit fee counts toward Brand Build.</p>
             <p className="text-sm text-ash">
               {creditDays !== null
                 ? `${Math.max(creditDays, 0)} day${creditDays === 1 ? "" : "s"} left, until ${formatDate(credit.deadline)}.`

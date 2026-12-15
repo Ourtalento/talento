@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Accent, ButtonLink, Container, Eyebrow } from "./primitives";
 import { Reveal } from "./motion";
+import DollarPrice from "./DollarPrice";
 
 export default function OfferHero({
   eyebrow,
@@ -9,6 +10,8 @@ export default function OfferHero({
   intro,
   price,
   priceNote,
+  usdPrice,
+  usdPriceNote,
   cta,
   secondary,
   aside,
@@ -20,6 +23,9 @@ export default function OfferHero({
   intro: string;
   price?: string;
   priceNote?: string;
+  /** Shown under the naira price to visitors from dollar countries only. */
+  usdPrice?: string;
+  usdPriceNote?: string;
   cta: { label: string; href: string };
   secondary?: { label: string; href: string };
   aside?: ReactNode;
@@ -62,6 +68,12 @@ export default function OfferHero({
               <p className="text-xs uppercase tracking-[0.2em] text-smoke">Investment</p>
               <p className="mt-4 font-display text-6xl font-semibold text-bone">{price}</p>
               {priceNote ? <p className="mt-2 text-ash">{priceNote}</p> : null}
+              {usdPrice ? (
+                <DollarPrice className="mt-5 block border-t border-white/10 pt-5 font-display text-3xl font-semibold text-gold">
+                  {usdPrice}
+                  {usdPriceNote ? <span className="mt-1 block font-sans text-sm font-normal text-ash">{usdPriceNote}</span> : null}
+                </DollarPrice>
+              ) : null}
             </div>
           )}
         </Reveal>

@@ -17,7 +17,8 @@ import { formatDate, formatDateTime } from "../../../../../lib/format";
 import {
   BRAND_BUILD_PHASES,
   BRAND_BUILD_TOTAL_WEEKS,
-  NAIRA,
+  asOfferCurrency,
+  formatOfferMoney,
   getBrandBuildMonth,
   getInstalmentCount,
   getNextInstalmentNumber,
@@ -248,10 +249,10 @@ export default async function CoachClientPage({ params }: { params: Promise<{ id
                       {engagement.plan === "instalments" ? `Instalment ${order.instalmentNumber}` : "Payment"} · {order.status}
                     </span>
                     <span className="block text-xs text-smoke">{order.paidAt ? formatDate(order.paidAt) : order.reference}</span>
-                    {order.creditApplied ? <span className="block text-xs text-gold">{NAIRA.format(order.creditApplied)} audit credit</span> : null}
+                    {order.creditApplied ? <span className="block text-xs text-gold">{formatOfferMoney(order.creditApplied, asOfferCurrency(order.currency))} audit credit</span> : null}
                     {order.creditConflict ? <span className="block text-xs text-red-300">Credit already used: collect the difference</span> : null}
                   </span>
-                  <span className="text-bone">{NAIRA.format(order.amount)}</span>
+                  <span className="text-bone">{formatOfferMoney(order.amount, asOfferCurrency(order.currency))}</span>
                 </li>
               ))}
             </ul>

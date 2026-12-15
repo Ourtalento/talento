@@ -6,7 +6,7 @@ export type FaqItem = { q: string; a: string };
 export const HOME_FAQ: FaqItem[] = [
   {
     q: "Where should I start?",
-    a: "Wherever you are. Most people start with the Brand Audit: a focused 90-minute session that shows where your brand stands, what needs to change and how to change it. The ₦25,000 is credited in full if you sign up for Brand Build within 14 days of your audit session.",
+    a: "Wherever you are. Most people start with the Brand Audit: a focused 90-minute session that shows where your brand stands, what needs to change and how to change it. The audit fee is credited in full if you sign up for Brand Build within 14 days of your audit session.",
   },
   {
     q: "Who is Brand Build for?",
@@ -14,11 +14,11 @@ export const HOME_FAQ: FaqItem[] = [
   },
   {
     q: "Can I pay for Brand Build monthly?",
-    a: "Yes. Pay ₦450,000 in full, or ₦150,000 a month for the three months. You can also pay manually by bank transfer through WhatsApp.",
+    a: "Yes. Pay ₦463,000 in full, or ₦155,000 a month for the three months. If you're in a country that uses the US dollar, it's $355, or $120 a month. In naira you can also pay manually by bank transfer through WhatsApp.",
   },
   {
     q: "What is the Growth Circle?",
-    a: "A community for people committed to developing themselves, building their personal brands and creating opportunities: monthly practical training, group consultations, accountability and networking. ₦5,000 a month on the web today, and coming to the Ourtalento app soon. Brand Build includes 3 months of Growth Circle at no extra cost.",
+    a: "A community for people committed to developing themselves, building their personal brands and creating opportunities: monthly practical training, group consultations, accountability and networking. ₦4,800 a month on the web today, and coming to the Ourtalento app soon. Brand Build includes 3 months of Growth Circle at no extra cost.",
   },
   {
     q: "How are sessions held?",

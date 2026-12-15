@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { jwtVerify } from "jose";
-import { isEuroCountry } from "./lib/programs";
+import { isEuroCountry, isUsdCountry } from "./lib/programs";
+import { USD_COOKIE } from "./lib/offers";
 
 const SESSION_COOKIE = "talento_session";
 const secret = new TextEncoder().encode(
@@ -62,10 +63,24 @@ function regionRoute(request: NextRequest) {
   return NextResponse.redirect(new URL("/", request.url));
 }
 
+/** Lets the marketing pages show dollar prices to visitors from dollar countries. */
+function withCurrencyCookie(request: NextRequest, response: NextResponse) {
+  const country = request.headers.get("x-vercel-ip-country");
+  if (!country) return response; // local development: leave any test cookie alone
+  if (isUsdCountry(country)) {
+    response.cookies.set(USD_COOKIE, "1", { maxAge: 60 * 60 * 24 * 30, path: "/", sameSite: "lax" });
+  } else if (request.cookies.has(USD_COOKIE)) {
+    response.cookies.delete(USD_COOKIE);
+  }
+  return response;
+}
+
 export async function proxy(request: NextRequest) {
   const regional = regionRoute(request);
   if (regional) return regional;
-  if (CONSULTING_PAGES.includes(request.nextUrl.pathname)) return NextResponse.next();
+  if (CONSULTING_PAGES.includes(request.nextUrl.pathname)) {
+    return withCurrencyCookie(request, NextResponse.next());
+  }
 
   const session = await getSession(request);
   const { pathname } = request.nextUrl;

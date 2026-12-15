@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarClock, CalendarPlus, CreditCard, Sparkles, Video } from "lucide-react";
 import type { ClientEngagement } from "../../lib/consulting";
-import { AUDIT_SESSIONS, NAIRA, getNextInstalmentNumber } from "../../lib/offers";
+import { AUDIT_SESSIONS, formatOfferMoney, getNextInstalmentNumber } from "../../lib/offers";
 
 const STATUS_LABELS: Record<string, string> = {
   awaiting_payment: "Awaiting payment",
@@ -56,8 +56,8 @@ export default function EngagementCard({
         <div>
           <h2 className="text-3xl font-semibold text-bone">{engagement.name}</h2>
           <p className="mt-2 text-sm text-ash">
-            Paid {NAIRA.format(engagement.amountPaid)}
-            {engagement.creditApplied > 0 ? ` · ${NAIRA.format(engagement.creditApplied)} audit credit` : ""}
+            Paid {formatOfferMoney(engagement.amountPaid, engagement.currency)}
+            {engagement.creditApplied > 0 ? ` · ${formatOfferMoney(engagement.creditApplied, engagement.currency)} audit credit` : ""}
             {engagement.plan === "instalments" ? ` · Instalment ${engagement.instalmentsPaid} of ${engagement.instalmentCount}` : ""}
           </p>
         </div>
@@ -120,7 +120,7 @@ export default function EngagementCard({
 
       {nextInstalment && engagement.nextInstalmentDueAt ? (
         <p className="mt-4 text-sm text-ash">
-          Instalment {nextInstalment} of {engagement.instalmentCount} ({NAIRA.format(engagement.instalmentAmount)}) is due by{" "}
+          Instalment {nextInstalment} of {engagement.instalmentCount} ({formatOfferMoney(engagement.instalmentAmount, engagement.currency)}) is due by{" "}
           {formatDate(engagement.nextInstalmentDueAt)}.
         </p>
       ) : null}
@@ -129,7 +129,7 @@ export default function EngagementCard({
         <div className="mt-8 flex flex-wrap items-center gap-4 rounded-2xl bg-gold/10 p-5 ring-1 ring-gold/30">
           <Sparkles className="size-5 text-gold" />
           <p className="flex-1 text-sm text-bone">
-            Your ₦25,000 counts toward Brand Build
+            Your audit fee counts toward Brand Build
             {engagement.auditCredit.deadline ? ` until ${formatDate(engagement.auditCredit.deadline)}` : ""}.
           </p>
           <Link href="/checkout?offer=brand_build" className="text-sm font-medium text-gold hover:underline">

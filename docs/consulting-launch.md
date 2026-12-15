@@ -1,9 +1,16 @@
 # Consulting launch checklist
 
-Ourtalento now sells three offers in Nigeria: the Brand Audit (₦25,000, one
-90-minute session), Brand Build (three months, ₦450,000 or 3 × ₦150,000 monthly) and the
-Growth Circle (₦5,000/month, live on the web now and coming to the Ourtalento
+Ourtalento now sells three offers in Nigeria: the Brand Audit (₦24,700 / $12, one
+90-minute session), Brand Build (three months, ₦463,000 / $355, or 3 × ₦155,000 / $120
+monthly) and the
+Growth Circle (₦4,800 / $3 a month, live on the web now and coming to the Ourtalento
 app). Prices live in `src/lib/offers.ts`.
+
+Visitors from countries that use the US dollar (by Vercel's country header) also
+see the dollar price under each naira price, and pay in US dollars on Paystack.
+USD payments must be switched on for the Paystack account. Manual payment by
+WhatsApp transfer is naira only. An audit credit is paid back in the currency the
+audit was paid in.
 
 The Growth Circle is the only Nigerian community plan. Older Nigerian plans
 (₦3,400 monthly, ₦30,000, ₦40,000 yearly) are retired: anyone still on one

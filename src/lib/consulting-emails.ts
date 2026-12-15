@@ -7,10 +7,11 @@ import {
   sendDeliverableAddedEmail,
   sendInstalmentReminderEmail,
 } from "./mailer";
-import { getInstalmentAmount, getInstalmentCount, getNextInstalmentNumber } from "./offers";
+import { asOfferCurrency, getInstalmentAmount, getInstalmentCount, getNextInstalmentNumber } from "./offers";
 import { getSiteUrl } from "./subscriptions";
 import { Engagement } from "../models/Engagement";
 import { Membership } from "../models/Membership";
+import { Order } from "../models/Order";
 import { User } from "../models/User";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -148,6 +149,7 @@ export async function runConsultingReminders(now = new Date()) {
         email: user.email,
         firstName: user.firstName,
         amount: getInstalmentAmount(engagement),
+        currency: asOfferCurrency(engagement.currency),
         instalmentNumber,
         totalInstalments: getInstalmentCount(engagement),
         dueAt: engagement.nextInstalmentDueAt,
@@ -189,6 +191,8 @@ export async function runConsultingReminders(now = new Date()) {
         firstName: user.firstName,
         deadline,
         brandBuildUrl: `${getSiteUrl()}/checkout?offer=brand_build`,
+        credit: audit.totalPrice,
+        currency: asOfferCurrency(audit.currency),
       })
     );
     if (sent) creditReminders += 1;
@@ -210,12 +214,18 @@ export async function runConsultingReminders(now = new Date()) {
     const user = await User.findById(membership.userId);
     if (!user) continue;
     try {
+      // Quote the renewal in the currency they last paid in.
+      const lastPayment = await Order.findOne(
+        { userId: membership.userId, offer: "growth_circle", status: "paid" },
+        { currency: 1 }
+      ).sort({ paidAt: -1 });
       await sendCircleRenewalReminderEmail({
         email: user.email,
         firstName: user.firstName,
         accessEndsAt: membership.accessEndsAt,
         expired,
         renewUrl: `${getSiteUrl()}/checkout?offer=growth_circle`,
+        currency: asOfferCurrency(lastPayment?.currency),
       });
       circleReminders += 1;
     } catch (error) {

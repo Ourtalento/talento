@@ -15,11 +15,12 @@ const orderSchema = new Schema(
     plan: { type: String, enum: ENGAGEMENT_PLANS, default: "full" },
     instalmentNumber: { type: Number, default: 1 },
 
-    // NGN. `amount` is what we ask Paystack to charge (after any credit).
+    // In `currency` (naira, or US dollars for dollar countries).
+    // `amount` is what we ask Paystack to charge (after any credit).
     listPrice: { type: Number, required: true },
     creditApplied: { type: Number, default: 0 },
     amount: { type: Number, required: true },
-    currency: { type: String, enum: ["NGN"], default: "NGN" },
+    currency: { type: String, enum: ["NGN", "USD"], default: "NGN" },
 
     reference: { type: String, required: true, unique: true },
     status: {

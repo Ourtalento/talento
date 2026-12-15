@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import { getProgramPriceForCountry } from "./programs";
-import { getOffer } from "./offers";
+import { formatOfferMoney, getOfferPrice, type OfferCurrency } from "./offers";
 import { SITE } from "./site";
 
 type MailChannel = "default" | "welcome" | "contact" | "support" | "growth";
@@ -986,6 +986,7 @@ export async function sendOfferPaymentEmail({
   firstName,
   offerName,
   amount,
+  currency = "NGN",
   instalmentNumber,
   totalInstalments,
   nextInstalmentDueAt = null,
@@ -998,6 +999,7 @@ export async function sendOfferPaymentEmail({
   firstName: string;
   offerName: string;
   amount: number;
+  currency?: OfferCurrency;
   instalmentNumber: number;
   totalInstalments: number;
   nextInstalmentDueAt?: Date | null;
@@ -1016,7 +1018,7 @@ export async function sendOfferPaymentEmail({
   const lines = [
     `<p style="margin:0 0 16px;">Hi ${escapeHtml(firstName || "there")},</p>`,
     paragraph(
-      `We've received your payment of <strong>${NGN_FORMAT.format(amount)}</strong> for the <strong>${escapeHtml(offerName)}</strong>${
+      `We've received your payment of <strong>${formatOfferMoney(amount, currency)}</strong> for the <strong>${escapeHtml(offerName)}</strong>${
         totalInstalments > 1 ? ` (instalment ${instalmentNumber} of ${totalInstalments})` : ""
       }.`
     ),
@@ -1093,7 +1095,7 @@ export async function sendAuditCompletedEmail({
       children:
         consultingEmail(firstName, [
           "Thank you for your Brand Audit. Your audit and your next 3 steps are waiting in your Brand Vault.",
-          `Ready to build on it? Your ₦25,000 counts in full toward Brand Build until <strong>${formatLagosDate(creditDeadline)}</strong>.`,
+          `Ready to build on it? Your audit fee counts in full toward Brand Build until <strong>${formatLagosDate(creditDeadline)}</strong>.`,
         ], { href: vaultUrl, label: "Open my Brand Vault" }) + cta(brandBuildUrl, "Start Brand Build"),
     }),
   });
@@ -1151,6 +1153,7 @@ export async function sendInstalmentReminderEmail({
   email,
   firstName,
   amount,
+  currency = "NGN",
   dueAt,
   overdue,
   payUrl,
@@ -1160,6 +1163,7 @@ export async function sendInstalmentReminderEmail({
   email: string;
   firstName: string;
   amount: number;
+  currency?: OfferCurrency;
   dueAt: Date;
   overdue: boolean;
   payUrl: string;
@@ -1177,8 +1181,8 @@ export async function sendInstalmentReminderEmail({
       preheader: subject,
       children: consultingEmail(firstName, [
         overdue
-          ? `Your Brand Build ${which}, <strong>${NGN_FORMAT.format(amount)}</strong>, was due on ${formatLagosDate(dueAt)}. Your programme continues once it's paid.`
-          : `Your Brand Build ${which}, <strong>${NGN_FORMAT.format(amount)}</strong>, is due by <strong>${formatLagosDate(dueAt)}</strong>. Paying on time keeps your programme moving without a pause.`,
+          ? `Your Brand Build ${which}, <strong>${formatOfferMoney(amount, currency)}</strong>, was due on ${formatLagosDate(dueAt)}. Your programme continues once it's paid.`
+          : `Your Brand Build ${which}, <strong>${formatOfferMoney(amount, currency)}</strong>, is due by <strong>${formatLagosDate(dueAt)}</strong>. Paying on time keeps your programme moving without a pause.`,
       ], { href: payUrl, label: `Pay instalment ${instalmentNumber}` }),
     }),
   });
@@ -1189,13 +1193,18 @@ export async function sendAuditCreditExpiringEmail({
   firstName,
   deadline,
   brandBuildUrl,
+  credit,
+  currency = "NGN",
 }: {
   email: string;
   firstName: string;
   deadline: Date;
   brandBuildUrl: string;
+  /** The audit fee being credited. */
+  credit: number;
+  currency?: OfferCurrency;
 }) {
-  const subject = "Your ₦25,000 Brand Build credit expires soon";
+  const subject = `Your ${formatOfferMoney(credit, currency)} Brand Build credit expires soon`;
   await sendMail({
     to: email,
     subject,
@@ -1249,12 +1258,14 @@ export async function sendCircleRenewalReminderEmail({
   accessEndsAt,
   expired,
   renewUrl,
+  currency = "NGN",
 }: {
   email: string;
   firstName: string;
   accessEndsAt: Date;
   expired: boolean;
   renewUrl: string;
+  currency?: OfferCurrency;
 }) {
   const subject = expired ? "Your Growth Circle access has ended" : "Your Growth Circle membership renews soon";
   await sendMail({
@@ -1265,7 +1276,7 @@ export async function sendCircleRenewalReminderEmail({
       children: consultingEmail(firstName, [
         expired
           ? `Your Growth Circle access ended on ${formatLagosDate(accessEndsAt)}. Renew to get back into the room.`
-          : `Your Growth Circle access runs until <strong>${formatLagosDate(accessEndsAt)}</strong>. Renew for ${NGN_FORMAT.format(getOffer("growth_circle").price)} to keep your place.`,
+          : `Your Growth Circle access runs until <strong>${formatLagosDate(accessEndsAt)}</strong>. Renew for ${formatOfferMoney(getOfferPrice("growth_circle", currency), currency)} to keep your place.`,
       ], { href: renewUrl, label: "Renew membership" }),
     }),
   });

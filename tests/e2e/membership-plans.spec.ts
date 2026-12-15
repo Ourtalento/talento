@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("community membership pricing still matches billing regions", async ({ page, request }) => {
   test.setTimeout(180000);
-  // Nigeria has a single plan (Growth Circle, ₦5,000/month); other regions keep theirs.
+  // Nigeria has a single plan (Growth Circle, ₦4,800/month); other regions keep theirs.
   for (const [country, amounts, cycles] of [
     ["NG", [5000], [1]],
     ["US", [2.52, 29.64], [1, 12]],
@@ -28,9 +28,11 @@ test("homepage sells the three consulting offers", async ({ page }) => {
   await expect(offers.getByRole("heading", { name: "Three options. One direction." })).toBeVisible({ timeout: 45000 });
   await expect(offers.getByRole("heading", { name: "Brand Audit", exact: true })).toBeVisible();
   await expect(offers.getByText(/^Step \d/)).toHaveCount(0);
-  await expect(offers.getByText("₦5,000")).toBeVisible();
-  await expect(offers.getByText("₦450,000")).toBeVisible();
-  await expect(offers.getByText("or ₦150,000 monthly")).toBeVisible();
+  await expect(offers.getByText("₦4,800")).toBeVisible();
+  await expect(offers.getByText("₦463,000")).toBeVisible();
+  // Dollar prices only show to visitors from countries that use the US dollar.
+  await expect(offers.getByText("$355")).toHaveCount(0);
+  await expect(offers.getByText("or ₦155,000 monthly")).toBeVisible();
   await expect(offers.getByText("100% credited toward Brand Build if you sign up within 14 days.")).toBeVisible();
   await expect(offers.getByRole("link", { name: "Book your Brand Audit" })).toHaveAttribute("href", "/start?offer=audit");
   await expect(offers.getByRole("link", { name: "Start Brand Build" })).toHaveAttribute("href", "/start?offer=brand_build");
@@ -39,4 +41,22 @@ test("homepage sells the three consulting offers", async ({ page }) => {
   // Old consulting links redirect into the new signup.
   await page.goto("/register?offer=audit");
   await expect(page).toHaveURL(/\/start\?offer=audit/);
+});
+
+test("visitors from dollar countries see dollar prices and pay in US dollars", async ({ browser }) => {
+  test.setTimeout(240000);
+  const usa = await browser.newContext({ extraHTTPHeaders: { "x-vercel-ip-country": "US" } });
+  const page = await usa.newPage();
+
+  await page.goto("/", { timeout: 120000 });
+  const offers = page.locator("#offers");
+  await expect(offers.getByText("₦463,000")).toBeVisible({ timeout: 45000 });
+  await expect(offers.getByText(/^\$355(?!\d)/)).toBeVisible();
+  await expect(offers.getByText(/^\$12(?!\d)/)).toBeVisible();
+  await expect(offers.getByText(/^\$3(?!\d)/)).toBeVisible();
+
+  await page.goto("/start?offer=brand_build", { timeout: 120000 });
+  await expect(page.getByRole("button", { name: "Pay $355" })).toBeVisible({ timeout: 45000 });
+  await expect(page.getByRole("button", { name: "Pay manually" })).toHaveCount(0);
+  await usa.close();
 });

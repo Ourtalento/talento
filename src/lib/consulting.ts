@@ -2,13 +2,16 @@ import { Types } from "mongoose";
 import {
   AUDIT_CREDIT_WINDOW_DAYS,
   BRAND_BUILD_FREE_CIRCLE_MONTHS,
-  BRAND_BUILD_INSTALMENT,
   BRAND_BUILD_INSTALMENT_INTERVAL_DAYS,
   BRAND_BUILD_INSTALMENTS,
+  asOfferCurrency,
+  getBrandBuildInstalment,
   getInstalmentAmount,
   getInstalmentCount,
   getNextInstalmentNumber,
   getOffer,
+  getOfferPrice,
+  type OfferCurrency,
 } from "./offers";
 import { addPaidCircleMonth } from "./circle";
 import { getPaystackBaseAmount } from "./programs";
@@ -27,6 +30,11 @@ export const NEXT_INSTALMENT_DUE_DAYS = BRAND_BUILD_INSTALMENT_INTERVAL_DAYS;
 
 export const AUDIT_PRICE = getOffer("audit").price;
 export const BRAND_BUILD_PRICE = getOffer("brand_build").price;
+
+/** Two amounts are the same payment when they match to the kobo or cent. */
+function sameAmount(a: number, b: number) {
+  return Math.round(a * 100) === Math.round(b * 100);
+}
 
 const CLOSED_STATUSES = ["completed", "cancelled"];
 
@@ -95,6 +103,7 @@ export type CheckoutQuote =
       ok: true;
       offer: CheckoutOffer;
       plan: EngagementPlan;
+      currency: OfferCurrency;
       instalmentNumber: number;
       listPrice: number;
       credit: number;
@@ -106,25 +115,32 @@ export type CheckoutQuote =
     }
   | { ok: false; status: number; message: string };
 
-/** Work out what the client pays now for an offer. Prices are never taken from the client. */
+/**
+ * Work out what the client pays now for an offer. Prices are never taken from
+ * the client. `currency` is the buyer's (from their country); an engagement
+ * already under way keeps the currency it started in.
+ */
 export async function quoteCheckout({
   userId,
   offer,
   plan,
+  currency = "NGN",
   now = new Date(),
 }: {
   userId: string;
   offer: CheckoutOffer;
   plan: EngagementPlan;
+  currency?: OfferCurrency;
   now?: Date;
 }): Promise<CheckoutQuote> {
   // Growth Circle: one month at a time. Paying early adds to the current period.
   if (offer === "growth_circle") {
-    const price = getOffer("growth_circle").price;
+    const price = getOfferPrice("growth_circle", currency);
     return {
       ok: true,
       offer,
       plan: "full",
+      currency,
       instalmentNumber: 1,
       listPrice: price,
       credit: 0,
@@ -146,15 +162,17 @@ export async function quoteCheckout({
     if (open && open.status !== "awaiting_payment") {
       return { ok: false, status: 409, message: "You already have an audit in progress." };
     }
+    const price = getOfferPrice("audit", currency);
     return {
       ok: true,
       offer,
       plan: "full",
+      currency,
       instalmentNumber: 1,
-      listPrice: AUDIT_PRICE,
+      listPrice: price,
       credit: 0,
-      amount: AUDIT_PRICE,
-      totalPrice: AUDIT_PRICE,
+      amount: price,
+      totalPrice: price,
       engagementId: open ? String(open._id) : null,
       creditSourceEngagementId: null,
       creditDeadline: null,
@@ -170,6 +188,7 @@ export async function quoteCheckout({
         ok: true,
         offer,
         plan: "instalments",
+        currency: asOfferCurrency(open.currency),
         instalmentNumber: nextInstalment,
         listPrice: instalment,
         credit: 0,
@@ -183,19 +202,25 @@ export async function quoteCheckout({
     return { ok: false, status: 409, message: "Your Brand Build is already paid for." };
   }
 
+  // An audit credit is paid back in the currency the audit was paid in, so a
+  // client with one buys Brand Build in that currency.
   const audit = await findAvailableAuditCredit(userId, now);
-  const listPrice = plan === "full" ? BRAND_BUILD_PRICE : BRAND_BUILD_INSTALMENT;
-  const credit = audit ? Math.min(AUDIT_PRICE, listPrice) : 0;
+  const buyIn = audit ? asOfferCurrency(audit.currency) : currency;
+  const fullPrice = getOfferPrice("brand_build", buyIn);
+  const instalment = getBrandBuildInstalment(buyIn);
+  const listPrice = plan === "full" ? fullPrice : instalment;
+  const credit = audit ? Math.min(audit.totalPrice, listPrice) : 0;
 
   return {
     ok: true,
     offer,
     plan,
+    currency: buyIn,
     instalmentNumber: 1,
     listPrice,
     credit,
     amount: listPrice - credit,
-    totalPrice: plan === "full" ? BRAND_BUILD_PRICE : BRAND_BUILD_INSTALMENT * BRAND_BUILD_INSTALMENTS,
+    totalPrice: plan === "full" ? fullPrice : instalment * BRAND_BUILD_INSTALMENTS,
     engagementId: open ? String(open._id) : null,
     creditSourceEngagementId: audit ? String(audit._id) : null,
     creditDeadline: audit ? getAuditCreditDeadline(audit, now) : null,
@@ -218,6 +243,7 @@ export async function createPendingOrder(
       offer: quote.offer,
       plan: quote.plan,
       status: "awaiting_payment",
+      currency: quote.currency,
       totalPrice: quote.totalPrice,
       instalmentCount: quote.plan === "instalments" ? BRAND_BUILD_INSTALMENTS : 1,
       creditSourceEngagementId: quote.creditSourceEngagementId,
@@ -231,6 +257,7 @@ export async function createPendingOrder(
       {
         $set: {
           plan: quote.plan,
+          currency: quote.currency,
           totalPrice: quote.totalPrice,
           instalmentCount: quote.plan === "instalments" ? BRAND_BUILD_INSTALMENTS : 1,
           creditSourceEngagementId: quote.creditSourceEngagementId,
@@ -253,6 +280,7 @@ export async function createPendingOrder(
     listPrice: quote.listPrice,
     creditApplied: quote.credit,
     amount: quote.amount,
+    currency: quote.currency,
     reference,
     method: options.method ?? "paystack",
     guestTokenHash: options.guestTokenHash ?? null,
@@ -295,8 +323,8 @@ export async function applyOfferPayment(transaction: PaystackTransaction) {
     order.amount
   );
   if (
-    transaction.currency !== "NGN" ||
-    paidAmount !== order.amount ||
+    transaction.currency !== (order.currency ?? "NGN") ||
+    !sameAmount(paidAmount, order.amount) ||
     (transaction.metadata?.orderId && transaction.metadata.orderId !== String(order._id))
   ) {
     return { ok: false as const, reason: "amount_mismatch", order };
@@ -512,6 +540,7 @@ export function toClientEngagement(
     offer: string;
     plan: string;
     status: string;
+    currency?: string | null;
     totalPrice: number;
     creditApplied?: number;
     amountPaid?: number;
@@ -542,6 +571,7 @@ export function toClientEngagement(
     name: getOffer(offer).name,
     plan: engagement.plan,
     status: engagement.status,
+    currency: asOfferCurrency(engagement.currency),
     totalPrice: engagement.totalPrice,
     creditApplied: engagement.creditApplied ?? 0,
     amountPaid: engagement.amountPaid ?? 0,

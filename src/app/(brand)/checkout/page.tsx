@@ -4,6 +4,7 @@ import OfferSummary from "../../../components/brand/OfferSummary";
 import { Accent, Container, Eyebrow } from "../../../components/brand/primitives";
 import { isCheckoutOffer, isEngagementPlan } from "../../../lib/consulting";
 import { getOffer } from "../../../lib/offers";
+import { getBuyerCurrencyForPage } from "../../../lib/offer-currency";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -18,6 +19,7 @@ export default async function CheckoutPage({
   const params = await searchParams;
   const offer = isCheckoutOffer(params.offer) ? params.offer : "audit";
   const plan = offer === "brand_build" && isEngagementPlan(params.plan) ? params.plan : "full";
+  const currency = await getBuyerCurrencyForPage();
 
   return (
     <section className="relative overflow-hidden pb-16 pt-32 sm:pb-24 sm:pt-44">
@@ -37,7 +39,7 @@ export default async function CheckoutPage({
         </h1>
 
         <div className="mt-10 grid sm:mt-14 items-start gap-6 lg:grid-cols-[1.2fr_1fr]">
-          <CheckoutPanel offer={offer} initialPlan={plan} />
+          <CheckoutPanel offer={offer} initialPlan={plan} currency={currency} />
           <OfferSummary offer={offer} />
         </div>
       </Container>

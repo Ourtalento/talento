@@ -15,6 +15,7 @@ import {
 import { fail, handleRouteError, ok } from "../../../../lib/http";
 import { sendManualPaymentRequestEmail } from "../../../../lib/mailer";
 import { getOffer } from "../../../../lib/offers";
+import { getBuyerCurrencyFromRequest } from "../../../../lib/offer-currency";
 import { initializePaystackPayment, isPaystackEnabled } from "../../../../lib/paystack";
 import { getSiteUrl } from "../../../../lib/subscriptions";
 import { Order } from "../../../../models/Order";
@@ -56,8 +57,11 @@ export async function POST(request: Request) {
     if (!buyer.ok) return fail(buyer.message, buyer.status, { code: buyer.code });
 
     const userId = String(buyer.user._id);
-    const quote = await quoteCheckout({ userId, offer, plan: effectivePlan });
+    const quote = await quoteCheckout({ userId, offer, currency: getBuyerCurrencyFromRequest(request), plan: effectivePlan });
     if (!quote.ok) return fail(quote.message, quote.status);
+    if (method === "manual" && quote.currency !== "NGN") {
+      return fail("Manual payment is only available in naira. Pay online with Paystack.");
+    }
 
     const guest = createGuestToken();
     const order = await createPendingOrder(userId, quote, { method, guestTokenHash: guest.hash });
@@ -100,7 +104,7 @@ export async function POST(request: Request) {
       const payment = await initializePaystackPayment({
         email: buyer.user.email,
         amount: order.amount,
-        currency: "NGN",
+        currency: quote.currency,
         reference: order.reference,
         callbackUrl: `${origin}/checkout/complete?reference=${encodeURIComponent(order.reference)}&token=${encodeURIComponent(guest.token)}`,
         metadata: {
@@ -112,6 +116,7 @@ export async function POST(request: Request) {
           plan: quote.plan,
           instalment: String(quote.instalmentNumber),
           amount: String(order.amount),
+          currency: quote.currency,
           guest: "true",
         },
       });
@@ -121,6 +126,7 @@ export async function POST(request: Request) {
         authorizationUrl: payment.authorization_url,
         reference: order.reference,
         amount: order.amount,
+        currency: quote.currency,
       });
     } catch (paystackError) {
       await Order.updateOne({ _id: order._id }, { $set: { status: "failed" } });

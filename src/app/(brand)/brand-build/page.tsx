@@ -4,6 +4,7 @@ import OfferHero, { IncludesGrid } from "../../../components/brand/OfferHero";
 import MonthsTimeline from "../../../components/brand/MonthsTimeline";
 import Faq from "../../../components/brand/Faq";
 import FinalCta from "../../../components/brand/FinalCta";
+import DollarPrice from "../../../components/brand/DollarPrice";
 import { Reveal, SpotlightCard } from "../../../components/brand/motion";
 import { Accent, ButtonLink, Container, SectionHeader } from "../../../components/brand/primitives";
 import {
@@ -11,7 +12,9 @@ import {
   BRAND_BUILD_DELIVERABLES,
   BRAND_BUILD_FREE_CIRCLE_MONTHS,
   BRAND_BUILD_INSTALMENT,
+  BRAND_BUILD_INSTALMENT_USD,
   BRAND_BUILD_INSTALMENTS,
+  DOLLAR,
   NAIRA,
   getOffer,
 } from "../../../lib/offers";
@@ -19,7 +22,7 @@ import {
 export const metadata: Metadata = {
   title: "Join Brand Build",
   description:
-    "Brand Build is a three-month, hands-on personal brand development programme: research, positioning, strategy, content and guided execution, done for you and with you. ₦450,000 or ₦150,000 monthly.",
+    "Brand Build is a three-month, hands-on personal brand development programme: research, positioning, strategy, content and guided execution, done for you and with you. ₦463,000 or ₦155,000 monthly.",
 };
 
 const offer = getOffer("brand_build");
@@ -41,17 +44,19 @@ const PLANS = [
   {
     name: "Pay in full",
     price: offer.priceLabel,
+    usdPrice: offer.usdPriceLabel,
     note: "One payment",
     href: "/start?offer=brand_build&plan=full",
-    button: `Pay ${offer.priceLabel}`,
+    button: "Pay in full",
     featured: true,
   },
   {
     name: "Pay monthly",
     price: `${NAIRA.format(BRAND_BUILD_INSTALMENT)}/month`,
+    usdPrice: `${DOLLAR.format(BRAND_BUILD_INSTALMENT_USD)}/month`,
     note: `${BRAND_BUILD_INSTALMENTS} monthly payments`,
     href: "/start?offer=brand_build&plan=instalments",
-    button: `Pay ${NAIRA.format(BRAND_BUILD_INSTALMENT)} now`,
+    button: "Pay monthly",
   },
 ];
 
@@ -66,6 +71,8 @@ export default function BrandBuildPage() {
         intro="A three-month, hands-on personal brand development experience where we work with you to build, position and grow your brand."
         price={offer.priceLabel}
         priceNote={`or ${NAIRA.format(BRAND_BUILD_INSTALMENT)} monthly · ${BRAND_BUILD_FREE_CIRCLE_MONTHS} months of Growth Circle included`}
+        usdPrice={offer.usdPriceLabel}
+        usdPriceNote={offer.usdPriceNote}
         cta={offer.cta}
         secondary={{ label: "Start with an audit", href: "/audit" }}
       />
@@ -124,7 +131,7 @@ export default function BrandBuildPage() {
             Choose how you <Accent>pay.</Accent>
           </h2>
           <p className="mt-6 max-w-2xl text-lg text-ash">
-            Had your audit session in the last {AUDIT_CREDIT_WINDOW_DAYS} days? Your ₦25,000 comes off
+            Had your audit session in the last {AUDIT_CREDIT_WINDOW_DAYS} days? Your audit fee comes off
             automatically at checkout. Prefer a bank transfer? Choose &quot;Pay manually&quot; at checkout
             and we&apos;ll sort it out on WhatsApp.
           </p>
@@ -138,6 +145,7 @@ export default function BrandBuildPage() {
                 >
                   <p className="text-xs uppercase tracking-[0.2em] text-smoke">{plan.name}</p>
                   <p className="mt-6 font-display text-5xl font-semibold text-bone">{plan.price}</p>
+                  <DollarPrice className="mt-2 block font-display text-2xl font-semibold text-gold">{plan.usdPrice}</DollarPrice>
                   <p className="mt-2 text-ash">{plan.note}</p>
                   <ul className="mt-8 space-y-3 border-t border-white/10 pt-8 text-sm text-bone/85">
                     {[
@@ -167,7 +175,7 @@ export default function BrandBuildPage() {
         items={[
           {
             q: "Do I need to complete a Brand Audit first?",
-            a: `No. However, we recommend starting with a Brand Audit. If you sign up for Brand Build within ${AUDIT_CREDIT_WINDOW_DAYS} days of your first audit session, your ₦25,000 audit fee is credited towards your Brand Build investment.`,
+            a: `No. However, we recommend starting with a Brand Audit. If you sign up for Brand Build within ${AUDIT_CREDIT_WINDOW_DAYS} days of your first audit session, your audit fee is credited in full towards your Brand Build investment.`,
           },
           {
             q: "Who is Brand Build for?",

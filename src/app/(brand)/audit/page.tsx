@@ -7,7 +7,7 @@ import { AUDIT_CREDIT_WINDOW_DAYS, AUDIT_SESSION_MINUTES, getOffer } from "../..
 
 export const metadata: Metadata = {
   title: "Book Brand Audit",
-  description: `A focused ${AUDIT_SESSION_MINUTES}-minute Brand Audit for people who have a personal brand or want to build one but need clarity on their direction. ₦25,000, credited in full toward Brand Build.`,
+  description: `A focused ${AUDIT_SESSION_MINUTES}-minute Brand Audit for people who have a personal brand or want to build one but need clarity on their direction. ₦24,700, credited in full toward Brand Build.`,
 };
 
 const offer = getOffer("audit");
@@ -21,6 +21,8 @@ export default function AuditPage() {
         accent="greatness."
         intro={offer.summary}
         price={offer.priceLabel}
+        usdPrice={offer.usdPriceLabel}
+        usdPriceNote={offer.usdPriceNote}
         priceNote={`One-time payment · Credited in full to Brand Build if you sign up within ${AUDIT_CREDIT_WINDOW_DAYS} days`}
         cta={offer.cta}
       />
@@ -50,7 +52,7 @@ export default function AuditPage() {
         }
         steps={[
           { name: "Share your details", line: "Your name, email and WhatsApp number. No account needed yet." },
-          { name: "Pay ₦25,000", line: "Secure checkout through Paystack." },
+          { name: "Pay ₦24,700", line: "Secure checkout through Paystack." },
           { name: "Book your session", line: `Your booking link arrives by email with your receipt. Pick a time for your ${AUDIT_SESSION_MINUTES}-minute session.` },
           { name: "Get your direction", line: `Your audit lands in your dashboard. Your ${AUDIT_CREDIT_WINDOW_DAYS}-day Brand Build credit starts after your session.` },
         ]}
@@ -60,7 +62,7 @@ export default function AuditPage() {
         items={[
           {
             q: "How does the credit work?",
-            a: `If you sign up for Brand Build within ${AUDIT_CREDIT_WINDOW_DAYS} days of your audit session, the full ₦25,000 comes off your Brand Build fee automatically.`,
+            a: `If you sign up for Brand Build within ${AUDIT_CREDIT_WINDOW_DAYS} days of your audit session, the full audit fee comes off your Brand Build fee automatically.`,
           },
           {
             q: "Who is the Brand Audit for?",

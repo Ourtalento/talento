@@ -1,5 +1,6 @@
 import { isCheckoutOffer, isEngagementPlan, quoteCheckout } from "../../../../lib/consulting";
 import { fail, handleRouteError, ok } from "../../../../lib/http";
+import { getBuyerCurrencyFromRequest } from "../../../../lib/offer-currency";
 import { requireAuthenticatedUser } from "../../../../lib/server-auth";
 
 export async function GET(request: Request) {
@@ -14,7 +15,12 @@ export async function GET(request: Request) {
       return fail("Choose a valid offer and plan.");
     }
 
-    const quote = await quoteCheckout({ userId: String(user._id), offer, plan });
+    const quote = await quoteCheckout({
+      userId: String(user._id),
+      offer,
+      plan,
+      currency: getBuyerCurrencyFromRequest(request),
+    });
     if (!quote.ok) return fail(quote.message, quote.status);
     return ok(quote);
   } catch (error) {
