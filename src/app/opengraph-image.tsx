@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt = "Ourtalento: personal brand consulting and coaching. It is impossible for you not to be great.";
@@ -5,7 +7,10 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 /** The preview card shown when an Ourtalento link is shared (WhatsApp, LinkedIn, X, Google). */
-export default function Image() {
+export default async function Image() {
+  const logo = await readFile(join(process.cwd(), "public/brand/ourtalento-logo.svg"));
+  const logoSrc = `data:image/svg+xml;base64,${logo.toString("base64")}`;
+
   return new ImageResponse(
     (
       <div
@@ -31,7 +36,7 @@ export default function Image() {
           </span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontSize: 30 }}>
-          <span style={{ fontSize: 52, fontWeight: 700 }}>ourtalento</span>
+          <img src={logoSrc} width={249} height={60} />
           <span style={{ color: "#a8a49b" }}>Brand Audit · Brand Build · Growth Circle</span>
         </div>
       </div>

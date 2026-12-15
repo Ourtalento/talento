@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 import { getProgramPriceForCountry } from "./programs";
 import { getOffer } from "./offers";
+import { SITE } from "./site";
 
 type MailChannel = "default" | "welcome" | "contact" | "support" | "growth";
 
@@ -91,15 +92,16 @@ function firstNameFrom(fullName: string) {
 }
 
 function contactAcknowledgementEmail(firstName: string) {
-  return `
-    <div style="font-family: Arial, Helvetica, sans-serif; color: #252525; line-height: 1.65;">
+  return emailShell({
+    preheader: "We've received your request.",
+    children: `
       <p>Hi ${escapeHtml(firstName || "there")},</p>
       <p>Thank you for reaching out to Ourtalento.<br />We’ve successfully received your request and our team is currently reviewing it.</p>
       <p>You can expect a response from us shortly with the next steps or any additional information we may need.</p>
       <p>We appreciate your interest in Ourtalento and look forward to speaking with you.</p>
       <p>Best regards,<br />The Ourtalento Team</p>
-    </div>
-  `;
+    `,
+  });
 }
 
 function requestNotificationEmail({
@@ -128,63 +130,90 @@ export async function sendVerificationOtpEmail(email: string, otp: string) {
   await sendMail({
     to: email,
     subject: "Verify your Ourtalento account",
-    html: `
-      <div style="font-family: Arial, Helvetica, sans-serif; color: #252525;">
-        <h2>Verify your email</h2>
-        <p>Your Ourtalento verification code is:</p>
-        <p style="font-size: 28px; font-weight: 700; letter-spacing: 6px;">${otp}</p>
-        <p>This code expires in 10 minutes.</p>
-      </div>
-    `,
+    html: emailShell({
+      preheader: "Your Ourtalento verification code",
+      children: `
+        <h2 style="margin:0 0 12px;font-size:22px;">Verify your email</h2>
+        <p style="margin:0 0 8px;">Your Ourtalento verification code is:</p>
+        <p style="margin:0 0 16px;font-size:30px;font-weight:700;letter-spacing:8px;">${otp}</p>
+        <p style="margin:0;color:#6e6b66;">This code expires in 10 minutes.</p>
+      `,
+    }),
   });
 }
 
-function emailShell({
+const EMAIL_LOGO_URL = `${SITE.url}/brand/ourtalento-logo-email.png`;
+
+const SOCIAL_LINKS = [
+  { label: "TikTok", href: "https://www.tiktok.com/@ourtalento?_r=1&_t=ZS-96IzpXfjVQ4" },
+  { label: "Instagram", href: "https://www.instagram.com/our_talento?igsh=OGx1Y2I3ZTFmczVp" },
+  { label: "X", href: "https://x.com/ourtalento?s=21" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/ourtalento/" },
+];
+
+/**
+ * The branded frame every Ourtalento email sits in: a black header with the
+ * gold-and-white logo, a white body, and a black footer with support details.
+ */
+function brandEmailFrame({
   preheader,
+  eyebrow,
+  title,
   children,
 }: {
   preheader: string;
+  eyebrow?: string;
+  title?: string;
   children: string;
 }) {
   const calendlyUrl =
     process.env.NEXT_PUBLIC_CALENDLY_URL ?? "https://calendly.com/";
+  const heading = title
+    ? `<tr>
+                <td style="padding:0 32px 30px;background:#0a0a0a;">
+                  ${eyebrow ? `<div style="font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#f5b83d;">${eyebrow}</div>` : ""}
+                  <h1 style="margin:${eyebrow ? "10px" : "0"} 0 0;font-size:28px;line-height:1.2;color:#f5f3ee;font-weight:700;">${title}</h1>
+                </td>
+              </tr>`
+    : "";
+  const socials = SOCIAL_LINKS.map(
+    (link) =>
+      `<a href="${link.href}" style="display:inline-block;margin:0 6px 6px 0;border:1px solid #333333;color:#f5f3ee;text-decoration:none;font-size:12px;font-weight:700;border-radius:999px;padding:7px 12px;">${link.label}</a>`
+  ).join("");
 
   return `
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${preheader}</div>
-    <div style="margin:0;padding:0;background:#f7f1eb;font-family:Arial,Helvetica,sans-serif;color:#252525;">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f7f1eb;padding:28px 12px;">
+    <div style="margin:0;padding:0;background:#f5f3ee;font-family:Arial,Helvetica,sans-serif;color:#1c1c1c;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f5f3ee;padding:28px 12px;">
         <tr>
           <td align="center">
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;background:#fffaf5;border:1px solid #eadfd4;border-radius:20px;overflow:hidden;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;background:#ffffff;border:1px solid #e7e2d8;border-radius:20px;overflow:hidden;">
               <tr>
-                <td style="padding:30px 28px 18px;background:#252525;color:#ffffff;">
-                  <div style="font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#d7cec4;">Ourtalento</div>
-                  <h1 style="margin:10px 0 0;font-size:28px;line-height:1.15;">Welcome to the ecosystem.</h1>
+                <td style="padding:30px 32px 26px;background:#0a0a0a;">
+                  <a href="${SITE.url}" style="text-decoration:none;"><img src="${EMAIL_LOGO_URL}" width="170" alt="Ourtalento" style="display:block;width:170px;max-width:170px;height:auto;border:0;outline:none;" /></a>
                 </td>
               </tr>
+              ${heading}
               <tr>
-                <td style="padding:30px 28px;font-size:15px;line-height:1.7;">
+                <td style="height:3px;line-height:3px;font-size:0;background:#f5b83d;">&nbsp;</td>
+              </tr>
+              <tr>
+                <td style="padding:32px;font-size:15px;line-height:1.7;color:#1c1c1c;">
                   ${children}
                 </td>
               </tr>
               <tr>
-                <td style="padding:0 24px 24px;">
-                  <div style="background:#202124;color:#f8f8f8;border-radius:18px;padding:22px;">
-                    <p style="margin:0 0 12px;font-size:14px;"><strong>Book an Appointment</strong><br />Need assistance? Schedule a convenient time to connect with the Ourtalento team. <a href="${calendlyUrl}" style="color:#9fc3ff;">Click here</a> to book an appointment.</p>
-                    <p style="margin:18px 0 0;font-size:18px;font-weight:700;">Ourtalento Support Team</p>
-                    <p style="margin:6px 0 0;font-size:14px;line-height:1.55;">
-                      Raise a Issue: support@ourtalento.com<br />
-                      Send a Request: contact@ourtalento.com<br />
-                      Website: ourtalento.com
+                <td style="padding:0 20px 20px;">
+                  <div style="background:#0a0a0a;color:#f5f3ee;border-radius:16px;padding:24px;">
+                    <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#a3a09a;"><strong style="color:#f5f3ee;">Book an Appointment</strong><br />Need assistance? Schedule a convenient time to connect with the Ourtalento team. <a href="${calendlyUrl}" style="color:#f5b83d;">Click here</a> to book an appointment.</p>
+                    <p style="margin:18px 0 0;font-size:17px;font-weight:700;color:#f5f3ee;">Ourtalento Support Team</p>
+                    <p style="margin:6px 0 0;font-size:14px;line-height:1.6;color:#a3a09a;">
+                      Raise an issue: support@ourtalento.com<br />
+                      Send a request: contact@ourtalento.com<br />
+                      Website: <a href="${SITE.url}" style="color:#f5b83d;text-decoration:none;">ourtalento.com</a>
                     </p>
-                    <p style="margin:18px 0 0;font-size:14px;font-weight:700;line-height:1.45;">Our Purpose: To help young people find their path and fulfil purpose.</p>
-                    <p style="margin:18px 0 0;">
-                      <a href="https://www.tiktok.com/@ourtalento?_r=1&_t=ZS-96IzpXfjVQ4" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">Tiktok</a>
-                      <a href="https://www.instagram.com/our_talento?igsh=OGx1Y2I3ZTFmczVp" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">IG</a>
-                      <a href="https://x.com/ourtalento?s=21" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">X</a>
-                      <a href="https://www.linkedin.com/company/ourtalento/" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">In</a>
-                    </p>
-                    <div style="margin-top:22px;height:48px;border-radius:14px;background:#0b3d5b;"></div>
+                    <p style="margin:18px 0 0;font-size:14px;line-height:1.5;color:#f5f3ee;">Impossible not to be great.</p>
+                    <p style="margin:18px 0 0;">${socials}</p>
                   </div>
                 </td>
               </tr>
@@ -194,6 +223,16 @@ function emailShell({
       </table>
     </div>
   `;
+}
+
+function emailShell({
+  preheader,
+  children,
+}: {
+  preheader: string;
+  children: string;
+}) {
+  return brandEmailFrame({ preheader, children });
 }
 
 function newsletterEmailShell({
@@ -205,54 +244,12 @@ function newsletterEmailShell({
   subject: string;
   children: string;
 }) {
-
-  const calendlyUrl =
-    process.env.NEXT_PUBLIC_CALENDLY_URL ?? "https://calendly.com/";
-  return `
-    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preheader)}</div>
-    <div style="margin:0;padding:0;background:#f7f1eb;font-family:Arial,Helvetica,sans-serif;color:#252525;">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f7f1eb;padding:28px 12px;">
-        <tr>
-          <td align="center">
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;background:#fffaf5;border:1px solid #eadfd4;border-radius:20px;overflow:hidden;">
-              <tr>
-                <td style="padding:30px 28px 18px;background:#252525;color:#ffffff;">
-                  <div style="font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#d7cec4;">Ourtalento Newsletter</div>
-                  <h1 style="margin:10px 0 0;font-size:28px;line-height:1.15;">${escapeHtml(subject)}</h1>
-                </td>
-              </tr>
-              <tr>
-                <td style="padding:30px 28px;font-size:15px;line-height:1.7;">
-                  ${children}
-                </td>
-              </tr>
-              <tr>
-                <td style="padding:0 24px 24px;">
-                  <div style="background:#202124;color:#f8f8f8;border-radius:18px;padding:22px;">
-                    <p style="margin:0 0 12px;font-size:14px;"><strong>Book an Appointment</strong><br />Need assistance? Schedule a convenient time to connect with the Ourtalento team. <a href="${calendlyUrl}" style="color:#9fc3ff;">Click here</a> to book an appointment.</p>
-                    <p style="margin:18px 0 0;font-size:18px;font-weight:700;">Ourtalento Support Team</p>
-                    <p style="margin:6px 0 0;font-size:14px;line-height:1.55;">
-                      Raise a Issue: support@ourtalento.com<br />
-                      Send a Request: contact@ourtalento.com<br />
-                      Website: ourtalento.com
-                    </p>
-                    <p style="margin:18px 0 0;font-size:14px;font-weight:700;line-height:1.45;">Our Purpose: To help young people find their path and fulfil purpose.</p>
-                    <p style="margin:18px 0 0;">
-                      <a href="https://www.tiktok.com/@ourtalento?_r=1&_t=ZS-96IzpXfjVQ4" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">Tiktok</a>
-                      <a href="https://www.instagram.com/our_talento?igsh=OGx1Y2I3ZTFmczVp" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">IG</a>
-                      <a href="https://x.com/ourtalento?s=21" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">X</a>
-                      <a href="https://www.linkedin.com/company/ourtalento/" style="display:inline-block;margin-right:6px;background:#ffffff;color:#202124;text-decoration:none;font-weight:700;border-radius:5px;padding:8px 10px;">In</a>
-                    </p>
-                    <div style="margin-top:22px;height:48px;border-radius:14px;background:#0b3d5b;"></div>
-                  </div>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-      </table>
-    </div>
-  `;
+  return brandEmailFrame({
+    preheader: escapeHtml(preheader),
+    eyebrow: "Ourtalento Newsletter",
+    title: escapeHtml(subject),
+    children,
+  });
 }
 
 function paragraph(text: string) {
@@ -260,7 +257,7 @@ function paragraph(text: string) {
 }
 
 function cta(href: string, label: string) {
-  return `<p style="margin:24px 0;"><a href="${href}" style="display:inline-block;background:#252525;color:#ffffff;text-decoration:none;border-radius:12px;padding:14px 18px;font-weight:700;">${label}</a></p>`;
+  return `<p style="margin:24px 0;"><a href="${href}" style="display:inline-block;background:#f5b83d;color:#1a1200;text-decoration:none;border-radius:999px;padding:14px 22px;font-weight:700;">${label}</a></p>`;
 }
 
 function orderedList(items: string[]) {
@@ -750,14 +747,15 @@ export async function sendPasswordResetOtpEmail(email: string, otp: string) {
   await sendMail({
     to: email,
     subject: "Reset your Ourtalento password",
-    html: `
-      <div style="font-family: Arial, Helvetica, sans-serif; color: #252525;">
-        <h2>Reset your password</h2>
-        <p>Your password reset code is:</p>
-        <p style="font-size: 28px; font-weight: 700; letter-spacing: 6px;">${otp}</p>
-        <p>This code expires in 10 minutes.</p>
-      </div>
-    `,
+    html: emailShell({
+      preheader: "Your Ourtalento password reset code",
+      children: `
+        <h2 style="margin:0 0 12px;font-size:22px;">Reset your password</h2>
+        <p style="margin:0 0 8px;">Your password reset code is:</p>
+        <p style="margin:0 0 16px;font-size:30px;font-weight:700;letter-spacing:8px;">${otp}</p>
+        <p style="margin:0;color:#6e6b66;">This code expires in 10 minutes.</p>
+      `,
+    }),
   });
 }
 

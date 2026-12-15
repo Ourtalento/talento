@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { ButtonLink } from "./primitives";
+import BrandLogo from "./BrandLogo";
 
 const LINKS = [
   { href: "/audit", label: "Brand Audit" },
@@ -74,7 +75,7 @@ export default function BrandNavbar() {
           }`}
         >
           <Link href="/" aria-label="Ourtalento home" className="shrink-0">
-            <img src="/logo.svg" alt="Ourtalento" className="h-5 w-auto invert sm:h-6" />
+            <BrandLogo className="h-7 sm:h-8" />
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-1 xl:flex">

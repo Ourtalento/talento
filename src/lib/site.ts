@@ -30,7 +30,7 @@ export function getSiteJsonLd() {
         "@id": `${SITE.url}/#organization`,
         name: SITE.name,
         url: `${SITE.url}/`,
-        logo: `${SITE.url}/logo.png`,
+        logo: `${SITE.url}/brand/ourtalento-icon-512.png`,
         image: `${SITE.url}/opengraph-image`,
         description: SITE.description,
         slogan: SITE.tagline,

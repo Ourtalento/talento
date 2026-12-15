@@ -1,19 +1,21 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import { introDelay } from "../intro";
 import { Accent, ButtonLink, Container } from "../primitives";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 export default function Hero() {
   const reduce = useReducedMotion();
+  const wait = introDelay();
   const rise = (delay: number) =>
     reduce
       ? {}
       : {
           initial: { opacity: 0, y: 28 },
           animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.9, delay, ease },
+          transition: { duration: 0.9, delay: wait + delay, ease },
         };
 
   return (

@@ -33,6 +33,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import BrandLogo from "../brand/BrandLogo";
 
 // Icons are referenced by name so server components can configure the nav.
 const ICONS = {
@@ -135,7 +136,7 @@ export default function DashboardShell({
     <aside className="flex h-dvh w-72 shrink-0 flex-col border-r border-white/10 bg-ink-950 px-5 py-7">
       <div className="flex items-center justify-between px-3">
         <Link href={homeHref} className="flex items-center gap-3" aria-label={`${area} home`}>
-          <img src="/logo.svg" alt="Ourtalento" className="h-5 w-auto invert" />
+          <BrandLogo className="h-7" />
           <span className="rounded-full bg-gold/10 px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.15em] text-gold ring-1 ring-gold/25">
             {area}
           </span>
@@ -252,7 +253,7 @@ export default function DashboardShell({
           >
             <Menu className="size-5" />
           </button>
-          <img src="/logo.svg" alt="Ourtalento" className="h-5 w-auto invert" />
+          <BrandLogo className="h-7" />
         </header>
         <main className="relative px-5 py-8 sm:px-8 lg:px-12 lg:py-12">{children}</main>
       </div>

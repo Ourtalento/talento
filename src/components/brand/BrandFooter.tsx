@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Container } from "./primitives";
+import BrandLogo from "./BrandLogo";
 
 const COLUMNS = [
   {
@@ -36,7 +37,7 @@ export default function BrandFooter() {
       <Container>
         <div className="grid gap-14 lg:grid-cols-[1.3fr_2fr]">
           <div>
-            <img src="/logo.svg" alt="Ourtalento" className="h-6 w-auto invert" />
+            <BrandLogo className="h-9" />
             <p className="mt-6 max-w-sm text-ash">
               A personal brand consulting and coaching firm for professionals, emerging
               talent and founders.
