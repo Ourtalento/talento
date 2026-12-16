@@ -16,6 +16,11 @@ test.beforeEach(async ({ page }) => {
   await clearInbox(page.request);
 });
 
+async function openRowAction(page: import("@playwright/test").Page, email: string, action: string) {
+  await page.getByRole("row", { name: new RegExp(email) }).getByRole("button", { name: /^Actions for/ }).click();
+  await page.getByRole("menuitem", { name: new RegExp(`^${action}`) }).click();
+}
+
 async function setPaymentConfirmed(page: import("@playwright/test").Page, value: "Yes" | "No") {
   await page.getByRole("combobox", { name: "Payment Confirmed" }).click();
   await page.getByRole("option", { name: value, exact: true }).click();
@@ -30,7 +35,7 @@ test("approving an unpaid student's payment emails them the confirmation", async
   await clearInbox(page.request);
 
   await page.goto("/silencekeepsitgoingtalentoprecious/dashboard/users");
-  await page.getByRole("row", { name: new RegExp(student.email) }).getByRole("button", { name: "Edit" }).click();
+  await openRowAction(page, student.email, "Edit student");
   await setPaymentConfirmed(page, "Yes");
   await page.getByRole("button", { name: "Save Changes" }).click();
   await expect(page.getByText("Student updated.")).toBeVisible();
@@ -71,7 +76,7 @@ test("editing an already-paid student does not resend the confirmation", async (
   await clearInbox(page.request);
 
   await page.goto("/silencekeepsitgoingtalentoprecious/dashboard/users");
-  await page.getByRole("row", { name: new RegExp(student.email) }).getByRole("button", { name: "Edit" }).click();
+  await openRowAction(page, student.email, "Edit student");
   await page.getByRole("dialog").getByLabel("Phone").fill("+2348000000000");
   await page.getByRole("button", { name: "Save Changes" }).click();
   await expect(page.getByText("Student updated.")).toBeVisible();
@@ -79,4 +84,33 @@ test("editing an already-paid student does not resend the confirmation", async (
   // Give any stray email time to arrive before asserting none did.
   await page.waitForTimeout(2_000);
   expect(await readInbox(page.request)).toEqual([]);
+});
+
+test("an unverified student can be reminded, then marked verified, from the actions menu", async ({ page }) => {
+  const student = await createStudentViaApi(page, {
+    firstName: "Favour",
+    email: "favour@example.com",
+    paymentStatus: false,
+    emailVerified: false,
+  });
+  await clearInbox(page.request);
+
+  await page.goto("/silencekeepsitgoingtalentoprecious/dashboard/users");
+  const row = page.getByRole("row", { name: new RegExp(student.email) });
+  await expect(row.getByText("Pending")).toBeVisible();
+
+  await openRowAction(page, student.email, "Send verification reminder");
+  await expect(page.getByText(`Verification reminder sent to ${student.email}.`)).toBeVisible();
+  const [email] = await waitForInboxCount(page.request, 1);
+  expect(email.to).toEqual(["favour@example.com"]);
+  expect(email.subject).toBe("Reminder: verify your Ourtalento email");
+  expect(email.html).toContain("/verify-email?email=favour%40example.com");
+
+  await openRowAction(page, student.email, "Mark email as verified");
+  await expect(page.getByText(`${student.email} is now verified.`)).toBeVisible();
+  await expect(row.getByText("Verified")).toBeVisible();
+
+  await row.getByRole("button", { name: /^Actions for/ }).click();
+  await expect(page.getByRole("menuitem", { name: /Send verification reminder/ })).toHaveCount(0);
+  await page.keyboard.press("Escape");
 });

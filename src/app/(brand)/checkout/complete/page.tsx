@@ -7,13 +7,19 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+function firstParam(value: string | string[] | undefined) {
+  return (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
+}
+
 export default async function CheckoutCompletePage({
   searchParams,
 }: {
-  searchParams: Promise<{ reference?: string; trxref?: string; token?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const reference = params.reference ?? params.trxref ?? "";
+  // Paystack adds its own `reference` and `trxref` to our return link, which
+  // already has `reference`, so the value can arrive twice (as a list).
+  const reference = firstParam(params.reference) || firstParam(params.trxref);
 
   return (
     <section className="relative overflow-hidden pb-16 pt-32 sm:pb-24 sm:pt-44">
@@ -27,7 +33,7 @@ export default async function CheckoutCompletePage({
           Here&apos;s what happens next. Your receipt and booking link are in your inbox too.
         </p>
         <div className="mt-12">
-          <PaymentComplete reference={reference} token={params.token ?? ""} />
+          <PaymentComplete reference={reference} token={firstParam(params.token)} />
         </div>
       </Container>
     </section>

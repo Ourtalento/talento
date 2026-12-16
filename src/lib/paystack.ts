@@ -104,3 +104,36 @@ export type PaystackWebhookEvent = {
     customer?: { email?: string };
   };
 };
+
+export type PaystackTransactionRecord = Awaited<ReturnType<typeof verifyPaystackPayment>>;
+
+/**
+ * Successful Paystack payments made with this email address, newest first.
+ * Returns an empty list when Paystack has no customer with that email.
+ */
+export async function listPaystackSuccessfulPayments(email: string) {
+  const secretKey = process.env.PAYSTACK_SECRET_KEY;
+  if (!secretKey) {
+    throw new Error("Paystack is not configured.");
+  }
+  const headers = { Authorization: `Bearer ${secretKey}` };
+
+  const customerResponse = await fetch(
+    `${PAYSTACK_BASE_URL}/customer/${encodeURIComponent(email)}`,
+    { headers }
+  );
+  if (customerResponse.status === 404) return [];
+  const customer = await customerResponse.json();
+  if (!customerResponse.ok || !customer.status || !customer.data?.id) return [];
+
+  const listResponse = await fetch(
+    `${PAYSTACK_BASE_URL}/transaction?customer=${customer.data.id}&status=success&perPage=50`,
+    { headers }
+  );
+  const list = await listResponse.json();
+  if (!listResponse.ok || !list.status) {
+    throw new Error(list.message ?? "Could not load Paystack payments.");
+  }
+
+  return (list.data ?? []) as PaystackTransactionRecord[];
+}

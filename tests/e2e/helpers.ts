@@ -46,7 +46,7 @@ export async function deleteAllStudents(page: Page) {
 
 export async function createStudentViaApi(
   page: Page,
-  student: { firstName: string; email: string; paymentStatus: boolean }
+  student: { firstName: string; email: string; paymentStatus: boolean; emailVerified?: boolean }
 ) {
   const response = await page.request.post("/api/admin/users", {
     data: {

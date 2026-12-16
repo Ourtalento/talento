@@ -18,7 +18,9 @@ import { User } from "../../../../models/User";
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
-    const reference = String(body.reference ?? "").trim();
+    // Older return links could pass the reference twice, as a list.
+    const rawReference = Array.isArray(body.reference) ? body.reference[0] : body.reference;
+    const reference = String(rawReference ?? "").trim();
     const token = String(body.token ?? "").trim();
     if (!reference) return fail("Payment reference is required.");
 
