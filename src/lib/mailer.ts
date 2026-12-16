@@ -142,7 +142,11 @@ export async function sendVerificationOtpEmail(email: string, otp: string) {
   });
 }
 
-const EMAIL_LOGO_URL = `${SITE.url}/brand/ourtalento-logo-email.png`;
+// The header is one image (logo, tagline and black background baked in).
+// Gmail on iPhone recolours email backgrounds and text in dark mode but leaves
+// images alone, so this keeps the header looking the same on every phone.
+const EMAIL_HEADER_URL = `${SITE.url}/brand/email-header.png`;
+const EMAIL_HEADER_ALT = "Ourtalento. With us, Greatness is inevitable";
 
 const SOCIAL_LINKS = [
   { label: "TikTok", href: "https://www.tiktok.com/@ourtalento?_r=1&_t=ZS-96IzpXfjVQ4" },
@@ -189,8 +193,8 @@ function brandEmailFrame({
           <td align="center">
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;background:#ffffff;border:1px solid #e7e2d8;border-radius:20px;overflow:hidden;">
               <tr>
-                <td style="padding:30px 32px 26px;background:#0a0a0a;">
-                  <a href="${SITE.url}" style="text-decoration:none;"><img src="${EMAIL_LOGO_URL}" width="170" alt="Ourtalento" style="display:block;width:170px;max-width:170px;height:auto;border:0;outline:none;" /></a>
+                <td bgcolor="#0a0a0a" style="padding:0;background:#0a0a0a;font-size:0;line-height:0;">
+                  <a href="${SITE.url}" style="display:block;text-decoration:none;"><img src="${EMAIL_HEADER_URL}" width="640" alt="${EMAIL_HEADER_ALT}" style="display:block;width:100%;max-width:640px;height:auto;border:0;outline:none;" /></a>
                 </td>
               </tr>
               ${heading}
