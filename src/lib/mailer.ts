@@ -156,8 +156,9 @@ const SOCIAL_LINKS = [
 ];
 
 /**
- * The branded frame every Ourtalento email sits in: a black header with the
- * gold-and-white logo, a white body, and a black footer with support details.
+ * The branded frame every Ourtalento email sits in: a black header image with
+ * the logo and tagline, a white body, and a light footer with support details.
+ * Only the header is black, because it is an image and Gmail leaves images alone.
  */
 function brandEmailFrame({
   preheader,
@@ -172,17 +173,16 @@ function brandEmailFrame({
 }) {
   const calendlyUrl =
     process.env.NEXT_PUBLIC_CALENDLY_URL ?? "https://calendly.com/";
+  // The eyebrow and title sit in the white body, not on black. Gmail on iPhone
+  // flips colours in dark mode, so a black block with light text turns into a
+  // pale block with dark text. Light areas flip to dark cleanly.
   const heading = title
-    ? `<tr>
-                <td style="padding:0 32px 30px;background:#0a0a0a;">
-                  ${eyebrow ? `<div style="font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#f5b83d;">${eyebrow}</div>` : ""}
-                  <h1 style="margin:${eyebrow ? "10px" : "0"} 0 0;font-size:28px;line-height:1.2;color:#f5f3ee;font-weight:700;">${title}</h1>
-                </td>
-              </tr>`
+    ? `${eyebrow ? `<div style="font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#a8781a;">${eyebrow}</div>` : ""}
+                  <h1 style="margin:${eyebrow ? "10px" : "0"} 0 24px;font-size:28px;line-height:1.2;color:#1c1c1c;font-weight:700;word-break:break-word;">${title}</h1>`
     : "";
   const socials = SOCIAL_LINKS.map(
     (link) =>
-      `<a href="${link.href}" style="display:inline-block;margin:0 6px 6px 0;border:1px solid #333333;color:#f5f3ee;text-decoration:none;font-size:12px;font-weight:700;border-radius:999px;padding:7px 12px;">${link.label}</a>`
+      `<a href="${link.href}" style="display:inline-block;margin:0 6px 6px 0;border:1px solid #d9d3c7;background:#ffffff;color:#1c1c1c;text-decoration:none;font-size:12px;font-weight:700;border-radius:999px;padding:7px 12px;">${link.label}</a>`
   ).join("");
 
   return `
@@ -197,26 +197,26 @@ function brandEmailFrame({
                   <a href="${SITE.url}" style="display:block;text-decoration:none;"><img src="${EMAIL_HEADER_URL}" width="640" alt="${EMAIL_HEADER_ALT}" style="display:block;width:100%;max-width:640px;height:auto;border:0;outline:none;" /></a>
                 </td>
               </tr>
-              ${heading}
               <tr>
                 <td style="height:3px;line-height:3px;font-size:0;background:#f5b83d;">&nbsp;</td>
               </tr>
               <tr>
-                <td style="padding:32px;font-size:15px;line-height:1.7;color:#1c1c1c;">
+                <td style="padding:32px;font-size:15px;line-height:1.7;color:#1c1c1c;word-break:break-word;">
+                  ${heading}
                   ${children}
                 </td>
               </tr>
               <tr>
                 <td style="padding:0 20px 20px;">
-                  <div style="background:#0a0a0a;color:#f5f3ee;border-radius:16px;padding:24px;">
-                    <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#a3a09a;"><strong style="color:#f5f3ee;">Book an Appointment</strong><br />Need assistance? Schedule a convenient time to connect with the Ourtalento team. <a href="${calendlyUrl}" style="color:#f5b83d;">Click here</a> to book an appointment.</p>
-                    <p style="margin:18px 0 0;font-size:17px;font-weight:700;color:#f5f3ee;">Ourtalento Support Team</p>
-                    <p style="margin:6px 0 0;font-size:14px;line-height:1.6;color:#a3a09a;">
+                  <div style="background:#f5f3ee;border:1px solid #e7e2d8;color:#1c1c1c;border-radius:16px;padding:24px;">
+                    <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#6e6b66;"><strong style="color:#1c1c1c;">Book an Appointment</strong><br />Need assistance? Schedule a convenient time to connect with the Ourtalento team. <a href="${calendlyUrl}" style="color:#a8781a;">Click here</a> to book an appointment.</p>
+                    <p style="margin:18px 0 0;font-size:17px;font-weight:700;color:#1c1c1c;">Ourtalento Support Team</p>
+                    <p style="margin:6px 0 0;font-size:14px;line-height:1.6;color:#6e6b66;">
                       Raise an issue: support@ourtalento.com<br />
                       Send a request: contact@ourtalento.com<br />
-                      Website: <a href="${SITE.url}" style="color:#f5b83d;text-decoration:none;">ourtalento.com</a>
+                      Website: <a href="${SITE.url}" style="color:#a8781a;text-decoration:none;">ourtalento.com</a>
                     </p>
-                    <p style="margin:18px 0 0;font-size:14px;line-height:1.5;color:#f5f3ee;">Impossible not to be great.</p>
+                    <p style="margin:18px 0 0;font-size:14px;line-height:1.5;color:#1c1c1c;">Impossible not to be great.</p>
                     <p style="margin:18px 0 0;">${socials}</p>
                   </div>
                 </td>
