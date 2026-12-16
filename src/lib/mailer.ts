@@ -142,6 +142,35 @@ export async function sendVerificationOtpEmail(email: string, otp: string) {
   });
 }
 
+/** Sent by the team from the admin dashboard to someone who never verified. */
+export async function sendVerificationReminderEmail({
+  email,
+  firstName,
+  otp,
+  verifyUrl,
+}: {
+  email: string;
+  firstName: string;
+  otp: string;
+  verifyUrl: string;
+}) {
+  await sendMail({
+    to: email,
+    subject: "Reminder: verify your Ourtalento email",
+    html: emailShell({
+      preheader: "Your new Ourtalento verification code",
+      children: `
+        <h2 style="margin:0 0 12px;font-size:22px;">Verify your email</h2>
+        ${paragraph(`Hi ${escapeHtml(firstName || "there")},`)}
+        ${paragraph("You created an Ourtalento account but haven't verified your email yet. Use this code to finish:")}
+        <p style="margin:0 0 16px;font-size:30px;font-weight:700;letter-spacing:8px;">${otp}</p>
+        ${cta(verifyUrl, "Verify my email")}
+        <p style="margin:0;color:#6e6b66;">This code expires in 24 hours. If you didn't create an account, you can ignore this email.</p>
+      `,
+    }),
+  });
+}
+
 // The header is one image (logo, tagline and black background baked in).
 // Gmail on iPhone recolours email backgrounds and text in dark mode but leaves
 // images alone, so this keeps the header looking the same on every phone.
