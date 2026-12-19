@@ -16,6 +16,10 @@ type AppUserInput = {
   occupation?: string | null;
   about?: string | null;
   profileImageUrl?: string | null;
+  username?: string | null;
+  city?: string | null;
+  communitySlug?: string | null;
+  messagePrivacy?: string | null;
   emailVerified: boolean;
   coachActive?: boolean | null;
   paymentStatus?: boolean | null;
@@ -44,6 +48,11 @@ export async function toAppUser(user: AppUserInput) {
     occupation: user.occupation ?? "",
     about: user.about ?? "",
     profileImageUrl: user.profileImageUrl ?? "",
+    username: user.username ?? "",
+    city: user.city ?? "",
+    /** The person's one home community, or null before they pick one. */
+    communityId: user.communitySlug ?? null,
+    messagePrivacy: (user.messagePrivacy ?? "community") as "everyone" | "community" | "nobody",
     emailVerified: user.emailVerified,
     memberSince: user.createdAt ?? null,
     membership: {

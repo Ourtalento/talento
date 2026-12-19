@@ -79,6 +79,12 @@ const userSchema = new Schema(
     about: { type: String, default: "" },
     profileImageUrl: { type: String, default: "" },
     profileImagePublicId: { type: String, default: "" },
+    // Community (app): a public handle without the "@", the person's city,
+    // their one home community, and who may message them directly.
+    username: { type: String, default: undefined, lowercase: true, trim: true },
+    city: { type: String, default: "" },
+    communitySlug: { type: String, default: null, index: true },
+    messagePrivacy: { type: String, enum: ["everyone", "community", "nobody"], default: "community" },
     emailVerified: { type: Boolean, default: false },
     paymentStatus: { type: Boolean, default: false },
     paymentConfirmationEmailSent: { type: Boolean, default: false },
@@ -124,6 +130,7 @@ const userSchema = new Schema(
 );
 
 userSchema.index({ role: 1 });
+userSchema.index({ username: 1 }, { unique: true, sparse: true });
 userSchema.index({ program: 1 });
 userSchema.index({ selectedPlanType: 1 });
 userSchema.index({ paymentStatus: 1 });

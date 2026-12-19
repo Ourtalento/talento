@@ -147,7 +147,9 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  if (pathname === "/coach/login" && (session?.role === "coach" || session?.role === "admin")) {
+  // "?ended" comes from the portal when the account behind the cookie is gone or
+  // deactivated: show the form instead of bouncing back to the portal forever.
+  if (pathname === "/coach/login" && !request.nextUrl.searchParams.has("ended") && (session?.role === "coach" || session?.role === "admin")) {
     return NextResponse.redirect(new URL("/coach", request.url));
   }
 

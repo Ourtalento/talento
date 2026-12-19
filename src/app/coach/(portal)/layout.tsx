@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default async function CoachLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUserDocument();
-  if (!user || !isActiveCoach(user)) redirect("/coach/login");
+  if (!user || !isActiveCoach(user)) redirect("/coach/login?ended=1");
   const lead = isLeadOrAdmin(user);
 
   const sections: ShellNavSection[] = [
@@ -22,6 +22,12 @@ export default async function CoachLayout({ children }: { children: React.ReactN
         { href: "/coach/members", label: "Goals and tasks", icon: "list" },
         { href: "/coach/proofs", label: "Proof review", icon: "checkin" },
         { href: "/coach/mentors", label: "Mentors and calls", icon: "sessions" },
+        ...(lead
+          ? [
+              { href: "/coach/community", label: "Communities and pods", icon: "chat" as const },
+              { href: "/coach/reports", label: "Reports", icon: "flag" as const },
+            ]
+          : []),
       ],
     },
     {

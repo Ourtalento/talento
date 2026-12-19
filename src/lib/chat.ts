@@ -1,0 +1,593 @@
+import { Types } from "mongoose";
+import { AppApiError, requireAppUser } from "./app-auth";
+import { sendPushToUser } from "./app-push";
+import { getCircleAccess, isCircleModerator } from "./circle";
+import { isBanned, isCommunityModerator, type CommunityLike } from "./communities";
+import { lagosDay, mondayOf } from "./lagos-time";
+import { chatChannel, publish, userChannel } from "./realtime";
+import { Block } from "../models/Block";
+import { Community } from "../models/Community";
+import { Conversation, type ConversationKind } from "../models/Conversation";
+import { ConversationRead } from "../models/ConversationRead";
+import { Message, MESSAGE_KINDS, type MessageKind } from "../models/Message";
+import { MentorBooking } from "../models/MentorBooking";
+import { User } from "../models/User";
+
+export const MESSAGE_PAGE_SIZE = 50;
+const MAX_MESSAGES_PER_MINUTE = 20;
+const PUSH_RECIPIENT_LIMIT = 200;
+/** Messages someone can send before their request is accepted. */
+const MAX_REQUEST_MESSAGES = 3;
+const MENTION_RE = /@([a-z0-9_.]{3,30})/gi;
+export const CHAT_PHOTO_FOLDER = "ourtalento/chat";
+
+export type UserLike = {
+  _id: Types.ObjectId | string;
+  role: "student" | "admin" | "coach";
+  firstName: string;
+  lastName: string;
+  username?: string | null;
+  profileImageUrl?: string | null;
+  communitySlug?: string | null;
+  messagePrivacy?: string | null;
+  coachActive?: boolean | null;
+  isLeadCoach?: boolean | null;
+  deletedAt?: Date | null;
+};
+
+export type Viewer = {
+  user: UserLike & Record<string, unknown>;
+  id: string;
+  /** Admins and active coaches: they moderate, and can always message. */
+  team: boolean;
+  /** Paying members and the team can post; everyone else can look around. */
+  member: boolean;
+};
+
+export async function getViewer(user: Viewer["user"]): Promise<Viewer> {
+  const team = isCircleModerator(user);
+  const access = team ? null : await getCircleAccess(user as Parameters<typeof getCircleAccess>[0]);
+  return { user, id: String(user._id), team, member: team || Boolean(access?.hasAccess) };
+}
+
+// ---------------------------------------------------------------- people
+
+export function toAppPerson(user: UserLike | null | undefined, moderatorIds: string[] = []) {
+  if (!user || user.deletedAt) {
+    return { id: user ? String(user._id) : "", name: "Former member", firstName: "Former", handle: "", imageUrl: "", role: null };
+  }
+  const id = String(user._id);
+  const role =
+    user.role === "admin" ? ("team" as const) : user.role === "coach" ? ("mentor" as const) : moderatorIds.includes(id) ? ("mod" as const) : null;
+  return {
+    id,
+    name: `${user.firstName} ${user.lastName}`.trim(),
+    firstName: user.firstName,
+    handle: user.username ? `@${user.username}` : "",
+    imageUrl: user.profileImageUrl ?? "",
+    role,
+  };
+}
+
+export type AppPerson = ReturnType<typeof toAppPerson>;
+
+const PERSON_FIELDS = { firstName: 1, lastName: 1, role: 1, username: 1, profileImageUrl: 1, deletedAt: 1, communitySlug: 1 };
+
+export async function loadPeople(ids: unknown[], moderatorIds: string[] = []) {
+  const unique = [...new Set(ids.map(String))].filter((id) => Types.ObjectId.isValid(id));
+  const users = await User.find({ _id: { $in: unique } }, PERSON_FIELDS).lean<UserLike[]>();
+  return new Map(users.map((u) => [String(u._id), toAppPerson(u, moderatorIds)]));
+}
+
+// ---------------------------------------------------------------- blocks
+
+export async function blockSets(userId: string) {
+  const rows = await Block.find({ $or: [{ blockerId: userId }, { blockedId: userId }] }).lean<
+    { blockerId: Types.ObjectId; blockedId: Types.ObjectId }[]
+  >();
+  const blockedByMe = new Set<string>();
+  const blockedMe = new Set<string>();
+  for (const row of rows) {
+    if (String(row.blockerId) === userId) blockedByMe.add(String(row.blockedId));
+    else blockedMe.add(String(row.blockerId));
+  }
+  return { blockedByMe, blockedMe };
+}
+
+async function eitherBlocked(a: string, b: string) {
+  return Boolean(
+    await Block.exists({
+      $or: [
+        { blockerId: a, blockedId: b },
+        { blockerId: b, blockedId: a },
+      ],
+    })
+  );
+}
+
+// ---------------------------------------------------------------- conversations
+
+export type ConversationLike = {
+  _id: Types.ObjectId | string;
+  kind: ConversationKind;
+  communityId?: unknown;
+  name?: string | null;
+  checkIn?: string | null;
+  memberIds?: unknown[] | null;
+  status?: "active" | "request" | "declined" | null;
+  requestedBy?: unknown;
+  lastMessageAt?: Date | null;
+  lastMessagePreview?: string | null;
+  lastMessageAuthorId?: unknown;
+  createdBy?: unknown;
+  archivedAt?: Date | null;
+};
+
+export type ChatContext = {
+  conversation: ConversationLike & { save?: () => Promise<unknown> };
+  community: CommunityLike | null;
+  canRead: boolean;
+  canPost: boolean;
+  /** Why posting is closed, for the app to show in place of the composer. */
+  postBlockedReason: string;
+  moderator: boolean;
+  /** Direct messages: the other person. */
+  otherId: string | null;
+};
+
+const isMemberOf = (conversation: ConversationLike, userId: string) =>
+  (conversation.memberIds ?? []).some((id) => String(id) === userId);
+
+export async function chatContext(conversation: ConversationLike, viewer: Viewer): Promise<ChatContext> {
+  const community =
+    conversation.kind === "community" ? await Community.findById(conversation.communityId).lean<CommunityLike>() : null;
+  const moderator = viewer.team || Boolean(community && isCommunityModerator(community, viewer.id));
+  const ctx: ChatContext = { conversation, community, canRead: false, canPost: false, postBlockedReason: "", moderator, otherId: null };
+
+  if (conversation.archivedAt && !viewer.team) return ctx;
+
+  if (conversation.kind === "community") {
+    if (!community || (!community.published && !viewer.team)) return ctx;
+    const banned = !viewer.team && isBanned(community, viewer.id);
+    ctx.canRead = !banned;
+    if (banned) ctx.postBlockedReason = "You can’t post in this community.";
+    else if (!viewer.member && community.access !== "open") ctx.postBlockedReason = "Join the Growth Circle to post in this community.";
+    else if (!viewer.team && viewer.user.communitySlug !== community.slug) ctx.postBlockedReason = "Join this community to post here.";
+    else ctx.canPost = true;
+    return ctx;
+  }
+
+  const inside = isMemberOf(conversation, viewer.id);
+  if (conversation.kind === "pod") {
+    ctx.canRead = inside || viewer.team;
+    ctx.canPost = inside || viewer.team;
+    if (!ctx.canPost) ctx.postBlockedReason = "Only pod members can post here.";
+    return ctx;
+  }
+
+  // Direct message.
+  if (!inside) return ctx;
+  ctx.canRead = true;
+  const otherId = (conversation.memberIds ?? []).map(String).find((id) => id !== viewer.id) ?? null;
+  ctx.otherId = otherId;
+  const other = otherId ? await User.findById(otherId, { role: 1, deletedAt: 1, coachActive: 1 }).lean<UserLike>() : null;
+
+  if (!other || other.deletedAt) ctx.postBlockedReason = "This account no longer exists.";
+  else if (await eitherBlocked(viewer.id, otherId!)) ctx.postBlockedReason = "You can’t message this person.";
+  else if (conversation.status !== "active" && String(conversation.requestedBy) !== viewer.id) {
+    ctx.postBlockedReason = "Accept the request to reply.";
+  } else if (
+    conversation.status !== "active" &&
+    (await Message.countDocuments({ conversationId: conversation._id, authorId: viewer.id })) >= MAX_REQUEST_MESSAGES
+  ) {
+    // Declined requests look pending to the sender, so they can't tell.
+    ctx.postBlockedReason = "Wait for them to accept your request.";
+  } else if (!viewer.member && !isCircleModerator(other) && String(conversation.createdBy) === viewer.id) {
+    // Free members can't start chats with members, but can answer someone who wrote to them.
+    ctx.postBlockedReason = "Join the Growth Circle to send messages.";
+  } else ctx.canPost = true;
+  return ctx;
+}
+
+/** Loads a chat the viewer can read, or fails with 404 (never revealing that a private chat exists). */
+export async function requireChat(id: string, viewer: Viewer) {
+  if (!Types.ObjectId.isValid(id)) throw new AppApiError("Chat not found.", 404);
+  const conversation = await Conversation.findById(id);
+  if (!conversation) throw new AppApiError("Chat not found.", 404);
+  const ctx = await chatContext(conversation, viewer);
+  if (!ctx.canRead) throw new AppApiError("Chat not found.", 404);
+  return ctx;
+}
+
+/** Can the viewer see this chat's channel? Used to scope realtime tokens. */
+export async function readableConversationIds(viewer: Viewer) {
+  const ids: string[] = [];
+  if (viewer.user.communitySlug) {
+    const community = await Community.findOne({ slug: viewer.user.communitySlug }, { _id: 1 }).lean<{ _id: unknown }>();
+    if (community) {
+      const conversation = await Conversation.findOne({ kind: "community", communityId: community._id }, { _id: 1 }).lean<{ _id: unknown }>();
+      if (conversation) ids.push(String(conversation._id));
+    }
+  }
+  const mine = await Conversation.find({ memberIds: viewer.id, archivedAt: null }, { _id: 1 }).sort({ lastMessageAt: -1 }).limit(150).lean<{ _id: unknown }[]>();
+  return [...ids, ...mine.map((c) => String(c._id))];
+}
+
+// ---------------------------------------------------------------- messages
+
+type MessageLike = {
+  _id: Types.ObjectId | string;
+  conversationId: unknown;
+  authorId: unknown;
+  kind: MessageKind;
+  text?: string | null;
+  photo?: { url?: string | null; width?: number | null; height?: number | null } | null;
+  resource?: { title?: string | null; meta?: string | null; href?: string | null } | null;
+  replyToId?: unknown;
+  cheerUserIds?: unknown[] | null;
+  createdAt?: Date | null;
+  editedAt?: Date | null;
+  deletedAt?: Date | null;
+};
+
+export function previewOf(message: Pick<MessageLike, "kind" | "text" | "resource" | "deletedAt">) {
+  if (message.deletedAt) return "Message removed";
+  if (message.kind === "photo") return "Sent a photo";
+  if (message.kind === "resource") return message.text || `Shared ${message.resource?.title ?? "a resource"}`;
+  return (message.text ?? "").slice(0, 140);
+}
+
+export function toAppMessage(message: MessageLike, people: Map<string, AppPerson>, viewerId: string) {
+  const cheers = (message.cheerUserIds ?? []).map(String);
+  const deleted = Boolean(message.deletedAt);
+  return {
+    id: String(message._id),
+    conversationId: String(message.conversationId),
+    kind: message.kind,
+    text: deleted ? "" : (message.text ?? ""),
+    photo: !deleted && message.photo?.url ? { url: message.photo.url, width: message.photo.width ?? 0, height: message.photo.height ?? 0 } : null,
+    resource:
+      !deleted && message.resource?.title
+        ? { title: message.resource.title, meta: message.resource.meta ?? "", href: message.resource.href ?? "" }
+        : null,
+    replyToId: message.replyToId ? String(message.replyToId) : null,
+    author: people.get(String(message.authorId)) ?? toAppPerson(null),
+    mine: String(message.authorId) === viewerId,
+    cheers: cheers.length,
+    cheeredByMe: cheers.includes(viewerId),
+    createdAt: message.createdAt ?? null,
+    editedAt: message.editedAt ?? null,
+    deleted,
+  };
+}
+
+export type AppMessage = ReturnType<typeof toAppMessage>;
+
+/** A page of messages, oldest first, without those from people the viewer blocked. */
+export async function loadMessages(ctx: ChatContext, viewer: Viewer, before: Date | null) {
+  const { blockedByMe } = await blockSets(viewer.id);
+  const rows = await Message.find({
+    conversationId: ctx.conversation._id,
+    ...(before ? { createdAt: { $lt: before } } : {}),
+    ...(blockedByMe.size ? { authorId: { $nin: [...blockedByMe] } } : {}),
+  })
+    .sort({ createdAt: -1 })
+    .limit(MESSAGE_PAGE_SIZE + 1)
+    .lean<MessageLike[]>();
+  const page = rows.slice(0, MESSAGE_PAGE_SIZE);
+  const people = await loadPeople(page.map((m) => m.authorId), moderatorIdsOf(ctx));
+  return {
+    messages: page.reverse().map((m) => toAppMessage(m, people, viewer.id)),
+    nextBefore: rows.length > MESSAGE_PAGE_SIZE ? page[0].createdAt!.toISOString() : null,
+  };
+}
+
+const moderatorIdsOf = (ctx: ChatContext) => (ctx.community?.moderatorIds ?? []).map(String);
+
+type SendInput = Record<string, unknown>;
+
+function parseMessage(ctx: ChatContext, input: SendInput) {
+  const kind = String(input.kind ?? "text") as MessageKind;
+  if (!MESSAGE_KINDS.includes(kind)) throw new AppApiError("Unknown message type.");
+  const text = String(input.text ?? "").trim();
+  if (text.length > 2000) throw new AppApiError("Keep messages under 2,000 characters.");
+  const fields: Record<string, unknown> = { kind, text };
+
+  if (kind === "text" || kind === "commit") {
+    if (!text) throw new AppApiError("Write something first.");
+    if (kind === "commit" && ctx.conversation.kind === "dm") throw new AppApiError("Commits go in your community or pod.");
+  }
+  if (kind === "photo") {
+    const photo = (input.photo ?? {}) as Record<string, unknown>;
+    const publicId = String(photo.publicId ?? "");
+    const url = String(photo.url ?? "");
+    if (!publicId.startsWith(`${CHAT_PHOTO_FOLDER}/${String(ctx.conversation._id)}/`) || publicId.includes("..")) {
+      throw new AppApiError("Upload the photo first.");
+    }
+    if (!url.startsWith("https://res.cloudinary.com/")) throw new AppApiError("Upload the photo first.");
+    fields.photo = { url, publicId, width: Number(photo.width) || 0, height: Number(photo.height) || 0 };
+  }
+  if (kind === "resource") {
+    const resource = (input.resource ?? {}) as Record<string, unknown>;
+    const title = String(resource.title ?? "").trim().slice(0, 120);
+    const href = String(resource.href ?? "").trim();
+    if (!title) throw new AppApiError("Choose something to share.");
+    if (href && !href.startsWith("/")) throw new AppApiError("That link can’t be shared.");
+    fields.resource = { title, meta: String(resource.meta ?? "").trim().slice(0, 80), href };
+  }
+  if (input.replyToId && Types.ObjectId.isValid(String(input.replyToId))) fields.replyToId = String(input.replyToId);
+  return fields as { kind: MessageKind; text: string } & Record<string, unknown>;
+}
+
+async function mentionedUsers(text: string, ctx: ChatContext) {
+  const handles = [...new Set([...text.matchAll(MENTION_RE)].map((m) => m[1].toLowerCase()))].slice(0, 10);
+  if (!handles.length) return [];
+  const users = await User.find({ username: { $in: handles }, deletedAt: null }, { _id: 1 }).lean<{ _id: Types.ObjectId }[]>();
+  // In pods and direct messages, only people in the chat can be mentioned.
+  return users
+    .map((u) => String(u._id))
+    .filter((id) => ctx.conversation.kind === "community" || isMemberOf(ctx.conversation, id));
+}
+
+export async function markRead(conversationId: unknown, userId: unknown, at = new Date()) {
+  await ConversationRead.updateOne({ userId, conversationId }, { $max: { lastReadAt: at } }, { upsert: true });
+}
+
+export async function sendMessage(ctx: ChatContext, viewer: Viewer, input: SendInput) {
+  if (!ctx.canPost) throw new AppApiError(ctx.postBlockedReason || "You can’t post here.", 403);
+  const fields = parseMessage(ctx, input);
+
+  const recent = await Message.countDocuments({ authorId: viewer.id, createdAt: { $gte: new Date(Date.now() - 60_000) } });
+  if (!viewer.team && recent >= MAX_MESSAGES_PER_MINUTE) throw new AppApiError("You’re sending messages very fast. Take a breath and try again.", 429);
+
+  const mentionIds = await mentionedUsers(fields.text, ctx);
+  const message = await Message.create({ ...fields, conversationId: ctx.conversation._id, authorId: viewer.id, mentionIds });
+
+  const preview = previewOf(message);
+  await Conversation.updateOne(
+    { _id: ctx.conversation._id },
+    { $set: { lastMessageAt: message.createdAt, lastMessagePreview: preview, lastMessageAuthorId: viewer.id } }
+  );
+  await markRead(ctx.conversation._id, viewer.id, message.createdAt);
+
+  const people = await loadPeople([viewer.id], moderatorIdsOf(ctx));
+  const view = toAppMessage(message.toObject(), people, viewer.id);
+
+  await publish(chatChannel(ctx.conversation._id), "message", { ...view, mine: false });
+  if (ctx.conversation.kind !== "community") {
+    for (const id of (ctx.conversation.memberIds ?? []).map(String)) {
+      if (id !== viewer.id) await publish(userChannel(id), "inbox", { conversationId: String(ctx.conversation._id) });
+    }
+  }
+  await notifyMessage(ctx, viewer, message.toObject(), mentionIds);
+  return view;
+}
+
+/** Who hears about a new message by push, respecting mutes, blocks and each chat's notify setting. */
+async function notifyMessage(ctx: ChatContext, viewer: Viewer, message: MessageLike, mentionIds: string[]) {
+  const conversation = ctx.conversation;
+  const authorName = `${viewer.user.firstName} ${viewer.user.lastName}`.trim();
+  const url = `/chat/${String(conversation._id)}`;
+  const mentioned = new Set(mentionIds.filter((id) => id !== viewer.id));
+
+  let candidates: string[];
+  if (conversation.kind === "community") {
+    const wantsAll = await ConversationRead.find({ conversationId: conversation._id, notify: "all" }, { userId: 1 })
+      .limit(PUSH_RECIPIENT_LIMIT)
+      .lean<{ userId: Types.ObjectId }[]>();
+    candidates = [...new Set([...wantsAll.map((r) => String(r.userId)), ...mentioned])];
+  } else {
+    candidates = (conversation.memberIds ?? []).map(String);
+  }
+  candidates = candidates.filter((id) => id !== viewer.id).slice(0, PUSH_RECIPIENT_LIMIT);
+  if (!candidates.length) return;
+
+  // A request only pings once, when it is first sent; a declined one never does.
+  if (conversation.kind === "dm" && conversation.status === "declined") return;
+  if (conversation.kind === "dm" && conversation.status === "request") {
+    const sent = await Message.countDocuments({ conversationId: conversation._id });
+    if (sent > 1) return;
+  }
+
+  const [reads, blockers] = await Promise.all([
+    ConversationRead.find({ conversationId: conversation._id, userId: { $in: candidates } }).lean<
+      { userId: Types.ObjectId; notify?: string | null; mutedUntil?: Date | null }[]
+    >(),
+    Block.find({ blockerId: { $in: candidates }, blockedId: viewer.id }, { blockerId: 1 }).lean<{ blockerId: Types.ObjectId }[]>(),
+  ]);
+  const readBy = new Map(reads.map((r) => [String(r.userId), r]));
+  const blocked = new Set(blockers.map((b) => String(b.blockerId)));
+  const now = Date.now();
+
+  const recipients = candidates.filter((id) => {
+    if (blocked.has(id)) return false;
+    const read = readBy.get(id);
+    if (read?.mutedUntil && read.mutedUntil.getTime() > now) return false;
+    const notify = read?.notify ?? (conversation.kind === "community" ? "mentions" : "all");
+    if (notify === "off") return false;
+    return notify === "all" || mentioned.has(id);
+  });
+
+  const title =
+    conversation.kind === "dm"
+      ? conversation.status === "request"
+        ? `${authorName} wants to message you`
+        : authorName
+      : `${viewer.user.firstName} in ${conversation.kind === "community" ? (ctx.community?.name ?? "your community") : conversation.name}`;
+  const body = previewOf(message).slice(0, 120);
+  await Promise.all(
+    recipients.map((id) =>
+      sendPushToUser(id, {
+        title: mentioned.has(id) && conversation.kind !== "dm" ? `${viewer.user.firstName} mentioned you` : title,
+        body,
+        data: { url: conversation.kind === "dm" && conversation.status === "request" ? "/message-requests" : url },
+      })
+    )
+  );
+}
+
+// ---------------------------------------------------------------- lists
+
+export async function unreadCount(conversationId: unknown, viewerId: string, lastReadAt: Date | null | undefined) {
+  return Message.countDocuments(
+    {
+      conversationId,
+      authorId: { $ne: viewerId },
+      deletedAt: null,
+      createdAt: { $gt: lastReadAt ?? new Date(0) },
+    },
+    { limit: 99 }
+  );
+}
+
+/** Start of this week (Monday, Lagos time), for weekly commits. */
+export function startOfLagosWeek(now = new Date()) {
+  return new Date(`${mondayOf(lagosDay(now))}T00:00:00+01:00`);
+}
+
+export async function weeklyCommits(conversationId: unknown, viewerId: string, now = new Date()) {
+  const commits = await Message.find({ conversationId, kind: "commit", deletedAt: null, createdAt: { $gte: startOfLagosWeek(now) } })
+    .sort({ createdAt: -1 })
+    .limit(200)
+    .lean<MessageLike[]>();
+  const { blockedByMe } = await blockSets(viewerId);
+  const authorIds = [...new Set(commits.map((c) => String(c.authorId)))];
+  const others = authorIds.filter((id) => id !== viewerId && !blockedByMe.has(id));
+  const latest = commits.filter((c) => !blockedByMe.has(String(c.authorId))).slice(0, 5);
+  const people = await loadPeople([...others.slice(0, 3), ...latest.map((c) => c.authorId)]);
+  return {
+    count: authorIds.length,
+    posted: authorIds.includes(viewerId),
+    recent: others.slice(0, 3).map((id) => people.get(id)!).filter(Boolean),
+    /** The newest commits this week, for Home. */
+    latest: latest.map((c) => toAppMessage(c, people, viewerId)),
+  };
+}
+
+export type ConversationSummary = Awaited<ReturnType<typeof summarize>>;
+
+/** One row in the chat lists: title, last message and unread count. */
+export async function summarize(
+  conversation: ConversationLike,
+  viewer: Viewer,
+  extra: { community?: CommunityLike | null; memberCount?: number; people?: Map<string, AppPerson> } = {}
+) {
+  const read = await ConversationRead.findOne({ userId: viewer.id, conversationId: conversation._id }).lean<{
+    lastReadAt?: Date | null;
+    notify?: string | null;
+    mutedUntil?: Date | null;
+  }>();
+  const memberIds = (conversation.memberIds ?? []).map(String);
+  const otherId = conversation.kind === "dm" ? (memberIds.find((id) => id !== viewer.id) ?? null) : null;
+  const people = extra.people ?? (otherId ? await loadPeople([otherId]) : new Map<string, AppPerson>());
+  const other = otherId ? (people.get(otherId) ?? toAppPerson(null)) : null;
+  const community = extra.community ?? null;
+  const requestedByMe = conversation.kind === "dm" && String(conversation.requestedBy) === viewer.id;
+
+  const title = community?.name ?? (conversation.kind === "pod" ? conversation.name || "Pod" : (other?.name ?? "Chat"));
+  const memberCount = extra.memberCount ?? memberIds.length;
+  const subtitle =
+    conversation.kind === "community"
+      ? `${memberCount} ${memberCount === 1 ? "member" : "members"}`
+      : conversation.kind === "pod"
+        ? [`${memberCount} members`, conversation.checkIn].filter(Boolean).join(" · ")
+        : (other?.handle ?? "");
+
+  return {
+    id: String(conversation._id),
+    kind: conversation.kind,
+    title,
+    subtitle,
+    initials: community?.initials ?? "",
+    communityId: community?.slug ?? null,
+    other,
+    // Senders never learn that a request was declined: it just stays pending for them.
+    status: conversation.status === "declined" && requestedByMe ? "request" : (conversation.status ?? "active"),
+    requestedByMe,
+    pinned:
+      conversation.kind === "community"
+        ? community?.prompt?.label
+          ? { label: community.prompt.label, text: community.prompt.text ?? "" }
+          : null
+        : conversation.kind === "pod" && conversation.checkIn
+          ? { label: "Check-in", text: conversation.checkIn }
+          : null,
+    lastMessage: conversation.lastMessageAt
+      ? {
+          preview: conversation.lastMessagePreview ?? "",
+          at: conversation.lastMessageAt,
+          mine: String(conversation.lastMessageAuthorId) === viewer.id,
+        }
+      : null,
+    unread: await unreadCount(conversation._id, viewer.id, read?.lastReadAt),
+    notify: (read?.notify ?? (conversation.kind === "community" ? "mentions" : "all")) as "all" | "mentions" | "off",
+    mutedUntil: read?.mutedUntil && read.mutedUntil.getTime() > Date.now() ? read.mutedUntil : null,
+  };
+}
+
+// ---------------------------------------------------------------- direct messages
+
+const dmKeyOf = (a: string, b: string) => [a, b].sort().join(":");
+
+async function shareCircle(a: { _id: unknown; communitySlug?: string | null }, b: { _id: unknown; communitySlug?: string | null }) {
+  if (a.communitySlug && a.communitySlug === b.communitySlug) return true;
+  if (await Conversation.exists({ kind: "pod", archivedAt: null, memberIds: { $all: [a._id, b._id] } })) return true;
+  return Boolean(
+    await MentorBooking.exists({
+      $or: [
+        { userId: a._id, mentorId: b._id },
+        { userId: b._id, mentorId: a._id },
+      ],
+    })
+  );
+}
+
+/**
+ * Opens the direct message between the viewer and someone else, creating it
+ * if needed. People outside your community, pod or mentor calls land in
+ * message requests unless they let everyone message them.
+ */
+export async function openDirectMessage(viewer: Viewer, targetId: string) {
+  if (!Types.ObjectId.isValid(targetId) || targetId === viewer.id) throw new AppApiError("Person not found.", 404);
+  const target = await User.findOne({ _id: targetId, deletedAt: null }).lean<UserLike>();
+  if (!target) throw new AppApiError("Person not found.", 404);
+
+  const dmKey = dmKeyOf(viewer.id, targetId);
+  const existing = await Conversation.findOne({ dmKey });
+  if (existing) return existing;
+
+  if (await eitherBlocked(viewer.id, targetId)) throw new AppApiError("You can’t message this person.", 403);
+  const targetIsTeam = isCircleModerator(target);
+  if (!viewer.member && !targetIsTeam) throw new AppApiError("Join the Growth Circle to send messages.", 403);
+
+  let status: "active" | "request" = "active";
+  if (!viewer.team && !targetIsTeam) {
+    const privacy = target.messagePrivacy ?? "community";
+    if (privacy === "nobody") throw new AppApiError(`${target.firstName} isn’t taking messages right now.`, 403);
+    if (privacy === "community" && !(await shareCircle(viewer.user, target))) status = "request";
+  }
+
+  try {
+    return await Conversation.create({
+      kind: "dm",
+      memberIds: [viewer.id, targetId],
+      dmKey,
+      status,
+      requestedBy: status === "request" ? viewer.id : null,
+      createdBy: viewer.id,
+    });
+  } catch {
+    // Both people opened the chat at the same moment.
+    const raced = await Conversation.findOne({ dmKey });
+    if (raced) return raced;
+    throw new AppApiError("Couldn’t open the chat. Try again.", 409);
+  }
+}
+
+// ---------------------------------------------------------------- routes
+
+/** The signed-in app user, as a chat viewer. */
+export async function appViewer(request: Request) {
+  const user = await requireAppUser(request);
+  return getViewer(user.toObject());
+}

@@ -24,6 +24,7 @@
     "@mui/icons-material": "^7.3.8",
     "@mui/material": "^7.3.8",
     "@mui/material-nextjs": "^7.3.10",
+    "ably": "^2.30.0",
     "axios": "^1.13.4",
     "bcryptjs": "^3.0.2",
     "cloudinary": "^2.8.0",
