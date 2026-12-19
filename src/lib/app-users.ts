@@ -1,0 +1,99 @@
+import type { Types } from "mongoose";
+import { getCircleAccess } from "./circle";
+import { currencyForCountry } from "./offer-currency";
+import { formatOfferMoney, getOffer, getOfferPrice } from "./offers";
+import { getCountryFromHeaders } from "./programs";
+
+type AppUserInput = {
+  _id: Types.ObjectId | string;
+  role: "student" | "admin" | "coach";
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string | null;
+  country?: string | null;
+  state?: string | null;
+  occupation?: string | null;
+  about?: string | null;
+  profileImageUrl?: string | null;
+  emailVerified: boolean;
+  coachActive?: boolean | null;
+  paymentStatus?: boolean | null;
+  accessStatus?: string | null;
+  accessEndDate?: Date | string | null;
+  subscriptionExpiresAt?: Date | string | null;
+  createdAt?: Date | string | null;
+};
+
+/**
+ * The signed-in person as the app sees them. Membership comes from the same
+ * Growth Circle access rules the website uses, so web and app always agree.
+ */
+export async function toAppUser(user: AppUserInput) {
+  const access = await getCircleAccess(user);
+
+  return {
+    id: user._id.toString(),
+    role: user.role,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    email: user.email,
+    phone: user.phone ?? "",
+    country: user.country ?? "",
+    state: user.state ?? "",
+    occupation: user.occupation ?? "",
+    about: user.about ?? "",
+    profileImageUrl: user.profileImageUrl ?? "",
+    emailVerified: user.emailVerified,
+    memberSince: user.createdAt ?? null,
+    membership: {
+      status: access.hasAccess ? ("active" as const) : access.accessEndsAt ? ("expired" as const) : ("none" as const),
+      /** Why they have access: member, team, programme (Brand Build) or community (older plans). */
+      kind: access.kind,
+      accessEndsAt: access.accessEndsAt,
+    },
+  };
+}
+
+export type AppUser = Awaited<ReturnType<typeof toAppUser>>;
+
+export type AppPlan = {
+  code: string;
+  name: string;
+  amount: number;
+  currency: "NGN" | "USD";
+  formatted: string;
+  cycleMonths: number;
+  /** One line on what it is, and what members get, from the website's copy. */
+  tagline: string;
+  includes: string[];
+};
+
+/**
+ * The membership plan the app shows: the Growth Circle, priced exactly as the
+ * website's checkout charges it (US dollars for dollar countries, otherwise naira).
+ */
+export function getAppPlans(country: string): AppPlan[] {
+  const circle = getOffer("growth_circle");
+  const currency = currencyForCountry(country);
+  const amount = getOfferPrice("growth_circle", currency);
+  return [
+    {
+      code: "growth_circle",
+      name: circle.name,
+      amount,
+      currency,
+      formatted: formatOfferMoney(amount, currency),
+      cycleMonths: 1,
+      tagline: circle.tagline,
+      includes: circle.includes,
+    },
+  ];
+}
+
+/** Country for pricing: the person's own, else where the request came from, else Nigeria. */
+export function pricingCountry(request: Request, userCountry?: string | null) {
+  if (userCountry) return userCountry;
+  const fromHeader = getCountryFromHeaders(request.headers);
+  return fromHeader === "DEFAULT" ? "NG" : fromHeader;
+}

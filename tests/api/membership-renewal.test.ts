@@ -34,12 +34,12 @@ const authMock = jest.mocked(requireAuthenticatedUser);
 function transaction(userId: string, overrides: Record<string, unknown> = {}) {
   return {
     status: "success",
-    amount: 517500,
-    requested_amount: 500000,
+    amount: 496800,
+    requested_amount: 480000,
     currency: "NGN",
     reference: "Ourtalento-renew-1",
     paid_at: new Date().toISOString(),
-    metadata: { userId, planType: "monthly", program: "monthly", amount: "5000" },
+    metadata: { userId, planType: "monthly", program: "monthly", amount: "4800" },
     customer: { email: "student@example.com" },
     ...overrides,
   };

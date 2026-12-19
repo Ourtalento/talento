@@ -12,4 +12,12 @@ const config = {
   maxWorkers: 1,
 };
 
-export default createJestConfig(config);
+// jose (used to sign app tokens) ships only as an ES module, so Jest must
+// compile it like our own code.
+export default async () => {
+  const resolved = await createJestConfig(config)();
+  resolved.transformIgnorePatterns = resolved.transformIgnorePatterns.map((pattern) =>
+    pattern.replace("(?!(geist|", "(?!(jose|geist|")
+  );
+  return resolved;
+};

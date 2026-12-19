@@ -1,3 +1,4 @@
+import { sendPushToUser } from "./app-push";
 import { Types } from "mongoose";
 import {
   AUDIT_CREDIT_WINDOW_DAYS,
@@ -365,6 +366,11 @@ async function applyPaidOrder(order: OrderRef, paidAt: Date) {
   if (claimed.offer === "growth_circle") {
     await addPaidCircleMonth(claimed.userId, paidAt);
     await User.updateOne({ _id: claimed.userId }, { $set: { pendingOffer: null } });
+    await sendPushToUser(claimed.userId, {
+      title: "Payment received",
+      body: "Your Growth Circle month is active. Welcome in.",
+      data: { url: "/membership" },
+    });
     return { ok: true as const, applied: true, order: claimed, engagement: null };
   }
 

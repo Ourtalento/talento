@@ -139,12 +139,12 @@ describe("admin: check payment on Paystack", () => {
     jest.mocked(listPaystackSuccessfulPayments).mockResolvedValue([
       {
         status: "success",
-        amount: 517500,
-        requested_amount: 500000,
+        amount: 496800,
+        requested_amount: 480000,
         currency: "NGN",
         reference,
         paid_at: new Date().toISOString(),
-        metadata: { planType: "monthly", program: "monthly", amount: "5000", userId: String(user._id) },
+        metadata: { planType: "monthly", program: "monthly", amount: "4800", userId: String(user._id) },
         customer: { email: user.email },
       },
     ] as never);

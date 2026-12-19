@@ -1,0 +1,107 @@
+import crypto from "node:crypto";
+import { AppApiError, requireAppUser, revokeAllAppSessions } from "../../../../../lib/app-auth";
+import { handleAppError, noContent, readJson } from "../../../../../lib/app-http";
+import { toAppUser } from "../../../../../lib/app-users";
+import { cloudinary } from "../../../../../lib/cloudinary";
+import { ok } from "../../../../../lib/http";
+import { comparePassword, hashPassword } from "../../../../../lib/password";
+import { DeviceToken } from "../../../../../models/DeviceToken";
+import { Membership } from "../../../../../models/Membership";
+
+export const dynamic = "force-dynamic";
+
+/** The signed-in person, with their membership. */
+export async function GET(request: Request) {
+  try {
+    const user = await requireAppUser(request);
+    return ok({ user: await toAppUser(user.toObject()) });
+  } catch (error) {
+    return handleAppError(error);
+  }
+}
+
+const LIMITS = {
+  firstName: 60,
+  lastName: 60,
+  phone: 30,
+  country: 60,
+  state: 60,
+  occupation: 120,
+  about: 1000,
+} as const;
+
+/** Updates profile details. Only the fields sent are changed. */
+export async function PATCH(request: Request) {
+  try {
+    const user = await requireAppUser(request);
+    const body = await readJson(request);
+
+    for (const [field, max] of Object.entries(LIMITS)) {
+      if (!(field in body)) continue;
+      const value = String(body[field] ?? "").trim();
+      if ((field === "firstName" || field === "lastName") && !value) {
+        throw new AppApiError("Your name can't be empty.");
+      }
+      if (value.length > max) throw new AppApiError(`That ${field} is too long.`);
+      user.set(field, value);
+    }
+
+    await user.save();
+    return ok({ user: await toAppUser(user.toObject()) });
+  } catch (error) {
+    return handleAppError(error);
+  }
+}
+
+/**
+ * Deletes the account (both app stores require this in the app). The person
+ * confirms with their password. Personal details are wiped and every sign-in
+ * ends; payment records stay, unnamed, for the accounts.
+ */
+export async function DELETE(request: Request) {
+  try {
+    const user = await requireAppUser(request);
+    const body = await readJson(request);
+    const password = String(body.password ?? "");
+
+    if (!password || !(await comparePassword(password, user.passwordHash))) {
+      throw new AppApiError("That password isn't right.", 403);
+    }
+
+    if (user.profileImagePublicId) {
+      await cloudinary.uploader.destroy(user.profileImagePublicId).catch((error: unknown) =>
+        console.error("Failed to delete profile image", error)
+      );
+    }
+
+    const id = user._id.toString();
+    user.set({
+      firstName: "Deleted",
+      lastName: "member",
+      email: `deleted+${id}@deleted.ourtalento.invalid`,
+      passwordHash: await hashPassword(crypto.randomBytes(32).toString("hex")),
+      phone: "",
+      state: "",
+      occupation: "",
+      about: "",
+      profileImageUrl: "",
+      profileImagePublicId: "",
+      emailVerified: false,
+      verificationOtp: { codeHash: null, expiresAt: null },
+      resetPasswordOtp: { codeHash: null, expiresAt: null },
+      accountSetupToken: { codeHash: null, expiresAt: null },
+      deletedAt: new Date(),
+    });
+    await user.save();
+
+    await Promise.all([
+      revokeAllAppSessions(user._id),
+      DeviceToken.deleteMany({ userId: user._id }),
+      Membership.updateOne({ userId: user._id }, { accessEndsAt: new Date() }),
+    ]);
+
+    return noContent();
+  } catch (error) {
+    return handleAppError(error);
+  }
+}

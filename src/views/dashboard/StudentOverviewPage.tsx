@@ -53,7 +53,7 @@ type LessonsPayload = {
   payment: { amount: string; programName: string } | null;
 };
 
-// Nigeria: The Beginners Circle (free) and The Growth Circle (paid, ₦5,000/month).
+// Nigeria: The Beginners Circle (free) and The Growth Circle (paid, ₦4,800/month).
 const COMMUNITY_LINKS = {
   nigeriaFree: "https://chat.whatsapp.com/I8VbwI8qyL14iRAzRs408e",
   nigeriaPaid: "https://chat.whatsapp.com/GmeFycLzbDIJEVGW8zVxms",

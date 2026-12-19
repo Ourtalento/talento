@@ -35,10 +35,10 @@ export const PLAN_TYPES = ["monthly", "yearly", "three_months"] as const;
 
 // International prices converted from NGN using open.er-api.com rates on 2026-11-12.
 // Europe (EUR) and other countries (USD) keep the existing community plans.
-// Nigeria has one community plan: the Growth Circle, ₦5,000 a month. Older
+// Nigeria has one community plan: the Growth Circle, ₦4,800 a month. Older
 // Nigerian plans (yearly ₦40,000, three-month ₦30,000, monthly ₦3,400) are
 // retired, so any member still on one renews at this price.
-export const NIGERIA_COMMUNITY_MONTHLY = 5000;
+export const NIGERIA_COMMUNITY_MONTHLY = 4800;
 
 const NIGERIA_PLAN: PlanConfig = {
   currency: "NGN",
