@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
 import { applyCalBooking, type CalWebhookBody } from "../../../../lib/consulting";
 import { connectToDatabase } from "../../../../lib/db";
+import { applyCalMentorBooking } from "../../../../lib/mentor-cal-webhook";
 
 export const runtime = "nodejs";
 
@@ -33,7 +34,8 @@ export async function POST(request: Request) {
   if (body.triggerEvent === "PING") return NextResponse.json({ success: true });
 
   await connectToDatabase();
-  const result = await applyCalBooking(body);
+  // Mentor calls booked in the app first; anything else is a programme session.
+  const result = (await applyCalMentorBooking(body)) ?? (await applyCalBooking(body));
   if (!result.handled) {
     console.warn("cal.com booking not applied", result);
   }

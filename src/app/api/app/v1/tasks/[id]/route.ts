@@ -1,0 +1,56 @@
+import { Types } from "mongoose";
+import { AppApiError, requireAppUser } from "../../../../../../lib/app-auth";
+import { handleAppError, noContent, readJson } from "../../../../../../lib/app-http";
+import { ok } from "../../../../../../lib/http";
+import { addDays, lagosDay } from "../../../../../../lib/lagos-time";
+import { toAppTask } from "../../../../../../lib/showing-up";
+import { Task } from "../../../../../../models/Task";
+
+export const dynamic = "force-dynamic";
+
+async function findTask(request: Request, params: Promise<{ id: string }>) {
+  const user = await requireAppUser(request);
+  const { id } = await params;
+  if (!Types.ObjectId.isValid(id)) throw new AppApiError("Task not found.", 404);
+  const task = await Task.findOne({ _id: id, userId: user._id });
+  if (!task) throw new AppApiError("Task not found.", 404);
+  return task;
+}
+
+/**
+ * Tick a task done or not done. Only today's and yesterday's tasks can change,
+ * so past days (and the streak built on them) stay as they were.
+ */
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const task = await findTask(request, params);
+    const body = await readJson(request);
+    if (task.day < addDays(lagosDay(), -1)) throw new AppApiError("Past days can’t be changed.", 409);
+    if (typeof body.done === "boolean") {
+      task.done = body.done;
+      task.doneAt = body.done ? new Date() : null;
+    }
+    // People can edit the wording of tasks they added themselves.
+    if (task.createdBy?.kind === "user") {
+      if (typeof body.title === "string" && body.title.trim()) task.title = body.title.trim().slice(0, 200);
+      const minutes = Number(body.minutes);
+      if (Number.isInteger(minutes) && minutes >= 1 && minutes <= 480) task.minutes = minutes;
+    }
+    await task.save();
+    return ok({ task: toAppTask(task.toObject()) });
+  } catch (error) {
+    return handleAppError(error);
+  }
+}
+
+/** Remove a task the member added. Tasks from the team or a mentor stay. */
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const task = await findTask(request, params);
+    if (task.createdBy?.kind !== "user") throw new AppApiError("Tasks from your coach can’t be deleted.", 403);
+    await task.deleteOne();
+    return noContent();
+  } catch (error) {
+    return handleAppError(error);
+  }
+}

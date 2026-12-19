@@ -17,6 +17,14 @@ export default async function CoachLayout({ children }: { children: React.ReactN
   const sections: ShellNavSection[] = [
     { items: [{ href: "/coach", label: "Pipeline", icon: "pipeline" }] },
     {
+      title: "App",
+      items: [
+        { href: "/coach/members", label: "Goals and tasks", icon: "list" },
+        { href: "/coach/proofs", label: "Proof review", icon: "checkin" },
+        { href: "/coach/mentors", label: "Mentors and calls", icon: "sessions" },
+      ],
+    },
+    {
       title: "Growth Circle",
       items: [
         { href: "/coach/circle", label: "Community feed", icon: "circle", exact: true },
