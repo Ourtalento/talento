@@ -1,0 +1,113 @@
+import { Types } from "mongoose";
+import { AppApiError, requireAppUser } from "../../../../../lib/app-auth";
+import { handleAppError, readJson } from "../../../../../lib/app-http";
+import { calMeetingUrl, CalUnavailableError, createCalBooking } from "../../../../../lib/cal-api";
+import { getCallCredits } from "../../../../../lib/call-credits";
+import { sendPushToUser } from "../../../../../lib/app-push";
+import { ok } from "../../../../../lib/http";
+import { lagosMonth } from "../../../../../lib/lagos-time";
+import { toAppBooking } from "../../../../../lib/showing-up";
+import { MentorBooking } from "../../../../../models/MentorBooking";
+import { MentorProfile } from "../../../../../models/MentorProfile";
+
+export const dynamic = "force-dynamic";
+
+/** The member's calls (newest first) and this month's call credits. */
+export async function GET(request: Request) {
+  try {
+    const user = await requireAppUser(request);
+    const [bookings, credits] = await Promise.all([
+      MentorBooking.find({ userId: user._id }).sort({ startsAt: -1 }).limit(50),
+      getCallCredits(user),
+    ]);
+    return ok({ bookings: bookings.map((b) => toAppBooking(b.toObject())), credits });
+  } catch (error) {
+    return handleAppError(error);
+  }
+}
+
+/**
+ * Books a call: checks credits, holds them, books the time in cal.com (which
+ * sends the invite and Meet link), then saves the details. If cal.com says no,
+ * the credits are released. The kickoff call with the kickoff mentor is free,
+ * once.
+ */
+export async function POST(request: Request) {
+  try {
+    const user = await requireAppUser(request);
+    const body = await readJson(request);
+    const mentorId = typeof body.mentorId === "string" ? body.mentorId : "";
+    const minutes = Number(body.minutes);
+    const start = typeof body.start === "string" ? body.start : "";
+    const startsAt = new Date(start);
+    if (!Types.ObjectId.isValid(mentorId)) throw new AppApiError("Mentor not found.", 404);
+    if (Number.isNaN(startsAt.getTime()) || startsAt.getTime() < Date.now() + 60 * 60 * 1000) {
+      throw new AppApiError("Pick a time at least an hour from now.", 400);
+    }
+
+    const profile = await MentorProfile.findOne({ userId: mentorId, published: true });
+    const callType = profile?.callTypes.find((c: { minutes: number }) => c.minutes === minutes);
+    if (!profile || !callType) throw new AppApiError("That call isn’t available.", 404);
+
+    const kickoff =
+      body.kickoff === true &&
+      profile.isKickoffMentor &&
+      !(await MentorBooking.exists({ userId: user._id, kickoff: true, status: "booked" }));
+    const cost = kickoff ? 0 : (callType.credits ?? 1);
+
+    const before = await getCallCredits(user);
+    if (before.available < cost) {
+      throw new AppApiError(
+        before.allowance ? "You’ve used this month’s call credits. They renew on the 1st." : "Mentor calls are part of Growth Circle membership.",
+        402
+      );
+    }
+
+    const booking = await MentorBooking.create({
+      userId: user._id,
+      mentorId,
+      minutes,
+      credits: cost,
+      creditMonth: lagosMonth(),
+      startsAt,
+      endsAt: new Date(startsAt.getTime() + minutes * 60 * 1000),
+      kickoff,
+    });
+
+    // Two bookings at once could both pass the check above; the later one loses.
+    const after = await getCallCredits(user);
+    if (after.allowance + after.granted - after.used < 0) {
+      await booking.deleteOne();
+      throw new AppApiError("You’ve used this month’s call credits. They renew on the 1st.", 402);
+    }
+
+    try {
+      const cal = await createCalBooking({
+        eventTypeId: callType.calEventTypeId,
+        start: startsAt.toISOString(),
+        attendee: { name: `${user.firstName} ${user.lastName}`.trim(), email: user.email },
+        metadata: { mentorBookingId: String(booking._id), userId: String(user._id) },
+      });
+      booking.calBookingUid = cal.uid;
+      booking.meetingUrl = calMeetingUrl(cal);
+      if (cal.start) booking.startsAt = new Date(cal.start);
+      if (cal.end) booking.endsAt = new Date(cal.end);
+      await booking.save();
+    } catch (error) {
+      await booking.deleteOne();
+      if (error instanceof CalUnavailableError) throw new AppApiError("Booking isn’t open yet. Try again soon.", 503);
+      console.error("cal.com booking failed", error);
+      throw new AppApiError("That time was just taken, or the calendar didn’t answer. Pick another time.", 409);
+    }
+
+    // Let the mentor know on their phone too, if they use the app.
+    await sendPushToUser(mentorId, {
+      title: "New call booked",
+      body: `${user.firstName} booked a ${minutes}-minute call with you.`,
+      data: { url: "/sessions" },
+    });
+    return ok({ booking: toAppBooking(booking.toObject()), credits: await getCallCredits(user) }, 201);
+  } catch (error) {
+    return handleAppError(error);
+  }
+}

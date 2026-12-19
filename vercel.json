@@ -8,6 +8,10 @@
     {
       "path": "/api/cron/consulting",
       "schedule": "30 7 * * *"
+    },
+    {
+      "path": "/api/cron/showing-up",
+      "schedule": "0 6 * * *"
     }
   ]
 }
