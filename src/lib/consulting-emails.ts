@@ -1,3 +1,4 @@
+import { sendPushToUser } from "./app-push";
 import { getAuditCreditDeadline, isAuditCreditAvailable } from "./consulting";
 import {
   sendCircleRenewalReminderEmail,
@@ -228,6 +229,13 @@ export async function runConsultingReminders(now = new Date()) {
         currency: asOfferCurrency(lastPayment?.currency),
       });
       circleReminders += 1;
+      await sendPushToUser(membership.userId, {
+        title: expired ? "Your Growth Circle month has ended" : "Your Growth Circle month ends soon",
+        body: expired
+          ? "Renew to keep your community, classes and accountability."
+          : "Renew now and the new month starts when this one ends.",
+        data: { url: "/membership" },
+      });
     } catch (error) {
       await Membership.updateOne({ _id: membership._id }, { $pull: { emailsSent: key } });
       console.error(`Growth Circle reminder failed for ${String(membership.userId)}`, error);

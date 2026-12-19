@@ -280,12 +280,12 @@ describe("app pricing", () => {
     expect(plans).toEqual([expect.objectContaining({ code: "growth_circle", amount: 4800, currency: "NGN" })]);
   });
 
-  it("charges US-dollar countries in dollars and keeps Europe's euro plans", async () => {
+  it("charges US-dollar countries in dollars, and everyone else in naira, like the website's checkout", async () => {
     const us = (await (await getPricing(new Request("http://localhost/x", { headers: { "x-vercel-ip-country": "US" } }))).json()).data;
-    expect(us.plans[0]).toMatchObject({ code: "growth_circle", currency: "USD", amount: 3 });
+    expect(us.plans).toEqual([expect.objectContaining({ code: "growth_circle", currency: "USD", amount: 3 })]);
 
-    const eu = (await (await getPricing(new Request("http://localhost/x", { headers: { "x-vercel-ip-country": "ES" } }))).json()).data;
-    expect(eu.plans.map((p: { currency: string }) => p.currency)).toEqual(["EUR", "EUR"]);
+    const es = (await (await getPricing(new Request("http://localhost/x", { headers: { "x-vercel-ip-country": "ES" } }))).json()).data;
+    expect(es.plans).toEqual([expect.objectContaining({ code: "growth_circle", currency: "NGN", amount: 4800 })]);
   });
 
   it("uses the signed-in person's own country before the request's", async () => {

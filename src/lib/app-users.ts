@@ -1,13 +1,8 @@
 import type { Types } from "mongoose";
 import { getCircleAccess } from "./circle";
-import { formatOfferMoney, getOffer } from "./offers";
-import {
-  formatMoney,
-  getCountryFromHeaders,
-  getPricingRegion,
-  getProgramPriceForCountry,
-  isUsdCountry,
-} from "./programs";
+import { currencyForCountry } from "./offer-currency";
+import { formatOfferMoney, getOffer, getOfferPrice } from "./offers";
+import { getCountryFromHeaders } from "./programs";
 
 type AppUserInput = {
   _id: Types.ObjectId | string;
@@ -66,7 +61,7 @@ export type AppPlan = {
   code: string;
   name: string;
   amount: number;
-  currency: "NGN" | "USD" | "EUR";
+  currency: "NGN" | "USD";
   formatted: string;
   cycleMonths: number;
   /** One line on what it is, and what members get, from the website's copy. */
@@ -75,35 +70,13 @@ export type AppPlan = {
 };
 
 /**
- * The membership plans the app shows, priced like the website:
- * - Europe keeps its euro community plans.
- * - US-dollar countries pay the Growth Circle in dollars.
- * - Everyone else pays the Growth Circle in naira.
+ * The membership plan the app shows: the Growth Circle, priced exactly as the
+ * website's checkout charges it (US dollars for dollar countries, otherwise naira).
  */
 export function getAppPlans(country: string): AppPlan[] {
   const circle = getOffer("growth_circle");
-
-  if (getPricingRegion(country) === "EUR") {
-    return (["monthly", "yearly"] as const).flatMap((code) => {
-      const pricing = getProgramPriceForCountry(code, country);
-      if (!pricing) return [];
-      return [
-        {
-          code,
-          name: code === "monthly" ? "Monthly membership" : "Yearly membership",
-          amount: pricing.amount,
-          currency: pricing.currency,
-          formatted: formatMoney(pricing.amount, pricing.currency),
-          cycleMonths: pricing.cycleMonths,
-          tagline: circle.tagline,
-          includes: circle.includes,
-        },
-      ];
-    });
-  }
-
-  const currency = isUsdCountry(country) ? "USD" : "NGN";
-  const amount = currency === "USD" ? circle.usdPrice : circle.price;
+  const currency = currencyForCountry(country);
+  const amount = getOfferPrice("growth_circle", currency);
   return [
     {
       code: "growth_circle",
