@@ -115,6 +115,9 @@ const userSchema = new Schema(
     resetPasswordOtp: { type: verificationSchema, default: () => ({}) },
     // Clients who paid without an account get an emailed link to set a password.
     needsPasswordSetup: { type: Boolean, default: false },
+    // Set when the person deletes their account from the app. Their personal
+    // details are wiped; payment records stay for the accounts.
+    deletedAt: { type: Date, default: null },
     accountSetupToken: { type: verificationSchema, default: () => ({}) },
   },
   { timestamps: true }
