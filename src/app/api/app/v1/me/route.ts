@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { AppApiError, requireAppUser, revokeAllAppSessions } from "../../../../../lib/app-auth";
 import { handleAppError, noContent, readJson } from "../../../../../lib/app-http";
 import { toAppUser } from "../../../../../lib/app-users";
+import { isUsernameAvailable, normaliseUsername } from "../../../../../lib/usernames";
 import { cloudinary } from "../../../../../lib/cloudinary";
 import { ok } from "../../../../../lib/http";
 import { comparePassword, hashPassword } from "../../../../../lib/password";
@@ -28,7 +29,10 @@ const LIMITS = {
   state: 60,
   occupation: 120,
   about: 1000,
+  city: 80,
 } as const;
+
+const MESSAGE_PRIVACY = ["everyone", "community", "nobody"];
 
 /** Updates profile details. Only the fields sent are changed. */
 export async function PATCH(request: Request) {
@@ -44,6 +48,17 @@ export async function PATCH(request: Request) {
       }
       if (value.length > max) throw new AppApiError(`That ${field} is too long.`);
       user.set(field, value);
+    }
+
+    if ("username" in body) {
+      const username = normaliseUsername(String(body.username ?? ""));
+      if (!username.ok) throw new AppApiError(username.error);
+      if (!(await isUsernameAvailable(username.value, String(user._id)))) throw new AppApiError("That username is taken.", 409);
+      user.set("username", username.value);
+    }
+    if ("messagePrivacy" in body) {
+      if (!MESSAGE_PRIVACY.includes(String(body.messagePrivacy))) throw new AppApiError("Choose who can message you.");
+      user.set("messagePrivacy", String(body.messagePrivacy));
     }
 
     await user.save();
@@ -86,6 +101,9 @@ export async function DELETE(request: Request) {
       about: "",
       profileImageUrl: "",
       profileImagePublicId: "",
+      username: undefined,
+      city: "",
+      communitySlug: null,
       emailVerified: false,
       verificationOtp: { codeHash: null, expiresAt: null },
       resetPasswordOtp: { codeHash: null, expiresAt: null },

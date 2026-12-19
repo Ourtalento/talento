@@ -1,0 +1,390 @@
+import { POST as accept } from "../../src/app/api/app/v1/conversations/[id]/accept/route";
+import { POST as decline } from "../../src/app/api/app/v1/conversations/[id]/decline/route";
+import { GET as listMessages, POST as postMessage } from "../../src/app/api/app/v1/conversations/[id]/messages/route";
+import { POST as markReadRoute } from "../../src/app/api/app/v1/conversations/[id]/read/route";
+import { PATCH as chatSettings } from "../../src/app/api/app/v1/conversations/[id]/settings/route";
+import { POST as openDm } from "../../src/app/api/app/v1/conversations/dm/route";
+import { GET as listConversations } from "../../src/app/api/app/v1/conversations/route";
+import { GET as getCommunity } from "../../src/app/api/app/v1/communities/[slug]/route";
+import { POST as joinCommunity } from "../../src/app/api/app/v1/communities/[slug]/join/route";
+import { GET as listCommunities } from "../../src/app/api/app/v1/communities/route";
+import { PUT as block } from "../../src/app/api/app/v1/blocks/[id]/route";
+import { POST as cheer } from "../../src/app/api/app/v1/messages/[id]/cheer/route";
+import { DELETE as deleteMessage } from "../../src/app/api/app/v1/messages/[id]/route";
+import { PATCH as patchMe } from "../../src/app/api/app/v1/me/route";
+import { GET as getPerson } from "../../src/app/api/app/v1/people/[id]/route";
+import { GET as searchPeople } from "../../src/app/api/app/v1/people/route";
+import { POST as realtimeToken } from "../../src/app/api/app/v1/realtime/token/route";
+import { POST as report } from "../../src/app/api/app/v1/reports/route";
+import { GET as usernameCheck } from "../../src/app/api/app/v1/usernames/[handle]/route";
+import { issueAppTokens } from "../../src/lib/app-auth";
+import { sendPushToUser } from "../../src/lib/app-push";
+import { createPod, resolveReport } from "../../src/lib/community-admin";
+import { Community } from "../../src/models/Community";
+import { Membership } from "../../src/models/Membership";
+import { Report } from "../../src/models/Report";
+import { User } from "../../src/models/User";
+import { createStudent, disconnectDatabase, resetDatabase } from "./helpers";
+
+jest.mock("../../src/lib/session", () => ({
+  getSession: jest.fn().mockResolvedValue(null),
+  setSessionCookie: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock("../../src/lib/app-push", () => ({ sendPushToUser: jest.fn().mockResolvedValue({ sent: 1 }) }));
+
+const push = jest.mocked(sendPushToUser);
+const DAY = 24 * 60 * 60 * 1000;
+
+function authed(url: string, method: string, token: string, body?: unknown) {
+  return new Request(`http://localhost${url}`, {
+    method,
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+const byId = (id: string) => ({ params: Promise.resolve({ id }) });
+const bySlug = (slug: string) => ({ params: Promise.resolve({ slug }) });
+const json = async (response: Response) => (await response.json()).data;
+
+let count = 0;
+async function person({ paid = true, community = "growth" as string | null, ...overrides }: Record<string, unknown> = {}) {
+  count += 1;
+  const user = await createStudent({
+    emailVerified: true,
+    track: "consulting",
+    firstName: `Ada${count}`,
+    username: `ada${count}x`,
+    communitySlug: community,
+    ...overrides,
+  });
+  if (paid) await Membership.create({ userId: user._id, accessEndsAt: new Date(Date.now() + 30 * DAY), paidMonths: 1 });
+  const { accessToken } = await issueAppTokens(user.toObject());
+  return { user, token: accessToken, id: String(user._id) };
+}
+
+async function lead() {
+  return User.create({
+    firstName: "Precious",
+    lastName: "Evans",
+    email: `lead${Math.random()}@example.com`,
+    passwordHash: "hashed",
+    phone: "08000000000",
+    role: "coach",
+    isLeadCoach: true,
+    emailVerified: true,
+  });
+}
+
+async function homeChat(token: string, slug = "growth") {
+  const data = await json(await getCommunity(authed(`/api/app/v1/communities/${slug}`, "GET", token), bySlug(slug)));
+  return data.community.conversationId as string;
+}
+
+const say = (id: string, token: string, body: Record<string, unknown>) =>
+  postMessage(authed(`/api/app/v1/conversations/${id}/messages`, "POST", token, body), byId(id));
+
+const dmWith = async (token: string, userId: string) =>
+  json(await openDm(authed("/api/app/v1/conversations/dm", "POST", token, { userId })));
+
+beforeEach(async () => {
+  await resetDatabase();
+  push.mockClear();
+  delete process.env.ABLY_API_KEY;
+});
+
+afterAll(async () => {
+  await disconnectDatabase();
+});
+
+describe("communities", () => {
+  it("lists the launch communities and moves a member's home when they join another", async () => {
+    const ada = await person({ community: null });
+    const listed = await json(await listCommunities(authed("/api/app/v1/communities", "GET", ada.token)));
+    expect(listed.communities.map((c: { id: string }) => c.id)).toEqual(
+      ["open", "beginner-circle", "growth", "spain"]
+    );
+    expect(listed.homeId).toBeNull();
+
+    const joined = await joinCommunity(authed("/api/app/v1/communities/spain/join", "POST", ada.token), bySlug("spain"));
+    expect(joined.status).toBe(200);
+    expect((await User.findById(ada.id))?.communitySlug).toBe("spain");
+
+    const home = await json(await listConversations(authed("/api/app/v1/conversations", "GET", ada.token)));
+    expect(home.home.title).toBe("Spain Community");
+    expect(home.home.subtitle).toBe("1 member");
+  });
+
+  it("lets anyone look around, but only paying members of that community post", async () => {
+    const member = await person();
+    const free = await person({ paid: false });
+    const visitor = await person({ community: "spain" });
+    const chat = await homeChat(member.token);
+
+    expect((await say(chat, member.token, { kind: "commit", text: "Three mock interviews" })).status).toBe(201);
+
+    const read = await json(await listMessages(authed(`/api/app/v1/conversations/${chat}/messages`, "GET", free.token), byId(chat)));
+    expect(read.messages.map((m: { text: string }) => m.text)).toEqual(["Three mock interviews"]);
+
+    const freePost = await say(chat, free.token, { text: "hello" });
+    expect(freePost.status).toBe(403);
+    expect((await freePost.json()).message).toMatch(/Join the Growth Circle/);
+    expect((await say(chat, visitor.token, { text: "hello" })).status).toBe(403);
+
+    const summary = await json(await getCommunity(authed("/api/app/v1/communities/growth", "GET", visitor.token), bySlug("growth")));
+    expect(summary.commits).toMatchObject({ count: 1, posted: false });
+    expect(summary.canPost).toBe(false);
+  });
+
+  it("lets free members post in an open community", async () => {
+    const free = await person({ paid: false, community: "open" });
+    const chat = await homeChat(free.token, "open");
+    expect((await say(chat, free.token, { kind: "commit", text: "Finish my first CV draft" })).status).toBe(201);
+    const listed = await json(await listCommunities(authed("/api/app/v1/communities", "GET", free.token)));
+    expect(listed.communities.find((c: { id: string }) => c.id === "open")).toMatchObject({ access: "open", isHome: true });
+    // Direct messages still need a membership.
+    const other = await person({ community: "open" });
+    expect((await openDm(authed("/api/app/v1/conversations/dm", "POST", free.token, { userId: other.id }))).status).toBe(403);
+  });
+
+  it("counts unread messages until the chat is read, and cheers toggle", async () => {
+    const ada = await person();
+    const bola = await person();
+    const chat = await homeChat(ada.token);
+    const sent = await json(await say(chat, ada.token, { kind: "commit", text: "Ship my portfolio" }));
+
+    let list = await json(await listConversations(authed("/api/app/v1/conversations", "GET", bola.token)));
+    expect(list.home.unread).toBe(1);
+    expect(list.home.commits.recent.map((p: { id: string }) => p.id)).toEqual([ada.id]);
+
+    await markReadRoute(authed(`/api/app/v1/conversations/${chat}/read`, "POST", bola.token), byId(chat));
+    list = await json(await listConversations(authed("/api/app/v1/conversations", "GET", bola.token)));
+    expect(list.home.unread).toBe(0);
+
+    const cheered = await json(await cheer(authed(`/api/app/v1/messages/${sent.message.id}/cheer`, "POST", bola.token, { cheered: true }), byId(sent.message.id)));
+    expect(cheered).toEqual({ cheered: true, cheers: 1 });
+    const undone = await json(await cheer(authed(`/api/app/v1/messages/${sent.message.id}/cheer`, "POST", bola.token, { cheered: false }), byId(sent.message.id)));
+    expect(undone.cheers).toBe(0);
+  });
+
+  it("pushes community messages only to people mentioned or following every message", async () => {
+    const ada = await person();
+    const bola = await person();
+    const chidi = await person();
+    const dayo = await person();
+    const chat = await homeChat(ada.token);
+    await chatSettings(authed(`/api/app/v1/conversations/${chat}/settings`, "PATCH", dayo.token, { notify: "all" }), byId(chat));
+
+    await say(chat, ada.token, { text: `Thanks @${bola.user.username}!` });
+    const notified = push.mock.calls.map(([id]) => String(id)).sort();
+    expect(notified).toEqual([bola.id, dayo.id].sort());
+    expect(push.mock.calls.find(([id]) => String(id) === bola.id)?.[1].title).toMatch(/mentioned you/);
+    expect(notified).not.toContain(chidi.id);
+  });
+});
+
+describe("direct messages and requests", () => {
+  it("opens straight away inside a community, and as a request outside it", async () => {
+    const ada = await person();
+    const bola = await person();
+    const stranger = await person({ community: "spain" });
+
+    const friendly = await dmWith(ada.token, bola.id);
+    expect(friendly.conversation.status).toBe("active");
+    expect((await dmWith(bola.token, ada.id)).conversation.id).toBe(friendly.conversation.id);
+
+    const cold = await dmWith(stranger.token, ada.id);
+    expect(cold.conversation.status).toBe("request");
+    const chat = cold.conversation.id;
+    await say(chat, stranger.token, { text: "Hi! Can we practise interviews?" });
+    expect(push.mock.calls.at(-1)?.[1].title).toMatch(/wants to message you/);
+
+    // Ada can read it but must accept before replying.
+    expect((await say(chat, ada.token, { text: "Sure" })).status).toBe(403);
+    const inbox = await json(await listConversations(authed("/api/app/v1/conversations", "GET", ada.token)));
+    expect(inbox.requests.map((c: { id: string }) => c.id)).toEqual([chat]);
+
+    // The sender can send three messages while waiting, then has to wait.
+    await say(chat, stranger.token, { text: "Two" });
+    await say(chat, stranger.token, { text: "Three" });
+    expect((await say(chat, stranger.token, { text: "Four" })).status).toBe(403);
+
+    await accept(authed(`/api/app/v1/conversations/${chat}/accept`, "POST", ada.token), byId(chat));
+    expect((await say(chat, ada.token, { text: "Sure" })).status).toBe(201);
+    expect((await say(chat, stranger.token, { text: "Great" })).status).toBe(201);
+  });
+
+  it("keeps a declined request looking pending to the sender, with no more pushes", async () => {
+    const ada = await person();
+    const stranger = await person({ community: "spain" });
+    const chat = (await dmWith(stranger.token, ada.id)).conversation.id;
+    await say(chat, stranger.token, { text: "Hello" });
+    await decline(authed(`/api/app/v1/conversations/${chat}/decline`, "POST", ada.token), byId(chat));
+    push.mockClear();
+
+    const theirs = await json(await listConversations(authed("/api/app/v1/conversations", "GET", stranger.token)));
+    expect(theirs.dms[0]).toMatchObject({ id: chat, status: "request", requestedByMe: true });
+    const mine = await json(await listConversations(authed("/api/app/v1/conversations", "GET", ada.token)));
+    expect(mine.requests).toHaveLength(0);
+
+    expect((await say(chat, stranger.token, { text: "Hello again" })).status).toBe(201);
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("respects privacy settings, blocks and membership", async () => {
+    const ada = await person({ messagePrivacy: "nobody" });
+    const bola = await person();
+    const free = await person({ paid: false });
+
+    const closed = await openDm(authed("/api/app/v1/conversations/dm", "POST", bola.token, { userId: ada.id }));
+    expect(closed.status).toBe(403);
+    expect((await openDm(authed("/api/app/v1/conversations/dm", "POST", free.token, { userId: bola.id }))).status).toBe(403);
+
+    // A free member can still message the team.
+    const coach = await lead();
+    expect((await openDm(authed("/api/app/v1/conversations/dm", "POST", free.token, { userId: String(coach._id) }))).status).toBe(200);
+
+    const chat = (await dmWith(bola.token, free.id)).conversation.id;
+    await say(chat, bola.token, { text: "Welcome!" });
+    // Free members can answer someone who wrote to them.
+    expect((await say(chat, free.token, { text: "Thanks!" })).status).toBe(201);
+    await block(authed(`/api/app/v1/blocks/${bola.id}`, "PUT", free.token), byId(bola.id));
+    const blocked = await say(chat, bola.token, { text: "Hey" });
+    expect(blocked.status).toBe(403);
+    expect((await blocked.json()).message).toMatch(/can’t message/);
+    const search = await json(await searchPeople(authed(`/api/app/v1/people?q=${bola.user.firstName}`, "GET", free.token)));
+    expect(search.people).toHaveLength(0);
+  });
+
+  it("hides group messages from people you blocked", async () => {
+    const ada = await person();
+    const bola = await person();
+    const chat = await homeChat(ada.token);
+    await say(chat, bola.token, { text: "From Bola" });
+    await say(chat, ada.token, { text: "From Ada" });
+    await block(authed(`/api/app/v1/blocks/${bola.id}`, "PUT", ada.token), byId(bola.id));
+    const seen = await json(await listMessages(authed(`/api/app/v1/conversations/${chat}/messages`, "GET", ada.token), byId(chat)));
+    expect(seen.messages.map((m: { text: string }) => m.text)).toEqual(["From Ada"]);
+  });
+
+  it("doesn't push a chat the person muted", async () => {
+    const ada = await person();
+    const bola = await person();
+    const chat = (await dmWith(ada.token, bola.id)).conversation.id;
+    await chatSettings(authed(`/api/app/v1/conversations/${chat}/settings`, "PATCH", bola.token, { muteHours: 8 }), byId(chat));
+    await say(chat, ada.token, { text: "Hi" });
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("never shows a private chat to outsiders", async () => {
+    const ada = await person();
+    const bola = await person();
+    const outsider = await person();
+    const chat = (await dmWith(ada.token, bola.id)).conversation.id;
+    const response = await listMessages(authed(`/api/app/v1/conversations/${chat}/messages`, "GET", outsider.token), byId(chat));
+    expect(response.status).toBe(404);
+  });
+});
+
+describe("moderation", () => {
+  it("lets authors and community moderators remove messages, but not other members", async () => {
+    const ada = await person();
+    const bola = await person();
+    const mod = await person();
+    const chat = await homeChat(ada.token);
+    await Community.updateOne({ slug: "growth" }, { $set: { moderatorIds: [mod.user._id] } });
+    const sent = await json(await say(chat, ada.token, { text: "Buy my course!!!" }));
+    const id = sent.message.id;
+
+    expect((await deleteMessage(authed(`/api/app/v1/messages/${id}`, "DELETE", bola.token), byId(id))).status).toBe(403);
+    expect((await deleteMessage(authed(`/api/app/v1/messages/${id}`, "DELETE", mod.token), byId(id))).status).toBe(200);
+    const after = await json(await listMessages(authed(`/api/app/v1/conversations/${chat}/messages`, "GET", bola.token), byId(chat)));
+    expect(after.messages[0]).toMatchObject({ deleted: true, text: "" });
+  });
+
+  it("turns a report into a removal from the community", async () => {
+    const ada = await person();
+    const spammer = await person();
+    const chat = await homeChat(ada.token);
+    const sent = await json(await say(chat, spammer.token, { text: "Spam" }));
+
+    const filed = await report(
+      authed("/api/app/v1/reports", "POST", ada.token, { targetType: "message", targetId: sent.message.id, reason: "spam", block: true })
+    );
+    expect(await json(filed)).toEqual({ reported: true, blocked: true });
+    const open = await Report.findOne({ status: "open" });
+
+    const coach = await lead();
+    await resolveReport(coach, String(open!._id), "ban", "");
+    expect((await User.findById(spammer.id))?.communitySlug).toBeNull();
+    expect((await Report.findById(open!._id))?.status).toBe("resolved");
+    // Removed members can't read the community any more.
+    const banned = await listMessages(authed(`/api/app/v1/conversations/${chat}/messages`, "GET", spammer.token), byId(chat));
+    expect(banned.status).toBe(404);
+    expect((await joinCommunity(authed("/api/app/v1/communities/growth/join", "POST", spammer.token), bySlug("growth"))).status).toBe(403);
+  });
+
+  it("lets only the lead coach or admins make pods, whose members chat and get a push", async () => {
+    const ada = await person();
+    const bola = await person();
+    const outsider = await person();
+    const coach = await lead();
+    const plainCoach = await User.create({ firstName: "Tolu", lastName: "Coach", email: "tolu@example.com", passwordHash: "x", phone: "0", role: "coach" });
+
+    await expect(createPod(plainCoach, { name: "Pod 8", members: `${ada.user.email}, ${bola.user.email}` })).rejects.toThrow(/Only admins/);
+    await expect(createPod(coach, { name: "Pod 8", members: `${ada.user.email}, nobody@example.com` })).rejects.toThrow(/No account for nobody@example.com/);
+
+    const pod = await createPod(coach, { name: "Pod 8", checkIn: "Sunday 7pm", members: `${ada.user.email}\n${bola.user.email}` });
+    expect(push).toHaveBeenCalledTimes(2);
+    const id = String(pod._id);
+    expect((await say(id, ada.token, { kind: "commit", text: "Finish CV" })).status).toBe(201);
+    expect((await listMessages(authed(`/api/app/v1/conversations/${id}/messages`, "GET", outsider.token), byId(id))).status).toBe(404);
+
+    const list = await json(await listConversations(authed("/api/app/v1/conversations", "GET", bola.token)));
+    expect(list.pods[0]).toMatchObject({ title: "Pod 8", subtitle: "2 members · Sunday 7pm", unread: 1 });
+    // Pod members can message each other directly, even across communities.
+    await User.updateOne({ _id: bola.id }, { $set: { communitySlug: "spain" } });
+    expect((await dmWith(ada.token, bola.id)).conversation.status).toBe("active");
+  });
+});
+
+describe("profiles and handles", () => {
+  it("saves a unique username and checks availability", async () => {
+    const ada = await person();
+    const bola = await person();
+    const taken = await patchMe(authed("/api/app/v1/me", "PATCH", bola.token, { username: `@${ada.user.username}` }));
+    expect(taken.status).toBe(409);
+
+    const saved = await json(await patchMe(authed("/api/app/v1/me", "PATCH", bola.token, { username: "@Bola.Builds", city: "Lagos", messagePrivacy: "everyone" })));
+    expect(saved.user).toMatchObject({ username: "bola.builds", city: "Lagos", messagePrivacy: "everyone", communityId: "growth" });
+
+    const check = (handle: string) =>
+      usernameCheck(authed(`/api/app/v1/usernames/${handle}`, "GET", ada.token), { params: Promise.resolve({ handle }) }).then(json);
+    expect(await check("bola.builds")).toEqual({ available: false });
+    expect(await check("admin")).toEqual({ available: false });
+    expect(await check("fresh_name")).toEqual({ available: true });
+    expect((await check("ab")).available).toBe(false);
+  });
+
+  it("shows a member's profile with this week's commit", async () => {
+    const ada = await person({ about: "Designer in the making", city: "Lagos" });
+    const bola = await person();
+    const chat = await homeChat(ada.token);
+    await say(chat, ada.token, { kind: "commit", text: "Three mock interviews" });
+    const profile = await json(await getPerson(authed(`/api/app/v1/people/${ada.id}`, "GET", bola.token), byId(ada.id)));
+    expect(profile.person).toMatchObject({
+      name: `${ada.user.firstName} Test`,
+      handle: `@${ada.user.username}`,
+      city: "Lagos",
+      bio: "Designer in the making",
+      community: { id: "growth", name: "Growth Community" },
+      commit: { text: "Three mock interviews", cheers: 0, cheeredByMe: false },
+      blockedByMe: false,
+      conversationId: null,
+    });
+  });
+
+  it("answers 503 for realtime when Ably isn't set up", async () => {
+    const ada = await person();
+    expect((await realtimeToken(authed("/api/app/v1/realtime/token", "POST", ada.token))).status).toBe(503);
+  });
+});
