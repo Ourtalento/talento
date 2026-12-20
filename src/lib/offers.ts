@@ -164,6 +164,29 @@ export const OFFERS: Offer[] = [
   },
 ];
 
+/**
+ * Growth Circle paid a year at a time: 12 months at the monthly price, 15% off.
+ * ₦57,600 → ₦48,960; $36 → $30 (rounded down from $30.60).
+ */
+export const CIRCLE_YEARLY = {
+  months: 12,
+  discountPercent: 15,
+  NGN: { price: 48960, listPrice: 57600 },
+  USD: { price: 30, listPrice: 36 },
+} as const;
+
+export type CircleCycle = "monthly" | "yearly";
+
+/** Months a Growth Circle payment covers, and what it costs before and after any discount. */
+export function getCirclePrice(cycle: CircleCycle, currency: OfferCurrency = "NGN") {
+  if (cycle === "yearly") {
+    const { price, listPrice } = CIRCLE_YEARLY[currency];
+    return { months: CIRCLE_YEARLY.months, price, listPrice };
+  }
+  const price = getOfferPrice("growth_circle", currency);
+  return { months: 1, price, listPrice: price };
+}
+
 export function getOffer(code: OfferCode) {
   return OFFERS.find((offer) => offer.code === code)!;
 }

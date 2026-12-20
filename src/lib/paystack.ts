@@ -1,4 +1,5 @@
-const PAYSTACK_BASE_URL = "https://api.paystack.co";
+/** Paystack's API. PAYSTACK_API_URL is only for pointing local tests at a stand-in server. */
+const PAYSTACK_BASE_URL = process.env.PAYSTACK_API_URL || "https://api.paystack.co";
 
 export function isPaystackEnabled() {
   const enabled =

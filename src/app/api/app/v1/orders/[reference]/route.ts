@@ -35,10 +35,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ refe
             const result = await applyOfferPayment(transaction);
             if (result.ok) await sendOfferPaymentEmailIfNeeded(result);
           }
-        } else if (transaction?.status === "failed" || transaction?.status === "abandoned") {
+        } else if (transaction?.status === "failed") {
           if (catalogue) await releaseHold(order._id);
           else await Order.updateOne({ _id: order._id, status: "pending" }, { $set: { status: "failed" } });
         }
+        // "abandoned" (and "ongoing") means Paystack hasn't been paid *yet*: the person
+        // may have left to pay by bank transfer, USSD or their bank app, which takes
+        // them out of the app. Keep the order pending so the payment still counts
+        // when it arrives; holds expire on their own.
       } catch (error) {
         // Paystack unreachable: report it as still pending; the webhook will settle it.
         console.error("Paystack verify failed", error);

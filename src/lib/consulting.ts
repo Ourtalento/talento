@@ -7,11 +7,13 @@ import {
   BRAND_BUILD_INSTALMENTS,
   asOfferCurrency,
   getBrandBuildInstalment,
+  getCirclePrice,
   getInstalmentAmount,
   getInstalmentCount,
   getNextInstalmentNumber,
   getOffer,
   getOfferPrice,
+  type CircleCycle,
   type OfferCurrency,
 } from "./offers";
 import { addPaidCircleMonth } from "./circle";
@@ -113,6 +115,8 @@ export type CheckoutQuote =
       engagementId: string | null;
       creditSourceEngagementId: string | null;
       creditDeadline: Date | null;
+      /** Growth Circle only: months this payment adds. */
+      circleMonths?: number;
     }
   | { ok: false; status: number; message: string };
 
@@ -126,30 +130,33 @@ export async function quoteCheckout({
   offer,
   plan,
   currency = "NGN",
+  circleCycle = "monthly",
   now = new Date(),
 }: {
   userId: string;
   offer: CheckoutOffer;
   plan: EngagementPlan;
   currency?: OfferCurrency;
+  circleCycle?: CircleCycle;
   now?: Date;
 }): Promise<CheckoutQuote> {
-  // Growth Circle: one month at a time. Paying early adds to the current period.
+  // Growth Circle: a month, or a year at 15% off. Paying early adds to the current period.
   if (offer === "growth_circle") {
-    const price = getOfferPrice("growth_circle", currency);
+    const { months, price, listPrice } = getCirclePrice(circleCycle, currency);
     return {
       ok: true,
       offer,
       plan: "full",
       currency,
       instalmentNumber: 1,
-      listPrice: price,
+      listPrice,
       credit: 0,
       amount: price,
       totalPrice: price,
       engagementId: null,
       creditSourceEngagementId: null,
       creditDeadline: null,
+      circleMonths: months,
     };
   }
 
@@ -278,7 +285,9 @@ export async function createPendingOrder(
     offer: quote.offer,
     plan: quote.plan,
     instalmentNumber: quote.instalmentNumber,
+    circleMonths: quote.offer === "growth_circle" ? (quote.circleMonths ?? 1) : null,
     listPrice: quote.listPrice,
+    // Discount, not a credit: the yearly saving is shown as listPrice − amount.
     creditApplied: quote.credit,
     amount: quote.amount,
     currency: quote.currency,
@@ -352,8 +361,11 @@ export async function applyManualPayment(orderId: string, confirmedBy: string, p
 
 /** Claim a pending order as paid and apply it to its engagement or membership, exactly once. */
 async function applyPaidOrder(order: OrderRef, paidAt: Date) {
+  // "failed" is included: Paystack can confirm a payment after we gave up on it
+  // (a slow bank transfer, or the person retried on the same payment page). The
+  // money arrived, so the order is paid. Still claimed exactly once.
   const claimed = await Order.findOneAndUpdate(
-    { _id: order._id, status: "pending" },
+    { _id: order._id, status: { $in: ["pending", "failed"] } },
     { $set: { status: "paid", paidAt } },
     { new: true }
   );
@@ -364,11 +376,12 @@ async function applyPaidOrder(order: OrderRef, paidAt: Date) {
   }
 
   if (claimed.offer === "growth_circle") {
-    await addPaidCircleMonth(claimed.userId, paidAt);
+    const months = claimed.circleMonths ?? 1;
+    await addPaidCircleMonth(claimed.userId, paidAt, months);
     await User.updateOne({ _id: claimed.userId }, { $set: { pendingOffer: null } });
     await sendPushToUser(claimed.userId, {
       title: "Payment received",
-      body: "Your Growth Circle month is active. Welcome in.",
+      body: `Your Growth Circle ${months >= 12 ? "year" : "month"} is active. Welcome in.`,
       data: { url: "/membership" },
     });
     return { ok: true as const, applied: true, order: claimed, engagement: null };

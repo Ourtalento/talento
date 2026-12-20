@@ -134,8 +134,8 @@ async function extendMembership(
   throw new Error("Could not update the Growth Circle membership. Try again.");
 }
 
-export function addPaidCircleMonth(userId: Types.ObjectId | string, now = new Date()) {
-  return extendMembership(userId, 1, { paid: true, now });
+export function addPaidCircleMonth(userId: Types.ObjectId | string, now = new Date(), months = 1) {
+  return extendMembership(userId, months, { paid: true, now });
 }
 
 /** Brand Build includes Growth Circle months, granted once per engagement. */

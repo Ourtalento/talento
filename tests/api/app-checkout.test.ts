@@ -2,6 +2,8 @@ import { POST as checkout } from "../../src/app/api/app/v1/checkout/route";
 import { GET as checkoutReturn } from "../../src/app/api/app/v1/checkout/return/route";
 import { GET as getOrder } from "../../src/app/api/app/v1/orders/[reference]/route";
 import { GET as listOrders } from "../../src/app/api/app/v1/orders/route";
+import { GET as pricing } from "../../src/app/api/app/v1/pricing/route";
+import { applyOfferPayment } from "../../src/lib/consulting";
 import { issueAppTokens } from "../../src/lib/app-auth";
 import { runConsultingReminders } from "../../src/lib/consulting-emails";
 import { initializePaystackPayment, verifyPaystackPayment } from "../../src/lib/paystack";
@@ -125,6 +127,54 @@ describe("app checkout", () => {
   });
 });
 
+describe("yearly Growth Circle", () => {
+  it("lists monthly and yearly plans, with the yearly 15% off ₦57,600", async () => {
+    const { token } = await member();
+    const { data } = await (await pricing(authed("/api/app/v1/pricing", "GET", token))).json();
+    expect(data.plans).toHaveLength(2);
+    expect(data.plans[0]).toMatchObject({ cycle: "monthly", amount: 4800, cycleMonths: 1, discountPercent: 0 });
+    expect(data.plans[1]).toMatchObject({
+      code: "growth_circle_yearly",
+      cycle: "yearly",
+      amount: 48960,
+      listAmount: 57600,
+      cycleMonths: 12,
+      discountPercent: 15,
+      formatted: "₦48,960",
+      listFormatted: "₦57,600",
+    });
+  });
+
+  it("charges ₦48,960 for a year and adds 12 months when paid", async () => {
+    const { user, token } = await member();
+    const res = await checkout(authed("/api/app/v1/checkout", "POST", token, { cycle: "yearly", amount: 1 }));
+    expect(res.status).toBe(201);
+    const { data } = await res.json();
+    expect(data.order).toMatchObject({ amount: 48960, currency: "NGN" });
+    expect(initMock.mock.calls[0][0]).toMatchObject({ amount: 48960 });
+    expect(initMock.mock.calls[0][0].metadata).toMatchObject({ cycle: "yearly" });
+
+    const reference = data.order.reference as string;
+    verifyMock.mockResolvedValue(paidTransaction(reference, 48960));
+    const paid = await (
+      await getOrder(authed(`/api/app/v1/orders/${reference}`, "GET", token), { params: Promise.resolve({ reference }) })
+    ).json();
+    expect(paid.data.order.status).toBe("paid");
+    const end = (await Membership.findOne({ userId: user._id }))?.accessEndsAt?.getTime() ?? 0;
+    expect(end).toBeGreaterThan(Date.now() + 360 * DAY);
+    expect(end).toBeLessThan(Date.now() + 370 * DAY);
+  });
+
+  it("charges dollar countries $30 a year, and refuses a made-up cycle", async () => {
+    const { token } = await member({ country: "United States" });
+    await checkout(authed("/api/app/v1/checkout", "POST", token, { cycle: "yearly" }));
+    expect(initMock.mock.calls[0][0]).toMatchObject({ amount: 30, currency: "USD" });
+
+    const res = await checkout(authed("/api/app/v1/checkout", "POST", token, { cycle: "weekly" }));
+    expect(res.status).toBe(400);
+  });
+});
+
 describe("after paying", () => {
   async function startPayment() {
     const m = await member();
@@ -168,7 +218,7 @@ describe("after paying", () => {
     expect(data.user.membership.status).toBe("none");
   });
 
-  it("marks abandoned payments failed and reports pending while Paystack is unreachable", async () => {
+  it("keeps unfinished (abandoned) payments pending and reports pending while Paystack is unreachable", async () => {
     const first = await startPayment();
     verifyMock.mockRejectedValueOnce(new Error("timeout"));
     let body = await (
@@ -178,13 +228,42 @@ describe("after paying", () => {
     ).json();
     expect(body.data.order.status).toBe("pending");
 
+    // Leaving the app to pay by transfer or a bank app comes back as "abandoned":
+    // not paid yet, but not failed either.
     verifyMock.mockResolvedValueOnce({ ...paidTransaction(first.reference), status: "abandoned" });
     body = await (
       await getOrder(authed(`/api/app/v1/orders/${first.reference}`, "GET", first.token), {
         params: Promise.resolve({ reference: first.reference }),
       })
     ).json();
+    expect(body.data.order.status).toBe("pending");
+
+    // A real decline is a failure.
+    verifyMock.mockResolvedValueOnce({ ...paidTransaction(first.reference), status: "failed" });
+    body = await (
+      await getOrder(authed(`/api/app/v1/orders/${first.reference}`, "GET", first.token), {
+        params: Promise.resolve({ reference: first.reference }),
+      })
+    ).json();
     expect(body.data.order.status).toBe("failed");
+  });
+
+  it("still counts a payment that arrives after the order was marked failed, once", async () => {
+    const { user, token, reference } = await startPayment();
+    verifyMock.mockResolvedValueOnce({ ...paidTransaction(reference), status: "failed" });
+    await getOrder(authed(`/api/app/v1/orders/${reference}`, "GET", token), { params: Promise.resolve({ reference }) });
+    expect(await Order.findOne({ reference })).toMatchObject({ status: "failed" });
+
+    // Paystack's webhook then confirms the money arrived.
+    const result = await applyOfferPayment(paidTransaction(reference));
+    expect(result).toMatchObject({ ok: true, applied: true });
+    expect(await Order.findOne({ reference })).toMatchObject({ status: "paid" });
+    const end = (await Membership.findOne({ userId: user._id }))?.accessEndsAt?.getTime() ?? 0;
+    expect(end).toBeGreaterThan(Date.now() + 27 * DAY);
+
+    // The webhook retrying doesn't add another month.
+    expect(await applyOfferPayment(paidTransaction(reference))).toMatchObject({ ok: true, applied: false });
+    expect((await Membership.findOne({ userId: user._id }))?.accessEndsAt?.getTime()).toBe(end);
   });
 
   it("only shows people their own orders, and lists paid and failed ones as billing history", async () => {
