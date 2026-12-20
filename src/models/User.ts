@@ -85,6 +85,18 @@ const userSchema = new Schema(
     city: { type: String, default: "" },
     communitySlug: { type: String, default: null, index: true },
     messagePrivacy: { type: String, enum: ["everyone", "community", "nobody"], default: "community" },
+    // Announcements from the team (coach portal). Push off still keeps them in
+    // the in-app inbox; email off also honours the email's unsubscribe link.
+    announcementPrefs: {
+      type: new Schema(
+        {
+          push: { type: Boolean, default: true },
+          email: { type: Boolean, default: true },
+        },
+        { _id: false }
+      ),
+      default: () => ({}),
+    },
     emailVerified: { type: Boolean, default: false },
     paymentStatus: { type: Boolean, default: false },
     paymentConfirmationEmailSent: { type: Boolean, default: false },
