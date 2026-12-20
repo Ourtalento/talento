@@ -4,6 +4,7 @@ import { toAppOrder } from "../../../../../lib/app-orders";
 import { pricingCountry } from "../../../../../lib/app-users";
 import { createPendingOrder, quoteCheckout } from "../../../../../lib/consulting";
 import { ok } from "../../../../../lib/http";
+import { safeAppReturnUrl } from "../../../../../lib/app-return-url";
 import { currencyForCountry } from "../../../../../lib/offer-currency";
 import { initializePaystackPayment, isPaystackEnabled } from "../../../../../lib/paystack";
 import { Order } from "../../../../../models/Order";
@@ -12,17 +13,6 @@ export const dynamic = "force-dynamic";
 
 /** Where Paystack sends the person after paying; that page hands them back to the app. */
 const RETURN_PATH = "/api/app/v1/checkout/return";
-
-/**
- * The app's own link to come back to: ourtalento://… in a store build, exp://…
- * in Expo Go, or the local web preview. Anything else falls back to ourtalento://.
- */
-function safeAppReturnUrl(value: unknown) {
-  const url = typeof value === "string" ? value.trim() : "";
-  if (/^(ourtalento|exps?):\/\//i.test(url)) return url;
-  if (process.env.NODE_ENV !== "production" && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(url)) return url;
-  return "ourtalento://payment-complete";
-}
 
 /**
  * Starts a Paystack payment for a month of Growth Circle. The price comes from

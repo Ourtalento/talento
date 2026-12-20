@@ -2,6 +2,7 @@ import { AppApiError, requireAppUser } from "../../../../../../lib/app-auth";
 import { handleAppError } from "../../../../../../lib/app-http";
 import { toAppOrder } from "../../../../../../lib/app-orders";
 import { toAppUser } from "../../../../../../lib/app-users";
+import { applyCataloguePayment, releaseHold } from "../../../../../../lib/catalogue/checkout";
 import { applyOfferPayment } from "../../../../../../lib/consulting";
 import { ok } from "../../../../../../lib/http";
 import { sendOfferPaymentEmailIfNeeded } from "../../../../../../lib/offer-payments";
@@ -24,14 +25,19 @@ export async function GET(request: Request, { params }: { params: Promise<{ refe
     let order = await Order.findOne({ reference, userId: user._id });
     if (!order) throw new AppApiError("Payment not found.", 404);
 
-    if (order.status === "pending" && order.method === "paystack") {
+    if (order.status === "pending" && order.method === "paystack" && order.amount > 0) {
       try {
         const transaction = await verifyPaystackPayment(reference);
+        const catalogue = order.offer === "catalogue";
         if (transaction?.status === "success") {
-          const result = await applyOfferPayment(transaction);
-          if (result.ok) await sendOfferPaymentEmailIfNeeded(result);
+          if (catalogue) await applyCataloguePayment(transaction);
+          else {
+            const result = await applyOfferPayment(transaction);
+            if (result.ok) await sendOfferPaymentEmailIfNeeded(result);
+          }
         } else if (transaction?.status === "failed" || transaction?.status === "abandoned") {
-          await Order.updateOne({ _id: order._id, status: "pending" }, { $set: { status: "failed" } });
+          if (catalogue) await releaseHold(order._id);
+          else await Order.updateOne({ _id: order._id, status: "pending" }, { $set: { status: "failed" } });
         }
       } catch (error) {
         // Paystack unreachable: report it as still pending; the webhook will settle it.

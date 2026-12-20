@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   try {
     const user = await requireAppUser(request);
-    const orders = await Order.find({ userId: user._id, status: { $in: ["paid", "failed"] } })
+    const orders = await Order.find({ userId: user._id, status: { $in: ["paid", "failed", "refunded"] } })
       .sort({ createdAt: -1 })
       .limit(50);
     return ok({ orders: orders.map((order) => toAppOrder(order.toObject())) });
