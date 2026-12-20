@@ -20,6 +20,7 @@ type AppUserInput = {
   city?: string | null;
   communitySlug?: string | null;
   messagePrivacy?: string | null;
+  announcementPrefs?: { push?: boolean | null; email?: boolean | null } | null;
   emailVerified: boolean;
   coachActive?: boolean | null;
   paymentStatus?: boolean | null;
@@ -53,6 +54,11 @@ export async function toAppUser(user: AppUserInput) {
     /** The person's one home community, or null before they pick one. */
     communityId: user.communitySlug ?? null,
     messagePrivacy: (user.messagePrivacy ?? "community") as "everyone" | "community" | "nobody",
+    /** Announcements from the team: push to the phone, and by email. */
+    announcements: {
+      push: user.announcementPrefs?.push !== false,
+      email: user.announcementPrefs?.email !== false,
+    },
     emailVerified: user.emailVerified,
     memberSince: user.createdAt ?? null,
     membership: {

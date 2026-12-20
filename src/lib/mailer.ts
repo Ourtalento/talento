@@ -11,6 +11,8 @@ type SendMailInput = {
   html: string;
   channel?: MailChannel;
   replyTo?: string;
+  /** Adds List-Unsubscribe headers, so mail apps show their own unsubscribe button. */
+  unsubscribeUrl?: string;
 };
 
 function getEnvForChannel(channel: MailChannel, key: string) {
@@ -66,6 +68,7 @@ async function sendMail({
   html,
   channel = "default",
   replyTo,
+  unsubscribeUrl,
 }: SendMailInput) {
   const transporter = getTransporter(channel);
 
@@ -75,6 +78,9 @@ async function sendMail({
     subject,
     html,
     replyTo,
+    ...(unsubscribeUrl
+      ? { list: { unsubscribe: unsubscribeUrl }, headers: { "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } }
+      : {}),
   });
 }
 
@@ -555,6 +561,43 @@ export async function sendGrowthEmail({
       `,
     }),
     channel: "growth",
+  });
+}
+
+/**
+ * An announcement from the coach portal. Always carries an unsubscribe link:
+ * the page one in the footer, and a one-click one in the headers.
+ */
+export async function sendAnnouncementEmail({
+  email,
+  subject,
+  message,
+  firstName,
+  unsubscribePageUrl,
+  unsubscribeApiUrl,
+}: {
+  email: string;
+  subject: string;
+  message: string;
+  firstName?: string;
+  unsubscribePageUrl: string;
+  unsubscribeApiUrl: string;
+}) {
+  await sendMail({
+    to: email,
+    subject,
+    html: brandEmailFrame({
+      preheader: escapeHtml(message.slice(0, 120)),
+      eyebrow: "From Ourtalento",
+      title: escapeHtml(subject),
+      children: `
+        ${firstName ? paragraph(`Hi ${escapeHtml(firstName)},`) : ""}
+        ${textToHtml(message)}
+        <p style="margin:28px 0 0;font-size:12px;line-height:1.6;color:#8a857d;">You're getting this because you have an Ourtalento account or asked to hear from us. <a href="${unsubscribePageUrl}" style="color:#8a857d;">Unsubscribe from announcements</a>.</p>
+      `,
+    }),
+    channel: "growth",
+    unsubscribeUrl: unsubscribeApiUrl,
   });
 }
 

@@ -421,6 +421,11 @@ async function notifyMessage(ctx: ChatContext, viewer: Viewer, message: MessageL
         title: mentioned.has(id) && conversation.kind !== "dm" ? `${viewer.user.firstName} mentioned you` : title,
         body,
         data: { url: conversation.kind === "dm" && conversation.status === "request" ? "/message-requests" : url },
+      }, {
+        // Chat keeps its own unread counts, so ordinary messages stay out of
+        // the inbox. Mentions and new message requests are worth keeping.
+        category: "community",
+        save: (mentioned.has(id) && conversation.kind !== "dm") || (conversation.kind === "dm" && conversation.status === "request"),
       })
     )
   );

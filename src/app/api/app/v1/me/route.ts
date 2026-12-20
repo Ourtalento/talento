@@ -7,6 +7,7 @@ import { cloudinary } from "../../../../../lib/cloudinary";
 import { ok } from "../../../../../lib/http";
 import { comparePassword, hashPassword } from "../../../../../lib/password";
 import { DeviceToken } from "../../../../../models/DeviceToken";
+import { EmailOptOut } from "../../../../../models/EmailOptOut";
 import { Membership } from "../../../../../models/Membership";
 
 export const dynamic = "force-dynamic";
@@ -59,6 +60,18 @@ export async function PATCH(request: Request) {
     if ("messagePrivacy" in body) {
       if (!MESSAGE_PRIVACY.includes(String(body.messagePrivacy))) throw new AppApiError("Choose who can message you.");
       user.set("messagePrivacy", String(body.messagePrivacy));
+    }
+
+    if ("announcements" in body) {
+      const prefs = body.announcements as Record<string, unknown> | null;
+      if (!prefs || typeof prefs !== "object") throw new AppApiError("Choose how you hear from us.");
+      for (const channel of ["push", "email"] as const) {
+        if (!(channel in prefs)) continue;
+        if (typeof prefs[channel] !== "boolean") throw new AppApiError("Choose how you hear from us.");
+        user.set(`announcementPrefs.${channel}`, prefs[channel]);
+      }
+      // Turning emails back on here undoes an earlier unsubscribe link.
+      if (prefs.email === true) await EmailOptOut.deleteOne({ email: user.email });
     }
 
     await user.save();
