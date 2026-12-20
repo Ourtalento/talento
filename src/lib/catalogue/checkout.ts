@@ -1,11 +1,12 @@
 import { randomBytes } from "crypto";
-import { Types } from "mongoose";
+import mongoose, { Types } from "mongoose";
 import { sendPushToUser } from "../app-push";
 import { sendGrowthEmail } from "../mailer";
 import { getPaystackBaseAmount } from "../programs";
 import { CatalogueError, HOLD_MS, naira } from "./common";
 import { assertBookable, findPublishedEvent, reserveBooking, type EventLike } from "./events";
 import { canOpen, findPublishedItem, ownedItemIds, type LibraryViewer } from "./library";
+import { choosePoints, holdOrderPoints, retakeOrderPoints, returnOrderPoints, type PointsChoice } from "./order-points";
 import { findPublishedProduct, promoDiscount, returnStock, takeStock, variantLabel } from "./products";
 import { Entitlement } from "../../models/Entitlement";
 import { Event } from "../../models/Event";
@@ -27,6 +28,8 @@ const MAX_LINES = 20;
 export type BasketInput = {
   items?: { type?: string; id?: string; sku?: string; qty?: number }[];
   promoCode?: string;
+  /** Growth points to use, in steps of 100. Library items and merch only. */
+  points?: number;
   delivery?: { name?: string; phone?: string; address?: string; area?: string; note?: string };
 };
 
@@ -47,6 +50,8 @@ export type Quote = {
   subtotal: number;
   discount: number;
   promoCode: string;
+  /** Points used, the naira they take off, and what the person could use. */
+  points: PointsChoice;
   total: number;
   event: EventLike | null;
   delivery: { name: string; phone: string; address: string; area: string; note: string };
@@ -74,6 +79,7 @@ export async function quoteBasket(viewer: LibraryViewer, input: BasketInput): Pr
       subtotal: price,
       discount: 0,
       promoCode: "",
+      points: await choosePoints(viewer.id, "event", price, input.points),
       total: price,
       event,
       delivery: { name: "", phone: "", address: "", area: "", note: "" },
@@ -86,13 +92,15 @@ export async function quoteBasket(viewer: LibraryViewer, input: BasketInput): Pr
     const owned = (await ownedItemIds(viewer.id)).has(String(item._id));
     if (item.access !== "paid" || !item.priceNgn) throw new CatalogueError("This isn’t for sale.");
     if (owned || canOpen(item, viewer, owned)) throw new CatalogueError("You already have this.", 409);
+    const points = await choosePoints(viewer.id, "library", item.priceNgn, input.points);
     return {
       kind: "library",
       lines: [{ type: "library", refId: item._id, slug: item.slug, sku: "", name: item.title, variant: item.type, qty: 1, unitPrice: item.priceNgn }],
       subtotal: item.priceNgn,
       discount: 0,
       promoCode: "",
-      total: item.priceNgn,
+      points,
+      total: item.priceNgn - points.discount,
       event: null,
       delivery: { name: "", phone: "", address: "", area: "", note: "" },
     };
@@ -124,13 +132,16 @@ export async function quoteBasket(viewer: LibraryViewer, input: BasketInput): Pr
   };
   if (!delivery.name || !delivery.phone || !delivery.address) throw new CatalogueError("Add your name, phone number and delivery address.");
 
+  const afterPromo = subtotal - (promo?.discount ?? 0);
+  const points = await choosePoints(viewer.id, "merch", afterPromo, input.points);
   return {
     kind: "merch",
     lines,
     subtotal,
     discount: promo?.discount ?? 0,
     promoCode: promo?.code ?? "",
-    total: subtotal - (promo?.discount ?? 0),
+    points,
+    total: afterPromo - points.discount,
     event: null,
     delivery,
   };
@@ -158,7 +169,7 @@ export async function createCatalogueOrder(userId: string, quote: Quote, now = n
 
   let order;
   try {
-    order = await Order.create({
+    const fields = {
       userId,
       offer: "catalogue",
       listPrice: quote.subtotal,
@@ -172,7 +183,20 @@ export async function createCatalogueOrder(userId: string, quote: Quote, now = n
       promoCode: quote.promoCode,
       delivery: quote.delivery,
       holdExpiresAt,
-    });
+      pointsUsed: quote.points.points,
+      pointsDiscount: quote.points.discount,
+      pointsHeld: quote.points.points > 0,
+    };
+    if (quote.points.points > 0) {
+      // The order and the points spend land together or not at all.
+      order = await mongoose.connection.transaction(async (session) => {
+        const [created] = await Order.create([fields], { session });
+        await holdOrderPoints(session, userId, created._id, quote.points.points);
+        return created;
+      });
+    } else {
+      order = await Order.create(fields);
+    }
   } catch (error) {
     // The order couldn't be saved: nothing is holding these units, so put them back.
     await Promise.all(taken.map((t) => returnStock(t.refId, t.sku, t.qty)));
@@ -213,6 +237,8 @@ export async function applyCataloguePaid(orderId: unknown, paidAt = new Date()) 
     { new: true }
   )) as OrderDoc | null;
   if (!claimed) return { applied: false as const };
+  // Paid after its points were given back: take them again if possible.
+  await retakeOrderPoints(claimed._id);
 
   if (claimed.holdReleased) {
     for (const line of claimed.items.filter((l) => l.type === "product")) {
@@ -332,6 +358,7 @@ export async function releaseHold(orderId: unknown, markFailed = true) {
   for (const line of order.items as Line[]) {
     if (line.type === "product") await returnStock(line.refId, line.sku, line.qty);
   }
+  await returnOrderPoints(order._id, "Order not paid");
   await EventBooking.deleteMany({ orderId: order._id, status: "pending" });
   return true;
 }
@@ -403,6 +430,7 @@ export async function refundCatalogueOrder(orderId: string) {
 
   const claimed = await Order.findOneAndUpdate({ _id: order._id, status: "paid" }, { $set: { status: "refunded", refundedAt: new Date() } }, { new: true });
   if (!claimed) return order;
+  await returnOrderPoints(order._id, "Order refunded");
   const shipped = ["shipped", "delivered"].includes(String(order.get("fulfilment.status")));
   for (const line of order.items as Line[]) {
     if (line.type === "product" && !shipped) await returnStock(line.refId, line.sku, line.qty);
@@ -422,6 +450,8 @@ export type CatalogueOrderInput = {
   subtotal?: number | null;
   discount?: number | null;
   promoCode?: string | null;
+  pointsUsed?: number | null;
+  pointsDiscount?: number | null;
   items?: Line[] | null;
   delivery?: { name?: string | null; phone?: string | null; address?: string | null; area?: string | null } | null;
   fulfilment?: { status?: string | null; trackingNote?: string | null; history?: { status: string; at: Date }[] | null } | null;
@@ -444,6 +474,8 @@ export function toAppCatalogueOrder(order: CatalogueOrderInput) {
     subtotal: order.subtotal ?? order.amount,
     discount: order.discount ?? 0,
     promoCode: order.promoCode ?? "",
+    pointsUsed: order.pointsUsed ?? 0,
+    pointsDiscount: order.pointsDiscount ?? 0,
     total: order.amount,
     formatted: naira(order.amount),
     delivery: order.delivery?.address

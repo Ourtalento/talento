@@ -9,6 +9,7 @@ import { coachRouteError } from "./coach-route";
 import { fail } from "./http";
 import { addDays, isValidDay, lagosDay } from "./lagos-time";
 import { menteeIdsOf } from "./showing-up";
+import { awardForProof } from "./points-earning";
 
 /**
  * The team side of "showing up": goals and tasks for members, proof review and
@@ -256,6 +257,7 @@ export async function reviewProof(coach: Coach, proofId: string, action: unknown
   proof.reviewedBy = coach._id;
   proof.reviewedAt = new Date();
   await proof.save();
+  if (proof.status === "approved") await awardForProof(proof.userId, proof._id);
 
   await sendPushToUser(String(proof.userId), {
     title: proof.status === "approved" ? "Proof approved" : "Your coach needs a bit more",

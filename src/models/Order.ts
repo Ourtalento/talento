@@ -61,6 +61,15 @@ const orderSchema = new Schema(
     subtotal: { type: Number, default: 0 },
     discount: { type: Number, default: 0 },
     promoCode: { type: String, default: "" },
+    // Growth points used (after any promo), and the naira they took off.
+    pointsUsed: { type: Number, default: 0, min: 0 },
+    pointsDiscount: { type: Number, default: 0, min: 0 },
+    // True while the points are taken; false once given back.
+    pointsHeld: { type: Boolean, default: false },
+    // Bumped each time the points are taken again (a payment after a release).
+    pointsCycle: { type: Number, default: 1 },
+    // Points that couldn't be taken again when a late payment landed.
+    pointsShortfall: { type: Number, default: 0 },
     // Merch: where it goes. The delivery fee is agreed with the buyer and paid on receipt.
     delivery: {
       name: { type: String, default: "" },

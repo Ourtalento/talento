@@ -3,6 +3,7 @@ import { AppApiError, requireAppUser } from "../../../../../../lib/app-auth";
 import { handleAppError, noContent, readJson } from "../../../../../../lib/app-http";
 import { ok } from "../../../../../../lib/http";
 import { addDays, lagosDay } from "../../../../../../lib/lagos-time";
+import { awardForTaskDay } from "../../../../../../lib/points-earning";
 import { toAppTask } from "../../../../../../lib/showing-up";
 import { Task } from "../../../../../../models/Task";
 
@@ -37,6 +38,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       if (Number.isInteger(minutes) && minutes >= 1 && minutes <= 480) task.minutes = minutes;
     }
     await task.save();
+    // Points for finishing the day (and any streak milestone). Unticking never takes them back.
+    if (body.done === true) await awardForTaskDay(task.userId, task.day);
     return ok({ task: toAppTask(task.toObject()) });
   } catch (error) {
     return handleAppError(error);

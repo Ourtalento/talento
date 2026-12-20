@@ -3,6 +3,7 @@ import { handleAppError, readJson } from "../../../../../lib/app-http";
 import { ok } from "../../../../../lib/http";
 import { lagosDay, mondayOf } from "../../../../../lib/lagos-time";
 import { WeeklyCheckIn } from "../../../../../models/WeeklyCheckIn";
+import { awardForCheckIn } from "../../../../../lib/points-earning";
 
 export const dynamic = "force-dynamic";
 
@@ -57,6 +58,7 @@ export async function POST(request: Request) {
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
     );
+    await awardForCheckIn(user._id, weekOf);
     return ok({ checkIn: toView(checkIn.toObject()) }, 201);
   } catch (error) {
     return handleAppError(error);

@@ -17,6 +17,7 @@ export async function POST(request: Request) {
       subtotal: quote.subtotal,
       discount: quote.discount,
       promoCode: quote.promoCode,
+      points: { used: quote.points.points, discount: quote.points.discount, balance: quote.points.balance, max: quote.points.max, step: 100, nairaPerStep: 500 },
       total: quote.total,
       formatted: naira(quote.total),
     });

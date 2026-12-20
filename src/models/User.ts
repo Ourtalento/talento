@@ -85,6 +85,9 @@ const userSchema = new Schema(
     city: { type: String, default: "" },
     communitySlug: { type: String, default: null, index: true },
     messagePrivacy: { type: String, enum: ["everyone", "community", "nobody"], default: "community" },
+    // Growth points: the sum of the person's PointsEntry rows, kept here so
+    // checkout can check and take points in one step. Never below zero.
+    pointsBalance: { type: Number, default: 0, min: 0 },
     // Announcements from the team (coach portal). Push off still keeps them in
     // the in-app inbox; email off also honours the email's unsubscribe link.
     announcementPrefs: {

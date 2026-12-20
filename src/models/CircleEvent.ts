@@ -14,6 +14,8 @@ const circleEventSchema = new Schema(
     recordingUrl: { type: String, default: "", trim: true },
     hostId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     rsvpUserIds: { type: [Schema.Types.ObjectId], default: [] },
+    // Members who opened the join link from the app while the class was on.
+    attendedUserIds: { type: [Schema.Types.ObjectId], default: [] },
     cancelledAt: { type: Date, default: null },
   },
   { timestamps: true }

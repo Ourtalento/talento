@@ -84,6 +84,13 @@ export async function findPublishedItem(slug: string) {
 }
 
 /** A link to the file that works for the next hour. Files hosted elsewhere come back as they are. */
+/** Whether a file can play in the app's video player (else it opens in the browser). */
+export function isPlayableVideo(file: FileLike) {
+  // resourceType defaults to "video", so it only counts for uploaded files.
+  if (file.publicId) return file.resourceType === "video";
+  return /\.(mp4|m4v|mov|m3u8)(\?|$)/i.test(file.url ?? "");
+}
+
 export function fileLink(file: FileLike) {
   if (file.publicId) {
     return cloudinary.url(file.publicId, {

@@ -55,6 +55,8 @@ export default async function CoachLayout({ children }: { children: React.ReactN
             title: "Manage",
             items: [
               { href: "/coach/announcements", label: "Announcements", icon: "mail" as const },
+              { href: "/coach/analytics", label: "Analytics", icon: "chart" as const },
+              { href: "/coach/points", label: "Points", icon: "star" as const },
               { href: "/coach/payments", label: "Manual payments", icon: "billing" as const },
               { href: "/coach/team", label: "Coaching team", icon: "users" as const },
             ],
