@@ -9,7 +9,7 @@ export const SCORE_WINDOW_DAYS = 28;
 /** A streak this long counts fully towards the score. */
 const STREAK_FOR_FULL_MARKS = 14;
 
-type DayTotals = Map<string, { total: number; done: number }>;
+export type DayTotals = Map<string, { total: number; done: number }>;
 
 async function totalsByDay(userId: Types.ObjectId | string, from: string, to: string): Promise<DayTotals> {
   const rows = await Task.aggregate<{ _id: string; total: number; done: number }>([
@@ -35,7 +35,7 @@ function statusOf(totals: DayTotals, day: string, today: string): DayStatus {
 const MAX_REST_DAYS = 7;
 
 /** Consecutive shown-up days ending today (or yesterday, while today is still open). */
-function streakAt(totals: DayTotals, today: string) {
+export function streakAt(totals: DayTotals, today: string) {
   let streak = 0;
   let rest = 0;
   let day = today;
@@ -82,6 +82,12 @@ function scoreAt(totals: DayTotals, today: string) {
 }
 
 /** Streak, Growth Score and its change over the week, and this month's tracker. */
+/** The streak ending on `day`, counting `day` itself if it is finished. */
+export async function streakEndingOn(userId: Types.ObjectId | string, day: string) {
+  const totals = await totalsByDay(userId, addDays(day, -400), day);
+  return streakAt(totals, day);
+}
+
 export async function getProgress(userId: Types.ObjectId | string, now = new Date()) {
   const today = lagosDay(now);
   const monthStart = `${today.slice(0, 7)}-01`;

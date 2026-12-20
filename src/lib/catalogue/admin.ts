@@ -11,6 +11,7 @@ import { LIBRARY_ACCESS, LIBRARY_TYPES, LibraryItem } from "../../models/Library
 import { Product } from "../../models/Product";
 import { PromoCode } from "../../models/PromoCode";
 import { User } from "../../models/User";
+import { awardForEvent } from "../points-earning";
 
 /**
  * The team side of the catalogue: events, Library items, merch and promo
@@ -143,6 +144,7 @@ export async function checkInTicket(coach: Coach, input: string) {
     booking.checkedInAt = new Date();
     booking.checkedInBy = coach._id;
     await booking.save();
+    await awardForEvent(booking.userId, booking.eventId);
   }
   return { code, name: who, email: user?.email ?? "", event: event?.title ?? "", already, checkedInAt: booking.checkedInAt };
 }

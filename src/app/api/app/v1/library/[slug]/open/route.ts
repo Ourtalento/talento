@@ -1,7 +1,7 @@
 import { AppApiError } from "../../../../../../../lib/app-auth";
 import { readJson } from "../../../../../../../lib/app-http";
 import { catalogueAppError } from "../../../../../../../lib/catalogue/http";
-import { canOpen, fileLink, findPublishedItem, ownedItemIds } from "../../../../../../../lib/catalogue/library";
+import { canOpen, fileLink, findPublishedItem, isPlayableVideo, ownedItemIds } from "../../../../../../../lib/catalogue/library";
 import { appViewer } from "../../../../../../../lib/chat";
 import { ok } from "../../../../../../../lib/http";
 
@@ -19,7 +19,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     const file = lessonKey ? item.lessons?.find((l) => l.key === lessonKey)?.file : item.file;
     const url = file ? fileLink(file) : "";
     if (!url) throw new AppApiError("This file isn’t ready yet.", 404);
-    return ok({ url, expiresInSeconds: 3600 });
+    // "video": play it in the app; "file": open it in the browser.
+    return ok({ url, kind: file && isPlayableVideo(file) ? "video" : "file", expiresInSeconds: 3600 });
   } catch (error) {
     return catalogueAppError(error);
   }
