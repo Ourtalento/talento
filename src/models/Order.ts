@@ -1,11 +1,28 @@
 import { Schema, model, models, type InferSchemaType } from "mongoose";
 import { ENGAGEMENT_OFFERS, ENGAGEMENT_PLANS } from "./Engagement";
 
-export const ORDER_OFFERS = [...ENGAGEMENT_OFFERS, "growth_circle"] as const;
+export const ORDER_OFFERS = [...ENGAGEMENT_OFFERS, "growth_circle", "catalogue"] as const;
+export const FULFILMENT_STEPS = ["paid", "packed", "shipped", "delivered"] as const;
+
+const orderItemSchema = new Schema(
+  {
+    type: { type: String, enum: ["event", "library", "product"], required: true },
+    refId: { type: Schema.Types.ObjectId, required: true },
+    // The event, Library item or product's slug, for links back to it.
+    slug: { type: String, default: "" },
+    sku: { type: String, default: "" },
+    name: { type: String, required: true },
+    variant: { type: String, default: "" },
+    qty: { type: Number, required: true, min: 1 },
+    unitPrice: { type: Number, required: true, min: 0 },
+  },
+  { _id: false }
+);
 
 /**
- * One Paystack payment: an audit, a Brand Build instalment, or a month of
- * Growth Circle (which has no engagement).
+ * One Paystack payment: an audit, a Brand Build instalment, a month of
+ * Growth Circle (which has no engagement), or an app catalogue basket
+ * (event tickets, Library items and merch).
  */
 const orderSchema = new Schema(
   {
@@ -25,7 +42,7 @@ const orderSchema = new Schema(
     reference: { type: String, required: true, unique: true },
     status: {
       type: String,
-      enum: ["pending", "paid", "failed"],
+      enum: ["pending", "paid", "failed", "refunded"],
       default: "pending",
       index: true,
     },
@@ -38,9 +55,35 @@ const orderSchema = new Schema(
     // Set when the audit credit was already used by the time payment landed.
     creditConflict: { type: Boolean, default: false },
     confirmationEmailSent: { type: Boolean, default: false },
+
+    // Catalogue orders only.
+    items: { type: [orderItemSchema], default: [] },
+    subtotal: { type: Number, default: 0 },
+    discount: { type: Number, default: 0 },
+    promoCode: { type: String, default: "" },
+    // Merch: where it goes. The delivery fee is agreed with the buyer and paid on receipt.
+    delivery: {
+      name: { type: String, default: "" },
+      phone: { type: String, default: "" },
+      address: { type: String, default: "" },
+      area: { type: String, default: "" },
+      note: { type: String, default: "" },
+    },
+    fulfilment: {
+      status: { type: String, enum: [...FULFILMENT_STEPS, null], default: null },
+      trackingNote: { type: String, default: "" },
+      history: { type: [{ status: String, at: Date, _id: false }], default: [] },
+    },
+    // Stock and event places are held until this time while payment is pending.
+    holdExpiresAt: { type: Date, default: null },
+    holdReleased: { type: Boolean, default: false },
+    refundedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );
+
+orderSchema.index({ offer: 1, status: 1, holdExpiresAt: 1 });
+orderSchema.index({ offer: 1, "fulfilment.status": 1, paidAt: -1 });
 
 export type OrderDocument = InferSchemaType<typeof orderSchema> & { _id: string };
 

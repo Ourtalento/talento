@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { after, NextResponse } from "next/server";
+import { applyCataloguePayment, isCatalogueTransaction } from "../../../../lib/catalogue/checkout";
 import { applyOfferPayment, isOfferTransaction } from "../../../../lib/consulting";
 import { connectToDatabase } from "../../../../lib/db";
 import { sendOfferPaymentEmailIfNeeded } from "../../../../lib/offer-payments";
@@ -77,6 +78,16 @@ export async function POST(request: Request) {
   }
 
   await connectToDatabase();
+
+  // App catalogue: event tickets, Library items and merch.
+  if (isCatalogueTransaction(transaction)) {
+    const result = await applyCataloguePayment(transaction);
+    if (!result.ok) {
+      if (result.reason === "order_not_found") return NextResponse.json({ success: true, ignored: true });
+      return NextResponse.json({ success: false, message: `Catalogue payment not applied: ${result.reason}.` }, { status: 400 });
+    }
+    return NextResponse.json({ success: true, applied: result.applied });
+  }
 
   // Consulting offers (Brand Audit, Brand Build).
   if (isOfferTransaction(transaction)) {

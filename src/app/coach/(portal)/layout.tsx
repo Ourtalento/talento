@@ -30,6 +30,18 @@ export default async function CoachLayout({ children }: { children: React.ReactN
           : []),
       ],
     },
+    ...(lead
+      ? [
+          {
+            title: "Catalogue",
+            items: [
+              { href: "/coach/events", label: "Events and tickets", icon: "ticket" as const },
+              { href: "/coach/library", label: "Library", icon: "book" as const },
+              { href: "/coach/store", label: "Store and orders", icon: "billing" as const },
+            ],
+          },
+        ]
+      : []),
     {
       title: "Growth Circle",
       items: [
