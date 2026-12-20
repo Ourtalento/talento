@@ -22,7 +22,7 @@ import {
 export const metadata: Metadata = {
   title: "Join Brand Build",
   description:
-    "Brand Build is a three-month, hands-on personal brand development programme: research, positioning, strategy, content and guided execution, done for you and with you. ₦463,000 or ₦155,000 monthly.",
+    "Brand Build is a three-month, hands-on personal brand development programme: research, positioning, strategy, content, three months of social media management and guided execution, done for you and with you. ₦463,000 or ₦155,000 monthly.",
 };
 
 const offer = getOffer("brand_build");
