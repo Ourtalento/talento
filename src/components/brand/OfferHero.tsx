@@ -104,7 +104,7 @@ export function IncludesGrid({
               className={`bg-ink-900 p-8 ${!threeUp && items.length % 2 === 1 && index === items.length - 1 ? "sm:col-span-2" : ""}`}
             >
               <Reveal delay={(index % 3) * 0.06}>
-                <p className="font-serif-accent text-4xl italic text-gold/70">0{index + 1}</p>
+                <p className="font-serif-accent text-4xl italic text-gold/70">{String(index + 1).padStart(2, "0")}</p>
                 <h3 className="mt-8 text-xl font-semibold text-bone">{item.name}</h3>
                 <p className="mt-2 text-ash">{item.line}</p>
               </Reveal>
