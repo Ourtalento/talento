@@ -4,7 +4,7 @@ import { appViewer, requireChat } from "../../../../../../../lib/chat";
 import { isChatPhotoStorageConfigured, signChatPhotoUpload } from "../../../../../../../lib/chat-photos";
 import { ok } from "../../../../../../../lib/http";
 
-/** A signature to upload one photo for this chat straight to storage. */
+/** A signature to upload one photo (or, with ?type=voice, one voice note) for this chat straight to storage. */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const viewer = await appViewer(request);
@@ -12,7 +12,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const ctx = await requireChat(id, viewer);
     if (!ctx.canPost) throw new AppApiError(ctx.postBlockedReason || "You can’t post here.", 403);
     if (!isChatPhotoStorageConfigured()) throw new AppApiError("Photo sharing isn’t available yet.", 503);
-    return ok(signChatPhotoUpload(String(ctx.conversation._id)));
+    const type = new URL(request.url).searchParams.get("type") === "voice" ? "voice" : "photo";
+    return ok(signChatPhotoUpload(String(ctx.conversation._id), new Date(), type));
   } catch (error) {
     return handleAppError(error);
   }

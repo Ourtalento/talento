@@ -14,6 +14,8 @@ import { MentorBooking } from "../models/MentorBooking";
 import { User } from "../models/User";
 
 export const MESSAGE_PAGE_SIZE = 50;
+/** Longest voice note: 5 minutes. */
+export const MAX_VOICE_MS = 5 * 60_000;
 const MAX_MESSAGES_PER_MINUTE = 20;
 const PUSH_RECIPIENT_LIMIT = 200;
 /** Messages someone can send before their request is accepted. */
@@ -182,9 +184,6 @@ export async function chatContext(conversation: ConversationLike, viewer: Viewer
   ) {
     // Declined requests look pending to the sender, so they can't tell.
     ctx.postBlockedReason = "Wait for them to accept your request.";
-  } else if (!viewer.member && !isCircleModerator(other) && String(conversation.createdBy) === viewer.id) {
-    // Free members can't start chats with members, but can answer someone who wrote to them.
-    ctx.postBlockedReason = "Join the Growth Circle to send messages.";
   } else ctx.canPost = true;
   return ctx;
 }
@@ -222,6 +221,7 @@ type MessageLike = {
   kind: MessageKind;
   text?: string | null;
   photo?: { url?: string | null; width?: number | null; height?: number | null } | null;
+  audio?: { url?: string | null; durationMs?: number | null } | null;
   resource?: { title?: string | null; meta?: string | null; href?: string | null } | null;
   replyToId?: unknown;
   cheerUserIds?: unknown[] | null;
@@ -233,11 +233,37 @@ type MessageLike = {
 export function previewOf(message: Pick<MessageLike, "kind" | "text" | "resource" | "deletedAt">) {
   if (message.deletedAt) return "Message removed";
   if (message.kind === "photo") return "Sent a photo";
+  if (message.kind === "voice") return "Sent a voice note";
   if (message.kind === "resource") return message.text || `Shared ${message.resource?.title ?? "a resource"}`;
   return (message.text ?? "").slice(0, 140);
 }
 
-export function toAppMessage(message: MessageLike, people: Map<string, AppPerson>, viewerId: string) {
+/** What a reply shows of the message it answers. */
+export type ReplyPreview = { id: string; authorName: string; kind: MessageKind; text: string };
+export type ReplyMap = Map<string, ReplyPreview>;
+
+/** Loads the messages that these messages reply to, as short previews. */
+export async function loadReplies(messages: Pick<MessageLike, "replyToId">[]): Promise<ReplyMap> {
+  const ids = [...new Set(messages.map((m) => (m.replyToId ? String(m.replyToId) : "")).filter(Boolean))];
+  const map: ReplyMap = new Map();
+  if (!ids.length) return map;
+  const rows = await Message.find({ _id: { $in: ids } }).lean<MessageLike[]>();
+  const authors = await User.find({ _id: { $in: rows.map((r) => r.authorId) } }, { firstName: 1, lastName: 1 }).lean<
+    { _id: unknown; firstName?: string; lastName?: string }[]
+  >();
+  const names = new Map(authors.map((a) => [String(a._id), `${a.firstName ?? ""} ${a.lastName ?? ""}`.trim() || "Member"]));
+  for (const r of rows) {
+    map.set(String(r._id), {
+      id: String(r._id),
+      authorName: names.get(String(r.authorId)) ?? "Member",
+      kind: r.kind,
+      text: previewOf(r).slice(0, 120),
+    });
+  }
+  return map;
+}
+
+export function toAppMessage(message: MessageLike, people: Map<string, AppPerson>, viewerId: string, replies?: ReplyMap) {
   const cheers = (message.cheerUserIds ?? []).map(String);
   const deleted = Boolean(message.deletedAt);
   return {
@@ -250,7 +276,9 @@ export function toAppMessage(message: MessageLike, people: Map<string, AppPerson
       !deleted && message.resource?.title
         ? { title: message.resource.title, meta: message.resource.meta ?? "", href: message.resource.href ?? "" }
         : null,
+    audio: !deleted && message.audio?.url ? { url: message.audio.url, durationMs: message.audio.durationMs ?? 0 } : null,
     replyToId: message.replyToId ? String(message.replyToId) : null,
+    replyTo: message.replyToId ? (replies?.get(String(message.replyToId)) ?? null) : null,
     author: people.get(String(message.authorId)) ?? toAppPerson(null),
     mine: String(message.authorId) === viewerId,
     cheers: cheers.length,
@@ -276,8 +304,9 @@ export async function loadMessages(ctx: ChatContext, viewer: Viewer, before: Dat
     .lean<MessageLike[]>();
   const page = rows.slice(0, MESSAGE_PAGE_SIZE);
   const people = await loadPeople(page.map((m) => m.authorId), moderatorIdsOf(ctx));
+  const replies = await loadReplies(page);
   return {
-    messages: page.reverse().map((m) => toAppMessage(m, people, viewer.id)),
+    messages: page.reverse().map((m) => toAppMessage(m, people, viewer.id, replies)),
     nextBefore: rows.length > MESSAGE_PAGE_SIZE ? page[0].createdAt!.toISOString() : null,
   };
 }
@@ -306,6 +335,18 @@ function parseMessage(ctx: ChatContext, input: SendInput) {
     }
     if (!url.startsWith("https://res.cloudinary.com/")) throw new AppApiError("Upload the photo first.");
     fields.photo = { url, publicId, width: Number(photo.width) || 0, height: Number(photo.height) || 0 };
+  }
+  if (kind === "voice") {
+    const audio = (input.audio ?? {}) as Record<string, unknown>;
+    const publicId = String(audio.publicId ?? "");
+    const url = String(audio.url ?? "");
+    const durationMs = Math.round(Number(audio.durationMs) || 0);
+    if (!publicId.startsWith(`${CHAT_PHOTO_FOLDER}/${String(ctx.conversation._id)}/`) || publicId.includes("..")) {
+      throw new AppApiError("Upload the voice note first.");
+    }
+    if (!url.startsWith("https://res.cloudinary.com/")) throw new AppApiError("Upload the voice note first.");
+    if (durationMs < 500 || durationMs > MAX_VOICE_MS) throw new AppApiError("Voice notes can be up to 5 minutes.");
+    fields.audio = { url, publicId, durationMs };
   }
   if (kind === "resource") {
     const resource = (input.resource ?? {}) as Record<string, unknown>;
@@ -340,6 +381,10 @@ export async function sendMessage(ctx: ChatContext, viewer: Viewer, input: SendI
   const recent = await Message.countDocuments({ authorId: viewer.id, createdAt: { $gte: new Date(Date.now() - 60_000) } });
   if (!viewer.team && recent >= MAX_MESSAGES_PER_MINUTE) throw new AppApiError("You’re sending messages very fast. Take a breath and try again.", 429);
 
+  // A reply only points at a message in the same chat.
+  if (fields.replyToId && !(await Message.exists({ _id: fields.replyToId, conversationId: ctx.conversation._id }))) {
+    delete fields.replyToId;
+  }
   const mentionIds = await mentionedUsers(fields.text, ctx);
   const message = await Message.create({ ...fields, conversationId: ctx.conversation._id, authorId: viewer.id, mentionIds });
 
@@ -351,7 +396,7 @@ export async function sendMessage(ctx: ChatContext, viewer: Viewer, input: SendI
   await markRead(ctx.conversation._id, viewer.id, message.createdAt);
 
   const people = await loadPeople([viewer.id], moderatorIdsOf(ctx));
-  const view = toAppMessage(message.toObject(), people, viewer.id);
+  const view = toAppMessage(message.toObject(), people, viewer.id, await loadReplies([message.toObject()]));
 
   await publish(chatChannel(ctx.conversation._id), "message", { ...view, mine: false });
   if (ctx.conversation.kind !== "community") {
@@ -551,6 +596,10 @@ async function shareCircle(a: { _id: unknown; communitySlug?: string | null }, b
  * Opens the direct message between the viewer and someone else, creating it
  * if needed. People outside your community, pod or mentor calls land in
  * message requests unless they let everyone message them.
+ *
+ * Free members can message people they share a community, pod or mentor with,
+ * always as a request the other person accepts first; anyone else needs the
+ * Growth Circle. Everyone can message the team.
  */
 export async function openDirectMessage(viewer: Viewer, targetId: string) {
   if (!Types.ObjectId.isValid(targetId) || targetId === viewer.id) throw new AppApiError("Person not found.", 404);
@@ -563,13 +612,16 @@ export async function openDirectMessage(viewer: Viewer, targetId: string) {
 
   if (await eitherBlocked(viewer.id, targetId)) throw new AppApiError("You can’t message this person.", 403);
   const targetIsTeam = isCircleModerator(target);
-  if (!viewer.member && !targetIsTeam) throw new AppApiError("Join the Growth Circle to send messages.", 403);
+  const shared = targetIsTeam || viewer.team ? true : await shareCircle(viewer.user, target);
+  if (!viewer.member && !targetIsTeam && !shared) {
+    throw new AppApiError("Join the Growth Circle to message people outside your community.", 403);
+  }
 
   let status: "active" | "request" = "active";
   if (!viewer.team && !targetIsTeam) {
     const privacy = target.messagePrivacy ?? "community";
     if (privacy === "nobody") throw new AppApiError(`${target.firstName} isn’t taking messages right now.`, 403);
-    if (privacy === "community" && !(await shareCircle(viewer.user, target))) status = "request";
+    if (!viewer.member || (privacy === "community" && !shared)) status = "request";
   }
 
   try {

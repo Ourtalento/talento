@@ -2,9 +2,9 @@ import { Types } from "mongoose";
 import { AppApiError, requireAppUser } from "../../../../../../lib/app-auth";
 import { handleAppError, noContent, readJson } from "../../../../../../lib/app-http";
 import { ok } from "../../../../../../lib/http";
-import { addDays, lagosDay } from "../../../../../../lib/lagos-time";
+import { addDays, isValidDay, lagosDay } from "../../../../../../lib/lagos-time";
 import { awardForTaskDay } from "../../../../../../lib/points-earning";
-import { toAppTask } from "../../../../../../lib/showing-up";
+import { readDueTime, toAppTask } from "../../../../../../lib/showing-up";
 import { Task } from "../../../../../../models/Task";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +36,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       if (typeof body.title === "string" && body.title.trim()) task.title = body.title.trim().slice(0, 200);
       const minutes = Number(body.minutes);
       if (Number.isInteger(minutes) && minutes >= 1 && minutes <= 480) task.minutes = minutes;
+      // Moving the deadline: any day from today to a year ahead, and an optional time.
+      if (body.day !== undefined) {
+        if (!isValidDay(body.day) || body.day < lagosDay() || body.day > addDays(lagosDay(), 365)) {
+          throw new AppApiError("Pick a deadline between today and a year from now.", 400);
+        }
+        task.day = body.day;
+      }
+      if (body.dueTime !== undefined) task.dueTime = readDueTime(body.dueTime);
     }
     await task.save();
     // Points for finishing the day (and any streak milestone). Unticking never takes them back.

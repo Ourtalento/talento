@@ -1,6 +1,6 @@
 import { Schema, model, models, type InferSchemaType } from "mongoose";
 
-export const MESSAGE_KINDS = ["text", "commit", "photo", "resource"] as const;
+export const MESSAGE_KINDS = ["text", "commit", "photo", "resource", "voice"] as const;
 export type MessageKind = (typeof MESSAGE_KINDS)[number];
 
 /** One chat message. Text is plain, never HTML. Removed messages keep a stub. */
@@ -15,6 +15,12 @@ const messageSchema = new Schema(
       publicId: { type: String, default: "" },
       width: { type: Number, default: 0 },
       height: { type: Number, default: 0 },
+    },
+    /** A voice note: an audio file in chat storage and how long it plays. */
+    audio: {
+      url: { type: String, default: "" },
+      publicId: { type: String, default: "" },
+      durationMs: { type: Number, default: 0 },
     },
     resource: {
       title: { type: String, default: "" },

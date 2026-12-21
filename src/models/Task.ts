@@ -10,6 +10,8 @@ const taskSchema = new Schema(
     title: { type: String, required: true, trim: true, maxlength: 200 },
     minutes: { type: Number, default: 30, min: 1, max: 480 },
     tip: { type: String, default: "", trim: true, maxlength: 300 },
+    /** Optional time on `day` the task is due by, "HH:mm" (Lagos time). The day itself is the deadline date. */
+    dueTime: { type: String, default: null, match: /^([01]\d|2[0-3]):[0-5]\d$/ },
     done: { type: Boolean, default: false },
     doneAt: { type: Date, default: null },
     position: { type: Number, default: 0 },

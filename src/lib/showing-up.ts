@@ -1,4 +1,5 @@
 import type { Types } from "mongoose";
+import { AppApiError } from "./app-auth";
 import { Engagement } from "../models/Engagement";
 import { Goal } from "../models/Goal";
 import { MentorBooking } from "../models/MentorBooking";
@@ -38,6 +39,7 @@ export function toAppTask(task: {
   title: string;
   minutes: number;
   tip?: string | null;
+  dueTime?: string | null;
   done: boolean;
   createdBy?: { kind?: string | null } | null;
 }) {
@@ -48,6 +50,7 @@ export function toAppTask(task: {
     title: task.title,
     minutes: task.minutes,
     tip: task.tip ?? "",
+    dueTime: task.dueTime ?? null,
     done: task.done,
     createdBy: (task.createdBy?.kind ?? "user") as "user" | "team" | "mentor",
   };
@@ -156,4 +159,13 @@ export async function menteeIdsOf(coachId: Id) {
     Engagement.distinct("userId", { coachId }),
   ]);
   return [...new Set([...fromCalls, ...fromProgrammes].map(String))];
+}
+
+const DUE_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Reads an optional "HH:mm" due time; null clears it. */
+export function readDueTime(value: unknown): string | null {
+  if (value === undefined || value === null || value === "") return null;
+  if (typeof value !== "string" || !DUE_TIME.test(value)) throw new AppApiError("Pick a time like 17:00.", 400);
+  return value;
 }
