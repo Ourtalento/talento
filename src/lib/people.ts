@@ -11,17 +11,13 @@ import { User } from "../models/User";
 
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Find people by name, or by handle when the search starts with "@". */
-export async function searchPeople(viewer: Viewer, query: string) {
+/** Mongo filter matching a name or handle prefix ("@" searches handles only); null when there's nothing to match. */
+function nameFilter(query: string): Record<string, unknown> | null {
   const q = query.trim().replace(/\s+/g, " ").slice(0, 60);
-  if (q.length < 2) return [];
   const byHandle = q.startsWith("@");
   const term = escapeRegex(byHandle ? q.slice(1).toLowerCase() : q);
-  if (!term) return [];
-
-  const { blockedByMe, blockedMe } = await blockSets(viewer.id);
-  const hidden = [...blockedByMe, ...blockedMe, viewer.id].map((id) => new Types.ObjectId(id));
-  const filter = byHandle
+  if (!term) return null;
+  return byHandle
     ? { username: { $regex: `^${term}` } }
     : {
         $or: [
@@ -33,11 +29,55 @@ export async function searchPeople(viewer: Viewer, query: string) {
             : []),
         ],
       };
-  const users = await User.find({ ...filter, _id: { $nin: hidden }, deletedAt: null, emailVerified: true })
-    .select({ firstName: 1, lastName: 1, role: 1, username: 1, profileImageUrl: 1, communitySlug: 1, city: 1 })
+}
+
+const PERSON_FIELDS = { firstName: 1, lastName: 1, role: 1, username: 1, profileImageUrl: 1, communitySlug: 1, city: 1 };
+type PersonRow = UserLike & { city?: string | null };
+const toListedPerson = (u: PersonRow) => ({ ...toAppPerson(u), city: u.city ?? "", communityId: u.communitySlug ?? null });
+
+/** Everyone the viewer must not see: people they blocked, people who blocked them, and themself. */
+async function hiddenIds(viewer: Viewer) {
+  const { blockedByMe, blockedMe } = await blockSets(viewer.id);
+  return [...blockedByMe, ...blockedMe, viewer.id].map((id) => new Types.ObjectId(id));
+}
+
+/** Find people by name, or by handle when the search starts with "@". */
+export async function searchPeople(viewer: Viewer, query: string) {
+  if (query.trim().length < 2) return [];
+  const filter = nameFilter(query);
+  if (!filter) return [];
+  const users = await User.find({ ...filter, _id: { $nin: await hiddenIds(viewer) }, deletedAt: null, emailVerified: true })
+    .select(PERSON_FIELDS)
     .limit(20)
-    .lean<(UserLike & { city?: string | null })[]>();
-  return users.map((u) => ({ ...toAppPerson(u), city: u.city ?? "", communityId: u.communitySlug ?? null }));
+    .lean<PersonRow[]>();
+  return users.map(toListedPerson);
+}
+
+export const COMMUNITY_MEMBERS_PAGE = 30;
+const MAX_MEMBERS_AT_ONCE = 300;
+
+/**
+ * The members of one community (people whose home community it is), A to Z,
+ * optionally narrowed by name or "@handle". The app asks for more with a
+ * bigger `limit` as people scroll.
+ */
+export async function listCommunityMembers(viewer: Viewer, slug: string, query = "", limit = COMMUNITY_MEMBERS_PAGE) {
+  const take = Math.min(MAX_MEMBERS_AT_ONCE, Math.max(1, Math.floor(limit) || COMMUNITY_MEMBERS_PAGE));
+  const community = await Community.findOne({ slug }).lean<CommunityLike>();
+  if (!community || (!community.published && !viewer.team)) throw new AppApiError("Community not found.", 404);
+  const filter = nameFilter(query) ?? {};
+  const users = await User.find({
+    ...filter,
+    communitySlug: slug,
+    _id: { $nin: await hiddenIds(viewer) },
+    deletedAt: null,
+    emailVerified: true,
+  })
+    .select(PERSON_FIELDS)
+    .sort({ firstName: 1, lastName: 1, _id: 1 })
+    .limit(take + 1)
+    .lean<PersonRow[]>();
+  return { people: users.slice(0, take).map(toListedPerson), hasMore: users.length > take };
 }
 
 /** A member's public profile, as the app's member screen shows it. */
