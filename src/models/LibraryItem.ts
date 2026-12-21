@@ -44,6 +44,13 @@ const libraryItemSchema = new Schema(
       url: { type: String, default: "" },
       name: { type: String, default: "" },
     },
+    // Optional audio version of a book (e.g. read aloud), private like `file`.
+    audio: {
+      publicId: { type: String, default: "" },
+      resourceType: { type: String, enum: ["image", "raw", "video"], default: "video" },
+      url: { type: String, default: "" },
+      name: { type: String, default: "" },
+    },
     lessons: { type: [lessonSchema], default: [] },
     access: { type: String, enum: LIBRARY_ACCESS, default: "members", index: true },
     priceNgn: { type: Number, default: 0, min: 0 },

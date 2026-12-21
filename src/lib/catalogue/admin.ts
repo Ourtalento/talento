@@ -227,6 +227,11 @@ function libraryFields(input: Input) {
   if (filePublicId && (!filePublicId.startsWith(`${LIBRARY_FOLDER}/`) || filePublicId.includes(".."))) throw new CatalogueError("Upload the file again.");
   const fileUrl = httpsUrl(input.fileUrl, "The file link");
   const resourceType = ["image", "raw", "video"].includes(String(input.fileResourceType)) ? String(input.fileResourceType) : "raw";
+  // Optional audio version (uploads of audio land as Cloudinary "video").
+  const audioPublicId = text(input.audioPublicId, 300);
+  if (audioPublicId && (!audioPublicId.startsWith(`${LIBRARY_FOLDER}/`) || audioPublicId.includes(".."))) throw new CatalogueError("Upload the audio again.");
+  const audioUrl = httpsUrl(input.audioUrl, "The audio link");
+  const audioResourceType = ["raw", "video"].includes(String(input.audioResourceType)) ? String(input.audioResourceType) : "video";
   return {
     title,
     type,
@@ -238,6 +243,12 @@ function libraryFields(input: Input) {
     minutes: Math.floor(money(input.minutes, "Minutes")),
     whatYouGet: lines(input.whatYouGet).slice(0, 10),
     file: { publicId: filePublicId, resourceType, url: filePublicId ? "" : fileUrl, name: text(input.fileName, 200) },
+    audio: {
+      publicId: audioPublicId,
+      resourceType: audioResourceType,
+      url: audioPublicId ? "" : audioUrl,
+      name: text(input.audioName, 200),
+    },
     lessons: parseLessons(input.lessons),
     access,
     priceNgn: access === "paid" ? priceNgn : 0,
@@ -266,6 +277,10 @@ export async function saveLibraryItem(coach: Coach, input: Input, slug?: string)
   // Keep the uploaded file when the form didn't send a new one.
   if (!fields.file.publicId && !fields.file.url && (item.file?.publicId || item.file?.url) && !yes(input.removeFile)) {
     fields.file = item.file.toObject ? item.file.toObject() : item.file;
+  }
+  // Same for the audio version.
+  if (!fields.audio.publicId && !fields.audio.url && (item.audio?.publicId || item.audio?.url) && !yes(input.removeAudio)) {
+    fields.audio = item.audio.toObject ? item.audio.toObject() : item.audio;
   }
   const before = priceLabel(item);
   item.set(fields);
