@@ -1,5 +1,6 @@
 import { Types } from "mongoose";
 import { sendPushToUser } from "../app-push";
+import { audit } from "../audit";
 import { isLeadOrAdmin } from "../coaching";
 import { CatalogueError, slugify } from "./common";
 import { parseTicketCode } from "./events";
@@ -250,7 +251,15 @@ export async function saveLibraryItem(coach: Coach, input: Input, slug?: string)
   const fields = libraryFields(input);
   if (!slug) {
     const position = await LibraryItem.countDocuments();
-    return LibraryItem.create({ ...fields, slug: await uniqueSlug(LibraryItem, fields.title), position });
+    const created = await LibraryItem.create({ ...fields, slug: await uniqueSlug(LibraryItem, fields.title), position });
+    await audit({
+      actor: coach,
+      action: "library.create",
+      category: "library",
+      summary: `Added “${created.title}” to the Library (${priceLabel(fields)})`,
+      target: { type: "library", id: created._id },
+    });
+    return created;
   }
   const item = await LibraryItem.findOne({ slug });
   if (!item) throw new CatalogueError("Item not found.", 404);
@@ -258,9 +267,62 @@ export async function saveLibraryItem(coach: Coach, input: Input, slug?: string)
   if (!fields.file.publicId && !fields.file.url && (item.file?.publicId || item.file?.url) && !yes(input.removeFile)) {
     fields.file = item.file.toObject ? item.file.toObject() : item.file;
   }
+  const before = priceLabel(item);
   item.set(fields);
   await item.save();
+  const after = priceLabel(fields);
+  await audit({
+    actor: coach,
+    action: "library.update",
+    category: "library",
+    summary: `Edited “${item.title}”${before !== after ? `: ${before} → ${after}` : ""}`,
+    target: { type: "library", id: item._id },
+  });
   return item;
+}
+
+function priceLabel(item: { access?: string | null; priceNgn?: number | null; pricePoints?: number | null; published?: boolean | null }) {
+  const price =
+    item.access === "paid" ? `₦${(item.priceNgn ?? 0).toLocaleString("en-NG")}` : item.access === "members" ? "members only" : "free";
+  return `${price}${item.pricePoints ? ` or ${item.pricePoints} points` : ""}${item.published ? "" : ", hidden"}`;
+}
+
+/** Shows or hides an item in the app's Library. */
+export async function setLibraryPublished(coach: Coach, slug: string, published: boolean) {
+  requireCatalogueTeam(coach);
+  const item = await LibraryItem.findOneAndUpdate({ slug }, { $set: { published } }, { new: true });
+  if (!item) throw new CatalogueError("Item not found.", 404);
+  await audit({
+    actor: coach,
+    action: published ? "library.publish" : "library.hide",
+    category: "library",
+    summary: `${published ? "Published" : "Hid"} “${item.title}”`,
+    target: { type: "library", id: item._id },
+  });
+  return item;
+}
+
+/** Deletes an item nobody owns. Items people paid for or were given can only be hidden. */
+export async function deleteLibraryItem(coach: Coach, slug: string) {
+  requireCatalogueTeam(coach);
+  const item = await LibraryItem.findOne({ slug });
+  if (!item) throw new CatalogueError("Item not found.", 404);
+  const owners = await Entitlement.countDocuments({ itemId: item._id, revokedAt: null });
+  if (owners) {
+    throw new CatalogueError(
+      `${owners} ${owners === 1 ? "person owns" : "people own"} this item, so it can’t be deleted. Hide it instead.`,
+      409
+    );
+  }
+  await item.deleteOne();
+  await audit({
+    actor: coach,
+    action: "library.delete",
+    category: "library",
+    severity: "warning",
+    summary: `Deleted “${item.title}” from the Library`,
+    target: { type: "library", id: item._id },
+  });
 }
 
 /** Gives someone a paid Library item for free. */
@@ -275,6 +337,13 @@ export async function giftLibraryItem(coach: Coach, slug: string, email: string)
     { $set: { source: "gift", grantedBy: coach._id, revokedAt: null } },
     { upsert: true }
   );
+  await audit({
+    actor: coach,
+    action: "library.gift",
+    category: "library",
+    summary: `Gave “${item.title}” to ${email.trim().toLowerCase()}`,
+    target: { type: "user", id: user._id },
+  });
   await sendPushToUser(String(user._id), { title: "A gift for you", body: `${item.title} is now in your Library.`, data: { url: "/library" } });
 }
 

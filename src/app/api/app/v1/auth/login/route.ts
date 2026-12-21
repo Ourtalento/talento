@@ -1,3 +1,5 @@
+import { SUSPENDED_MESSAGE } from "../../../../../../lib/account-security";
+import { recordSignIn } from "../../../../../../lib/audit";
 import { AppApiError, issueAppTokens } from "../../../../../../lib/app-auth";
 import { handleAppError, readJson } from "../../../../../../lib/app-http";
 import { toAppUser } from "../../../../../../lib/app-users";
@@ -20,7 +22,10 @@ export async function POST(request: Request) {
 
     await connectToDatabase();
     const user = await User.findOne({ email, deletedAt: null });
-    if (!user) throw new AppApiError(WRONG, 401);
+    if (!user) {
+      await recordSignIn({ surface: "app", email, ok: false, reason: "no such account", request });
+      throw new AppApiError(WRONG, 401);
+    }
 
     // Paid on the website without an account and never chose a password.
     if (user.needsPasswordSetup) {
@@ -30,7 +35,15 @@ export async function POST(request: Request) {
       });
     }
 
-    if (!(await comparePassword(password, user.passwordHash))) throw new AppApiError(WRONG, 401);
+    if (!(await comparePassword(password, user.passwordHash))) {
+      await recordSignIn({ surface: "app", email, user, ok: false, reason: "wrong password", request });
+      throw new AppApiError(WRONG, 401);
+    }
+
+    if (user.suspendedAt) {
+      await recordSignIn({ surface: "app", email, user, ok: false, reason: "suspended", request });
+      throw new AppApiError(SUSPENDED_MESSAGE, 403);
+    }
 
     if (!user.emailVerified) {
       throw new AppApiError("Confirm your email first. We can send you a new code.", 403, {
@@ -40,6 +53,7 @@ export async function POST(request: Request) {
     }
 
     const plain = user.toObject();
+    await recordSignIn({ surface: "app", email, user, ok: true, request });
     return ok({ tokens: await issueAppTokens(plain, device), user: await toAppUser(plain) });
   } catch (error) {
     return handleAppError(error);

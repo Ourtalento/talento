@@ -1,3 +1,4 @@
+import { audit } from "../../../../../lib/audit";
 import { Types } from "mongoose";
 import { getCoachDirectory, isLeadOrAdmin, requireCoach } from "../../../../../lib/coaching";
 import { coachRouteError } from "../../../../../lib/coach-route";
@@ -20,6 +21,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (typeof body.active !== "boolean") return fail("Say whether the coach is active.");
     member.coachActive = body.active;
     await member.save();
+    await audit({
+      actor: coach,
+      action: "team.update_coach",
+      category: "security",
+      summary: `Updated the coach ${member.email}: ${Object.keys(body).join(", ") || "no change"}`,
+      target: { type: "user", id: member._id },
+    });
 
     return ok({ coaches: await getCoachDirectory() });
   } catch (error) {

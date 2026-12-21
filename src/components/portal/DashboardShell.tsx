@@ -5,7 +5,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  Activity,
   Archive,
+  Bell,
+  Boxes,
+  Lock,
+  MonitorSmartphone,
   BarChart3,
   BookOpen,
   CalendarClock,
@@ -39,6 +44,11 @@ import BrandLogo from "../brand/BrandLogo";
 
 // Icons are referenced by name so server components can configure the nav.
 const ICONS = {
+  activity: Activity,
+  bell: Bell,
+  boxes: Boxes,
+  lock: Lock,
+  devices: MonitorSmartphone,
   archive: Archive,
   chart: BarChart3,
   book: BookOpen,
@@ -155,7 +165,7 @@ export default function DashboardShell({
         </button>
       </div>
 
-      <nav aria-label={`${area} navigation`} className="mt-10 flex-1 space-y-8 overflow-y-auto">
+      <nav aria-label={`${area} navigation`} className="mt-8 flex-1 space-y-6 overflow-y-auto pr-1">
         {sections.map((section, index) => (
           <div key={section.title ?? index}>
             {section.title ? (

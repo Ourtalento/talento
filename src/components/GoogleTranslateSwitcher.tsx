@@ -1,6 +1,7 @@
 "use client";
 
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 import { ChevronDown, Globe2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
@@ -203,6 +204,7 @@ function setGoogleTranslateCookie(language: string) {
 }
 
 export default function GoogleTranslateSwitcher() {
+  const pathname = usePathname() ?? "";
   const [open, setOpen] = useState(false);
   const [attention, setAttention] = useState(false);
 
@@ -228,6 +230,9 @@ export default function GoogleTranslateSwitcher() {
     setGoogleTranslateCookie(language);
     window.location.reload();
   }
+
+  // The team's dashboards are in English and the button covers their menus.
+  if (pathname.startsWith("/coach") || pathname.startsWith("/silencekeepsitgoingtalentoprecious")) return null;
 
   return (
     <>

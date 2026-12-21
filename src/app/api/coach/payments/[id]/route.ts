@@ -1,3 +1,4 @@
+import { audit } from "../../../../../lib/audit";
 import { applyManualPayment } from "../../../../../lib/consulting";
 import { coachRouteError } from "../../../../../lib/coach-route";
 import { isLeadOrAdmin, requireCoach } from "../../../../../lib/coaching";
@@ -21,6 +22,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         { new: true }
       );
       if (!dismissed) return fail("That request is no longer pending.", 409);
+      await audit({ actor: coach, action: "payment.dismiss", category: "payment", summary: `Dismissed a manual payment claim`, target: { type: "order", id } });
       return ok({ dismissed: true });
     }
 
@@ -33,6 +35,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       return fail("Couldn't confirm that payment.", 400);
     }
 
+    await audit({ actor: coach, action: "payment.confirm", category: "payment", severity: "warning", summary: `Confirmed a manual payment`, target: { type: "order", id } });
     const email = await sendOfferPaymentEmailIfNeeded(result);
     return ok({ confirmed: true, emailSent: email.sent });
   } catch (error) {

@@ -1,3 +1,4 @@
+import { audit } from "../../../../lib/audit";
 import { connectToDatabase } from "../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../lib/http";
 import { hashPassword } from "../../../../lib/password";
@@ -25,7 +26,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     await connectToDatabase();
-    await requireAdminUser();
+    const actor = await requireAdminUser();
     const body = await request.json();
 
     const email = String(body.email ?? "").trim().toLowerCase();
@@ -55,6 +56,14 @@ export async function POST(request: Request) {
       about: "Admin account",
     });
 
+    await audit({
+      actor,
+      action: "security.add_admin",
+      category: "security",
+      severity: "critical",
+      summary: `Made ${admin.email} an admin`,
+      target: { type: "user", id: admin._id },
+    });
     return ok({ admin: sanitizeUser(admin.toObject()) }, 201);
   } catch (error) {
     if (error instanceof Error) {

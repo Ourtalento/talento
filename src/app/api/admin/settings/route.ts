@@ -1,3 +1,4 @@
+import { audit } from "../../../../lib/audit";
 import { connectToDatabase } from "../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../lib/http";
 import { requireAdminUser } from "../../../../lib/server-auth";
@@ -22,13 +23,14 @@ export async function GET() {
 export async function PATCH(request: Request) {
   try {
     await connectToDatabase();
-    await requireAdminUser();
+    const actor = await requireAdminUser();
 
     const body = await request.json();
     const settings = await updateSiteSettings({
       nigerianFreeProgramEnabled: Boolean(body.nigerianFreeProgramEnabled),
     });
 
+    await audit({ actor, action: "settings.update", category: "content", summary: `Changed site settings: ${Object.keys(body ?? {}).join(", ")}` });
     return ok(settings);
   } catch (error) {
     if (error instanceof Error) {

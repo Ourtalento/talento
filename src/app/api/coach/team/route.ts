@@ -1,3 +1,4 @@
+import { audit } from "../../../../lib/audit";
 import { getCoachDirectory, isLeadOrAdmin, requireCoach } from "../../../../lib/coaching";
 import { coachRouteError } from "../../../../lib/coach-route";
 import { fail, ok } from "../../../../lib/http";
@@ -32,6 +33,7 @@ export async function POST(request: Request) {
       onboardingStatus: "not_required",
     });
 
+    await audit({ actor: coach, action: "team.add_coach", category: "security", severity: "warning", summary: `Added ${email} as a coach`, target: { type: "user", id: email } });
     return ok({ coaches: await getCoachDirectory() }, 201);
   } catch (error) {
     return coachRouteError(error);
