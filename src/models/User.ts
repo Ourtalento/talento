@@ -139,6 +139,13 @@ const userSchema = new Schema(
     // Set when the person deletes their account from the app. Their personal
     // details are wiped; payment records stay for the accounts.
     deletedAt: { type: Date, default: null },
+    /** Set by an admin: the person can't sign in or use the app until it's cleared. */
+    suspendedAt: { type: Date, default: null },
+    suspendedReason: { type: String, default: "", trim: true, maxlength: 300 },
+    /** Sessions started before this time no longer count ("sign out everywhere"). */
+    sessionsRevokedAt: { type: Date, default: null },
+    /** Last time the website or the app saw this person, updated at most every few minutes. */
+    lastSeenAt: { type: Date, default: null, index: true },
     accountSetupToken: { type: verificationSchema, default: () => ({}) },
   },
   { timestamps: true }

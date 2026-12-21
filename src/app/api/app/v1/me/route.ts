@@ -1,14 +1,11 @@
-import crypto from "node:crypto";
-import { AppApiError, requireAppUser, revokeAllAppSessions } from "../../../../../lib/app-auth";
+import { anonymiseAccount } from "../../../../../lib/account-deletion";
+import { AppApiError, requireAppUser } from "../../../../../lib/app-auth";
 import { handleAppError, noContent, readJson } from "../../../../../lib/app-http";
 import { toAppUser } from "../../../../../lib/app-users";
 import { isUsernameAvailable, normaliseUsername } from "../../../../../lib/usernames";
-import { cloudinary } from "../../../../../lib/cloudinary";
 import { ok } from "../../../../../lib/http";
-import { comparePassword, hashPassword } from "../../../../../lib/password";
-import { DeviceToken } from "../../../../../models/DeviceToken";
+import { comparePassword } from "../../../../../lib/password";
 import { EmailOptOut } from "../../../../../models/EmailOptOut";
-import { Membership } from "../../../../../models/Membership";
 
 export const dynamic = "force-dynamic";
 
@@ -96,40 +93,7 @@ export async function DELETE(request: Request) {
       throw new AppApiError("That password isn't right.", 403);
     }
 
-    if (user.profileImagePublicId) {
-      await cloudinary.uploader.destroy(user.profileImagePublicId).catch((error: unknown) =>
-        console.error("Failed to delete profile image", error)
-      );
-    }
-
-    const id = user._id.toString();
-    user.set({
-      firstName: "Deleted",
-      lastName: "member",
-      email: `deleted+${id}@deleted.ourtalento.invalid`,
-      passwordHash: await hashPassword(crypto.randomBytes(32).toString("hex")),
-      phone: "",
-      state: "",
-      occupation: "",
-      about: "",
-      profileImageUrl: "",
-      profileImagePublicId: "",
-      username: undefined,
-      city: "",
-      communitySlug: null,
-      emailVerified: false,
-      verificationOtp: { codeHash: null, expiresAt: null },
-      resetPasswordOtp: { codeHash: null, expiresAt: null },
-      accountSetupToken: { codeHash: null, expiresAt: null },
-      deletedAt: new Date(),
-    });
-    await user.save();
-
-    await Promise.all([
-      revokeAllAppSessions(user._id),
-      DeviceToken.deleteMany({ userId: user._id }),
-      Membership.updateOne({ userId: user._id }, { accessEndsAt: new Date() }),
-    ]);
+    await anonymiseAccount(user);
 
     return noContent();
   } catch (error) {

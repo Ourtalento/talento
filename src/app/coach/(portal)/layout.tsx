@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import DashboardShell, { type ShellNavSection } from "../../../components/portal/DashboardShell";
+import { ADMIN_BASE, adminNav } from "../../../lib/admin-nav";
 import { isActiveCoach, isLeadOrAdmin } from "../../../lib/coaching";
 import { getCurrentUserDocument } from "../../../lib/server-auth";
 
@@ -24,7 +25,9 @@ export default async function CoachLayout({ children }: { children: React.ReactN
         { href: "/coach/mentors", label: "Mentors and calls", icon: "sessions" },
         ...(lead
           ? [
-              { href: "/coach/community", label: "Communities and pods", icon: "chat" as const },
+              { href: "/coach/community", label: "Communities", icon: "chat" as const },
+              { href: "/coach/pods", label: "Pods", icon: "boxes" as const },
+              { href: "/coach/bookings", label: "Bookings", icon: "calendar" as const },
               { href: "/coach/reports", label: "Reports", icon: "flag" as const },
             ]
           : []),
@@ -54,7 +57,7 @@ export default async function CoachLayout({ children }: { children: React.ReactN
           {
             title: "Manage",
             items: [
-              { href: "/coach/announcements", label: "Announcements", icon: "mail" as const },
+              { href: "/coach/notifications", label: "Notifications", icon: "bell" as const },
               { href: "/coach/analytics", label: "Analytics", icon: "chart" as const },
               { href: "/coach/points", label: "Points", icon: "star" as const },
               { href: "/coach/payments", label: "Manual payments", icon: "billing" as const },
@@ -63,16 +66,13 @@ export default async function CoachLayout({ children }: { children: React.ReactN
           },
         ]
       : []),
-    ...(user.role === "admin"
-      ? [{ title: "Admin", items: [{ href: "/silencekeepsitgoingtalentoprecious/dashboard", label: "Admin dashboard", icon: "shield" as const }] }]
-      : []),
   ];
 
   return (
     <DashboardShell
-      area="Coach"
-      homeHref="/coach"
-      sections={sections}
+      area={user.role === "admin" ? "Admin" : "Coach"}
+      homeHref={user.role === "admin" ? ADMIN_BASE : "/coach"}
+      sections={user.role === "admin" ? adminNav() : sections}
       logoutRedirect="/coach/login"
       user={{
         name: `${user.firstName} ${user.lastName}`.trim(),

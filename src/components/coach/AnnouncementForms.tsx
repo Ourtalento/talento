@@ -11,7 +11,7 @@ import { ErrorText, Spinner, ghostButton, goldButton, send } from "./form-kit";
 const label = "block space-y-1.5 text-sm text-ash";
 const hint = "text-xs text-smoke";
 
-type Audience = "all" | "paid" | "unpaid" | "users" | "emails";
+export type Audience = "all" | "paid" | "unpaid" | "users" | "emails";
 
 const AUDIENCES: { value: Audience; label: string; hint: string }[] = [
   { value: "all", label: "Everyone", hint: "Every member with an account (not the team)." },
@@ -58,15 +58,26 @@ function plural(n: number, one: string, many = `${one}s`) {
   return `${n.toLocaleString()} ${n === 1 ? one : many}`;
 }
 
-export function AnnouncementComposer() {
+export type ComposerPerson = Person;
+
+/**
+ * `initialPeople` starts it on "Chosen people" with them picked (for "send to
+ * this person" and "send a test to me"); `onSent` runs after a send finishes.
+ */
+export function AnnouncementComposer({
+  initialPeople,
+  initialEmail = false,
+  initialAudience,
+  onSent,
+}: { initialPeople?: Person[]; initialEmail?: boolean; initialAudience?: Audience; onSent?: (note: string) => void } = {}) {
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
   const [url, setUrl] = useState("");
   const [push, setPush] = useState(true);
-  const [email, setEmail] = useState(false);
-  const [audience, setAudience] = useState<Audience>("all");
-  const [people, setPeople] = useState<Person[]>([]);
+  const [email, setEmail] = useState(initialEmail);
+  const [audience, setAudience] = useState<Audience>(initialAudience ?? (initialPeople?.length ? "users" : "all"));
+  const [people, setPeople] = useState<Person[]>(initialPeople ?? []);
   const [emails, setEmails] = useState("");
   const [preview, setPreview] = useState<Preview | null>(null);
   const [busy, setBusy] = useState<"preview" | "send" | null>(null);
@@ -101,9 +112,9 @@ export function AnnouncementComposer() {
       const created = await send("/api/coach/broadcasts", "POST", payload());
       setProgress({ pending: created.recipients, sent: 0, failed: 0, done: false, total: created.recipients });
       const final = await sendAll(created.id, (p) => setProgress({ ...p, total: created.recipients }));
-      setSentNote(
-        `Sent to ${plural(final.sent, "person", "people")}${final.failed ? `. ${final.failed} failed; see the history below.` : "."}`
-      );
+      const note = `Sent to ${plural(final.sent, "person", "people")}${final.failed ? `. ${final.failed} failed; see the history below.` : "."}`;
+      setSentNote(note);
+      onSent?.(note);
       setTitle("");
       setMessage("");
       setPeople([]);

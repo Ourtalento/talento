@@ -1,3 +1,5 @@
+import { SUSPENDED_MESSAGE } from "../../../../lib/account-security";
+import { recordSignIn } from "../../../../lib/audit";
 import { connectToDatabase } from "../../../../lib/db";
 import { fail, ok, handleRouteError } from "../../../../lib/http";
 import { comparePassword } from "../../../../lib/password";
@@ -19,6 +21,7 @@ export async function POST(request: Request) {
     const user = await User.findOne({ email });
 
     if (!user || user.role !== "student") {
+      await recordSignIn({ surface: "website", email, ok: false, reason: "no such account", request });
       return fail("Invalid email or password.", 401);
     }
 
@@ -32,7 +35,13 @@ export async function POST(request: Request) {
 
     const passwordMatches = await comparePassword(password, user.passwordHash);
     if (!passwordMatches) {
+      await recordSignIn({ surface: "website", email, user, ok: false, reason: "wrong password", request });
       return fail("Invalid email or password.", 401);
+    }
+
+    if (user.suspendedAt || user.deletedAt) {
+      await recordSignIn({ surface: "website", email, user, ok: false, reason: "suspended", request });
+      return fail(SUSPENDED_MESSAGE, 403);
     }
 
     if (!user.emailVerified) {
@@ -43,6 +52,7 @@ export async function POST(request: Request) {
     }
 
     await setSessionCookie(toSessionUser(user.toObject()));
+    await recordSignIn({ surface: "website", email, user, ok: true, request });
 
     return ok({ user: sanitizeUser(user.toObject()) });
   } catch (error) {

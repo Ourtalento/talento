@@ -1,4 +1,5 @@
 import { Types } from "mongoose";
+import { audit } from "./audit";
 import { sendPushToUser } from "./app-push";
 import { isLeadOrAdmin, requireCoach } from "./coaching";
 import { coachRouteError } from "./coach-route";
@@ -235,6 +236,14 @@ export async function createBroadcast(coach: { _id: Types.ObjectId | string }, i
     recipients.map((r) => ({ broadcastId: broadcast._id, userId: r.userId, email: r.email })),
     { ordered: false }
   );
+  const channels = [input.push && "push", input.email && "email"].filter(Boolean).join(" and ");
+  await audit({
+    actor: coach,
+    action: "notification.send",
+    category: "notification",
+    summary: `Sent “${input.title}” by ${channels} to ${recipients.length} ${recipients.length === 1 ? "person" : "people"} (${input.audience})`,
+    target: { type: "broadcast", id: broadcast._id },
+  });
   return broadcast;
 }
 

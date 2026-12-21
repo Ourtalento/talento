@@ -1,3 +1,4 @@
+import { SUSPENDED_MESSAGE, sessionStillValid, touchLastSeen } from "./account-security";
 import crypto from "node:crypto";
 import { jwtVerify, SignJWT } from "jose";
 import { connectToDatabase } from "./db";
@@ -98,7 +99,7 @@ export async function rotateRefreshToken(refreshToken: string): Promise<AppToken
   }
 
   const user = await User.findById(record.userId);
-  if (!user || user.deletedAt) {
+  if (!user || user.deletedAt || user.suspendedAt) {
     throw new AppApiError("Your session has ended. Log in again.", 401);
   }
 
@@ -160,5 +161,8 @@ export async function requireAppUser(request: Request) {
   await connectToDatabase();
   const user = await User.findById(session.userId);
   if (!user || user.deletedAt) throw new AppApiError("Log in to continue.", 401);
+  if (user.suspendedAt) throw new AppApiError(SUSPENDED_MESSAGE, 401);
+  if (!sessionStillValid(user, (session as { iat?: number }).iat)) throw new AppApiError("Your session has ended. Log in again.", 401);
+  await touchLastSeen(user);
   return user;
 }

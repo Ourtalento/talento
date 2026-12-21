@@ -1,5 +1,6 @@
 import { Types } from "mongoose";
 import { sendPushToUser } from "./app-push";
+import { audit } from "./audit";
 import { previewOf } from "./chat";
 import { isLeadOrAdmin } from "./coaching";
 import { communityConversation, type CommunityLike } from "./communities";
@@ -80,6 +81,13 @@ export async function createCommunity(coach: Coach, input: Record<string, unknow
     moderatorIds: await usersByEmail(emails(input.moderators)),
   });
   await communityConversation(community);
+  await audit({
+    actor: coach,
+    action: "community.create",
+    category: "community",
+    summary: `Created the ${community.name} community`,
+    target: { type: "community", id: community.slug },
+  });
   return community;
 }
 
@@ -91,7 +99,55 @@ export async function updateCommunity(coach: Coach, slug: string, input: Record<
   community.set({ ...fields, moderatorIds: await usersByEmail(emails(input.moderators)) });
   await community.save();
   await Conversation.updateOne({ kind: "community", communityId: community._id }, { $set: { name: community.name } });
+  await audit({
+    actor: coach,
+    action: "community.update",
+    category: "community",
+    summary: `Edited the ${community.name} community`,
+    target: { type: "community", id: community.slug },
+  });
   return community;
+}
+
+/** Lists or hides a community in the app without touching anything else. */
+export async function setCommunityPublished(coach: Coach, slug: string, published: boolean) {
+  requireCommunityTeam(coach);
+  const community = await Community.findOneAndUpdate({ slug }, { $set: { published } }, { new: true });
+  if (!community) throw new TeamActionError("Community not found.", 404);
+  await audit({
+    actor: coach,
+    action: published ? "community.publish" : "community.hide",
+    category: "community",
+    summary: `${published ? "Listed" : "Hid"} the ${community.name} community in the app`,
+    target: { type: "community", id: slug },
+  });
+  return community;
+}
+
+/**
+ * Deletes a community. Its chat is archived (messages are kept for reports)
+ * and its members go back to choosing a community in the app.
+ */
+export async function deleteCommunity(coach: Coach, slug: string, confirm: unknown) {
+  requireCommunityTeam(coach);
+  const community = await Community.findOne({ slug });
+  if (!community) throw new TeamActionError("Community not found.", 404);
+  if (String(confirm ?? "").trim().toLowerCase() !== community.name.trim().toLowerCase()) {
+    throw new TeamActionError("Type the community’s name to confirm.");
+  }
+  if ((await Community.countDocuments()) <= 1) throw new TeamActionError("Keep at least one community.");
+  const moved = await User.updateMany({ communitySlug: slug }, { $set: { communitySlug: null } });
+  await Conversation.updateMany({ kind: "community", communityId: community._id }, { $set: { archivedAt: new Date() } });
+  await community.deleteOne();
+  await audit({
+    actor: coach,
+    action: "community.delete",
+    category: "community",
+    severity: "warning",
+    summary: `Deleted the ${community.name} community (${moved.modifiedCount} ${moved.modifiedCount === 1 ? "member" : "members"} will choose a new one)`,
+    target: { type: "community", id: slug },
+  });
+  return { members: moved.modifiedCount };
 }
 
 /** Lets someone back into a community they were removed from. */
@@ -99,6 +155,13 @@ export async function unbanFromCommunity(coach: Coach, slug: string, userId: str
   requireCommunityTeam(coach);
   if (!Types.ObjectId.isValid(userId)) throw new TeamActionError("Member not found.", 404);
   await Community.updateOne({ slug }, { $pull: { bannedIds: new Types.ObjectId(userId) } });
+  await audit({
+    actor: coach,
+    action: "community.unban",
+    category: "community",
+    summary: `Let a member back into ${slug}`,
+    target: { type: "user", id: userId },
+  });
 }
 
 // ---------------------------------------------------------------- pods
@@ -120,6 +183,13 @@ export async function createPod(coach: Coach, input: Record<string, unknown>) {
   if (memberIds.length > 20) throw new TeamActionError("Pods are small: 20 people at most.");
   const pod = await Conversation.create({ kind: "pod", name, checkIn: text(input.checkIn, 160), memberIds, createdBy: coach._id });
   await welcomeToPod(memberIds, pod);
+  await audit({
+    actor: coach,
+    action: "pod.create",
+    category: "community",
+    summary: `Created the pod ${name} with ${memberIds.length} members`,
+    target: { type: "pod", id: pod._id },
+  });
   return pod;
 }
 
@@ -154,6 +224,20 @@ export async function updatePod(coach: Coach, id: string, input: Record<string, 
 
   await pod.save();
   if (added.length) await welcomeToPod(added, pod);
+  const changes = [
+    "name" in input && "renamed",
+    "checkIn" in input && "changed the check-in",
+    added.length && `added ${added.length}`,
+    input.remove && "removed a member",
+    "archived" in input && (input.archived ? "archived it" : "restored it"),
+  ].filter(Boolean);
+  await audit({
+    actor: coach,
+    action: "archived" in input && input.archived ? "pod.archive" : "pod.update",
+    category: "community",
+    summary: `Pod ${pod.name}: ${changes.join(", ") || "no change"}`,
+    target: { type: "pod", id: pod._id },
+  });
   return pod;
 }
 
@@ -221,6 +305,14 @@ export async function resolveReport(coach: Coach, id: string, action: unknown, n
   report.resolvedBy = coach._id;
   report.resolvedAt = new Date();
   await report.save();
+  await audit({
+    actor: coach,
+    action: `report.${String(action)}`,
+    category: "community",
+    severity: action === "ban" ? "warning" : "info",
+    summary: `Report on a ${report.targetType}: ${String(action).replace("_", " ")}`,
+    target: { type: "report", id: report._id },
+  });
   return report;
 }
 
