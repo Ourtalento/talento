@@ -31,6 +31,8 @@ const orderSchema = new Schema(
     offer: { type: String, enum: ORDER_OFFERS, required: true },
     plan: { type: String, enum: ENGAGEMENT_PLANS, default: "full" },
     instalmentNumber: { type: Number, default: 1 },
+    // Growth Circle only: months this payment adds (1 monthly, 12 yearly). Null on other offers.
+    circleMonths: { type: Number, default: null },
 
     // In `currency` (naira, or US dollars for dollar countries).
     // `amount` is what we ask Paystack to charge (after any credit).

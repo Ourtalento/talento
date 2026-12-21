@@ -1,7 +1,7 @@
 import type { Types } from "mongoose";
 import { getCircleAccess } from "./circle";
 import { currencyForCountry } from "./offer-currency";
-import { formatOfferMoney, getOffer, getOfferPrice } from "./offers";
+import { CIRCLE_YEARLY, formatOfferMoney, getCirclePrice, getOffer } from "./offers";
 import { getCountryFromHeaders } from "./programs";
 
 type AppUserInput = {
@@ -79,6 +79,12 @@ export type AppPlan = {
   currency: "NGN" | "USD";
   formatted: string;
   cycleMonths: number;
+  /** "monthly" or "yearly": send it back as `cycle` when paying. */
+  cycle: "monthly" | "yearly";
+  /** Price before the discount (same as `amount` when there is none). */
+  listAmount: number;
+  listFormatted: string;
+  discountPercent: number;
   /** One line on what it is, and what members get, from the website's copy. */
   tagline: string;
   includes: string[];
@@ -91,19 +97,23 @@ export type AppPlan = {
 export function getAppPlans(country: string): AppPlan[] {
   const circle = getOffer("growth_circle");
   const currency = currencyForCountry(country);
-  const amount = getOfferPrice("growth_circle", currency);
-  return [
-    {
-      code: "growth_circle",
+  return (["monthly", "yearly"] as const).map((cycle) => {
+    const { months, price, listPrice } = getCirclePrice(cycle, currency);
+    return {
+      code: cycle === "yearly" ? "growth_circle_yearly" : "growth_circle",
       name: circle.name,
-      amount,
+      amount: price,
       currency,
-      formatted: formatOfferMoney(amount, currency),
-      cycleMonths: 1,
+      formatted: formatOfferMoney(price, currency),
+      cycleMonths: months,
+      cycle,
+      listAmount: listPrice,
+      listFormatted: formatOfferMoney(listPrice, currency),
+      discountPercent: cycle === "yearly" ? CIRCLE_YEARLY.discountPercent : 0,
       tagline: circle.tagline,
       includes: circle.includes,
-    },
-  ];
+    };
+  });
 }
 
 /** Country for pricing: the person's own, else where the request came from, else Nigeria. */

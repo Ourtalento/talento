@@ -15,7 +15,8 @@ export const dynamic = "force-dynamic";
 const RETURN_PATH = "/api/app/v1/checkout/return";
 
 /**
- * Starts a Paystack payment for a month of Growth Circle. The price comes from
+ * Starts a Paystack payment for Growth Circle: a month, or a year at 15% off
+ * (`cycle: "yearly"`). The price comes from
  * the website's own pricing, never from the phone. The app opens the returned
  * link; the Paystack webhook (or GET /orders/:reference) confirms the payment
  * and adds the month, exactly as for a website payment. Paying early adds the
@@ -36,7 +37,9 @@ export async function POST(request: Request) {
 
     const userId = String(user._id);
     const currency = currencyForCountry(pricingCountry(request, user.country));
-    const quote = await quoteCheckout({ userId, offer, plan: "full", currency });
+    const cycle = body.cycle ?? "monthly";
+    if (cycle !== "monthly" && cycle !== "yearly") throw new AppApiError("Choose monthly or yearly.", 400);
+    const quote = await quoteCheckout({ userId, offer, plan: "full", currency, circleCycle: cycle });
     if (!quote.ok) throw new AppApiError(quote.message, quote.status);
 
     const order = await createPendingOrder(userId, quote);
@@ -60,6 +63,7 @@ export async function POST(request: Request) {
           userId,
           offer,
           plan: quote.plan,
+          cycle,
           instalment: String(quote.instalmentNumber),
           amount: String(order.amount),
           currency: quote.currency,
