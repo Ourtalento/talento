@@ -3,7 +3,7 @@ import { getProgramPriceForCountry } from "./programs";
 import { formatOfferMoney, getOfferPrice, type OfferCurrency } from "./offers";
 import { SITE } from "./site";
 
-type MailChannel = "default" | "welcome" | "contact" | "support" | "growth";
+type MailChannel = "default" | "welcome" | "contact" | "support" | "growth" | "doctor";
 
 type SendMailInput = {
   to: string;
@@ -31,6 +31,14 @@ function getEnvForChannel(channel: MailChannel, key: string) {
 
   if (channel === "growth") {
     return process.env[`SMTP_GROWTH_${key}`];
+  }
+
+  // The Brand Doctor mailbox (doctor@ourtalento.com). Until its own login is
+  // set, mail goes out through the default account.
+  if (channel === "doctor") {
+    const scoped = process.env[`SMTP_DOCTOR_${key}`];
+    if (scoped) return scoped;
+    if (key === "FROM" && process.env.SMTP_DOCTOR_USER) return `Ourtalento Brand Doctor <${process.env.SMTP_DOCTOR_USER}>`;
   }
 
   return process.env[`SMTP_${key}`];
@@ -1455,7 +1463,10 @@ export async function sendStaffInviteEmail({
   });
 }
 
-/** A member finished the Brand Doctor checkup: their answers, for the team. */
+/**
+ * A member finished the Brand Doctor checkup: their answers, for the Brand
+ * Doctor inbox. Sent from that mailbox, with replies going to the member.
+ */
 export async function sendBrandDoctorTeamEmail({
   to,
   member,
@@ -1475,9 +1486,42 @@ export async function sendBrandDoctorTeamEmail({
   await sendMail({
     to,
     subject,
+    channel: "doctor",
+    replyTo: member.email,
     html: emailShell({
       preheader: subject,
       children: `<p style="margin:0 0 16px;font-size:15px">${escapeHtml(member.name)} (${escapeHtml(member.email)}) answered the Brand Doctor checkup in the app. They can book a free call next.</p>${rows}<p style="margin:16px 0 0;font-size:13px;color:#8a8780">See every checkup in the team portal under Brand Doctor.</p>`,
+    }),
+  });
+}
+
+/** Tells the member their checkup arrived. Sent from the Brand Doctor mailbox, so their reply lands there. */
+export async function sendBrandDoctorMemberEmail({
+  email,
+  firstName,
+  replyTo,
+  freeCall,
+}: {
+  email: string;
+  firstName: string;
+  replyTo: string;
+  freeCall: boolean;
+}) {
+  const subject = "We got your Brand Doctor checkup";
+  await sendMail({
+    to: email,
+    subject,
+    channel: "doctor",
+    replyTo,
+    html: emailShell({
+      preheader: subject,
+      children: consultingEmail(firstName, [
+        "Thanks for taking the Brand Doctor checkup. The team has your answers.",
+        freeCall
+          ? "Your next step is a free 30-minute call, where a mentor goes through your answers with you. Book it from the Ourtalento app."
+          : "We'll look at your answers and be in touch.",
+        "Questions about your brand? Reply to this email and the Brand Doctor team will get back to you.",
+      ]),
     }),
   });
 }

@@ -1,7 +1,6 @@
 import { Types } from "mongoose";
 import { audit } from "./audit";
-import { getTeamNotificationEmail } from "./guest-checkout";
-import { sendBrandDoctorTeamEmail } from "./mailer";
+import { sendBrandDoctorMemberEmail, sendBrandDoctorTeamEmail } from "./mailer";
 import { TeamActionError } from "./showing-up-admin";
 import { BRAND_DOCTOR_TYPES, BrandDoctorForm, BrandDoctorSubmission } from "../models/BrandDoctor";
 import { MentorBooking } from "../models/MentorBooking";
@@ -94,20 +93,32 @@ export async function freeCallAvailable(userId: Types.ObjectId | string, now = n
   return !(await MentorBooking.exists({ userId, brandDoctorId: { $ne: null }, status: "booked", createdAt: { $gte: since } }));
 }
 
+/** The Brand Doctor mailbox: it gets every checkup and members' replies. */
+export function getBrandDoctorEmail() {
+  return process.env.BRAND_DOCTOR_EMAIL || "doctor@ourtalento.com";
+}
+
 export async function submitBrandDoctor(user: { _id: Types.ObjectId; firstName: string; lastName: string; email: string }, input: Record<string, unknown>) {
   const { questions } = await getBrandDoctorForm();
   const answers = readAnswers(questions, input.answers);
   const submission = await BrandDoctorSubmission.create({ userId: user._id, answers });
+  const freeCall = await freeCallAvailable(user._id);
+  const inbox = getBrandDoctorEmail();
   try {
     await sendBrandDoctorTeamEmail({
-      to: getTeamNotificationEmail(),
+      to: inbox,
       member: { name: `${user.firstName} ${user.lastName}`.trim(), email: user.email },
       answers: answers.map((a) => ({ prompt: a.prompt, answer: a.answer.join(", ") || "-" })),
     });
   } catch (error) {
     console.error("Brand Doctor team email failed", error);
   }
-  return { id: String(submission._id), freeCall: await freeCallAvailable(user._id) };
+  try {
+    await sendBrandDoctorMemberEmail({ email: user.email, firstName: user.firstName, replyTo: inbox, freeCall });
+  } catch (error) {
+    console.error("Brand Doctor member email failed", error);
+  }
+  return { id: String(submission._id), freeCall };
 }
 
 /** The member's latest checkup, for the app. */
