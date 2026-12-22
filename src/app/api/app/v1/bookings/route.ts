@@ -1,4 +1,6 @@
 import { Types } from "mongoose";
+import { freeCallAvailable } from "../../../../../lib/brand-doctor";
+import { BrandDoctorSubmission } from "../../../../../models/BrandDoctor";
 import { AppApiError, requireAppUser } from "../../../../../lib/app-auth";
 import { handleAppError, readJson } from "../../../../../lib/app-http";
 import { calMeetingUrl, CalUnavailableError, createCalBooking } from "../../../../../lib/cal-api";
@@ -53,7 +55,13 @@ export async function POST(request: Request) {
       body.kickoff === true &&
       profile.isKickoffMentor &&
       !(await MentorBooking.exists({ userId: user._id, kickoff: true, status: "booked" }));
-    const cost = kickoff ? 0 : (callType.credits ?? 1);
+    // After a Brand Doctor checkup: a free call with the kick-off mentor, once every 30 days.
+    const checkup =
+      !kickoff && profile.isKickoffMentor && typeof body.brandDoctorId === "string" && Types.ObjectId.isValid(body.brandDoctorId)
+        ? await BrandDoctorSubmission.findOne({ _id: body.brandDoctorId, userId: user._id, bookingId: null })
+        : null;
+    const brandDoctor = Boolean(checkup) && (await freeCallAvailable(user._id));
+    const cost = kickoff || brandDoctor ? 0 : (callType.credits ?? 1);
 
     const before = await getCallCredits(user);
     if (before.available < cost) {
@@ -72,6 +80,7 @@ export async function POST(request: Request) {
       startsAt,
       endsAt: new Date(startsAt.getTime() + minutes * 60 * 1000),
       kickoff,
+      brandDoctorId: brandDoctor ? checkup!._id : null,
     });
 
     // Two bookings at once could both pass the check above; the later one loses.
@@ -89,6 +98,7 @@ export async function POST(request: Request) {
         metadata: { mentorBookingId: String(booking._id), userId: String(user._id) },
       });
       booking.calBookingUid = cal.uid;
+      if (brandDoctor) await BrandDoctorSubmission.updateOne({ _id: checkup!._id }, { $set: { bookingId: booking._id } });
       booking.meetingUrl = calMeetingUrl(cal);
       if (cal.start) booking.startsAt = new Date(cal.start);
       if (cal.end) booking.endsAt = new Date(cal.end);

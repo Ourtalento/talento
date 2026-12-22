@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import { sendPushToUser } from "../../../../../lib/app-push";
-import { isLeadOrAdmin, requireCoach } from "../../../../../lib/coaching";
+import { isLeadOrAdmin } from "../../../../../lib/coaching";
+import { requirePortalUser } from "../../../../../lib/staff";
 import { ok } from "../../../../../lib/http";
 import { teamRouteError, TeamActionError } from "../../../../../lib/showing-up-admin";
 import { MentorBooking } from "../../../../../models/MentorBooking";
@@ -8,7 +9,7 @@ import { MentorBooking } from "../../../../../models/MentorBooking";
 /** The mentor writes the action items after a call; the member sees them in the app. */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const coach = await requireCoach();
+    const coach = await requirePortalUser(["coach", "mentor"]);
     const { id } = await params;
     const booking = Types.ObjectId.isValid(id) ? await MentorBooking.findById(id) : null;
     if (!booking || (!isLeadOrAdmin(coach) && String(booking.mentorId) !== String(coach._id))) throw new TeamActionError("Call not found.", 404);

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import { Accent } from "../../../../../components/brand/primitives";
 import {
   CheckInReply,
@@ -68,6 +68,14 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           <>
             {member.firstName} <Accent>{member.lastName}</Accent>
           </>
+        }
+        action={
+          <a
+            href={`/api/coach/members/${String(member._id)}/logbook`}
+            className="inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm text-bone ring-1 ring-white/15 transition hover:ring-gold/60"
+          >
+            <Download className="size-4" /> Download logbook
+          </a>
         }
         description={`Streak ${progress.streakDays} day${progress.streakDays === 1 ? "" : "s"} · Growth Score ${progress.score} (${progress.weeklyChange >= 0 ? "+" : ""}${progress.weeklyChange} this week) · ${progress.month.showedUp} days shown up and ${progress.month.missed} missed this month`}
       />

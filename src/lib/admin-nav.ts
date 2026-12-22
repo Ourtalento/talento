@@ -22,7 +22,7 @@ export function adminNav(): ShellNavSection[] {
         { href: `${ADMIN_BASE}/people`, label: "Users", icon: "users" },
         { href: `${ADMIN_BASE}/sessions`, label: "Signed in now", icon: "devices" },
         { href: `${ADMIN_BASE}/admin-manager`, label: "Admins", icon: "shield" },
-        { href: "/coach/team", label: "Coaching team", icon: "users" },
+        { href: "/coach/team", label: "Team", icon: "users" },
       ],
     },
     {
@@ -31,6 +31,7 @@ export function adminNav(): ShellNavSection[] {
         { href: "/coach/community", label: "Communities", icon: "chat" },
         { href: "/coach/pods", label: "Pods", icon: "boxes" },
         { href: "/coach/reports", label: "Reports", icon: "flag" },
+        { href: "/coach/brand-doctor", label: "Brand Doctor", icon: "checkin" },
         { href: "/coach/circle", label: "Growth Circle feed", icon: "circle", exact: true },
         { href: "/coach/circle/sessions", label: "Live sessions", icon: "live" },
       ],

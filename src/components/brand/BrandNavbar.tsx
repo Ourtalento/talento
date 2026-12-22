@@ -16,7 +16,7 @@ const LINKS = [
   { href: "/about", label: "About" },
 ];
 
-type SessionUser = { role: "student" | "admin" | "coach" };
+type SessionUser = { role: "student" | "admin" | "coach" | "mentor" | "manager" };
 
 export default function BrandNavbar() {
   const pathname = usePathname();

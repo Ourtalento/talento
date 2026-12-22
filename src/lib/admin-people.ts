@@ -59,6 +59,8 @@ const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function roleLabel(person: { role: string; isLeadCoach?: boolean | null }) {
   if (person.role === "admin") return "Admin";
   if (person.role === "coach") return person.isLeadCoach ? "Lead coach" : "Coach";
+  if (person.role === "mentor") return "Mentor";
+  if (person.role === "manager") return "Community manager";
   return "Member";
 }
 
@@ -102,7 +104,7 @@ export async function listPeople(filters: PeopleFilters) {
     ];
   }
   if (filters.role === "member") query.role = "student";
-  else if (filters.role === "coach" || filters.role === "admin") query.role = filters.role;
+  else if (["coach", "mentor", "manager", "admin"].includes(String(filters.role))) query.role = filters.role;
 
   if (filters.status === "suspended") query.suspendedAt = { $ne: null };
   else if (filters.status === "deleted") query.deletedAt = { $ne: null };

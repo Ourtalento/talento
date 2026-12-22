@@ -3,10 +3,11 @@ import { getCircleAccess } from "./circle";
 import { currencyForCountry } from "./offer-currency";
 import { CIRCLE_YEARLY, formatOfferMoney, getCirclePrice, getOffer } from "./offers";
 import { getCountryFromHeaders } from "./programs";
+import { canUsePortal, ROLE_LABELS } from "./staff";
 
 type AppUserInput = {
   _id: Types.ObjectId | string;
-  role: "student" | "admin" | "coach";
+  role: "student" | "admin" | "coach" | "mentor" | "manager";
   firstName: string;
   lastName: string;
   email: string;
@@ -23,6 +24,7 @@ type AppUserInput = {
   announcementPrefs?: { push?: boolean | null; email?: boolean | null } | null;
   emailVerified: boolean;
   coachActive?: boolean | null;
+  isLeadCoach?: boolean | null;
   paymentStatus?: boolean | null;
   accessStatus?: string | null;
   accessEndDate?: Date | string | null;
@@ -60,6 +62,8 @@ export async function toAppUser(user: AppUserInput) {
       email: user.announcementPrefs?.email !== false,
     },
     emailVerified: user.emailVerified,
+    /** Coaches, mentors, community managers and admins see their dashboard in the app. */
+    staff: canUsePortal(user) ? { role: user.role, label: user.isLeadCoach ? "Lead coach" : ROLE_LABELS[user.role] } : null,
     memberSince: user.createdAt ?? null,
     membership: {
       status: access.hasAccess ? ("active" as const) : access.accessEndsAt ? ("expired" as const) : ("none" as const),

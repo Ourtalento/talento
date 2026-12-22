@@ -25,7 +25,7 @@ export const CHAT_PHOTO_FOLDER = "ourtalento/chat";
 
 export type UserLike = {
   _id: Types.ObjectId | string;
-  role: "student" | "admin" | "coach";
+  role: "student" | "admin" | "coach" | "mentor" | "manager";
   firstName: string;
   lastName: string;
   username?: string | null;
@@ -60,7 +60,7 @@ export function toAppPerson(user: UserLike | null | undefined, moderatorIds: str
   }
   const id = String(user._id);
   const role =
-    user.role === "admin" ? ("team" as const) : user.role === "coach" ? ("mentor" as const) : moderatorIds.includes(id) ? ("mod" as const) : null;
+    user.role === "admin" ? ("team" as const) : user.role === "coach" || user.role === "mentor" ? ("mentor" as const) : moderatorIds.includes(id) ? ("mod" as const) : null;
   return {
     id,
     name: `${user.firstName} ${user.lastName}`.trim(),
@@ -154,7 +154,7 @@ export async function chatContext(conversation: ConversationLike, viewer: Viewer
     ctx.canRead = !banned;
     if (banned) ctx.postBlockedReason = "You can’t post in this community.";
     else if (!viewer.member && community.access !== "open") ctx.postBlockedReason = "Join the Growth Circle to post in this community.";
-    else if (!viewer.team && viewer.user.communitySlug !== community.slug) ctx.postBlockedReason = "Join this community to post here.";
+    else if (!moderator && viewer.user.communitySlug !== community.slug) ctx.postBlockedReason = "Join this community to post here.";
     else ctx.canPost = true;
     return ctx;
   }

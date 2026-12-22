@@ -1,5 +1,6 @@
 import { Types } from "mongoose";
-import { isLeadOrAdmin, requireCoach } from "../../../../../lib/coaching";
+import { isLeadOrAdmin } from "../../../../../lib/coaching";
+import { requirePortalUser } from "../../../../../lib/staff";
 import { ok } from "../../../../../lib/http";
 import { teamRouteError, TeamActionError } from "../../../../../lib/showing-up-admin";
 import { CALL_LENGTHS, MENTOR_EXPERTISE, MentorProfile } from "../../../../../models/MentorProfile";
@@ -18,11 +19,11 @@ const list = (value: unknown, max: number) =>
  */
 export async function PUT(request: Request, { params }: { params: Promise<{ userId: string }> }) {
   try {
-    const coach = await requireCoach();
+    const coach = await requirePortalUser(["coach", "mentor"]);
     const { userId } = await params;
     const lead = isLeadOrAdmin(coach);
     if (!Types.ObjectId.isValid(userId) || (!lead && String(coach._id) !== userId)) throw new TeamActionError("Mentor not found.", 404);
-    const mentor = await User.findOne({ _id: userId, role: { $in: ["coach", "admin"] } }, { _id: 1 });
+    const mentor = await User.findOne({ _id: userId, role: { $in: ["coach", "mentor", "admin"] } }, { _id: 1 });
     if (!mentor) throw new TeamActionError("Mentor not found.", 404);
 
     const body = await request.json().catch(() => ({}));

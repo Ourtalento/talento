@@ -24,7 +24,7 @@ export default async function MentorsPage() {
   const lead = isLeadOrAdmin(coach);
 
   const coaches = lead
-    ? await User.find({ role: "coach", coachActive: { $ne: false } }, { firstName: 1, lastName: 1, email: 1 }).sort({ firstName: 1 }).lean<CoachRow[]>()
+    ? await User.find({ role: { $in: ["coach", "mentor"] }, coachActive: { $ne: false } }, { firstName: 1, lastName: 1, email: 1 }).sort({ firstName: 1 }).lean<CoachRow[]>()
     : [{ _id: coach._id, firstName: coach.firstName, lastName: coach.lastName, email: coach.email }];
   const profiles = await MentorProfile.find({ userId: { $in: coaches.map((c) => c._id) } }).lean<(Omit<MentorProfileForm, "userId"> & { userId: unknown })[]>();
   const profileOf = new Map(profiles.map((p) => [String(p.userId), p]));
