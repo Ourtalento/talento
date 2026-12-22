@@ -11,7 +11,7 @@ const STREAK_FOR_FULL_MARKS = 14;
 
 export type DayTotals = Map<string, { total: number; done: number }>;
 
-async function totalsByDay(userId: Types.ObjectId | string, from: string, to: string): Promise<DayTotals> {
+export async function totalsByDay(userId: Types.ObjectId | string, from: string, to: string): Promise<DayTotals> {
   const rows = await Task.aggregate<{ _id: string; total: number; done: number }>([
     { $match: { userId: new Types.ObjectId(String(userId)), day: { $gte: from, $lte: to } } },
     { $group: { _id: "$day", total: { $sum: 1 }, done: { $sum: { $cond: ["$done", 1, 0] } } } },
@@ -23,7 +23,7 @@ async function totalsByDay(userId: Types.ObjectId | string, from: string, to: st
  * A day counts as shown-up when it had tasks and every one was done. Days with
  * no tasks are rest days: they neither break nor extend a streak (up to a week).
  */
-function statusOf(totals: DayTotals, day: string, today: string): DayStatus {
+export function statusOf(totals: DayTotals, day: string, today: string): DayStatus {
   const t = totals.get(day);
   if (day > today) return "upcoming";
   if (!t || t.total === 0) return day === today ? "today" : "rest";
@@ -61,7 +61,7 @@ export function streakAt(totals: DayTotals, today: string) {
  * days, 30% is the current streak (full marks at 14 days). It rises with steady
  * work and falls when people slip.
  */
-function scoreAt(totals: DayTotals, today: string) {
+export function scorePartsAt(totals: DayTotals, today: string) {
   let total = 0;
   let done = 0;
   for (const day of daysBetween(addDays(today, -(SCORE_WINDOW_DAYS - 1)), today)) {
@@ -78,7 +78,11 @@ function scoreAt(totals: DayTotals, today: string) {
   }
   const completion = total ? done / total : 0;
   const streak = Math.min(streakAt(totals, today), STREAK_FOR_FULL_MARKS) / STREAK_FOR_FULL_MARKS;
-  return Math.round(100 * (0.7 * completion + 0.3 * streak));
+  return { completion, streak, score: Math.round(100 * (0.7 * completion + 0.3 * streak)) };
+}
+
+function scoreAt(totals: DayTotals, today: string) {
+  return scorePartsAt(totals, today).score;
 }
 
 /** Streak, Growth Score and its change over the week, and this month's tracker. */
