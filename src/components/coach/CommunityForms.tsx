@@ -218,12 +218,12 @@ export function PodMemberControls({ podId, members }: { podId: string; members: 
   );
 }
 
-export function ReportActions({ reportId, targetType }: { reportId: string; targetType: string }) {
+export function ReportActions({ reportId, targetType, endpoint = "/api/coach/reports" }: { reportId: string; targetType: string; endpoint?: string }) {
   const { busy, error, run } = useAction();
   const [note, setNote] = useState("");
   const act = (action: string, confirmText?: string) => {
     if (confirmText && !window.confirm(confirmText)) return;
-    void run(action, () => send(`/api/coach/reports/${reportId}`, "POST", { action, note }));
+    void run(action, () => send(`${endpoint}/${reportId}`, "POST", { action, note }));
   };
   return (
     <div className="space-y-3">

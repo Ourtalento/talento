@@ -106,7 +106,7 @@ export async function listAppMentors(filter: Record<string, unknown> = {}) {
   const profiles = await MentorProfile.find({ published: true, ...filter }).lean<Profile[]>();
   const users = await User.find({
     _id: { $in: profiles.map((p) => p.userId) },
-    role: { $in: ["coach", "admin"] },
+    role: { $in: ["coach", "mentor", "admin"] },
     coachActive: { $ne: false },
   }).lean<MentorUser[]>();
   const byId = new Map(users.map((u) => [String(u._id), u]));

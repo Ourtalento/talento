@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { AppApiError } from "./app-auth";
 import { fail } from "./http";
+import { TeamActionError } from "./showing-up-admin";
 
 /**
  * Error responses for the mobile app API. Same `{ success, message, details }`
@@ -9,6 +10,7 @@ import { fail } from "./http";
  */
 export function handleAppError(error: unknown) {
   if (error instanceof AppApiError) return fail(error.message, error.status, error.details);
+  if (error instanceof TeamActionError) return fail(error.message, error.status);
   if (error instanceof SyntaxError) return fail("The request body is not valid JSON.", 400);
   console.error("App API error", error);
   return fail("Something went wrong. Try again.", 500);

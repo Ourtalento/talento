@@ -17,6 +17,8 @@ const mentorBookingSchema = new Schema(
     cancelledAt: { type: Date, default: null },
     creditsRefunded: { type: Boolean, default: false },
     kickoff: { type: Boolean, default: false },
+    // A free call booked after a Brand Doctor checkup.
+    brandDoctorId: { type: Schema.Types.ObjectId, ref: "BrandDoctorSubmission", default: null },
     reminderSentAt: { type: Date, default: null },
     rating: { type: Number, min: 1, max: 5, default: null },
     review: { type: String, default: "", trim: true, maxlength: 1000 },

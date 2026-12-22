@@ -1423,3 +1423,61 @@ export async function sendManualPaymentRequestEmail({
     }),
   });
 }
+
+/** An admin added someone to the team: a link to choose their password. */
+export async function sendStaffInviteEmail({
+  email,
+  firstName,
+  roleLabel,
+  setupUrl,
+}: {
+  email: string;
+  firstName: string;
+  roleLabel: string;
+  setupUrl: string;
+}) {
+  const subject = `You're on the Ourtalento team as ${roleLabel.toLowerCase()}`;
+  await sendMail({
+    to: email,
+    subject,
+    html: emailShell({
+      preheader: subject,
+      children: consultingEmail(
+        firstName,
+        [
+          `You've been added to Ourtalento as ${roleLabel.toLowerCase()}. Choose a password to open your dashboard.`,
+          "Use the same email and password on the website (ourtalento.com/coach/login) and in the Ourtalento app.",
+          "The link works for 30 days. If it runs out, ask the admin to send a new one.",
+        ],
+        { href: setupUrl, label: "Choose my password" }
+      ),
+    }),
+  });
+}
+
+/** A member finished the Brand Doctor checkup: their answers, for the team. */
+export async function sendBrandDoctorTeamEmail({
+  to,
+  member,
+  answers,
+}: {
+  to: string;
+  member: { name: string; email: string };
+  answers: { prompt: string; answer: string }[];
+}) {
+  const subject = `Brand Doctor: ${member.name} finished the checkup`;
+  const rows = answers
+    .map(
+      (a) =>
+        `<p style="margin:0 0 4px;color:#8a8780;font-size:13px">${escapeHtml(a.prompt)}</p><p style="margin:0 0 16px;font-size:15px">${escapeHtml(a.answer)}</p>`
+    )
+    .join("");
+  await sendMail({
+    to,
+    subject,
+    html: emailShell({
+      preheader: subject,
+      children: `<p style="margin:0 0 16px;font-size:15px">${escapeHtml(member.name)} (${escapeHtml(member.email)}) answered the Brand Doctor checkup in the app. They can book a free call next.</p>${rows}<p style="margin:16px 0 0;font-size:13px;color:#8a8780">See every checkup in the team portal under Brand Doctor.</p>`,
+    }),
+  });
+}

@@ -3,6 +3,7 @@ import { sendPushToUser } from "./app-push";
 import { audit } from "./audit";
 import { previewOf } from "./chat";
 import { isLeadOrAdmin } from "./coaching";
+import { managesCommunity } from "./staff";
 import { communityConversation, type CommunityLike } from "./communities";
 import { chatChannel, publish } from "./realtime";
 import { TeamActionError } from "./showing-up-admin";
@@ -17,7 +18,7 @@ import { User } from "../models/User";
  * queue. Only admins and the lead coach can use it.
  */
 
-type Coach = { _id: Types.ObjectId | string; role: string; isLeadCoach?: boolean | null };
+type Coach = { _id: Types.ObjectId | string; role: string; isLeadCoach?: boolean | null; coachActive?: boolean | null };
 
 export function requireCommunityTeam(coach: Coach) {
   if (!isLeadOrAdmin(coach)) throw new TeamActionError("Only admins and the lead coach can manage communities.", 403);
@@ -152,7 +153,9 @@ export async function deleteCommunity(coach: Coach, slug: string, confirm: unkno
 
 /** Lets someone back into a community they were removed from. */
 export async function unbanFromCommunity(coach: Coach, slug: string, userId: string) {
-  requireCommunityTeam(coach);
+  const community = await Community.findOne({ slug }, { moderatorIds: 1 });
+  if (!community) throw new TeamActionError("Community not found.", 404);
+  if (!managesCommunity(coach, community)) throw new TeamActionError("You don’t manage that community.", 403);
   if (!Types.ObjectId.isValid(userId)) throw new TeamActionError("Member not found.", 404);
   await Community.updateOne({ slug }, { $pull: { bannedIds: new Types.ObjectId(userId) } });
   await audit({
@@ -264,7 +267,7 @@ export async function removeMessage(coach: Coach, messageId: string) {
 }
 
 /** Which community a reported person or message belongs to, for a ban. */
-async function communityForReport(report: { targetType: string; targetId: string }) {
+export async function communityForReport(report: { targetType: string; targetId: string }) {
   if (report.targetType === "community") return { community: await Community.findOne({ slug: report.targetId }), userId: null };
   let userId = report.targetId;
   if (report.targetType === "message") {
@@ -279,11 +282,15 @@ async function communityForReport(report: { targetType: string; targetId: string
 }
 
 export async function resolveReport(coach: Coach, id: string, action: unknown, note: unknown) {
-  requireCommunityTeam(coach);
   if (!REPORT_ACTIONS.includes(action as ReportAction)) throw new TeamActionError("Choose what to do.");
   if (!Types.ObjectId.isValid(id)) throw new TeamActionError("Report not found.", 404);
   const report = await Report.findById(id);
   if (!report) throw new TeamActionError("Report not found.", 404);
+  // Community managers handle reports from their own communities only.
+  if (!isLeadOrAdmin(coach)) {
+    const { community } = await communityForReport(report).catch(() => ({ community: null }));
+    if (!community || !managesCommunity(coach, community)) throw new TeamActionError("That report isn’t from a community you manage.", 403);
+  }
 
   let resolution = text(note, 300);
   if (action === "remove_message") {

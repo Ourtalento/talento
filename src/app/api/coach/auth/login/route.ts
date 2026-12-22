@@ -4,10 +4,11 @@ import { connectToDatabase } from "../../../../../lib/db";
 import { fail, handleRouteError, ok } from "../../../../../lib/http";
 import { comparePassword } from "../../../../../lib/password";
 import { setSessionCookie } from "../../../../../lib/session";
+import { canUsePortal, portalHome } from "../../../../../lib/staff";
 import { toSessionUser } from "../../../../../lib/users";
 import { User } from "../../../../../models/User";
 
-/** Sign in to the coach portal. Admins can use it too. */
+/** Sign in to the team portal: admins, coaches, mentors and community managers. */
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
 
     await connectToDatabase();
     const user = await User.findOne({ email });
-    const allowed = user && (user.role === "admin" || (user.role === "coach" && user.coachActive !== false));
+    const allowed = user && canUsePortal(user);
     if (!allowed || !(await comparePassword(password, user.passwordHash))) {
       await recordSignIn({ surface: "coach", email, user: allowed ? user : null, ok: false, reason: allowed ? "wrong password" : "not on the team", request });
       return fail("Invalid email or password.", 401);
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
     await recordSignIn({ surface: "coach", email, user, ok: true, request });
 
     await setSessionCookie(toSessionUser({ ...user.toObject(), emailVerified: true }));
-    return ok({ redirectTo: "/coach" });
+    return ok({ redirectTo: portalHome(user.role) });
   } catch (error) {
     return handleRouteError(error);
   }

@@ -9,7 +9,7 @@ const secret = new TextEncoder().encode(
 );
 
 type SessionPayload = {
-  role: "student" | "admin" | "coach";
+  role: "student" | "admin" | "coach" | "mentor" | "manager";
   email?: string;
   emailVerified?: boolean;
 };
@@ -26,9 +26,16 @@ async function getSession(request: NextRequest) {
   }
 }
 
+const ROLE_PAGES: Partial<Record<SessionPayload["role"], string[]>> = {
+  mentor: ["/coach/calls", "/coach/my-profile"],
+  manager: ["/coach/my-communities"],
+};
+
 function homeFor(role: SessionPayload["role"]) {
   if (role === "admin") return "/silencekeepsitgoingtalentoprecious/dashboard";
   if (role === "coach") return "/coach";
+  if (role === "mentor") return "/coach/calls";
+  if (role === "manager") return "/coach/my-communities";
   return "/dashboard";
 }
 
@@ -137,20 +144,28 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  // Coach portal: coaches and admins only.
+  // Team portal: admins, coaches, mentors and community managers.
   if (pathname.startsWith("/coach") && pathname !== "/coach/login") {
     if (!session) {
       return NextResponse.redirect(new URL("/coach/login", request.url));
     }
-    if (session.role !== "coach" && session.role !== "admin") {
+    if (session.role === "student") {
+      return NextResponse.redirect(new URL(homeFor(session.role), request.url));
+    }
+    // Mentors and community managers only have their own pages.
+    const own = ROLE_PAGES[session.role];
+    if (own && !own.some((page) => pathname === page || pathname.startsWith(`${page}/`))) {
       return NextResponse.redirect(new URL(homeFor(session.role), request.url));
     }
   }
 
   // "?ended" comes from the portal when the account behind the cookie is gone or
   // deactivated: show the form instead of bouncing back to the portal forever.
-  if (pathname === "/coach/login" && !request.nextUrl.searchParams.has("ended") && (session?.role === "coach" || session?.role === "admin")) {
-    return NextResponse.redirect(new URL("/coach", request.url));
+  // Admins and coaches land on /coach (which sends a stale cookie back here with
+  // "?ended"); mentors and managers on their own page.
+  if (pathname === "/coach/login" && !request.nextUrl.searchParams.has("ended") && session && session.role !== "student") {
+    const home = session.role === "mentor" || session.role === "manager" ? homeFor(session.role) : "/coach";
+    return NextResponse.redirect(new URL(home, request.url));
   }
 
   if (session?.role === "student" && studentAuthRoutes.includes(pathname)) {
