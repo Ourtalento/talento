@@ -18,7 +18,7 @@ import { createCalBooking } from "../../src/lib/cal-api";
 import { communityConversation } from "../../src/lib/communities";
 import { createAccountSetupUrl } from "../../src/lib/guest-checkout";
 import { collectLogbook, pdfSafe, renderLogbookPdf } from "../../src/lib/logbook";
-import { sendBrandDoctorTeamEmail, sendStaffInviteEmail } from "../../src/lib/mailer";
+import { sendBrandDoctorMemberEmail, sendBrandDoctorTeamEmail, sendStaffInviteEmail } from "../../src/lib/mailer";
 import { hashPassword } from "../../src/lib/password";
 import { getCurrentUserDocument } from "../../src/lib/server-auth";
 import { BrandDoctorSubmission } from "../../src/models/BrandDoctor";
@@ -45,6 +45,7 @@ jest.mock("../../src/lib/app-push", () => ({ sendPushToUser: jest.fn().mockResol
 jest.mock("../../src/lib/mailer", () => ({
   sendStaffInviteEmail: jest.fn().mockResolvedValue(undefined),
   sendBrandDoctorTeamEmail: jest.fn().mockResolvedValue(undefined),
+  sendBrandDoctorMemberEmail: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock("../../src/lib/cal-api", () => ({
   ...jest.requireActual("../../src/lib/cal-api"),
@@ -54,6 +55,7 @@ jest.mock("../../src/lib/cal-api", () => ({
 const currentUser = jest.mocked(getCurrentUserDocument);
 const invite = jest.mocked(sendStaffInviteEmail);
 const teamEmail = jest.mocked(sendBrandDoctorTeamEmail);
+const memberEmail = jest.mocked(sendBrandDoctorMemberEmail);
 const cal = jest.mocked(createCalBooking);
 const DAY = 86_400_000;
 jest.setTimeout(30_000);
@@ -306,6 +308,9 @@ describe("the Brand Doctor", () => {
     const saved = await BrandDoctorSubmission.findOne({ userId: member._id });
     expect(saved!.answers.find((a: { questionId: string }) => a.questionId === "where").answer).toEqual(["LinkedIn"]);
     expect(teamEmail).toHaveBeenCalledTimes(1);
+    expect(teamEmail.mock.calls[0][0].to).toBe("doctor@ourtalento.com");
+    expect(memberEmail).toHaveBeenCalledTimes(1);
+    expect(memberEmail.mock.calls[0][0]).toMatchObject({ email: member.email, replyTo: "doctor@ourtalento.com" });
   });
 
   it("gives one free call per checkup, at most once every 30 days, even without a membership", async () => {
