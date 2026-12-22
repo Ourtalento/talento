@@ -22,6 +22,8 @@ export type LibraryItemLike = {
   minutes?: number | null;
   whatYouGet?: string[] | null;
   file?: FileLike | null;
+  /** Optional audio version of a book, so it can be listened to as well as read. */
+  audio?: FileLike | null;
   lessons?: { key: string; title: string; minutes?: number | null; summary?: string | null; file?: FileLike | null }[] | null;
   access: string;
   priceNgn?: number | null;
@@ -65,6 +67,7 @@ export function toAppLibraryItem(item: LibraryItemLike, viewer: LibraryViewer, o
     owned,
     locked: !open,
     hasFile: hasFile(item.file),
+    hasAudio: hasFile(item.audio),
     lessons: (item.lessons ?? []).map((l) => ({
       id: l.key,
       title: l.title,
@@ -89,6 +92,20 @@ export function isPlayableVideo(file: FileLike) {
   // resourceType defaults to "video", so it only counts for uploaded files.
   if (file.publicId) return file.resourceType === "video";
   return /\.(mp4|m4v|mov|m3u8)(\?|$)/i.test(file.url ?? "");
+}
+
+const AUDIO = /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i;
+
+/**
+ * How the app should show a file: "pdf" in its reader, "audio" in its player,
+ * "video" in its video player, anything else ("file") in the browser.
+ */
+export function fileFormat(file: FileLike): "pdf" | "audio" | "video" | "file" {
+  const path = (file.name || file.url || file.publicId || "").split("?")[0];
+  if (/\.pdf$/i.test(path)) return "pdf";
+  if (AUDIO.test(path)) return "audio";
+  if (isPlayableVideo(file)) return "video";
+  return "file";
 }
 
 export function fileLink(file: FileLike) {

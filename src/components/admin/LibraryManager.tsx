@@ -26,6 +26,9 @@ export type LibraryRow = {
   fileName: string;
   fileUrl: string;
   hasUpload: boolean;
+  audioName: string;
+  audioUrl: string;
+  hasAudioUpload: boolean;
   hasContent: boolean;
   owners: number;
   sold: number;
@@ -39,10 +42,31 @@ const ACCESS: Record<LibraryRow["access"], { label: string; tone: ChipTone }> = 
 };
 const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
 
-/** The item form: details, who gets it and the price, the file, and course lessons. */
-function ItemFields({ item, onUploading }: { item?: LibraryRow; onUploading: (busy: boolean) => void }) {
-  const [access, setAccess] = useState<LibraryRow["access"]>(item?.access ?? "free");
-  const [upload, setUpload] = useState<{ publicId: string; resourceType: string; name: string } | null>(null);
+type Uploaded = { publicId: string; resourceType: string; name: string };
+
+/** Upload one file straight to private storage; used for the main file and the audio version. */
+function UploadField({
+  prefix,
+  title,
+  hint,
+  accept,
+  current,
+  currentUrl,
+  linkLabel,
+  defaultResourceType,
+  onUploading,
+}: {
+  prefix: "file" | "audio";
+  title: string;
+  hint: string;
+  accept?: string;
+  current?: string;
+  currentUrl?: string;
+  linkLabel: string;
+  defaultResourceType: string;
+  onUploading: (busy: boolean) => void;
+}) {
+  const [upload, setUpload] = useState<Uploaded | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
 
@@ -59,7 +83,7 @@ function ItemFields({ item, onUploading }: { item?: LibraryRow; onUploading: (bu
       const response = await fetch(ticket.uploadUrl, { method: "POST", body: form });
       const body = (await response.json().catch(() => null)) as { public_id?: string; resource_type?: string; error?: { message?: string } } | null;
       if (!response.ok || !body?.public_id) throw new Error(body?.error?.message ?? "Upload failed.");
-      setUpload({ publicId: body.public_id, resourceType: body.resource_type ?? "raw", name: file.name });
+      setUpload({ publicId: body.public_id, resourceType: body.resource_type ?? defaultResourceType, name: file.name });
     } catch (caught) {
       setUploadError(caught instanceof Error ? caught.message : "Upload failed.");
     } finally {
@@ -69,10 +93,35 @@ function ItemFields({ item, onUploading }: { item?: LibraryRow; onUploading: (bu
   }
 
   return (
+    <div className="space-y-3 rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/10">
+      <p className="text-sm font-medium text-bone">{title}</p>
+      <p className="text-xs text-ash">
+        {hint}
+        {current ? ` Current upload: ${current}. Leave both empty to keep it.` : ""}
+      </p>
+      <Button component="label" variant="outlined" color="inherit" startIcon={uploading ? <CircularProgress size={14} /> : <Upload size={16} />} sx={{ alignSelf: "flex-start" }}>
+        {upload ? `Uploaded: ${upload.name}` : "Upload a file"}
+        <input type="file" hidden accept={accept} onChange={(event) => void onFile(event.target.files?.[0])} />
+      </Button>
+      <input type="hidden" name={`${prefix}PublicId`} value={upload?.publicId ?? ""} />
+      <input type="hidden" name={`${prefix}ResourceType`} value={upload?.resourceType ?? defaultResourceType} />
+      <input type="hidden" name={`${prefix}Name`} value={upload?.name ?? current ?? ""} />
+      <TextField name={`${prefix}Url`} label={linkLabel} defaultValue={currentUrl} placeholder="https://…" size="small" fullWidth />
+      {uploadError ? <p className="text-sm text-red-400">{uploadError}</p> : null}
+    </div>
+  );
+}
+
+/** The item form: details, who gets it and the price, the file, an audio version, and course lessons. */
+function ItemFields({ item, onUploading }: { item?: LibraryRow; onUploading: (busy: boolean) => void }) {
+  const [access, setAccess] = useState<LibraryRow["access"]>(item?.access ?? "free");
+  const [type, setType] = useState(item?.type ?? "ebook");
+
+  return (
     <>
       <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
         <TextField name="title" label="Title" required defaultValue={item?.title} size="small" autoFocus />
-        <TextField name="type" select label="Kind" defaultValue={item?.type ?? "ebook"} size="small">
+        <TextField name="type" select label="Kind" value={type} onChange={(event) => setType(event.target.value)} size="small">
           {Object.entries(TYPES).map(([value, label]) => (
             <MenuItem key={value} value={value}>
               {label}
@@ -134,22 +183,30 @@ function ItemFields({ item, onUploading }: { item?: LibraryRow; onUploading: (bu
         </p>
       </div>
 
-      <div className="space-y-3 rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/10">
-        <p className="text-sm font-medium text-bone">File</p>
-        <p className="text-xs text-ash">
-          Upload it (kept private, opened through links that expire) or paste a link to where it’s hosted.
-          {item?.hasUpload ? ` Current upload: ${item.fileName || "a file"}. Leave both empty to keep it.` : ""}
-        </p>
-        <Button component="label" variant="outlined" color="inherit" startIcon={uploading ? <CircularProgress size={14} /> : <Upload size={16} />} sx={{ alignSelf: "flex-start" }}>
-          {upload ? `Uploaded: ${upload.name}` : "Upload a file"}
-          <input type="file" hidden onChange={(event) => void onFile(event.target.files?.[0])} />
-        </Button>
-        <input type="hidden" name="filePublicId" value={upload?.publicId ?? ""} />
-        <input type="hidden" name="fileResourceType" value={upload?.resourceType ?? "raw"} />
-        <input type="hidden" name="fileName" value={upload?.name ?? item?.fileName ?? ""} />
-        <TextField name="fileUrl" label="…or a link" defaultValue={item?.fileUrl} placeholder="https://…" size="small" fullWidth />
-        {uploadError ? <p className="text-sm text-red-400">{uploadError}</p> : null}
-      </div>
+      <UploadField
+        prefix="file"
+        title="File"
+        hint="A PDF opens in the app’s reader and an audio file in its player. Upload it (kept private, opened through links that expire) or paste a link to where it’s hosted."
+        current={item?.hasUpload ? item.fileName || "a file" : undefined}
+        currentUrl={item?.fileUrl}
+        linkLabel="…or a link"
+        defaultResourceType="raw"
+        onUploading={onUploading}
+      />
+
+      {type === "ebook" ? (
+        <UploadField
+          prefix="audio"
+          title="Audio version (optional)"
+          hint="The book read aloud. Members can then read it or listen to it in the app."
+          accept="audio/*"
+          current={item?.hasAudioUpload ? item.audioName || "an audio file" : undefined}
+          currentUrl={item?.audioUrl}
+          linkLabel="…or a link to the audio"
+          defaultResourceType="video"
+          onUploading={onUploading}
+        />
+      ) : null}
 
       <TextField
         name="lessons"

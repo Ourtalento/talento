@@ -26,6 +26,7 @@ type ItemRow = {
   pricePoints: number;
   published: boolean;
   file?: { publicId?: string; url?: string; name?: string };
+  audio?: { publicId?: string; url?: string; name?: string };
 };
 
 export default async function LibraryAdminPage() {
@@ -60,6 +61,9 @@ export default async function LibraryAdminPage() {
     fileName: i.file?.name ?? "",
     fileUrl: i.file?.url ?? "",
     hasUpload: Boolean(i.file?.publicId),
+    audioName: i.audio?.name ?? "",
+    audioUrl: i.audio?.url ?? "",
+    hasAudioUpload: Boolean(i.audio?.publicId),
     hasContent: Boolean(i.file?.publicId || i.file?.url || i.lessons?.length),
     owners: ownersOf.get(String(i._id))?.n ?? 0,
     sold: ownersOf.get(String(i._id))?.sold ?? 0,
