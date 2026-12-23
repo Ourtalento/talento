@@ -1,4 +1,4 @@
-import { ArrowUpRight, Building2, Sparkles } from "lucide-react";
+import { ArrowUpRight, Building2, UsersRound } from "lucide-react";
 import { Accent, ButtonLink, Container, Eyebrow } from "../primitives";
 import { Reveal } from "../motion";
 
@@ -62,7 +62,7 @@ export default function Ecosystem() {
                       <img src={community.image} alt="" className="size-12 rounded-xl object-cover ring-1 ring-white/10" />
                     ) : (
                       <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-gold/10 text-gold ring-1 ring-gold/20">
-                        <Sparkles className="size-5" />
+                        <UsersRound className="size-5" />
                       </span>
                     )}
                     <span className="flex-1">

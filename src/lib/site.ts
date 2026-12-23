@@ -51,3 +51,15 @@ export function getSiteJsonLd() {
     ],
   };
 }
+
+/**
+ * Store listings for the Ourtalento app. Leave a link as null until that
+ * listing is live: its badge then shows "Coming soon" instead of linking.
+ */
+export const APP_LINKS: { appStore: string | null; playStore: string | null } = {
+  appStore: null,
+  playStore: null,
+};
+
+/** Where privacy and data requests go. */
+export const PRIVACY_EMAIL = "support@ourtalento.com";

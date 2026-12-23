@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertCircle, ArrowUpRight, ClipboardCheck, CreditCard, FileText, Sparkles } from "lucide-react";
+import { AlertCircle, ArrowUpRight, ClipboardCheck, CreditCard, FileText, CalendarPlus } from "lucide-react";
 import { DashboardHeading } from "../../components/portal/DashboardHeading";
 import {
   BookButton,
@@ -102,7 +102,7 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
     }
     if (engagement.status === "awaiting_booking" && engagement.bookingUrl) {
       actions.push({
-        icon: Sparkles,
+        icon: CalendarPlus,
         title: "Book your session",
         body: `Pick a time for your ${engagement.name}.`,
         href: engagement.bookingUrl,
@@ -154,7 +154,7 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
 
       {!brandBuild && credit?.available ? (
         <div className="flex flex-wrap items-center gap-4 rounded-[1.75rem] bg-gradient-to-r from-gold/20 via-gold/10 to-transparent p-6 ring-1 ring-gold/40">
-          <Sparkles className="size-6 text-gold" />
+          <CalendarPlus className="size-6 text-gold" />
           <div className="flex-1">
             <p className="font-display text-lg text-bone">Your audit fee counts toward Brand Build.</p>
             <p className="text-sm text-ash">
