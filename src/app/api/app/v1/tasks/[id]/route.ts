@@ -4,7 +4,8 @@ import { handleAppError, noContent, readJson } from "../../../../../../lib/app-h
 import { ok } from "../../../../../../lib/http";
 import { addDays, isValidDay, lagosDay } from "../../../../../../lib/lagos-time";
 import { awardForTaskDay } from "../../../../../../lib/points-earning";
-import { readDueTime, toAppTask } from "../../../../../../lib/showing-up";
+import { readTimeRange, toAppTask, visibleTaskFilter } from "../../../../../../lib/showing-up";
+import { Goal } from "../../../../../../models/Goal";
 import { Task } from "../../../../../../models/Task";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,21 @@ async function findTask(request: Request, params: Promise<{ id: string }>) {
   const task = await Task.findOne({ _id: id, userId: user._id });
   if (!task) throw new AppApiError("Task not found.", 404);
   return task;
+}
+
+/** One task with its goal's title: the task's own screen in the app. */
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const user = await requireAppUser(request);
+    const { id } = await params;
+    if (!Types.ObjectId.isValid(id)) throw new AppApiError("Task not found.", 404);
+    const task = await Task.findOne({ _id: id, userId: user._id, ...(await visibleTaskFilter(user)) });
+    if (!task) throw new AppApiError("Task not found.", 404);
+    const goal = await Goal.findOne({ _id: task.goalId, userId: user._id }, { title: 1 }).lean<{ title: string }>();
+    return ok({ task: toAppTask(task.toObject()), goal: goal ? { id: String(task.goalId), title: goal.title } : null });
+  } catch (error) {
+    return handleAppError(error);
+  }
 }
 
 /**
@@ -43,7 +59,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         }
         task.day = body.day;
       }
-      if (body.dueTime !== undefined) task.dueTime = readDueTime(body.dueTime);
+      if (body.startTime !== undefined || body.dueTime !== undefined) {
+        const range = readTimeRange(
+          body.startTime !== undefined ? body.startTime : task.startTime,
+          body.dueTime !== undefined ? body.dueTime : task.dueTime
+        );
+        task.startTime = range.startTime;
+        task.dueTime = range.dueTime;
+      }
+      if (typeof body.details === "string") task.details = body.details.trim().slice(0, 2000);
     }
     await task.save();
     // Points for finishing the day (and any streak milestone). Unticking never takes them back.

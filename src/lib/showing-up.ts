@@ -40,7 +40,9 @@ export function toAppTask(task: {
   title: string;
   minutes: number;
   tip?: string | null;
+  startTime?: string | null;
   dueTime?: string | null;
+  details?: string | null;
   done: boolean;
   createdBy?: { kind?: string | null } | null;
 }) {
@@ -51,7 +53,9 @@ export function toAppTask(task: {
     title: task.title,
     minutes: task.minutes,
     tip: task.tip ?? "",
+    startTime: task.startTime ?? null,
     dueTime: task.dueTime ?? null,
+    details: task.details ?? "",
     done: task.done,
     createdBy: (task.createdBy?.kind ?? "user") as "user" | "team" | "mentor",
   };
@@ -165,6 +169,14 @@ export async function menteeIdsOf(coachId: Id) {
 const DUE_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** Reads an optional "HH:mm" due time; null clears it. */
+/** A start and end time on the same day: the start must come first. */
+export function readTimeRange(start: unknown, end: unknown) {
+  const startTime = readDueTime(start);
+  const dueTime = readDueTime(end);
+  if (startTime && dueTime && startTime >= dueTime) throw new AppApiError("The end time must be after the start time.", 400);
+  return { startTime, dueTime };
+}
+
 export function readDueTime(value: unknown): string | null {
   if (value === undefined || value === null || value === "") return null;
   if (typeof value !== "string" || !DUE_TIME.test(value)) throw new AppApiError("Pick a time like 17:00.", 400);

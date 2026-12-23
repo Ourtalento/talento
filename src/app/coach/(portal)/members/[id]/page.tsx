@@ -32,7 +32,18 @@ export const metadata: Metadata = { title: "Member" };
 const AUTHOR: Record<string, string> = { user: "Them", team: "Team", mentor: "Mentor" };
 const MOOD: Record<string, string> = { rough: "😣 Rough", meh: "😕 Meh", okay: "🙂 Okay", good: "😊 Good", great: "🤩 Great" };
 
-type TaskRow = { _id: unknown; day: string; title: string; minutes: number; done: boolean; tip?: string; createdBy?: { kind?: string } };
+type TaskRow = {
+  _id: unknown;
+  goalId: unknown;
+  day: string;
+  title: string;
+  minutes: number;
+  done: boolean;
+  tip?: string;
+  startTime?: string | null;
+  dueTime?: string | null;
+  createdBy?: { kind?: string };
+};
 
 export default async function MemberPage({ params }: { params: Promise<{ id: string }> }) {
   const coach = await requireCoach();
@@ -55,6 +66,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   const mentorName = new Map(mentors.map((m) => [String(m._id), `${m.firstName} ${m.lastName}`]));
 
   const days = [...new Set(tasks.map((t) => t.day))];
+  const goalTitle = new Map(goals.map((g) => [String(g._id), g.title]));
   const activeGoals = goals.filter((g) => g.status === "active").map((g) => ({ id: String(g._id), title: g.title }));
 
   return (
@@ -118,7 +130,14 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
                         <span className={`size-2.5 shrink-0 rounded-full ${t.done ? "bg-gold" : day < today ? "bg-red-400" : "bg-white/20"}`} />
                         <span className={`min-w-0 flex-1 ${t.done ? "text-ash line-through" : "text-bone"}`}>{t.title}</span>
                         <span className="text-xs text-smoke">
-                          {t.minutes} min · {AUTHOR[t.createdBy?.kind ?? "user"]}
+                          {[
+                            goalTitle.get(String(t.goalId)),
+                            t.startTime && t.dueTime ? `${t.startTime}–${t.dueTime}` : t.dueTime ? `by ${t.dueTime}` : t.startTime ? `from ${t.startTime}` : null,
+                            `${t.minutes} min`,
+                            AUTHOR[t.createdBy?.kind ?? "user"],
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </span>
                         {t.createdBy?.kind !== "user" && day >= today ? <DeleteTaskButton taskId={String(t._id)} /> : null}
                       </li>

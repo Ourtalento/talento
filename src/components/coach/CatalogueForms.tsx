@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Ban, Check, PackageCheck, ScanLine, Truck, Undo2, Upload } from "lucide-react";
 import { brandInputClass } from "../brand/primitives";
 import { ErrorText, Spinner, ghostButton, goldButton, send, useAction } from "./form-kit";
+import { ImageUploadField, MultiImageUploadField } from "./ImageUploadField";
 
 /** Forms for the catalogue: events, check-in, Library items, merch, promo codes and orders. */
 
@@ -148,10 +149,7 @@ export function EventForm({ event }: { event?: EventFormValues }) {
           <input name="capacity" inputMode="numeric" defaultValue={event?.capacity ?? 0} className={brandInputClass} />
         </label>
       </div>
-      <label className={label}>
-        Cover image link
-        <input name="coverUrl" defaultValue={event?.coverUrl} placeholder="https://…" className={brandInputClass} />
-      </label>
+      <ImageUploadField name="coverUrl" label="Cover image" sizeHint="1600 × 900 px (16:9 landscape)" defaultValue={event?.coverUrl} folder="events" aspect="aspect-video" />
       <div className="flex flex-wrap gap-5">
         <Toggle name="registrationOpen" defaultChecked={event?.registrationOpen ?? true}>
           Registration open
@@ -364,10 +362,12 @@ export function LibraryForm({ item }: { item?: LibraryFormValues }) {
           Tags, comma separated
           <input name="tags" defaultValue={item?.tags} placeholder="career, cv" className={brandInputClass} />
         </label>
-        <label className={label}>
-          Cover image link
-          <input name="coverUrl" defaultValue={item?.coverUrl} placeholder="https://…" className={brandInputClass} />
-        </label>
+        <ImageUploadField
+          name="coverUrl"
+          label="Cover image or video thumbnail"
+          sizeHint="books 900 × 1200 px (3:4); videos 1280 × 720 px (16:9)"
+          defaultValue={item?.coverUrl}
+        />
       </div>
       <Toggle name="published" defaultChecked={item?.published ?? false}>
         Listed in the app
@@ -453,10 +453,7 @@ export function ProductForm({ product }: { product?: ProductFormValues }) {
         />
         <span className={hint}>Leave size and colour empty for one-size items. Editing stock here replaces the count.</span>
       </label>
-      <label className={label}>
-        Photo links, one per line
-        <textarea name="photos" rows={2} defaultValue={product?.photos} placeholder="https://…" className={brandInputClass} />
-      </label>
+      <MultiImageUploadField name="photos" label="Photos" sizeHint="1200 × 1200 px (square)" defaultValue={product?.photos} />
       <Toggle name="published" defaultChecked={product?.published ?? false}>
         Listed in the store
       </Toggle>

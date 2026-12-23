@@ -61,6 +61,7 @@ export function roleLabel(person: { role: string; isLeadCoach?: boolean | null }
   if (person.role === "coach") return person.isLeadCoach ? "Lead coach" : "Coach";
   if (person.role === "mentor") return "Mentor";
   if (person.role === "manager") return "Community manager";
+  if (person.role === "support") return "Customer support";
   return "Member";
 }
 
@@ -104,7 +105,7 @@ export async function listPeople(filters: PeopleFilters) {
     ];
   }
   if (filters.role === "member") query.role = "student";
-  else if (["coach", "mentor", "manager", "admin"].includes(String(filters.role))) query.role = filters.role;
+  else if (["coach", "mentor", "manager", "support", "admin"].includes(String(filters.role))) query.role = filters.role;
 
   if (filters.status === "suspended") query.suspendedAt = { $ne: null };
   else if (filters.status === "deleted") query.deletedAt = { $ne: null };

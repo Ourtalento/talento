@@ -3,7 +3,7 @@ import { AppApiError, requireAppUser } from "../../../../../lib/app-auth";
 import { handleAppError, readJson } from "../../../../../lib/app-http";
 import { ok } from "../../../../../lib/http";
 import { addDays, isValidDay, lagosDay } from "../../../../../lib/lagos-time";
-import { getActiveGoal, readDueTime, toAppTask, visibleTaskFilter } from "../../../../../lib/showing-up";
+import { getActiveGoal, readTimeRange, toAppTask, visibleTaskFilter } from "../../../../../lib/showing-up";
 import { Goal } from "../../../../../models/Goal";
 import { Task } from "../../../../../models/Task";
 
@@ -32,7 +32,8 @@ export async function GET(request: Request) {
 
 /**
  * A task the member adds for themself. `day` is its deadline date (today by
- * default, up to a year ahead) and `dueTime` an optional "HH:mm" on that day.
+ * default, up to a year ahead); `startTime` and `dueTime` optional "HH:mm"
+ * times on that day ("from 10:00 to 12:00").
  */
 export async function POST(request: Request) {
   try {
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
     const day = body.day === undefined ? lagosDay() : body.day;
     if (!isValidDay(day) || day < addDays(lagosDay(), -1)) throw new AppApiError("Pick today or a later day.", 400);
     if (day > addDays(lagosDay(), 365)) throw new AppApiError("Pick a deadline within a year.", 400);
-    const dueTime = readDueTime(body.dueTime);
+    const { startTime, dueTime } = readTimeRange(body.startTime, body.dueTime);
     const minutes = Number(body.minutes ?? 30);
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > 480) throw new AppApiError("Minutes must be between 1 and 480.", 400);
 
@@ -61,7 +62,9 @@ export async function POST(request: Request) {
       title,
       minutes,
       tip: typeof body.tip === "string" ? body.tip.trim().slice(0, 300) : "",
+      startTime,
       dueTime,
+      details: typeof body.details === "string" ? body.details.trim().slice(0, 2000) : "",
       position,
       createdBy: { kind: "user", userId: user._id },
     });

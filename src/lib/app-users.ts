@@ -7,7 +7,7 @@ import { canUsePortal, ROLE_LABELS } from "./staff";
 
 type AppUserInput = {
   _id: Types.ObjectId | string;
-  role: "student" | "admin" | "coach" | "mentor" | "manager";
+  role: "student" | "admin" | "coach" | "mentor" | "manager" | "support";
   firstName: string;
   lastName: string;
   email: string;

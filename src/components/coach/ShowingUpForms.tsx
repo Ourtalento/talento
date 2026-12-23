@@ -38,8 +38,8 @@ export function GoalForm({ memberId }: { memberId: string }) {
   );
 }
 
-type Row = { title: string; minutes: string; tip: string };
-const emptyRow = (): Row => ({ title: "", minutes: "30", tip: "" });
+type Row = { title: string; minutes: string; tip: string; startTime: string; dueTime: string; details: string };
+const emptyRow = (): Row => ({ title: "", minutes: "30", tip: "", startTime: "", dueTime: "", details: "" });
 
 export function TaskComposer({
   memberId,
@@ -66,7 +66,9 @@ export function TaskComposer({
       onSubmit={async (event) => {
         event.preventDefault();
         setSent("");
-        const tasks = rows.filter((r) => r.title.trim()).map((r) => ({ title: r.title, minutes: Number(r.minutes), tip: r.tip }));
+        const tasks = rows
+          .filter((r) => r.title.trim())
+          .map((r) => ({ title: r.title, minutes: Number(r.minutes), tip: r.tip, startTime: r.startTime, dueTime: r.dueTime, details: r.details }));
         const result = await run("tasks", () => send(`/api/coach/members/${memberId}/tasks`, "POST", { goalId, day, tasks }));
         if (result) {
           setRows([emptyRow()]);
@@ -105,10 +107,29 @@ export function TaskComposer({
             >
               <X className="size-4" />
             </button>
+            <div className="grid gap-2 sm:col-span-3 sm:grid-cols-2">
+              <label className="text-xs text-ash">
+                From (optional)
+                <input type="time" value={row.startTime} onChange={(e) => update(i, { startTime: e.target.value })} className={`${brandInputClass} mt-1`} />
+              </label>
+              <label className="text-xs text-ash">
+                To (optional)
+                <input type="time" value={row.dueTime} onChange={(e) => update(i, { dueTime: e.target.value })} className={`${brandInputClass} mt-1`} />
+              </label>
+            </div>
+            <textarea
+              value={row.details}
+              onChange={(e) => update(i, { details: e.target.value })}
+              placeholder="What exactly should they do? (optional, shown when they open the task)"
+              rows={3}
+              maxLength={2000}
+              className={`${brandInputClass} sm:col-span-3`}
+              aria-label="Details"
+            />
             <input
               value={row.tip}
               onChange={(e) => update(i, { tip: e.target.value })}
-              placeholder="Tip (optional)"
+              placeholder="Short tip (optional)"
               className={`${brandInputClass} sm:col-span-3`}
               aria-label="Tip"
             />

@@ -3,10 +3,11 @@ import { getCurrentUserDocument } from "./server-auth";
 
 /**
  * The team beyond admins. Coaches run client programmes, mentors take calls,
- * and community managers look after the communities they're given. Admins
+ * community managers look after the communities they're given, and customer
+ * support answers members' support chats. Admins
  * create every one of these accounts; nobody can sign up as staff.
  */
-export const STAFF_ROLES = ["coach", "mentor", "manager"] as const;
+export const STAFF_ROLES = ["coach", "mentor", "manager", "support"] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 export type Role = "student" | "admin" | StaffRole;
 
@@ -16,6 +17,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   coach: "Coach",
   mentor: "Mentor",
   manager: "Community manager",
+  support: "Customer support",
 };
 
 export const isStaffRole = (value: unknown): value is StaffRole => STAFF_ROLES.includes(value as StaffRole);
@@ -33,6 +35,7 @@ export function canUsePortal(user: PortalUser | null | undefined) {
 export function portalHome(role: string) {
   if (role === "mentor") return "/coach/calls";
   if (role === "manager") return "/coach/my-communities";
+  if (role === "support") return "/coach/support";
   return "/coach";
 }
 

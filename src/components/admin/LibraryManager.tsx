@@ -4,6 +4,7 @@ import { Button, CircularProgress, FormControlLabel, InputAdornment, MenuItem, S
 import { Eye, EyeOff, Gift, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { useState } from "react";
 import { send } from "../coach/form-kit";
+import { ImageUploadField } from "../coach/ImageUploadField";
 import { AdminHeader, StatGrid } from "./AdminHeader";
 import { ConfirmDialog, CreateButton, DataTable, FormDialog, StatusChip, useAdminApi, useQuickAction, type ChipTone, type Column } from "./AdminKit";
 
@@ -220,7 +221,12 @@ function ItemFields({ item, onUploading }: { item?: LibraryRow; onUploading: (bu
       <TextField name="whatYouGet" label="What you get, one per line" defaultValue={item?.whatYouGet} multiline minRows={2} size="small" />
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField name="tags" label="Tags, comma separated" defaultValue={item?.tags} placeholder="career, cv" size="small" />
-        <TextField name="coverUrl" label="Cover image link" defaultValue={item?.coverUrl} placeholder="https://…" size="small" />
+        <ImageUploadField
+          name="coverUrl"
+          label="Cover image or video thumbnail"
+          sizeHint="books 900 × 1200 px (3:4); videos 1280 × 720 px (16:9)"
+          defaultValue={item?.coverUrl}
+        />
       </div>
       <FormControlLabel control={<Switch name="published" defaultChecked={item?.published ?? false} />} label="Listed in the app" />
     </>

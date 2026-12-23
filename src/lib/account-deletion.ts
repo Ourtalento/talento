@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { revokeAllAppSessions } from "./app-auth";
-import { cloudinary } from "./cloudinary";
+import { removeImage } from "./media-storage";
 import { hashPassword } from "./password";
 import { DeviceToken } from "../models/DeviceToken";
 import { Membership } from "../models/Membership";
@@ -18,11 +18,7 @@ type DeletableUser = {
  * payment records stay for the accounts. Used by the app and by admins.
  */
 export async function anonymiseAccount(user: DeletableUser) {
-  if (user.profileImagePublicId) {
-    await cloudinary.uploader.destroy(user.profileImagePublicId).catch((error: unknown) =>
-      console.error("Failed to delete profile image", error)
-    );
-  }
+  await removeImage(user.profileImagePublicId);
 
   const id = user._id.toString();
   user.set({
