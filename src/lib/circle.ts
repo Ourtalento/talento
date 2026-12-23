@@ -1,4 +1,5 @@
 import { Types } from "mongoose";
+import { accessClosesAt, graceStart } from "./circle-grace";
 import { getOffer } from "./offers";
 import { hasActivePaidAccess } from "./programs";
 import { CircleCategory } from "../models/CirclePost";
@@ -41,7 +42,8 @@ type AccessUser = {
 /**
  * Who can use the Growth Circle on the web:
  * - coaches and admins (they run it),
- * - paying members and anyone with complimentary months left,
+ * - paying members and anyone with complimentary months left, plus
+ *   CIRCLE_GRACE_DAYS after their membership ends,
  * - Brand Build clients while their programme is running,
  * - existing paid community members.
  */
@@ -50,6 +52,9 @@ export async function getCircleAccess(user: AccessUser, now = new Date()) {
   const accessEndsAt: Date | null = membership?.accessEndsAt ?? null;
   const base = {
     accessEndsAt,
+    /** Members keep access for a few grace days after accessEndsAt, to renew. */
+    accessClosesAt: accessEndsAt ? accessClosesAt(accessEndsAt) : null,
+    inGrace: false,
     paidMonths: (membership?.paidMonths ?? 0) as number,
     complimentaryMonths: (membership?.complimentaryMonths ?? 0) as number,
   };
@@ -60,6 +65,10 @@ export async function getCircleAccess(user: AccessUser, now = new Date()) {
   }
   if (accessEndsAt && accessEndsAt.getTime() > now.getTime()) {
     return { ...base, hasAccess: true, kind: "member" as CircleAccessKind };
+  }
+  // Ended, but still inside the grace days: keep access while they renew.
+  if (accessEndsAt && accessEndsAt.getTime() > graceStart(now).getTime()) {
+    return { ...base, inGrace: true, hasAccess: true, kind: "member" as CircleAccessKind };
   }
   const inProgramme = await Engagement.exists({
     userId: user._id,
@@ -74,6 +83,15 @@ export async function getCircleAccess(user: AccessUser, now = new Date()) {
 }
 
 export type CircleAccess = Awaited<ReturnType<typeof getCircleAccess>>;
+
+/**
+ * Their Growth Circle membership ended more than the grace days ago and they
+ * haven't renewed. Team tasks and calls close for them. People who never paid
+ * aren't "lapsed".
+ */
+export function isLapsed(access: CircleAccess) {
+  return !access.hasAccess && access.accessEndsAt !== null;
+}
 
 /** Add calendar months, clamping to the end of shorter months (31 Jan + 1 → 28/29 Feb). */
 export function addMonths(date: Date, months: number) {

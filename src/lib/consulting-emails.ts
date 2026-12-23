@@ -1,3 +1,4 @@
+import { CIRCLE_GRACE_DAYS } from "./circle-grace";
 import { sendPushToUser } from "./app-push";
 import { getAuditCreditDeadline, isAuditCreditAvailable } from "./consulting";
 import {
@@ -232,7 +233,7 @@ export async function runConsultingReminders(now = new Date()) {
       await sendPushToUser(membership.userId, {
         title: expired ? "Your Growth Circle month has ended" : "Your Growth Circle month ends soon",
         body: expired
-          ? "Renew to keep your community, classes and accountability."
+          ? `You have ${CIRCLE_GRACE_DAYS} days to renew and keep your community, tasks and calls.`
           : "Renew now and the new month starts when this one ends.",
         data: { url: "/membership" },
       });

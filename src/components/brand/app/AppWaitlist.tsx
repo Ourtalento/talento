@@ -3,7 +3,7 @@ import { Accent, Container, SectionHeader } from "../primitives";
 import { Reveal } from "../motion";
 import StoreBadges from "./StoreBadges";
 
-/** "Tell me when it's out" form. It goes to the team through the contact inbox. */
+/** "Tell me when it's out" form. Sign-ups go to support@ourtalento.com. */
 export default function AppWaitlist({ source }: { source: string }) {
   return (
     <section id="get-the-app" className="scroll-mt-24 py-24 sm:py-32">
@@ -22,6 +22,7 @@ export default function AppWaitlist({ source }: { source: string }) {
         </Reveal>
         <Reveal delay={0.1}>
           <LeadForm
+            endpoint="/api/app-waitlist"
             subject={`App waitlist (${source})`}
             fields={[
               { name: "fullName", label: "Your name", required: true },

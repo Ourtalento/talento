@@ -1,3 +1,4 @@
+import { joinFocusCommunity } from "../../../../../lib/communities";
 import { AppApiError, requireAppUser } from "../../../../../lib/app-auth";
 import { handleAppError, readJson } from "../../../../../lib/app-http";
 import { ok } from "../../../../../lib/http";
@@ -45,6 +46,8 @@ export async function POST(request: Request) {
       blockers: Array.isArray(body.blockers) ? body.blockers.slice(0, 10).map((b) => text(b, 60)).filter(Boolean) : [],
       createdBy: { kind: "user", userId: user._id },
     });
+    // Their focus decides their community (Career, Personal Branding, …), if they haven't one yet.
+    await joinFocusCommunity(user._id, goal.focus);
     return ok({ goal: toAppGoal(goal.toObject()) }, 201);
   } catch (error) {
     return handleAppError(error);

@@ -3,7 +3,7 @@ import { AppApiError, requireAppUser } from "../../../../../lib/app-auth";
 import { handleAppError, readJson } from "../../../../../lib/app-http";
 import { ok } from "../../../../../lib/http";
 import { addDays, isValidDay, lagosDay } from "../../../../../lib/lagos-time";
-import { getActiveGoal, readDueTime, toAppTask } from "../../../../../lib/showing-up";
+import { getActiveGoal, readDueTime, toAppTask, visibleTaskFilter } from "../../../../../lib/showing-up";
 import { Goal } from "../../../../../models/Goal";
 import { Task } from "../../../../../models/Task";
 
@@ -20,7 +20,7 @@ export async function GET(request: Request) {
     if (!isValidDay(from) || !isValidDay(to) || to < from || to > addDays(from, 62)) {
       throw new AppApiError("Choose a day, or a range of up to 62 days.", 400);
     }
-    const filter: Record<string, unknown> = { userId: user._id, day: { $gte: from, $lte: to } };
+    const filter: Record<string, unknown> = { userId: user._id, day: { $gte: from, $lte: to }, ...(await visibleTaskFilter(user)) };
     const goalId = params.get("goalId");
     if (goalId && Types.ObjectId.isValid(goalId)) filter.goalId = goalId;
     const tasks = await Task.find(filter).sort({ day: 1, position: 1, createdAt: 1 });

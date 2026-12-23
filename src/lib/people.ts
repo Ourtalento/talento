@@ -1,7 +1,7 @@
 import { Types } from "mongoose";
 import { AppApiError } from "./app-auth";
 import { blockSets, startOfLagosWeek, toAppPerson, type UserLike, type Viewer } from "./chat";
-import { isCommunityModerator, type CommunityLike } from "./communities";
+import { communityMemberFilter, isCommunityModerator, type CommunityLike } from "./communities";
 import { getProgress } from "./progress";
 import { Community } from "../models/Community";
 import { Conversation } from "../models/Conversation";
@@ -57,7 +57,7 @@ export const COMMUNITY_MEMBERS_PAGE = 30;
 const MAX_MEMBERS_AT_ONCE = 300;
 
 /**
- * The members of one community (people whose home community it is), A to Z,
+ * The members of one community, A to Z,
  * optionally narrowed by name or "@handle". The app asks for more with a
  * bigger `limit` as people scroll.
  */
@@ -66,10 +66,12 @@ export async function listCommunityMembers(viewer: Viewer, slug: string, query =
   const community = await Community.findOne({ slug }).lean<CommunityLike>();
   if (!community || (!community.published && !viewer.team)) throw new AppApiError("Community not found.", 404);
   const filter = nameFilter(query) ?? {};
+  const hidden = await hiddenIds(viewer);
+  const inCommunity = await communityMemberFilter(slug);
   const users = await User.find({
     ...filter,
-    communitySlug: slug,
-    _id: { $nin: await hiddenIds(viewer) },
+    ...inCommunity,
+    _id: { ...((inCommunity._id as object) ?? {}), $nin: hidden },
     deletedAt: null,
     emailVerified: true,
   })

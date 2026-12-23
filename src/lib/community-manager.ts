@@ -1,7 +1,7 @@
 import { Types } from "mongoose";
 import { audit } from "./audit";
 import { isLeadOrAdmin } from "./coaching";
-import { communityConversation, type CommunityLike } from "./communities";
+import { communityConversation, communityMemberFilter, type CommunityLike } from "./communities";
 import { communityForReport, describeReportTargets, removeMessage } from "./community-admin";
 import { TeamActionError } from "./showing-up-admin";
 import { managesCommunity } from "./staff";
@@ -57,7 +57,7 @@ export async function managerOverview(user: Manager) {
     communities.map(async (community) => {
       const conversation = await communityConversation(community as unknown as CommunityLike);
       const [members, messagesThisWeek] = await Promise.all([
-        User.countDocuments({ communitySlug: community.slug, deletedAt: null }),
+        User.countDocuments({ ...(await communityMemberFilter(community.slug)), deletedAt: null }),
         Message.countDocuments({ conversationId: conversation._id, createdAt: { $gte: weekAgo }, deletedAt: null }),
       ]);
       return {
@@ -80,7 +80,7 @@ export async function managerCommunityDetail(user: Manager, slug: string) {
   const community = await requireManagedCommunity(user, slug);
   const conversation = await communityConversation(community as unknown as CommunityLike);
   const [members, banned, recent] = await Promise.all([
-    User.find({ communitySlug: slug, deletedAt: null }, { firstName: 1, lastName: 1, username: 1, email: 1, createdAt: 1 })
+    User.find({ ...(await communityMemberFilter(slug)), deletedAt: null }, { firstName: 1, lastName: 1, username: 1, email: 1, createdAt: 1 })
       .sort({ firstName: 1 })
       .limit(300)
       .lean<{ _id: Types.ObjectId; firstName: string; lastName: string; username?: string; email: string }[]>(),

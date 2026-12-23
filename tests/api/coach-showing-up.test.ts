@@ -8,7 +8,9 @@ import {
   parseCsv,
   reviewProof,
 } from "../../src/lib/showing-up-admin";
+import { visibleTaskFilter } from "../../src/lib/showing-up";
 import { Goal } from "../../src/models/Goal";
+import { Membership } from "../../src/models/Membership";
 import { MentorBooking } from "../../src/models/MentorBooking";
 import { ProofSubmission } from "../../src/models/ProofSubmission";
 import { Task } from "../../src/models/Task";
@@ -69,6 +71,38 @@ describe("team access", () => {
       ["Write case study", 1, "mentor"],
     ]);
     expect(push).toHaveBeenLastCalledWith(String(mentee._id), expect.objectContaining({ title: "2 new tasks added", body: "Tolu added 2 tasks for tomorrow." }));
+  });
+});
+
+describe("lapsed Growth Circle members", () => {
+  const DAY = 24 * 60 * 60 * 1000;
+
+  it("keeps team tasks for 10 days after membership ends, then hides them and stops new ones", async () => {
+    const lead = await coach({ isLeadCoach: true });
+    const member = await createStudent({ firstName: "Kemi" });
+    const membership = await Membership.create({ userId: member._id, accessEndsAt: new Date(Date.now() - 9 * DAY) });
+    const goal = await createGoalFor(lead, String(member._id), { title: "Grow on LinkedIn" });
+    await addTasksFor(lead, String(member._id), String(goal._id), lagosDay(), [{ title: "Post once" }]);
+    await Task.create({ userId: member._id, goalId: goal._id, day: lagosDay(), title: "My own task" });
+    expect(await visibleTaskFilter(member)).toEqual({});
+
+    membership.accessEndsAt = new Date(Date.now() - 11 * DAY);
+    await membership.save();
+    const visible = await Task.find({ userId: member._id, ...(await visibleTaskFilter(member)) });
+    expect(visible.map((t) => t.title)).toEqual(["My own task"]);
+    await expect(addTasksFor(lead, String(member._id), String(goal._id), lagosDay(), [{ title: "More" }])).rejects.toMatchObject({ status: 409 });
+
+    // The spreadsheet import skips them and carries on with everyone else.
+    const other = await createStudent({ email: "other@example.com" });
+    const result = await importTasksCsv(lead, `email,goal,day,title\n${member.email},Grow on LinkedIn,${lagosDay()},Again\nother@example.com,Ship,${lagosDay()},Go`);
+    expect(result.added).toBe(1);
+    expect(result.errors[0].message).toMatch(/Kemi’s Growth Circle membership ended/);
+    expect(await Task.countDocuments({ userId: other._id })).toBe(1);
+
+    // Never paid: the team can still set tasks.
+    const free = await createStudent();
+    const freeGoal = await createGoalFor(lead, String(free._id), { title: "Start" });
+    await expect(addTasksFor(lead, String(free._id), String(freeGoal._id), lagosDay(), [{ title: "Go" }])).resolves.toHaveLength(1);
   });
 });
 

@@ -1,3 +1,5 @@
+import { getCircleAccess, isLapsed } from "./circle";
+import { CIRCLE_GRACE_DAYS } from "./circle-grace";
 import { Types } from "mongoose";
 import { Goal } from "../models/Goal";
 import { ProofSubmission } from "../models/ProofSubmission";
@@ -90,7 +92,11 @@ export async function createGoalFor(
 
 /** Adds tasks for one member on one day, after any they already have, and tells them. */
 export async function addTasksFor(coach: Coach, memberId: string, goalId: string, day: string, inputs: TaskInput[], { notify = true } = {}) {
-  await requireMember(coach, memberId);
+  const member = await requireMember(coach, memberId);
+  // Team tasks close 10 days after a Growth Circle membership ends. Mentors can still set tasks from their calls.
+  if (authorFor(coach).kind === "team" && isLapsed(await getCircleAccess(member as Parameters<typeof getCircleAccess>[0]))) {
+    throw new TeamActionError(`${member.firstName}’s Growth Circle membership ended over ${CIRCLE_GRACE_DAYS} days ago, so the team can’t set them tasks until they renew.`, 409);
+  }
   if (!isValidDay(day) || day < addDays(lagosDay(), -1)) throw new TeamActionError("Pick today or a later day.");
   if (!inputs.length) throw new TeamActionError("Add at least one task.");
   if (inputs.length > 20) throw new TeamActionError("Add up to 20 tasks at a time.");
@@ -178,12 +184,21 @@ export async function importTasksCsv(coach: Coach, csv: string) {
   let added = 0;
   const counts = new Map<string, { day: string; count: number }>();
   for (const group of groups.values()) {
-    for (let i = 0; i < group.tasks.length; i += 20) {
-      const created = await addTasksFor(coach, group.memberId, group.goalId, group.day, group.tasks.slice(i, i + 20), { notify: false });
-      added += created.length;
+    let groupAdded = 0;
+    try {
+      for (let i = 0; i < group.tasks.length; i += 20) {
+        const created = await addTasksFor(coach, group.memberId, group.goalId, group.day, group.tasks.slice(i, i + 20), { notify: false });
+        groupAdded += created.length;
+      }
+    } catch (error) {
+      // e.g. a lapsed member: report it and carry on with everyone else.
+      if (!(error instanceof TeamActionError)) throw error;
+      if (!errors.some((e) => e.message === error.message)) errors.push({ row: 0, message: error.message });
     }
+    if (!groupAdded) continue;
+    added += groupAdded;
     const seen = counts.get(group.memberId);
-    counts.set(group.memberId, { day: seen && seen.day < group.day ? seen.day : group.day, count: (seen?.count ?? 0) + group.tasks.length });
+    counts.set(group.memberId, { day: seen && seen.day < group.day ? seen.day : group.day, count: (seen?.count ?? 0) + groupAdded });
   }
   for (const [memberId, { day, count }] of counts) await notifyNewTasks(coach, memberId, day, count);
 

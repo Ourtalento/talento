@@ -8,6 +8,8 @@ import { POST as openDm } from "../../src/app/api/app/v1/conversations/dm/route"
 import { GET as listConversations } from "../../src/app/api/app/v1/conversations/route";
 import { GET as getCommunity } from "../../src/app/api/app/v1/communities/[slug]/route";
 import { POST as joinCommunity } from "../../src/app/api/app/v1/communities/[slug]/join/route";
+import { POST as leaveCommunity } from "../../src/app/api/app/v1/communities/[slug]/leave/route";
+import { POST as createGoal } from "../../src/app/api/app/v1/goals/route";
 import { GET as listCommunities } from "../../src/app/api/app/v1/communities/route";
 import { PUT as block } from "../../src/app/api/app/v1/blocks/[id]/route";
 import { POST as cheer } from "../../src/app/api/app/v1/messages/[id]/cheer/route";
@@ -21,6 +23,8 @@ import { GET as usernameCheck } from "../../src/app/api/app/v1/usernames/[handle
 import { issueAppTokens } from "../../src/lib/app-auth";
 import { sendPushToUser } from "../../src/lib/app-push";
 import { createPod, resolveReport } from "../../src/lib/community-admin";
+import { tidyCommunities } from "../../src/lib/communities";
+import { Goal } from "../../src/models/Goal";
 import { Community } from "../../src/models/Community";
 import { Membership } from "../../src/models/Membership";
 import { Report } from "../../src/models/Report";
@@ -98,21 +102,66 @@ afterAll(async () => {
 });
 
 describe("communities", () => {
-  it("lists the launch communities and moves a member's home when they join another", async () => {
+  it("puts everyone in the Open Community, members in Growth, and lets them switch the one they picked", async () => {
     const ada = await person({ community: null });
     const listed = await json(await listCommunities(authed("/api/app/v1/communities", "GET", ada.token)));
     expect(listed.communities.map((c: { id: string }) => c.id)).toEqual(
-      ["open", "beginner-circle", "growth", "spain"]
+      ["growth", "open", "career", "business", "personal-brand", "skill", "faith", "health", "spain"]
     );
     expect(listed.homeId).toBeNull();
+    expect(listed.memberOf).toEqual(["growth", "open"]);
+    expect(listed.communities.find((c: { id: string }) => c.id === "open")).toMatchObject({ isMember: true, joinedBy: "everyone" });
+    expect(listed.communities.find((c: { id: string }) => c.id === "growth")).toMatchObject({ isMember: true, joinedBy: "payment" });
+    expect(listed.communities.find((c: { id: string }) => c.id === "career")).toMatchObject({ isMember: false, joinedBy: "choice" });
 
     const joined = await joinCommunity(authed("/api/app/v1/communities/spain/join", "POST", ada.token), bySlug("spain"));
     expect(joined.status).toBe(200);
     expect((await User.findById(ada.id))?.communitySlug).toBe("spain");
 
     const home = await json(await listConversations(authed("/api/app/v1/conversations", "GET", ada.token)));
+    expect(home.communities.map((c: { communityId: string }) => c.communityId)).toEqual(["spain", "growth", "open"]);
     expect(home.home.title).toBe("Spain Community");
     expect(home.home.subtitle).toBe("1 member");
+
+    // Joining the Open Community changes nothing, and it can't be left.
+    expect((await joinCommunity(authed("/api/app/v1/communities/open/join", "POST", ada.token), bySlug("open"))).status).toBe(200);
+    expect((await User.findById(ada.id))?.communitySlug).toBe("spain");
+    expect((await leaveCommunity(authed("/api/app/v1/communities/open/leave", "POST", ada.token), bySlug("open"))).status).toBe(400);
+  });
+
+  it("asks free members to pay before they get into the Growth Community", async () => {
+    const free = await person({ paid: false, community: null });
+    const listed = await json(await listCommunities(authed("/api/app/v1/communities", "GET", free.token)));
+    expect(listed.memberOf).toEqual(["open"]);
+    expect(listed.communities.find((c: { id: string }) => c.id === "growth")).toMatchObject({ isMember: false, joinedBy: "payment" });
+    const tried = await joinCommunity(authed("/api/app/v1/communities/growth/join", "POST", free.token), bySlug("growth"));
+    expect(tried.status).toBe(402);
+    expect((await tried.json()).message).toMatch(/Join the Growth Circle/);
+    const inbox = await json(await listConversations(authed("/api/app/v1/conversations", "GET", free.token)));
+    expect(inbox.communities.map((c: { communityId: string }) => c.communityId)).toEqual(["open"]);
+  });
+
+  it("joins the community for the focus picked in setup, and no longer shows the Beginner Circle", async () => {
+    const ada = await person({ paid: false, community: null });
+    const made = await createGoal(authed("/api/app/v1/goals", "POST", ada.token, { title: "Grow my audience", focus: "personal-brand" }));
+    expect(made.status).toBe(201);
+    expect((await User.findById(ada.id))?.communitySlug).toBe("personal-brand");
+    // A later goal with another focus doesn't move them: they switch in the app.
+    await createGoal(authed("/api/app/v1/goals", "POST", ada.token, { title: "Get promoted", focus: "career" }));
+    expect((await User.findById(ada.id))?.communitySlug).toBe("personal-brand");
+
+    // People already set up: the Beginner Circle goes, and they join their first goal's focus.
+    await Community.create({ slug: "beginner-circle", name: "Beginner Circle", initials: "BC", access: "open" });
+    const old = await person({ paid: false, community: "beginner-circle" });
+    await Goal.create({ userId: old.user._id, title: "Start a business", focus: "business" });
+    const picked = await person({ paid: false, community: "career" });
+    await Goal.create({ userId: picked.user._id, title: "Learn design", focus: "skill" });
+    await tidyCommunities();
+    expect((await User.findById(old.id))?.communitySlug).toBe("business");
+    expect((await User.findById(picked.id))?.communitySlug).toBe("career");
+    expect((await Community.findOne({ slug: "beginner-circle" }))?.published).toBe(false);
+    const listed = await json(await listCommunities(authed("/api/app/v1/communities", "GET", old.token)));
+    expect(listed.communities.map((c: { id: string }) => c.id)).not.toContain("beginner-circle");
   });
 
   it("lets anyone look around, but only paying members of that community post", async () => {
@@ -129,19 +178,23 @@ describe("communities", () => {
     const freePost = await say(chat, free.token, { text: "hello" });
     expect(freePost.status).toBe(403);
     expect((await freePost.json()).message).toMatch(/Join the Growth Circle/);
+    // Growth Circle members keep posting for 10 days after their month ends, then it closes.
+    await Membership.updateOne({ userId: visitor.user._id }, { accessEndsAt: new Date(Date.now() - 9 * DAY) });
+    expect((await say(chat, visitor.token, { text: "renewing soon" })).status).toBe(201);
+    await Membership.updateOne({ userId: visitor.user._id }, { accessEndsAt: new Date(Date.now() - 11 * DAY) });
     expect((await say(chat, visitor.token, { text: "hello" })).status).toBe(403);
 
     const summary = await json(await getCommunity(authed("/api/app/v1/communities/growth", "GET", visitor.token), bySlug("growth")));
     expect(summary.commits).toMatchObject({ count: 1, posted: false });
     expect(summary.canPost).toBe(false);
-  });
+  }, 20_000);
 
   it("lets free members post in an open community", async () => {
     const free = await person({ paid: false, community: "open" });
     const chat = await homeChat(free.token, "open");
     expect((await say(chat, free.token, { kind: "commit", text: "Finish my first CV draft" })).status).toBe(201);
     const listed = await json(await listCommunities(authed("/api/app/v1/communities", "GET", free.token)));
-    expect(listed.communities.find((c: { id: string }) => c.id === "open")).toMatchObject({ access: "open", isHome: true });
+    expect(listed.communities.find((c: { id: string }) => c.id === "open")).toMatchObject({ access: "open", isMember: true });
     // Free members message people in their community as a request; outside it needs a membership.
     const other = await person({ community: "open" });
     const dm = await json(await openDm(authed("/api/app/v1/conversations/dm", "POST", free.token, { userId: other.id })));
@@ -307,7 +360,7 @@ describe("direct messages and requests", () => {
   it("lists and searches only a community's own members", async () => {
     const ada = await person({ firstName: "Adaeze" });
     const bola = await person({ firstName: "Bolanle" });
-    await person({ firstName: "Boris", community: "spain" });
+    const boris = await person({ firstName: "Boris", community: "spain", paid: false });
     const slug = { params: Promise.resolve({ slug: "growth" }) };
     await homeChat(ada.token);
 
@@ -315,7 +368,8 @@ describe("direct messages and requests", () => {
     const ids = all.people.map((p: { id: string }) => p.id);
     expect(ids).toContain(bola.id);
     expect(ids).not.toContain(ada.id);
-    expect(all.people.every((p: { communityId: string }) => p.communityId === "growth")).toBe(true);
+    // The Growth Community is everyone in the Growth Circle.
+    expect(ids).not.toContain(boris.id);
 
     const found = await json(await communityMembers(authed("/api/app/v1/communities/growth/members?q=Bo", "GET", ada.token), slug));
     expect(found.people.map((p: { firstName: string }) => p.firstName)).toEqual(["Bolanle"]);

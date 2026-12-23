@@ -17,8 +17,8 @@ const inputClass =
   "w-full rounded-2xl bg-ink-950 px-4 py-3.5 text-bone placeholder:text-smoke ring-1 ring-white/10 outline-none transition focus:ring-gold/70";
 
 /**
- * Sends a lead (waitlist, workshop enquiry) through the existing contact
- * endpoint. Fields other than fullName and email are folded into the message.
+ * Sends a lead (waitlist, workshop enquiry) through the contact endpoint, or
+ * the one given. Fields other than fullName and email are folded into the message.
  */
 export default function LeadForm({
   subject,
@@ -26,7 +26,10 @@ export default function LeadForm({
   submitLabel,
   successTitle,
   successBody,
+  endpoint = "/api/contact",
 }: {
+  /** Where the form posts. Defaults to the contact inbox. */
+  endpoint?: string;
   subject: string;
   fields: LeadField[];
   submitLabel: string;
@@ -50,7 +53,7 @@ export default function LeadForm({
 
     setStatus("sending");
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fullName, email, message }),

@@ -53,9 +53,9 @@ type LessonsPayload = {
   payment: { amount: string; programName: string } | null;
 };
 
-// Nigeria: The Beginners Circle (free) and The Growth Circle (paid, ₦4,800/month).
+// Nigeria: the Open Community in the app (free) and The Growth Circle (paid, ₦4,800/month).
 const COMMUNITY_LINKS = {
-  nigeriaFree: "https://chat.whatsapp.com/I8VbwI8qyL14iRAzRs408e",
+  nigeriaFree: "/app",
   nigeriaPaid: "https://chat.whatsapp.com/GmeFycLzbDIJEVGW8zVxms",
   europeFree: "https://chat.whatsapp.com/Hn2hWo6ElP08XXNT8ow8R2?mode=gi_t",
   europePaid: "https://chat.whatsapp.com/GmeFycLzbDIJEVGW8zVxms?mode=gi_t",
@@ -71,7 +71,7 @@ function getCommunity(user: UserPayload | null, activePaid: boolean) {
   const nigerian = isNigerianCountry(country);
 
   if (nigerian && activePaid) return { url: COMMUNITY_LINKS.nigeriaPaid, name: "The Growth Circle" };
-  if (nigerian) return { url: COMMUNITY_LINKS.nigeriaFree, name: "The Beginners Circle" };
+  if (nigerian) return { url: COMMUNITY_LINKS.nigeriaFree, name: "the Open Community" };
   if (activePaid) return { url: COMMUNITY_LINKS.europePaid, name: "our Paid Community" };
   return { url: COMMUNITY_LINKS.europeFree, name: "our Open Community" };
 }
