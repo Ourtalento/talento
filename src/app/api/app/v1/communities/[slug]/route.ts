@@ -1,6 +1,6 @@
 import { handleAppError } from "../../../../../../lib/app-http";
 import { appViewer, chatContext, loadPeople, summarize, weeklyCommits } from "../../../../../../lib/chat";
-import { communityConversation, communityMemberCounts, toAppCommunity } from "../../../../../../lib/communities";
+import { communitiesOf, communityConversation, communityMemberCounts, focusSlugOf, toAppCommunity } from "../../../../../../lib/communities";
 import { ok } from "../../../../../../lib/http";
 import { findCommunity } from "./find";
 
@@ -24,7 +24,8 @@ export async function GET(request: Request, { params }: Params) {
     return ok({
       community: toAppCommunity(community, {
         memberCount,
-        isHome: viewer.user.communitySlug === community.slug,
+        isHome: focusSlugOf(viewer.user) === community.slug,
+        isMember: communitiesOf(viewer.user, viewer.member).includes(community.slug),
         conversationId: String(conversation._id),
         moderators: [...moderators.values()].map((m) => m.name),
       }),

@@ -1,3 +1,4 @@
+import { accessClosesAt } from "./circle-grace";
 import nodemailer from "nodemailer";
 import { getProgramPriceForCountry } from "./programs";
 import { formatOfferMoney, getOfferPrice, type OfferCurrency } from "./offers";
@@ -794,6 +795,40 @@ export async function sendContactRequestEmail({
   ]);
 }
 
+/** Someone joined the app waiting list on the website. Goes to the support inbox. */
+export async function sendAppWaitlistEmail({
+  fullName,
+  email,
+  message,
+}: {
+  fullName: string;
+  email: string;
+  message: string;
+}) {
+  const firstName = firstNameFrom(fullName);
+
+  await Promise.all([
+    sendMail({
+      to: "support@ourtalento.com",
+      subject: `App waitlist: ${fullName}`,
+      html: requestNotificationEmail({
+        fullName,
+        email,
+        title: "New app waitlist sign-up",
+        message,
+      }),
+      channel: "support",
+      replyTo: email,
+    }),
+    sendMail({
+      to: email,
+      subject: "We’ve Received Your Request — Ourtalento",
+      html: contactAcknowledgementEmail(firstName),
+      channel: "support",
+    }),
+  ]);
+}
+
 export async function sendSupportRequestEmail({
   fullName,
   email,
@@ -1359,7 +1394,7 @@ export async function sendCircleRenewalReminderEmail({
       preheader: subject,
       children: consultingEmail(firstName, [
         expired
-          ? `Your Growth Circle access ended on ${formatLagosDate(accessEndsAt)}. Renew to get back into the room.`
+          ? `Your Growth Circle month ended on ${formatLagosDate(accessEndsAt)}. You keep access until <strong>${formatLagosDate(accessClosesAt(accessEndsAt))}</strong>. Renew before then to keep your place, tasks and calls.`
           : `Your Growth Circle access runs until <strong>${formatLagosDate(accessEndsAt)}</strong>. Renew for ${formatOfferMoney(getOfferPrice("growth_circle", currency), currency)} to keep your place.`,
       ], { href: renewUrl, label: "Renew membership" }),
     }),

@@ -1,3 +1,4 @@
+import { getCircleAccess, isLapsed } from "./circle";
 import type { Types } from "mongoose";
 import { AppApiError } from "./app-auth";
 import { Engagement } from "../models/Engagement";
@@ -168,4 +169,14 @@ export function readDueTime(value: unknown): string | null {
   if (value === undefined || value === null || value === "") return null;
   if (typeof value !== "string" || !DUE_TIME.test(value)) throw new AppApiError("Pick a time like 17:00.", 400);
   return value;
+}
+
+/**
+ * Which of a member's tasks they can see. Tasks the team set come with the
+ * Growth Circle, so they hide once a membership has ended and its grace days
+ * are over. Their own tasks and tasks from mentors always show.
+ */
+export async function visibleTaskFilter(user: Parameters<typeof getCircleAccess>[0]): Promise<Record<string, unknown>> {
+  if (!isLapsed(await getCircleAccess(user))) return {};
+  return { "createdBy.kind": { $ne: "team" } };
 }

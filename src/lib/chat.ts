@@ -2,7 +2,7 @@ import { Types } from "mongoose";
 import { AppApiError, requireAppUser } from "./app-auth";
 import { sendPushToUser } from "./app-push";
 import { getCircleAccess, isCircleModerator } from "./circle";
-import { isBanned, isCommunityModerator, type CommunityLike } from "./communities";
+import { communitiesOf, isBanned, isCommunityModerator, type CommunityLike } from "./communities";
 import { lagosDay, mondayOf } from "./lagos-time";
 import { chatChannel, publish, userChannel } from "./realtime";
 import { Block } from "../models/Block";
@@ -154,7 +154,7 @@ export async function chatContext(conversation: ConversationLike, viewer: Viewer
     ctx.canRead = !banned;
     if (banned) ctx.postBlockedReason = "You can’t post in this community.";
     else if (!viewer.member && community.access !== "open") ctx.postBlockedReason = "Join the Growth Circle to post in this community.";
-    else if (!moderator && viewer.user.communitySlug !== community.slug) ctx.postBlockedReason = "Join this community to post here.";
+    else if (!moderator && !communitiesOf(viewer.user, viewer.member).includes(community.slug)) ctx.postBlockedReason = "Join this community to post here.";
     else ctx.canPost = true;
     return ctx;
   }
@@ -200,16 +200,13 @@ export async function requireChat(id: string, viewer: Viewer) {
 
 /** Can the viewer see this chat's channel? Used to scope realtime tokens. */
 export async function readableConversationIds(viewer: Viewer) {
-  const ids: string[] = [];
-  if (viewer.user.communitySlug) {
-    const community = await Community.findOne({ slug: viewer.user.communitySlug }, { _id: 1 }).lean<{ _id: unknown }>();
-    if (community) {
-      const conversation = await Conversation.findOne({ kind: "community", communityId: community._id }, { _id: 1 }).lean<{ _id: unknown }>();
-      if (conversation) ids.push(String(conversation._id));
-    }
-  }
+  const slugs = communitiesOf(viewer.user, viewer.member);
+  const communities = await Community.find({ slug: { $in: slugs }, published: true }, { _id: 1 }).lean<{ _id: unknown }[]>();
+  const chats = communities.length
+    ? await Conversation.find({ kind: "community", communityId: { $in: communities.map((c) => c._id) } }, { _id: 1 }).lean<{ _id: unknown }[]>()
+    : [];
   const mine = await Conversation.find({ memberIds: viewer.id, archivedAt: null }, { _id: 1 }).sort({ lastMessageAt: -1 }).limit(150).lean<{ _id: unknown }[]>();
-  return [...ids, ...mine.map((c) => String(c._id))];
+  return [...chats.map((c) => String(c._id)), ...mine.map((c) => String(c._id))];
 }
 
 // ---------------------------------------------------------------- messages

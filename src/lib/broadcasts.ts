@@ -1,3 +1,4 @@
+import { graceStart } from "./circle-grace";
 import { Types } from "mongoose";
 import { audit } from "./audit";
 import { sendPushToUser } from "./app-push";
@@ -129,7 +130,7 @@ const AUDIENCE_FIELDS = "email firstName role coachActive paymentStatus accessSt
 export async function withCircleAccess(users: AudienceUser[], now = new Date()) {
   const ids = users.map((u) => u._id);
   const [members, programmes] = await Promise.all([
-    Membership.find({ userId: { $in: ids }, accessEndsAt: { $gt: now } }).select("userId").lean<{ userId: Types.ObjectId }[]>(),
+    Membership.find({ userId: { $in: ids }, accessEndsAt: { $gt: graceStart(now) } }).select("userId").lean<{ userId: Types.ObjectId }[]>(),
     Engagement.find({
       userId: { $in: ids },
       offer: "brand_build",

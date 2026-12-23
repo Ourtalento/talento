@@ -12,7 +12,7 @@ import { POST as checkout } from "../../src/app/api/offers/checkout/route";
 import { POST as verifyOffer } from "../../src/app/api/offers/verify/route";
 import { getSession } from "../../src/lib/session";
 import { POST as paystackWebhook } from "../../src/app/api/paystack/webhook/route";
-import { addMonths, getCircleAccess } from "../../src/lib/circle";
+import { addMonths, getCircleAccess, isLapsed } from "../../src/lib/circle";
 import { runConsultingReminders } from "../../src/lib/consulting-emails";
 import { sendCircleRenewalReminderEmail, sendCircleWelcomeEmail } from "../../src/lib/mailer";
 import { initializePaystackPayment, verifyPaystackPayment } from "../../src/lib/paystack";
@@ -128,8 +128,17 @@ describe("who can use the Growth Circle", () => {
     expect(await getCircleAccess(member)).toMatchObject({ hasAccess: true, kind: "member" });
 
     const expired = await createStudent();
-    await Membership.create({ userId: expired._id, accessEndsAt: new Date(Date.now() - DAY) });
+    await Membership.create({ userId: expired._id, accessEndsAt: new Date(Date.now() - 11 * DAY) });
     expect((await getCircleAccess(expired)).hasAccess).toBe(false);
+    expect(isLapsed(await getCircleAccess(expired))).toBe(true);
+
+    // Ten grace days after a membership ends, to renew.
+    const renewing = await createStudent();
+    await Membership.create({ userId: renewing._id, accessEndsAt: new Date(Date.now() - 9 * DAY) });
+    expect(await getCircleAccess(renewing)).toMatchObject({ hasAccess: true, inGrace: true, kind: "member" });
+
+    // Never paid: no access, but not lapsed.
+    expect(isLapsed(await getCircleAccess(await createStudent()))).toBe(false);
 
     const client = await createStudent();
     await Engagement.create({ userId: client._id, offer: "brand_build", status: "in_progress", totalPrice: 180000, paidAt: new Date() });

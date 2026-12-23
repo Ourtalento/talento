@@ -2,14 +2,13 @@ import { ArrowUpRight, Building2, UsersRound } from "lucide-react";
 import { Accent, ButtonLink, Container, Eyebrow } from "../primitives";
 import { Reveal } from "../motion";
 
-export const BEGINNERS_CIRCLE_URL = "https://chat.whatsapp.com/I8VbwI8qyL14iRAzRs408e";
 export const SPAIN_COMMUNITY_URL = "https://wa.link/zrbs5d";
 
 const COMMUNITIES = [
   {
-    name: "The Beginners Circle",
-    place: "Discover Ourtalento, experience its value, and build trust.",
-    href: BEGINNERS_CIRCLE_URL,
+    name: "Open Community",
+    place: "Everyone in the Ourtalento app is in it, free. Say hello and meet people growing like you.",
+    href: "/app",
     image: null,
   },
   {
@@ -54,8 +53,8 @@ export default function Ecosystem() {
                 <li key={community.name}>
                   <a
                     href={community.href}
-                    target="_blank"
-                    rel="noreferrer"
+                    target={community.href.startsWith("/") ? undefined : "_blank"}
+                    rel={community.href.startsWith("/") ? undefined : "noreferrer"}
                     className="group flex items-center gap-4 py-4"
                   >
                     {community.image ? (
