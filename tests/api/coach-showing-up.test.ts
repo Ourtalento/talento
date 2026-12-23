@@ -17,7 +17,10 @@ import { Task } from "../../src/models/Task";
 import { User } from "../../src/models/User";
 import { createStudent, disconnectDatabase, resetDatabase } from "./helpers";
 
-jest.mock("../../src/lib/app-push", () => ({ sendPushToUser: jest.fn().mockResolvedValue({ sent: 1 }) }));
+jest.mock("../../src/lib/app-push", () => ({
+  sendPushToUser: jest.fn().mockResolvedValue({ sent: 1 }),
+  sendPushToMany: jest.fn().mockResolvedValue({ sent: 1 }),
+}));
 
 const push = jest.mocked(sendPushToUser);
 
@@ -155,5 +158,36 @@ describe("spreadsheet import", () => {
   it("needs the required columns", async () => {
     const lead = await coach({ isLeadCoach: true });
     await expect(importTasksCsv(lead, "email,title\na@b.com,x")).rejects.toThrow("“goal”");
+  });
+});
+
+describe("task times and details", () => {
+  it("keeps a start and end time and the full brief, and refuses an end before the start", async () => {
+    const lead = await coach({ isLeadCoach: true });
+    const member = await createStudent();
+    await Membership.create({ userId: member._id, accessEndsAt: new Date(Date.now() + 30 * 86_400_000), paidMonths: 1 });
+    const goal = await createGoalFor(lead, String(member._id), { title: "Grow on LinkedIn" });
+    const day = addDays(lagosDay(), 1);
+
+    await addTasksFor(lead, String(member._id), String(goal._id), day, [
+      { title: "Draft 2 posts", startTime: "10:00", dueTime: "12:00", details: "Use the hook formula from Monday’s call." },
+    ]);
+    const task = await Task.findOne({ userId: member._id });
+    expect(task).toMatchObject({ startTime: "10:00", dueTime: "12:00", details: "Use the hook formula from Monday’s call." });
+    expect(push).toHaveBeenCalledWith(String(member._id), expect.objectContaining({ title: "New task added" }));
+
+    await expect(
+      addTasksFor(lead, String(member._id), String(goal._id), day, [{ title: "Backwards", startTime: "15:00", dueTime: "09:00" }])
+    ).rejects.toMatchObject({ message: expect.stringMatching(/end time must be after/) });
+  });
+
+  it("reads start, end and details columns from a CSV", async () => {
+    const lead = await coach({ isLeadCoach: true });
+    const member = await createStudent({ email: "csvtimes@example.com" });
+    await Membership.create({ userId: member._id, accessEndsAt: new Date(Date.now() + 30 * 86_400_000), paidMonths: 1 });
+    const day = addDays(lagosDay(), 2);
+    const result = await importTasksCsv(lead, `email,goal,day,title,start,end,details\ncsvtimes@example.com,Get hired,${day},Apply to 3 roles,9:00,10:30,Use the job list`);
+    expect(result).toMatchObject({ added: 1, errors: [] });
+    expect(await Task.findOne({ userId: member._id })).toMatchObject({ startTime: "09:00", dueTime: "10:30", details: "Use the job list" });
   });
 });

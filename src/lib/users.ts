@@ -11,7 +11,7 @@ import type { SessionPayload } from "./session";
 
 type SafeUserInput = {
   _id: string;
-  role: "student" | "admin" | "coach" | "mentor" | "manager";
+  role: "student" | "admin" | "coach" | "mentor" | "manager" | "support";
   track?: string | null;
   isLeadCoach?: boolean | null;
   firstName: string;

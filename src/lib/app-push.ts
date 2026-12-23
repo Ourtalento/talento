@@ -88,3 +88,47 @@ export async function sendPushToUser(userId: Types.ObjectId | string, push: AppP
     return { sent: 0, saved };
   }
 }
+
+const EXPO_BATCH = 100;
+
+/**
+ * Sends pushes to many people at once (e.g. everyone in a community), without
+ * saving them to the inbox. One device lookup, then Expo's 100-message batches.
+ * Never throws.
+ */
+export async function sendPushToMany(pushes: { userId: string; push: AppPush }[]) {
+  try {
+    if (!pushes.length) return { sent: 0 };
+    const byUser = new Map(pushes.map((p) => [p.userId, p.push]));
+    const devices = await DeviceToken.find({ userId: { $in: [...byUser.keys()] } })
+      .select("token userId")
+      .lean<{ token: string; userId: Types.ObjectId }[]>();
+    const messages = devices.map(({ token, userId }) => {
+      const push = byUser.get(String(userId))!;
+      return { to: token, title: push.title, body: push.body, data: push.data ?? {}, sound: "default" };
+    });
+    const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" };
+    if (process.env.EXPO_ACCESS_TOKEN) headers.Authorization = `Bearer ${process.env.EXPO_ACCESS_TOKEN}`;
+
+    let sent = 0;
+    const gone: string[] = [];
+    for (let i = 0; i < messages.length; i += EXPO_BATCH) {
+      const batch = messages.slice(i, i + EXPO_BATCH);
+      const response = await fetch(EXPO_PUSH_URL, { method: "POST", headers, body: JSON.stringify(batch) });
+      if (!response.ok) {
+        console.error("Expo push failed", response.status);
+        continue;
+      }
+      const { data: tickets = [] } = (await response.json()) as { data?: ExpoTicket[] };
+      tickets.forEach((ticket, j) => {
+        if (ticket.status === "ok") sent += 1;
+        if (ticket.details?.error === "DeviceNotRegistered") gone.push(batch[j].to);
+      });
+    }
+    if (gone.length) await DeviceToken.deleteMany({ token: { $in: gone } });
+    return { sent };
+  } catch (error) {
+    console.error("Push notification failed", error);
+    return { sent: 0 };
+  }
+}

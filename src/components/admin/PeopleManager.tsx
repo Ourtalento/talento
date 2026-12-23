@@ -222,7 +222,7 @@ export function PeopleManager({
       <UrlFilters
         searchPlaceholder="Search by name, email or @handle"
         selects={[
-          { param: "role", label: "Role", options: [{ value: "member", label: "Members" }, { value: "coach", label: "Coaches" }, { value: "mentor", label: "Mentors" }, { value: "manager", label: "Community managers" }, { value: "admin", label: "Admins" }] },
+          { param: "role", label: "Role", options: [{ value: "member", label: "Members" }, { value: "coach", label: "Coaches" }, { value: "mentor", label: "Mentors" }, { value: "manager", label: "Community managers" }, { value: "support", label: "Customer support" }, { value: "admin", label: "Admins" }] },
           { param: "plan", label: "Plan", options: [{ value: "paid", label: "Growth Circle" }, { value: "free", label: "Free" }] },
           {
             param: "status",

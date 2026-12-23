@@ -21,7 +21,7 @@ import { POST as realtimeToken } from "../../src/app/api/app/v1/realtime/token/r
 import { POST as report } from "../../src/app/api/app/v1/reports/route";
 import { GET as usernameCheck } from "../../src/app/api/app/v1/usernames/[handle]/route";
 import { issueAppTokens } from "../../src/lib/app-auth";
-import { sendPushToUser } from "../../src/lib/app-push";
+import { sendPushToMany, sendPushToUser } from "../../src/lib/app-push";
 import { createPod, resolveReport } from "../../src/lib/community-admin";
 import { tidyCommunities } from "../../src/lib/communities";
 import { Goal } from "../../src/models/Goal";
@@ -35,9 +35,13 @@ jest.mock("../../src/lib/session", () => ({
   getSession: jest.fn().mockResolvedValue(null),
   setSessionCookie: jest.fn().mockResolvedValue(undefined),
 }));
-jest.mock("../../src/lib/app-push", () => ({ sendPushToUser: jest.fn().mockResolvedValue({ sent: 1 }) }));
+jest.mock("../../src/lib/app-push", () => ({
+  sendPushToUser: jest.fn().mockResolvedValue({ sent: 1 }),
+  sendPushToMany: jest.fn().mockResolvedValue({ sent: 1 }),
+}));
 
 const push = jest.mocked(sendPushToUser);
+const pushMany = jest.mocked(sendPushToMany);
 const DAY = 24 * 60 * 60 * 1000;
 
 function authed(url: string, method: string, token: string, body?: unknown) {
@@ -223,20 +227,28 @@ describe("communities", () => {
     expect(undone.cheers).toBe(0);
   });
 
-  it("pushes community messages only to people mentioned or following every message", async () => {
+  it("pushes every community message to its members, like WhatsApp, unless they muted it or chose mentions", async () => {
     const ada = await person();
     const bola = await person();
     const chidi = await person();
     const dayo = await person();
+    const free = await person({ paid: false });
     const chat = await homeChat(ada.token);
-    await chatSettings(authed(`/api/app/v1/conversations/${chat}/settings`, "PATCH", dayo.token, { notify: "all" }), byId(chat));
+    await chatSettings(authed(`/api/app/v1/conversations/${chat}/settings`, "PATCH", dayo.token, { notify: "mentions" }), byId(chat));
+    pushMany.mockClear();
 
     await say(chat, ada.token, { text: `Thanks @${bola.user.username}!` });
-    const notified = push.mock.calls.map(([id]) => String(id)).sort();
-    expect(notified).toEqual([bola.id, dayo.id].sort());
-    expect(push.mock.calls.find(([id]) => String(id) === bola.id)?.[1].title).toMatch(/mentioned you/);
-    expect(notified).not.toContain(chidi.id);
-  });
+    // Bola is mentioned: a push kept in the inbox.
+    expect(push.mock.calls.map(([id]) => String(id))).toEqual([bola.id]);
+    expect(push.mock.calls[0][1].title).toMatch(/mentioned you/);
+    // Everyone else in the Growth Community gets an ordinary push; Dayo chose mentions only.
+    const bulk = pushMany.mock.calls.flatMap(([list]) => list.map((p) => p.userId));
+    expect(bulk).toContain(chidi.id);
+    expect(bulk).not.toContain(dayo.id);
+    expect(bulk).not.toContain(bola.id);
+    expect(bulk).not.toContain(ada.id);
+    expect(bulk).not.toContain(free.id);
+  }, 20_000);
 });
 
 describe("replies and voice notes", () => {

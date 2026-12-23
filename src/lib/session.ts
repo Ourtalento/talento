@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { jwtVerify, SignJWT } from "jose";
 
-export type SessionRole = "student" | "admin" | "coach" | "mentor" | "manager";
+export type SessionRole = "student" | "admin" | "coach" | "mentor" | "manager" | "support";
 
 export type SessionPayload = {
   userId: string;

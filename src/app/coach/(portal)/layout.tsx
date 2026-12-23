@@ -34,6 +34,7 @@ export default async function CoachLayout({ children }: { children: React.ReactN
         ],
       },
     ],
+    support: [{ items: [{ href: "/coach/support", label: "Support inbox", icon: "chat" }] }],
   };
 
   const coachSections: ShellNavSection[] = [
@@ -80,6 +81,8 @@ export default async function CoachLayout({ children }: { children: React.ReactN
             title: "Manage",
             items: [
               { href: "/coach/notifications", label: "Notifications", icon: "bell" as const },
+              { href: "/coach/support", label: "Support inbox", icon: "chat" as const },
+              { href: "/coach/popups", label: "App pop-ups", icon: "bell" as const },
               { href: "/coach/analytics", label: "Analytics", icon: "chart" as const },
               { href: "/coach/points", label: "Points", icon: "star" as const },
               { href: "/coach/payments", label: "Manual payments", icon: "billing" as const },

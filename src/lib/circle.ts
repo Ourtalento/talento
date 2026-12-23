@@ -59,8 +59,8 @@ export async function getCircleAccess(user: AccessUser, now = new Date()) {
     complimentaryMonths: (membership?.complimentaryMonths ?? 0) as number,
   };
 
-  // The whole team (coaches, mentors and community managers) uses the app for free.
-  if (user.role === "admin" || (["coach", "mentor", "manager"].includes(user.role) && user.coachActive !== false)) {
+  // The whole team (coaches, mentors, community managers and support) uses the app for free.
+  if (user.role === "admin" || (["coach", "mentor", "manager", "support"].includes(user.role) && user.coachActive !== false)) {
     return { ...base, hasAccess: true, kind: "team" as CircleAccessKind };
   }
   if (accessEndsAt && accessEndsAt.getTime() > now.getTime()) {

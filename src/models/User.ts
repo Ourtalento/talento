@@ -13,7 +13,7 @@ const userSchema = new Schema(
   {
     role: {
       type: String,
-      enum: ["student", "admin", "coach", "mentor", "manager"],
+      enum: ["student", "admin", "coach", "mentor", "manager", "support"],
       default: "student",
       required: true,
     },

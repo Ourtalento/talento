@@ -23,7 +23,7 @@ const slugList = (value: unknown) =>
 /** Everyone who can open the portal, with the communities each manager runs. */
 export async function getTeamDirectory() {
   const people = await User.find(
-    { role: { $in: ["admin", "coach", "mentor", "manager"] }, deletedAt: null },
+    { role: { $in: ["admin", "coach", "mentor", "manager", "support"] }, deletedAt: null },
     { firstName: 1, lastName: 1, email: 1, role: 1, isLeadCoach: 1, coachActive: 1, needsPasswordSetup: 1 }
   )
     .sort({ role: 1, isLeadCoach: -1, firstName: 1 })
@@ -66,7 +66,7 @@ async function invite(user: { _id: Types.ObjectId; email: string; firstName: str
 export async function addTeamMember(actor: Actor, input: Record<string, unknown>) {
   requireTeamAdmin(actor);
   const role = String(input.role ?? "coach");
-  if (!isStaffRole(role)) throw new TeamActionError("Pick coach, mentor or community manager.");
+  if (!isStaffRole(role)) throw new TeamActionError("Pick coach, mentor, community manager or customer support.");
   const firstName = String(input.firstName ?? "").trim().slice(0, 60);
   const lastName = String(input.lastName ?? "").trim().slice(0, 60);
   const email = String(input.email ?? "").trim().toLowerCase();
@@ -115,7 +115,7 @@ export async function addTeamMember(actor: Actor, input: Record<string, unknown>
 export async function updateTeamMember(actor: Actor, id: string, input: Record<string, unknown>) {
   requireTeamAdmin(actor);
   if (!Types.ObjectId.isValid(id)) throw new TeamActionError("Team member not found.", 404);
-  const member = await User.findOne({ _id: id, role: { $in: ["coach", "mentor", "manager"] } });
+  const member = await User.findOne({ _id: id, role: { $in: ["coach", "mentor", "manager", "support"] } });
   if (!member) throw new TeamActionError("Team member not found.", 404);
   const changed: string[] = [];
 

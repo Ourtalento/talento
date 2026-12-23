@@ -9,7 +9,7 @@ const secret = new TextEncoder().encode(
 );
 
 type SessionPayload = {
-  role: "student" | "admin" | "coach" | "mentor" | "manager";
+  role: "student" | "admin" | "coach" | "mentor" | "manager" | "support";
   email?: string;
   emailVerified?: boolean;
 };
@@ -29,6 +29,7 @@ async function getSession(request: NextRequest) {
 const ROLE_PAGES: Partial<Record<SessionPayload["role"], string[]>> = {
   mentor: ["/coach/calls", "/coach/my-profile"],
   manager: ["/coach/my-communities"],
+  support: ["/coach/support"],
 };
 
 function homeFor(role: SessionPayload["role"]) {
@@ -36,6 +37,7 @@ function homeFor(role: SessionPayload["role"]) {
   if (role === "coach") return "/coach";
   if (role === "mentor") return "/coach/calls";
   if (role === "manager") return "/coach/my-communities";
+  if (role === "support") return "/coach/support";
   return "/dashboard";
 }
 
@@ -164,7 +166,7 @@ export async function proxy(request: NextRequest) {
   // Admins and coaches land on /coach (which sends a stale cookie back here with
   // "?ended"); mentors and managers on their own page.
   if (pathname === "/coach/login" && !request.nextUrl.searchParams.has("ended") && session && session.role !== "student") {
-    const home = session.role === "mentor" || session.role === "manager" ? homeFor(session.role) : "/coach";
+    const home = session.role === "mentor" || session.role === "manager" || session.role === "support" ? homeFor(session.role) : "/coach";
     return NextResponse.redirect(new URL(home, request.url));
   }
 

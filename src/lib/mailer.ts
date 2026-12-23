@@ -1560,3 +1560,38 @@ export async function sendBrandDoctorMemberEmail({
     }),
   });
 }
+
+/** A member wrote to support. Sent to each support person (one per burst of messages). */
+export async function sendSupportMessageEmail({
+  to,
+  agentName,
+  memberName,
+  memberEmail,
+  preview,
+  conversationId,
+}: {
+  to: string;
+  agentName: string;
+  memberName: string;
+  memberEmail: string;
+  preview: string;
+  conversationId: string;
+}) {
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.ourtalento.com").replace(/\/+$/, "");
+  const link = `${site}/coach/support?chat=${encodeURIComponent(conversationId)}`;
+  await sendMail({
+    to,
+    subject: `New support message from ${memberName}`,
+    html: emailShell({
+      preheader: `${memberName}: ${preview.slice(0, 80)}`,
+      children: `
+        <h2 style="margin:0 0 12px;font-size:22px;">New support message</h2>
+        <p style="margin:0 0 8px;">Hi ${escapeHtml(agentName)}, ${escapeHtml(memberName)}${memberEmail ? ` (${escapeHtml(memberEmail)})` : ""} sent a message in the app:</p>
+        <p style="margin:0 0 16px;padding:12px 16px;border-left:3px solid #E8A33D;background:#faf6ef;white-space:pre-wrap;">${escapeHtml(preview)}</p>
+        <p style="margin:0 0 16px;"><a href="${link}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#E8A33D;color:#111;text-decoration:none;font-weight:600;">Reply in the support inbox</a></p>
+        <p style="margin:0;color:#666;font-size:13px;">You can also reply from the Ourtalento app: Team, then Support.</p>
+      `,
+    }),
+    channel: "support",
+  });
+}

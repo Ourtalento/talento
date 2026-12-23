@@ -31,7 +31,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       { upsert: true, new: true }
     );
     return ok({
-      notify: read.notify ?? (ctx.conversation.kind === "community" ? "mentions" : "all"),
+      notify: read.notify ?? "all",
       mutedUntil: read.mutedUntil && read.mutedUntil.getTime() > Date.now() ? read.mutedUntil : null,
     });
   } catch (error) {

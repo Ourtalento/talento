@@ -41,7 +41,10 @@ jest.mock("../../src/lib/server-auth", () => ({
   getCurrentUserDocument: jest.fn(),
   requireAuthenticatedUser: jest.fn(),
 }));
-jest.mock("../../src/lib/app-push", () => ({ sendPushToUser: jest.fn().mockResolvedValue({ sent: 1 }) }));
+jest.mock("../../src/lib/app-push", () => ({
+  sendPushToUser: jest.fn().mockResolvedValue({ sent: 1 }),
+  sendPushToMany: jest.fn().mockResolvedValue({ sent: 1 }),
+}));
 jest.mock("../../src/lib/mailer", () => ({
   sendStaffInviteEmail: jest.fn().mockResolvedValue(undefined),
   sendBrandDoctorTeamEmail: jest.fn().mockResolvedValue(undefined),

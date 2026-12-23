@@ -10,7 +10,7 @@ import { isLeadOrAdmin } from "./coaching";
 import { coachRouteError } from "./coach-route";
 import { fail } from "./http";
 import { addDays, isValidDay, lagosDay } from "./lagos-time";
-import { menteeIdsOf } from "./showing-up";
+import { menteeIdsOf, readTimeRange } from "./showing-up";
 import { awardForProof } from "./points-earning";
 
 /**
@@ -56,14 +56,26 @@ export function authorFor(coach: Coach) {
   return { kind: isLeadOrAdmin(coach) ? ("team" as const) : ("mentor" as const), userId: coach._id };
 }
 
-export type TaskInput = { title: string; minutes?: number; tip?: string };
+export type TaskInput = { title: string; minutes?: number; tip?: string; startTime?: unknown; dueTime?: unknown; details?: unknown };
 
 function cleanTask(input: TaskInput) {
   const title = String(input.title ?? "").trim().slice(0, 200);
   if (!title) throw new TeamActionError("Every task needs a title.");
   const minutes = Number(input.minutes ?? 30);
   if (!Number.isInteger(minutes) || minutes < 1 || minutes > 480) throw new TeamActionError(`“${title}”: minutes must be 1 to 480.`);
-  return { title, minutes, tip: String(input.tip ?? "").trim().slice(0, 300) };
+  let times: { startTime: string | null; dueTime: string | null };
+  try {
+    times = readTimeRange(input.startTime, input.dueTime);
+  } catch (error) {
+    throw new TeamActionError(`“${title}”: ${error instanceof Error ? error.message : "check the times."}`);
+  }
+  return {
+    title,
+    minutes,
+    tip: String(input.tip ?? "").trim().slice(0, 300),
+    details: String(input.details ?? "").trim().slice(0, 2000),
+    ...times,
+  };
 }
 
 export async function createGoalFor(
@@ -126,7 +138,7 @@ async function notifyNewTasks(coach: Coach, memberId: string, day: string, count
 
 /**
  * Reads a spreadsheet saved as CSV with the columns email, goal, day, title,
- * minutes and tip (minutes and tip optional). A goal that doesn't exist yet for
+ * and optionally minutes, tip, start, end (times like 09:00) and details. A goal that doesn't exist yet for
  * that member is created. Bad rows are reported and skipped; good rows are
  * added. Each member gets one push.
  */
@@ -171,7 +183,14 @@ export async function importTasksCsv(coach: Coach, csv: string) {
       }
       const goalId = goalCache.get(goalKey) as string;
 
-      const task = cleanTask({ title: get("title"), minutes: get("minutes") ? Number(get("minutes")) : 30, tip: get("tip") });
+      const task = cleanTask({
+        title: get("title"),
+        minutes: get("minutes") ? Number(get("minutes")) : 30,
+        tip: get("tip"),
+        startTime: normaliseTime(get("start")),
+        dueTime: normaliseTime(get("end")),
+        details: get("details"),
+      });
       const key = `${memberId}:${goalId}:${day}`;
       const group = groups.get(key) ?? { memberId, goalId, day, tasks: [] };
       group.tasks.push(task);
@@ -203,6 +222,12 @@ export async function importTasksCsv(coach: Coach, csv: string) {
   for (const [memberId, { day, count }] of counts) await notifyNewTasks(coach, memberId, day, count);
 
   return { added, members: counts.size, errors };
+}
+
+/** "9:00", "09:00" or "17:30" → "HH:mm"; anything else is passed on to be refused. */
+function normaliseTime(value: string) {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(value);
+  return match ? `${match[1].padStart(2, "0")}:${match[2]}` : value;
 }
 
 function normaliseDay(value: string) {

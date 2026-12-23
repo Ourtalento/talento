@@ -25,7 +25,7 @@ export default async function ImportTasksPage() {
           <table className="w-full text-left text-sm">
             <thead className="text-ash">
               <tr>
-                {["email", "goal", "day", "title", "minutes", "tip"].map((h) => (
+                {["email", "goal", "day", "title", "minutes", "tip", "start", "end", "details"].map((h) => (
                   <th key={h} className="py-2 pr-6 font-medium">
                     {h}
                   </th>
@@ -40,12 +40,15 @@ export default async function ImportTasksPage() {
                 <td className="py-2 pr-6">Apply to 3 roles</td>
                 <td className="py-2 pr-6">45</td>
                 <td className="py-2 pr-6">Tailor the first line</td>
+                <td className="py-2 pr-6">09:00</td>
+                <td className="py-2 pr-6">10:30</td>
+                <td className="py-2 pr-6">Use the job board list in the Library</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p className="mt-4 text-sm text-ash">
-          The day is YYYY-MM-DD (or DD/MM/YYYY), today or later. Minutes defaults to 30; tip is optional.
+          The day is YYYY-MM-DD (or DD/MM/YYYY), today or later. Minutes defaults to 30. Tip, start, end (times like 09:00) and details are optional.
         </p>
       </Panel>
       <Panel title="Upload">

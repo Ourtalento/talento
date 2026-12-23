@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     if (!email) return ok({ sent: true });
 
     await connectToDatabase();
-    const user = await User.findOne({ email, role: { $in: ["student", "coach", "mentor", "manager"] }, needsPasswordSetup: true });
+    const user = await User.findOne({ email, role: { $in: ["student", "coach", "mentor", "manager", "support"] }, needsPasswordSetup: true });
     if (user) {
       try {
         await sendAccountSetupEmail({

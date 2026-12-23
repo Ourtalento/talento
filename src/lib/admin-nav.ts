@@ -40,6 +40,8 @@ export function adminNav(): ShellNavSection[] {
       title: "App",
       items: [
         { href: "/coach/notifications", label: "Notifications", icon: "bell" },
+        { href: "/coach/support", label: "Support inbox", icon: "chat" },
+        { href: "/coach/popups", label: "App pop-ups", icon: "bell" },
         { href: "/coach/bookings", label: "Bookings", icon: "calendar" },
         { href: "/coach/library", label: "Library", icon: "book" },
         { href: "/coach/members", label: "Goals and tasks", icon: "list" },

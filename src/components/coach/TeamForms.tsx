@@ -11,6 +11,7 @@ const ROLES = [
   { value: "coach", label: "Coach", hint: "Runs client programmes and reviews proofs." },
   { value: "mentor", label: "Mentor", hint: "Takes calls. Sees their own bookings and edits their mentor profile." },
   { value: "manager", label: "Community manager", hint: "Runs the communities you pick: settings, members, chat and reports." },
+  { value: "support", label: "Customer support", hint: "Answers members’ support chats, on the web and in the app, with push and email alerts." },
 ] as const;
 
 function CommunityPicker({ options, selected, name }: { options: CommunityOption[]; selected: string[]; name: string }) {

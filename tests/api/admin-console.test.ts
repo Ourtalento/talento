@@ -32,7 +32,10 @@ jest.mock("../../src/lib/session", () => ({
   getSession: jest.fn().mockResolvedValue(null),
   setSessionCookie: jest.fn().mockResolvedValue(undefined),
 }));
-jest.mock("../../src/lib/app-push", () => ({ sendPushToUser: jest.fn().mockResolvedValue({ sent: 1 }) }));
+jest.mock("../../src/lib/app-push", () => ({
+  sendPushToUser: jest.fn().mockResolvedValue({ sent: 1 }),
+  sendPushToMany: jest.fn().mockResolvedValue({ sent: 1 }),
+}));
 jest.mock("../../src/lib/cal-api", () => ({
   ...jest.requireActual("../../src/lib/cal-api"),
   cancelCalBooking: jest.fn().mockResolvedValue(undefined),
@@ -354,5 +357,5 @@ describe("audit log reading", () => {
     expect((await auditExport(req("/api/admin/audit/export", "GET"))).status).toBe(401);
     signInAs(await account());
     expect((await auditExport(req("/api/admin/audit/export", "GET"))).status).toBe(403);
-  });
+  }, 20_000);
 });

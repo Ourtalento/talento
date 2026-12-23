@@ -31,7 +31,10 @@ jest.mock("../../src/lib/session", () => ({
   getSession: jest.fn().mockResolvedValue(null),
   setSessionCookie: jest.fn().mockResolvedValue(undefined),
 }));
-jest.mock("../../src/lib/app-push", () => ({ sendPushToUser: jest.fn().mockResolvedValue({ sent: 1 }) }));
+jest.mock("../../src/lib/app-push", () => ({
+  sendPushToUser: jest.fn().mockResolvedValue({ sent: 1 }),
+  sendPushToMany: jest.fn().mockResolvedValue({ sent: 1 }),
+}));
 jest.mock("../../src/lib/mailer", () => ({ ...jest.requireActual("../../src/lib/mailer"), sendGrowthEmail: jest.fn().mockResolvedValue(undefined) }));
 jest.mock("../../src/lib/paystack", () => ({
   ...jest.requireActual("../../src/lib/paystack"),

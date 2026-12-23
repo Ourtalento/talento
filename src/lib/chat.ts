@@ -1,8 +1,9 @@
 import { Types } from "mongoose";
 import { AppApiError, requireAppUser } from "./app-auth";
-import { sendPushToUser } from "./app-push";
+import { sendPushToMany, sendPushToUser } from "./app-push";
+import { isSupportAgent, notifySupportMessage } from "./support";
 import { getCircleAccess, isCircleModerator } from "./circle";
-import { communitiesOf, isBanned, isCommunityModerator, type CommunityLike } from "./communities";
+import { communitiesOf, communityMemberFilter, isBanned, isCommunityModerator, type CommunityLike } from "./communities";
 import { lagosDay, mondayOf } from "./lagos-time";
 import { chatChannel, publish, userChannel } from "./realtime";
 import { Block } from "../models/Block";
@@ -17,7 +18,8 @@ export const MESSAGE_PAGE_SIZE = 50;
 /** Longest voice note: 5 minutes. */
 export const MAX_VOICE_MS = 5 * 60_000;
 const MAX_MESSAGES_PER_MINUTE = 20;
-const PUSH_RECIPIENT_LIMIT = 200;
+/** Most people one message can ping (a whole community). */
+const COMMUNITY_PUSH_LIMIT = 20_000;
 /** Messages someone can send before their request is accepted. */
 const MAX_REQUEST_MESSAGES = 3;
 const MENTION_RE = /@([a-z0-9_.]{3,30})/gi;
@@ -25,7 +27,7 @@ export const CHAT_PHOTO_FOLDER = "ourtalento/chat";
 
 export type UserLike = {
   _id: Types.ObjectId | string;
-  role: "student" | "admin" | "coach" | "mentor" | "manager";
+  role: "student" | "admin" | "coach" | "mentor" | "manager" | "support";
   firstName: string;
   lastName: string;
   username?: string | null;
@@ -160,6 +162,12 @@ export async function chatContext(conversation: ConversationLike, viewer: Viewer
   }
 
   const inside = isMemberOf(conversation, viewer.id);
+  if (conversation.kind === "support") {
+    // The member who asked, and the support team.
+    ctx.canRead = inside || isSupportAgent(viewer.user);
+    ctx.canPost = ctx.canRead;
+    return ctx;
+  }
   if (conversation.kind === "pod") {
     ctx.canRead = inside || viewer.team;
     ctx.canPost = inside || viewer.team;
@@ -206,7 +214,11 @@ export async function readableConversationIds(viewer: Viewer) {
     ? await Conversation.find({ kind: "community", communityId: { $in: communities.map((c) => c._id) } }, { _id: 1 }).lean<{ _id: unknown }[]>()
     : [];
   const mine = await Conversation.find({ memberIds: viewer.id, archivedAt: null }, { _id: 1 }).sort({ lastMessageAt: -1 }).limit(150).lean<{ _id: unknown }[]>();
-  return [...chats.map((c) => String(c._id)), ...mine.map((c) => String(c._id))];
+  // Customer support follows the support chats live.
+  const support = isSupportAgent(viewer.user)
+    ? await Conversation.find({ kind: "support" }, { _id: 1 }).sort({ lastMessageAt: -1 }).limit(100).lean<{ _id: unknown }[]>()
+    : [];
+  return [...chats, ...mine, ...support].map((c) => String(c._id));
 }
 
 // ---------------------------------------------------------------- messages
@@ -401,6 +413,10 @@ export async function sendMessage(ctx: ChatContext, viewer: Viewer, input: SendI
       if (id !== viewer.id) await publish(userChannel(id), "inbox", { conversationId: String(ctx.conversation._id) });
     }
   }
+  if (ctx.conversation.kind === "support") {
+    await notifySupportMessage(ctx.conversation, { ...viewer.user, email: String(viewer.user.email ?? "") }, preview);
+    return view;
+  }
   await notifyMessage(ctx, viewer, message.toObject(), mentionIds);
   return view;
 }
@@ -413,15 +429,17 @@ async function notifyMessage(ctx: ChatContext, viewer: Viewer, message: MessageL
   const mentioned = new Set(mentionIds.filter((id) => id !== viewer.id));
 
   let candidates: string[];
-  if (conversation.kind === "community") {
-    const wantsAll = await ConversationRead.find({ conversationId: conversation._id, notify: "all" }, { userId: 1 })
-      .limit(PUSH_RECIPIENT_LIMIT)
-      .lean<{ userId: Types.ObjectId }[]>();
-    candidates = [...new Set([...wantsAll.map((r) => String(r.userId)), ...mentioned])];
+  if (conversation.kind === "community" && ctx.community) {
+    // Like WhatsApp: everyone in the community hears about every message,
+    // unless they muted it or chose mentions only.
+    const members = await User.find({ ...(await communityMemberFilter(ctx.community.slug)), deletedAt: null }, { _id: 1 })
+      .limit(COMMUNITY_PUSH_LIMIT)
+      .lean<{ _id: Types.ObjectId }[]>();
+    candidates = [...new Set([...members.map((m) => String(m._id)), ...mentioned])];
   } else {
     candidates = (conversation.memberIds ?? []).map(String);
   }
-  candidates = candidates.filter((id) => id !== viewer.id).slice(0, PUSH_RECIPIENT_LIMIT);
+  candidates = candidates.filter((id) => id !== viewer.id).slice(0, COMMUNITY_PUSH_LIMIT);
   if (!candidates.length) return;
 
   // A request only pings once, when it is first sent; a declined one never does.
@@ -445,7 +463,7 @@ async function notifyMessage(ctx: ChatContext, viewer: Viewer, message: MessageL
     if (blocked.has(id)) return false;
     const read = readBy.get(id);
     if (read?.mutedUntil && read.mutedUntil.getTime() > now) return false;
-    const notify = read?.notify ?? (conversation.kind === "community" ? "mentions" : "all");
+    const notify = read?.notify ?? "all";
     if (notify === "off") return false;
     return notify === "all" || mentioned.has(id);
   });
@@ -457,20 +475,16 @@ async function notifyMessage(ctx: ChatContext, viewer: Viewer, message: MessageL
         : authorName
       : `${viewer.user.firstName} in ${conversation.kind === "community" ? (ctx.community?.name ?? "your community") : conversation.name}`;
   const body = previewOf(message).slice(0, 120);
-  await Promise.all(
-    recipients.map((id) =>
-      sendPushToUser(id, {
-        title: mentioned.has(id) && conversation.kind !== "dm" ? `${viewer.user.firstName} mentioned you` : title,
-        body,
-        data: { url: conversation.kind === "dm" && conversation.status === "request" ? "/message-requests" : url },
-      }, {
-        // Chat keeps its own unread counts, so ordinary messages stay out of
-        // the inbox. Mentions and new message requests are worth keeping.
-        category: "community",
-        save: (mentioned.has(id) && conversation.kind !== "dm") || (conversation.kind === "dm" && conversation.status === "request"),
-      })
-    )
-  );
+  const data = { url: conversation.kind === "dm" && conversation.status === "request" ? "/message-requests" : url };
+  // Mentions and new message requests are kept in the inbox; ordinary chat
+  // messages aren't (the chat keeps its own unread counts), so they go out in bulk.
+  const keep = (id: string) => (mentioned.has(id) && conversation.kind !== "dm") || (conversation.kind === "dm" && conversation.status === "request");
+  await Promise.all([
+    ...recipients.filter(keep).map((id) =>
+      sendPushToUser(id, { title: conversation.kind !== "dm" ? `${viewer.user.firstName} mentioned you` : title, body, data }, { category: "community", save: true })
+    ),
+    sendPushToMany(recipients.filter((id) => !keep(id)).map((id) => ({ userId: id, push: { title, body, data } }))),
+  ]);
 }
 
 // ---------------------------------------------------------------- lists
@@ -525,20 +539,32 @@ export async function summarize(
     mutedUntil?: Date | null;
   }>();
   const memberIds = (conversation.memberIds ?? []).map(String);
-  const otherId = conversation.kind === "dm" ? (memberIds.find((id) => id !== viewer.id) ?? null) : null;
+  // Support chats: the support team sees the member; the member sees "Ourtalento Support".
+  const supportMember = conversation.kind === "support" && memberIds[0] !== viewer.id ? memberIds[0] : null;
+  const otherId = conversation.kind === "dm" ? (memberIds.find((id) => id !== viewer.id) ?? null) : supportMember;
   const people = extra.people ?? (otherId ? await loadPeople([otherId]) : new Map<string, AppPerson>());
   const other = otherId ? (people.get(otherId) ?? toAppPerson(null)) : null;
   const community = extra.community ?? null;
   const requestedByMe = conversation.kind === "dm" && String(conversation.requestedBy) === viewer.id;
 
-  const title = community?.name ?? (conversation.kind === "pod" ? conversation.name || "Pod" : (other?.name ?? "Chat"));
+  const title =
+    community?.name ??
+    (conversation.kind === "pod"
+      ? conversation.name || "Pod"
+      : conversation.kind === "support" && !supportMember
+        ? "Ourtalento Support"
+        : (other?.name ?? "Chat"));
   const memberCount = extra.memberCount ?? memberIds.length;
   const subtitle =
     conversation.kind === "community"
       ? `${memberCount} ${memberCount === 1 ? "member" : "members"}`
       : conversation.kind === "pod"
         ? [`${memberCount} members`, conversation.checkIn].filter(Boolean).join(" · ")
-        : (other?.handle ?? "");
+        : conversation.kind === "support"
+          ? supportMember
+            ? "Support chat"
+            : "We usually reply within a few hours"
+          : (other?.handle ?? "");
 
   return {
     id: String(conversation._id),
@@ -567,7 +593,7 @@ export async function summarize(
         }
       : null,
     unread: await unreadCount(conversation._id, viewer.id, read?.lastReadAt),
-    notify: (read?.notify ?? (conversation.kind === "community" ? "mentions" : "all")) as "all" | "mentions" | "off",
+    notify: (read?.notify ?? "all") as "all" | "mentions" | "off",
     mutedUntil: read?.mutedUntil && read.mutedUntil.getTime() > Date.now() ? read.mutedUntil : null,
   };
 }
