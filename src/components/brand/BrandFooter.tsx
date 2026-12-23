@@ -22,6 +22,14 @@ const COLUMNS = [
     ],
   },
   {
+    title: "The app",
+    links: [
+      { href: "/app", label: "Ourtalento app" },
+      { href: "/brand-doctor", label: "Brand Doctor" },
+      { href: "/delete-account", label: "Delete your account" },
+    ],
+  },
+  {
     title: "Account",
     links: [
       { href: "/login", label: "Log in" },
@@ -29,6 +37,13 @@ const COLUMNS = [
       { href: "https://preciousevans.com", label: "Precious Evans" },
     ],
   },
+];
+
+const LEGAL = [
+  { href: "/privacy", label: "Privacy" },
+  { href: "/data-protection", label: "Data protection" },
+  { href: "/terms", label: "Terms" },
+  { href: "/community-guidelines", label: "Community guidelines" },
 ];
 
 export default function BrandFooter() {
@@ -43,7 +58,7 @@ export default function BrandFooter() {
               talent and founders.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-10 sm:grid-cols-4">
             {COLUMNS.map((column) => (
               <div key={column.title}>
                 <p className="text-xs uppercase tracking-[0.2em] text-smoke">{column.title}</p>
@@ -69,8 +84,14 @@ export default function BrandFooter() {
         </p>
 
         <div className="flex flex-col gap-3 border-t border-white/10 py-8 text-xs text-smoke sm:flex-row sm:justify-between">
-          <p>© {new Date().getFullYear()} Ourtalento. All rights reserved.</p>
-          <p>Impossible not to be great.</p>
+          <p>© {new Date().getFullYear()} Ourtalento Limited. All rights reserved.</p>
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2">
+            {LEGAL.map((link) => (
+              <Link key={link.href} href={link.href} className="hover:text-gold">
+                {link.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </Container>
     </footer>

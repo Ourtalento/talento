@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowUpRight, Loader2, Lock, MessageCircle, Sparkles } from "lucide-react";
+import { ArrowUpRight, Loader2, Lock, MessageCircle, BadgePercent } from "lucide-react";
 import {
   BRAND_BUILD_INSTALMENTS,
   formatOfferMoney,
@@ -189,7 +189,7 @@ export default function CheckoutPanel({
           <Row
             label={
               <span className="inline-flex items-center gap-2 text-gold">
-                <Sparkles className="size-4" /> Audit credit
+                <BadgePercent className="size-4" /> Audit credit
               </span>
             }
             value={<span className="text-gold">−{money(quote.credit)}</span>}

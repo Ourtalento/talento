@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, CalendarPlus, CreditCard, Sparkles, Video } from "lucide-react";
+import { CalendarClock, CalendarPlus, CreditCard, BadgePercent, Video } from "lucide-react";
 import type { ClientEngagement } from "../../lib/consulting";
 import { AUDIT_SESSIONS, formatOfferMoney, getNextInstalmentNumber } from "../../lib/offers";
 
@@ -127,7 +127,7 @@ export default function EngagementCard({
 
       {showDashboardLink && engagement.auditCredit?.available ? (
         <div className="mt-8 flex flex-wrap items-center gap-4 rounded-2xl bg-gold/10 p-5 ring-1 ring-gold/30">
-          <Sparkles className="size-5 text-gold" />
+          <BadgePercent className="size-5 text-gold" />
           <p className="flex-1 text-sm text-bone">
             Your audit fee counts toward Brand Build
             {engagement.auditCredit.deadline ? ` until ${formatDate(engagement.auditCredit.deadline)}` : ""}.

@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/brand-build", label: "Brand Build" },
   { href: "/growth-circle", label: "Growth Circle" },
   { href: "/workshops", label: "Workshops" },
+  { href: "/app", label: "App" },
   { href: "/about", label: "About" },
 ];
 
