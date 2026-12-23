@@ -86,12 +86,12 @@ export async function createGoalFor(
   await requireMember(coach, memberId);
   const title = String(input.title ?? "").trim().slice(0, 200);
   if (!title) throw new TeamActionError("Give the goal a title.");
-  const months = Number(input.timeframeMonths ?? 6);
+  const months = Number(input.timeframeMonths ?? 3);
   const goal = await Goal.create({
     userId: memberId,
     title,
     focus: String(input.focus ?? "").trim().slice(0, 60),
-    timeframeMonths: Number.isInteger(months) && months >= 1 && months <= 24 ? months : 6,
+    timeframeMonths: Number.isInteger(months) && months >= 1 && months <= 24 ? months : 3,
     createdBy: authorFor(coach),
   });
   await sendPushToUser(memberId, {

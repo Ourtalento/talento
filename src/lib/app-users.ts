@@ -22,6 +22,7 @@ type AppUserInput = {
   communitySlug?: string | null;
   messagePrivacy?: string | null;
   announcementPrefs?: { push?: boolean | null; email?: boolean | null } | null;
+  reminderPrefs?: { morning?: boolean | null; evening?: boolean | null; streak?: boolean | null } | null;
   emailVerified: boolean;
   coachActive?: boolean | null;
   isLeadCoach?: boolean | null;
@@ -60,6 +61,12 @@ export async function toAppUser(user: AppUserInput) {
     announcements: {
       push: user.announcementPrefs?.push !== false,
       email: user.announcementPrefs?.email !== false,
+    },
+    /** Daily task pushes: morning plan, evening nudge, slipping check-ins. */
+    reminders: {
+      morning: user.reminderPrefs?.morning !== false,
+      evening: user.reminderPrefs?.evening !== false,
+      streak: user.reminderPrefs?.streak !== false,
     },
     emailVerified: user.emailVerified,
     /** Coaches, mentors, community managers and admins see their dashboard in the app. */

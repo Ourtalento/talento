@@ -1,5 +1,7 @@
 "use client";
 
+import { uploadLibraryFile } from "./library-upload";
+
 import { useState, type ReactNode } from "react";
 import { Ban, Check, PackageCheck, ScanLine, Truck, Undo2, Upload } from "lucide-react";
 import { brandInputClass } from "../brand/primitives";
@@ -257,14 +259,7 @@ export function LibraryForm({ item }: { item?: LibraryFormValues }) {
     setUploading(true);
     setUploadError("");
     try {
-      const ticket = (await send("/api/coach/catalogue/library/upload", "POST")) as { uploadUrl: string; fields: Record<string, string | number> };
-      const form = new FormData();
-      for (const [k, v] of Object.entries(ticket.fields)) form.append(k, String(v));
-      form.append("file", file);
-      const response = await fetch(ticket.uploadUrl, { method: "POST", body: form });
-      const body = (await response.json().catch(() => null)) as { public_id?: string; resource_type?: string; error?: { message?: string } } | null;
-      if (!response.ok || !body?.public_id) throw new Error(body?.error?.message ?? "Upload failed.");
-      setUpload({ publicId: body.public_id, resourceType: body.resource_type ?? "raw", name: file.name });
+      setUpload(await uploadLibraryFile(file, "raw"));
     } catch (caught) {
       setUploadError(caught instanceof Error ? caught.message : "Upload failed.");
     } finally {

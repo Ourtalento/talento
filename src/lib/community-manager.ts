@@ -1,7 +1,7 @@
 import { Types } from "mongoose";
 import { audit } from "./audit";
 import { isLeadOrAdmin } from "./coaching";
-import { communityConversation, communityMemberFilter, type CommunityLike } from "./communities";
+import { communityConversation, communityMemberFilter, type CommunityLike, removeFromCommunity } from "./communities";
 import { communityForReport, describeReportTargets, removeMessage } from "./community-admin";
 import { TeamActionError } from "./showing-up-admin";
 import { managesCommunity } from "./staff";
@@ -153,7 +153,7 @@ export async function removeFromManagedCommunity(user: Manager, slug: string, us
   if (!target) throw new TeamActionError("Member not found.", 404);
   if (target.role !== "student") throw new TeamActionError("Team members can’t be removed from here.", 403);
   await Community.updateOne({ _id: community._id }, { $addToSet: { bannedIds: target._id } });
-  await User.updateOne({ _id: target._id, communitySlug: slug }, { $set: { communitySlug: null } });
+  await removeFromCommunity({ _id: target._id }, slug);
   await audit({ actor: user, action: "community.remove_member", category: "community", severity: "warning", summary: `Removed a member from ${community.name}`, target: { type: "user", id: target._id } });
 }
 

@@ -9,7 +9,7 @@ import { User } from "../models/User";
 const DEFAULT_RULES = [
   "Be kind. Critique work, not people.",
   "No spam or paid promotions.",
-  "Post your Monday Commit and cheer two people.",
+  "Help each other: answer a question, cheer someone on.",
 ];
 const MONDAY_COMMIT = { label: "Monday Commit", text: "What’s the one thing you’ll finish this week?" };
 
@@ -19,6 +19,9 @@ export const OPEN_SLUG = "open";
 export const CIRCLE_SLUG = "growth";
 /** Communities nobody picks: they're joined automatically. */
 export const AUTO_SLUGS: readonly string[] = [OPEN_SLUG, CIRCLE_SLUG];
+/** Weekly commits (the Monday Commit) happen only in these two. */
+export const COMMIT_SLUGS: readonly string[] = [OPEN_SLUG, CIRCLE_SLUG];
+export const allowsCommits = (slug: string | null | undefined) => !!slug && COMMIT_SLUGS.includes(slug);
 /** Communities that were taken out. Hidden, and nobody is in them any more. */
 export const RETIRED_SLUGS: readonly string[] = ["beginner-circle"];
 
@@ -59,7 +62,7 @@ export const DEFAULT_COMMUNITIES = [
     description: "The Growth Circle members’ community: weekly commits, accountability and the people who keep you going.",
     prompt: MONDAY_COMMIT,
   },
-  ...FOCUS_COMMUNITIES.map((c) => ({ ...c, kind: "topic", access: "open", prompt: MONDAY_COMMIT })),
+  ...FOCUS_COMMUNITIES.map((c) => ({ ...c, kind: "topic", access: "open", prompt: null })),
   {
     slug: "spain",
     name: "Spain Community",
@@ -68,7 +71,7 @@ export const DEFAULT_COMMUNITIES = [
     kind: "region",
     access: "members",
     description: "For members living, studying and working in Spain. Jobs, visas and settling in, together.",
-    prompt: MONDAY_COMMIT,
+    prompt: null,
   },
 ];
 
@@ -105,6 +108,8 @@ export async function ensureCommunities() {
 export async function tidyCommunities() {
   await Promise.all([
     Community.updateMany({ slug: { $in: RETIRED_SLUGS }, published: true }, { $set: { published: false } }),
+    // The Monday Commit belongs to the Open and Growth communities only.
+    Community.updateMany({ slug: { $nin: [...COMMIT_SLUGS] }, "prompt.label": MONDAY_COMMIT.label }, { $set: { prompt: null } }),
     // Open and Growth are automatic now, so they don't count as a pick.
     User.updateMany({ communitySlug: { $in: [...RETIRED_SLUGS, ...AUTO_SLUGS] } }, { $set: { communitySlug: null } }),
   ]);
@@ -141,13 +146,34 @@ export function focusSlugOf(user: { communitySlug?: string | null }) {
   return slug && !AUTO_SLUGS.includes(slug) && !RETIRED_SLUGS.includes(slug) ? slug : null;
 }
 
-/**
- * The communities someone is in: the Open Community, the Growth Community
- * while they have Growth Circle access (`circle`), and the one they picked.
- */
-export function communitiesOf(user: { communitySlug?: string | null }, circle: boolean) {
+/** How many communities someone can join on top of their focus one. */
+export const MAX_EXTRA_COMMUNITIES = 8;
+
+type InCommunities = { communitySlug?: string | null; extraCommunities?: string[] | null };
+
+/** The extra communities someone joined, without automatic, retired or repeated ones. */
+export function extraSlugsOf(user: InCommunities) {
   const focus = focusSlugOf(user);
-  return [...(focus ? [focus] : []), ...(circle ? [CIRCLE_SLUG] : []), OPEN_SLUG];
+  return [...new Set(user.extraCommunities ?? [])].filter((s) => s !== focus && !AUTO_SLUGS.includes(s) && !RETIRED_SLUGS.includes(s));
+}
+
+/**
+ * The communities someone is in: the one they picked (their focus), any more
+ * they joined, the Growth Community while they have Growth Circle access
+ * (`circle`), and the Open Community.
+ */
+export function communitiesOf(user: InCommunities, circle: boolean) {
+  const focus = focusSlugOf(user);
+  return [...(focus ? [focus] : []), ...extraSlugsOf(user), ...(circle ? [CIRCLE_SLUG] : []), OPEN_SLUG];
+}
+
+/** Takes someone out of a picked community, whether it was their focus or an extra one. */
+export async function removeFromCommunity(filter: Record<string, unknown>, slug: string) {
+  const [focus, extra] = await Promise.all([
+    User.updateMany({ ...filter, communitySlug: slug }, { $set: { communitySlug: null } }),
+    User.updateMany({ ...filter, extraCommunities: slug }, { $pull: { extraCommunities: slug } }),
+  ]);
+  return { modifiedCount: focus.modifiedCount + extra.modifiedCount };
 }
 
 /** How someone gets into a community: everyone, by paying, or by picking it. */
@@ -182,8 +208,11 @@ export async function communityConversation(community: CommunityLike) {
 
 export async function communityMemberCounts(slugs: string[], now = new Date()) {
   const rows = await User.aggregate<{ _id: string; count: number }>([
-    { $match: { communitySlug: { $in: slugs }, deletedAt: null } },
-    { $group: { _id: "$communitySlug", count: { $sum: 1 } } },
+    { $match: { $or: [{ communitySlug: { $in: slugs } }, { extraCommunities: { $in: slugs } }], deletedAt: null } },
+    { $project: { slugs: { $setUnion: [[{ $ifNull: ["$communitySlug", null] }], { $ifNull: ["$extraCommunities", []] }] } } },
+    { $unwind: "$slugs" },
+    { $match: { slugs: { $in: slugs } } },
+    { $group: { _id: "$slugs", count: { $sum: 1 } } },
   ]);
   const counts = new Map(rows.map((r) => [r._id, r.count]));
   // Everyone is in the Open Community; Growth Circle members are in the Growth Community.
@@ -202,7 +231,7 @@ export async function circleMemberIds(now = new Date()) {
 export async function communityMemberFilter(slug: string): Promise<Record<string, unknown>> {
   if (slug === OPEN_SLUG) return {};
   if (slug === CIRCLE_SLUG) return { _id: { $in: await circleMemberIds() } };
-  return { communitySlug: slug };
+  return { $or: [{ communitySlug: slug }, { extraCommunities: slug }] };
 }
 
 export function isBanned(community: CommunityLike, userId: unknown) {

@@ -4,7 +4,7 @@ import { audit } from "../audit";
 import { isLeadOrAdmin } from "../coaching";
 import { CatalogueError, slugify } from "./common";
 import { parseTicketCode } from "./events";
-import { LIBRARY_FOLDER } from "./library";
+import { isLibraryFileId } from "./library";
 import { Entitlement } from "../../models/Entitlement";
 import { Event, EVENT_MODES } from "../../models/Event";
 import { EventBooking } from "../../models/EventBooking";
@@ -202,7 +202,7 @@ function parseLessons(value: unknown) {
       const [title, minutes, source, summary] = line.split("|").map((p) => p.trim());
       if (!title) throw new CatalogueError(`Lesson ${i + 1} needs a title.`);
       const isUrl = /^https:\/\//i.test(source ?? "");
-      if (source && !isUrl && !source.startsWith(`${LIBRARY_FOLDER}/`)) {
+      if (source && !isUrl && !isLibraryFileId(source)) {
         throw new CatalogueError(`Lesson ${i + 1}: use an https:// link or an uploaded file id.`);
       }
       return {
@@ -224,12 +224,12 @@ function libraryFields(input: Input) {
   const priceNgn = money(input.priceNgn, "The price");
   if (access === "paid" && !priceNgn) throw new CatalogueError("Paid items need a price.");
   const filePublicId = text(input.filePublicId, 300);
-  if (filePublicId && (!filePublicId.startsWith(`${LIBRARY_FOLDER}/`) || filePublicId.includes(".."))) throw new CatalogueError("Upload the file again.");
+  if (filePublicId && !isLibraryFileId(filePublicId)) throw new CatalogueError("Upload the file again.");
   const fileUrl = httpsUrl(input.fileUrl, "The file link");
   const resourceType = ["image", "raw", "video"].includes(String(input.fileResourceType)) ? String(input.fileResourceType) : "raw";
   // Optional audio version (uploads of audio land as Cloudinary "video").
   const audioPublicId = text(input.audioPublicId, 300);
-  if (audioPublicId && (!audioPublicId.startsWith(`${LIBRARY_FOLDER}/`) || audioPublicId.includes(".."))) throw new CatalogueError("Upload the audio again.");
+  if (audioPublicId && !isLibraryFileId(audioPublicId)) throw new CatalogueError("Upload the audio again.");
   const audioUrl = httpsUrl(input.audioUrl, "The audio link");
   const audioResourceType = ["raw", "video"].includes(String(input.audioResourceType)) ? String(input.audioResourceType) : "video";
   return {

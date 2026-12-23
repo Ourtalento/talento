@@ -470,7 +470,7 @@ export type CalWebhookBody = {
     startTime?: string;
     endTime?: string;
     metadata?: Record<string, unknown>;
-    attendees?: { email?: string }[];
+    attendees?: { email?: string; name?: string }[];
     location?: string;
     videoCallData?: { url?: string };
   };

@@ -1,6 +1,6 @@
 import { handleAppError } from "../../../../../lib/app-http";
 import { appViewer, chatContext, loadPeople, summarize, weeklyCommits, type ConversationLike } from "../../../../../lib/chat";
-import { communitiesOf, communityConversation, communityMemberCounts, ensureCommunities, type CommunityLike } from "../../../../../lib/communities";
+import { allowsCommits, communitiesOf, communityConversation, communityMemberCounts, ensureCommunities, type CommunityLike } from "../../../../../lib/communities";
 import { ok } from "../../../../../lib/http";
 import { Community } from "../../../../../models/Community";
 import { Conversation } from "../../../../../models/Conversation";
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
         return {
           ...(await summarize(conversation, viewer, { community, memberCount: counts.get(community.slug) ?? 0 })),
           communityId: community.slug,
-          commits: await weeklyCommits(conversation._id, viewer.id),
+          commits: allowsCommits(community.slug) ? await weeklyCommits(conversation._id, viewer.id) : null,
           canPost: (await chatContext(conversation, viewer)).canPost,
         };
       })

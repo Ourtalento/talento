@@ -1,4 +1,5 @@
 import { Types } from "mongoose";
+import { bunnyFileLink, createStorageUpload, createStreamUpload, isS3Configured, isStreamConfigured } from "../bunny-large";
 import { cloudinary } from "../cloudinary";
 import { CatalogueError, naira } from "./common";
 import { Entitlement } from "../../models/Entitlement";
@@ -6,6 +7,12 @@ import { LibraryItem } from "../../models/LibraryItem";
 
 const LINK_TTL_SECONDS = 60 * 60;
 export const LIBRARY_FOLDER = "ourtalento/library";
+
+/** A Library upload's id: Cloudinary (ourtalento/library/…), Bunny Stream (bunnystream:<guid>) or Bunny Storage (bunny:library/…). */
+export function isLibraryFileId(id: string) {
+  if (id.includes("..")) return false;
+  return id.startsWith(`${LIBRARY_FOLDER}/`) || /^bunnystream:[0-9a-f-]{36}$/i.test(id) || /^bunny:library\/[a-z0-9./-]+$/.test(id);
+}
 
 type FileLike = { publicId?: string | null; resourceType?: string | null; url?: string | null; name?: string | null };
 
@@ -109,6 +116,9 @@ export function fileFormat(file: FileLike): "pdf" | "audio" | "video" | "file" {
 }
 
 export function fileLink(file: FileLike) {
+  // Bunny Stream videos and Bunny Storage files.
+  const bunny = file.publicId ? bunnyFileLink(file.publicId) : null;
+  if (bunny) return bunny;
   if (file.publicId) {
     return cloudinary.url(file.publicId, {
       type: "authenticated",
@@ -119,6 +129,19 @@ export function fileLink(file: FileLike) {
     });
   }
   return file.url ?? "";
+}
+
+/**
+ * How the portal uploads one Library file, straight from the browser: videos
+ * to Bunny Stream and other files to Bunny Storage when those are set up,
+ * else to Cloudinary's private storage.
+ */
+export async function libraryUploadTicket(input: { name?: unknown; type?: unknown }, now = new Date()) {
+  const name = String(input.name ?? "file").slice(0, 200);
+  const isVideo = String(input.type ?? "").startsWith("video/");
+  if (isVideo && isStreamConfigured()) return createStreamUpload(name.replace(/\.[a-z0-9]+$/i, ""), now);
+  if (!isVideo && isS3Configured()) return createStorageUpload(name, now);
+  return { provider: "cloudinary" as const, ...signLibraryUpload(now) };
 }
 
 /** Signature for the coach portal to upload a Library file straight to private storage. */

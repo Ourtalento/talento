@@ -1,9 +1,10 @@
 "use client";
 
+import { uploadLibraryFile } from "../coach/library-upload";
+
 import { Button, CircularProgress, FormControlLabel, InputAdornment, MenuItem, Switch, TextField } from "@mui/material";
 import { Eye, EyeOff, Gift, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { useState } from "react";
-import { send } from "../coach/form-kit";
 import { ImageUploadField } from "../coach/ImageUploadField";
 import { AdminHeader, StatGrid } from "./AdminHeader";
 import { ConfirmDialog, CreateButton, DataTable, FormDialog, StatusChip, useAdminApi, useQuickAction, type ChipTone, type Column } from "./AdminKit";
@@ -77,14 +78,7 @@ function UploadField({
     onUploading(true);
     setUploadError("");
     try {
-      const ticket = (await send("/api/coach/catalogue/library/upload", "POST")) as { uploadUrl: string; fields: Record<string, string | number> };
-      const form = new FormData();
-      for (const [key, value] of Object.entries(ticket.fields)) form.append(key, String(value));
-      form.append("file", file);
-      const response = await fetch(ticket.uploadUrl, { method: "POST", body: form });
-      const body = (await response.json().catch(() => null)) as { public_id?: string; resource_type?: string; error?: { message?: string } } | null;
-      if (!response.ok || !body?.public_id) throw new Error(body?.error?.message ?? "Upload failed.");
-      setUpload({ publicId: body.public_id, resourceType: body.resource_type ?? defaultResourceType, name: file.name });
+      setUpload(await uploadLibraryFile(file, defaultResourceType));
     } catch (caught) {
       setUploadError(caught instanceof Error ? caught.message : "Upload failed.");
     } finally {

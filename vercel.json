@@ -12,6 +12,10 @@
     {
       "path": "/api/cron/showing-up",
       "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/evening",
+      "schedule": "0 19 * * *"
     }
   ]
 }

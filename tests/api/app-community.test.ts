@@ -468,7 +468,9 @@ describe("moderation", () => {
     const pod = await createPod(coach, { name: "Pod 8", checkIn: "Sunday 7pm", members: `${ada.user.email}\n${bola.user.email}` });
     expect(push).toHaveBeenCalledTimes(2);
     const id = String(pod._id);
-    expect((await say(id, ada.token, { kind: "commit", text: "Finish CV" })).status).toBe(201);
+    // Weekly commits only go in the Open and Growth communities, not pods.
+    expect((await say(id, ada.token, { kind: "commit", text: "Finish CV" })).status).toBe(400);
+    expect((await say(id, ada.token, { text: "Finish CV this week" })).status).toBe(201);
     expect((await listMessages(authed(`/api/app/v1/conversations/${id}/messages`, "GET", outsider.token), byId(id))).status).toBe(404);
 
     const list = await json(await listConversations(authed("/api/app/v1/conversations", "GET", bola.token)));

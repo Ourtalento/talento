@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       title,
       focus: text(body.focus, 60),
       challenge: text(body.challenge, 200),
-      timeframeMonths: Number.isInteger(months) && months >= 1 && months <= 24 ? months : 6,
+      timeframeMonths: Number.isInteger(months) && months >= 1 && months <= 24 ? months : 3,
       weeklyHours: text(body.weeklyHours, 20),
       level: text(body.level, 40),
       blockers: Array.isArray(body.blockers) ? body.blockers.slice(0, 10).map((b) => text(b, 60)).filter(Boolean) : [],

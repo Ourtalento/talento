@@ -8,6 +8,14 @@ import { DashboardHeading } from "../portal/DashboardHeading";
 import { ImageUploadField } from "./ImageUploadField";
 
 const AUDIENCE = { all: "Everyone", paid: "Paying members", unpaid: "Non-paying members" } as const;
+const REPEAT: [string, string][] = [
+  ["0", "Once"],
+  ["1", "Every day"],
+  ["3", "Every 3 days"],
+  ["7", "Every week"],
+  ["14", "Every 2 weeks"],
+  ["30", "Every month"],
+];
 const label = "block space-y-1.5 text-sm text-ash";
 const goldButton = "inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-medium text-on-gold disabled:opacity-50";
 const ghostButton = "inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm text-bone ring-1 ring-white/15 hover:ring-gold/60";
@@ -64,7 +72,7 @@ export function PopupManager({ initial }: { initial: AdminPopup[] }) {
               <p className="text-bone">{p.title}</p>
               <p className="line-clamp-2 text-sm text-ash">{p.body}</p>
               <p className="mt-1 text-xs text-smoke">
-                {AUDIENCE[p.audience]} · Seen by {p.seenCount} · Button taps {p.clickCount}
+                {AUDIENCE[p.audience]} · {p.repeatDays ? `Every ${p.repeatDays} day${p.repeatDays === 1 ? "" : "s"}` : "Once"} · Seen by {p.seenCount} · Button taps {p.clickCount}
                 {p.ctaLabel ? ` · Button: “${p.ctaLabel}” → ${p.ctaUrl}` : " · No button"}
                 {p.endsAt ? ` · Ends ${new Date(p.endsAt).toLocaleDateString("en-NG")}` : ""}
               </p>
@@ -131,6 +139,7 @@ function PopupForm({
             body: data.body,
             imageUrl: data.imageUrl,
             audience: data.audience,
+            repeatDays: Number(data.repeatDays || 0),
             ctaLabel: withButton ? data.ctaLabel : "",
             ctaUrl: withButton ? data.ctaUrl : "",
             startsAt: data.startsAt ? new Date(data.startsAt).toISOString() : null,
@@ -153,7 +162,17 @@ function PopupForm({
         <textarea name="body" rows={4} maxLength={600} defaultValue={popup?.body} className={brandInputClass} />
       </label>
       <ImageUploadField name="imageUrl" label="Picture (optional)" sizeHint="1200 × 675 px (16:9)" defaultValue={popup?.imageUrl} folder="announcements" aspect="aspect-video" />
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <label className={label}>
+          How often
+          <select name="repeatDays" defaultValue={String(popup?.repeatDays ?? 0)} className={brandInputClass}>
+            {REPEAT.map(([value, text]) => (
+              <option key={value} value={value}>
+                {text}
+              </option>
+            ))}
+          </select>
+        </label>
         <label className={label}>
           Who sees it
           <select name="audience" defaultValue={popup?.audience ?? "all"} className={brandInputClass}>

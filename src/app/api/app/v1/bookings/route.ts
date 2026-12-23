@@ -6,11 +6,13 @@ import { handleAppError, readJson } from "../../../../../lib/app-http";
 import { calMeetingUrl, CalUnavailableError, createCalBooking } from "../../../../../lib/cal-api";
 import { getCallCredits } from "../../../../../lib/call-credits";
 import { sendPushToUser } from "../../../../../lib/app-push";
+import { confirmBooking } from "../../../../../lib/booking-confirmations";
 import { ok } from "../../../../../lib/http";
 import { lagosMonth } from "../../../../../lib/lagos-time";
 import { toAppBooking } from "../../../../../lib/showing-up";
 import { MentorBooking } from "../../../../../models/MentorBooking";
 import { MentorProfile } from "../../../../../models/MentorProfile";
+import { User } from "../../../../../models/User";
 
 export const dynamic = "force-dynamic";
 
@@ -115,6 +117,18 @@ export async function POST(request: Request) {
       title: "New call booked",
       body: `${user.firstName} booked a ${minutes}-minute call with you.`,
       data: { url: "/sessions" },
+    });
+    // And the member gets an Ourtalento email and push confirming it.
+    const mentor = await User.findById(mentorId, { firstName: 1, lastName: 1 }).lean<{ firstName: string; lastName: string }>();
+    await confirmBooking({
+      userId: user._id,
+      email: user.email,
+      firstName: user.firstName,
+      callName: kickoff ? "free kick-off call" : brandDoctor ? "free Brand Doctor call" : `${minutes}-minute mentor call`,
+      withName: mentor ? `${mentor.firstName} ${mentor.lastName}`.trim() : undefined,
+      startsAt: booking.startsAt,
+      minutes,
+      meetingUrl: booking.meetingUrl ?? "",
     });
     return ok({ booking: toAppBooking(booking.toObject()), credits: await getCallCredits(user) }, 201);
   } catch (error) {
