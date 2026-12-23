@@ -196,8 +196,15 @@ describe("streak and Growth Score", () => {
     const statusOf = (offset: number) => progress.month.days.find((d) => d.day === addDays(lagosDay(), offset))?.status;
     expect(statusOf(0)).toBe("today");
     if (addDays(lagosDay(), -5).slice(0, 7) === lagosMonth()) expect(statusOf(-5)).toBe("missed");
-    // Completion 7/8 (today's open tasks don't count yet), streak 3/14.
-    expect(progress.score).toBe(Math.round(100 * (0.7 * (7 / 8) + 0.3 * (3 / 14))));
+    // Completion 7/8 (today's open tasks don't count yet) over 4 days of tasks (of 7 to settle), streak 3/14.
+    expect(progress.score).toBe(Math.round(100 * (0.7 * (7 / 8) * (4 / 7) + 0.3 * (3 / 14))));
+  });
+
+  it("builds up over the first week instead of jumping to 72 on day one", async () => {
+    const { user } = await member();
+    await seed(user._id, { [-1]: [2, 2] });
+    // One finished day: 1/7 of the completion part plus 1/14 of the streak part.
+    expect((await getProgress(user._id)).score).toBe(Math.round(100 * (0.7 * (1 / 7) + 0.3 * (1 / 14))));
   });
 
   it("includes today once it is finished, and reports the weekly change", async () => {

@@ -19,6 +19,7 @@ import { formatDate, formatDateTime } from "../../../../../lib/format";
 import { addDays, lagosDay } from "../../../../../lib/lagos-time";
 import { getProgress } from "../../../../../lib/progress";
 import { toProofView } from "../../../../../lib/proofs";
+import { setupAnswerRows } from "../../../../../lib/setup-answers";
 import { canManageMember } from "../../../../../lib/showing-up-admin";
 import { Goal } from "../../../../../models/Goal";
 import { MentorBooking } from "../../../../../models/MentorBooking";
@@ -62,6 +63,11 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
     MentorBooking.find({ userId: id }).sort({ startsAt: -1 }).limit(10).lean<{ _id: unknown; mentorId: unknown; minutes: number; startsAt: Date; status: string; credits: number; creditsRefunded: boolean }[]>(),
     getCallCredits(member),
   ]);
+  // Setup answers live on the profile and on the first goal they set in the app.
+  const firstGoal = await Goal.findOne({ userId: id, "createdBy.kind": { $in: ["user", null] } })
+    .sort({ createdAt: 1 })
+    .lean<{ title: string; focus?: string; challenge?: string; level?: string; weeklyHours?: string; blockers?: string[] }>();
+  const answers = setupAnswerRows(member.toObject(), firstGoal);
   const mentors = await User.find({ _id: { $in: bookings.map((b) => b.mentorId) } }, { firstName: 1, lastName: 1 }).lean<{ _id: unknown; firstName: string; lastName: string }[]>();
   const mentorName = new Map(mentors.map((m) => [String(m._id), `${m.firstName} ${m.lastName}`]));
 
@@ -91,6 +97,21 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         }
         description={`Streak ${progress.streakDays} day${progress.streakDays === 1 ? "" : "s"} · Growth Score ${progress.score} (${progress.weeklyChange >= 0 ? "+" : ""}${progress.weeklyChange} this week) · ${progress.month.showedUp} days shown up and ${progress.month.missed} missed this month`}
       />
+
+      <Panel title="Setup answers">
+        {answers.length ? (
+          <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
+            {answers.map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-xs text-smoke">{label}</dt>
+                <dd className="text-bone">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="text-sm text-ash">They haven&apos;t answered the setup questions in the app yet.</p>
+        )}
+      </Panel>
 
       <div className="grid gap-8 2xl:grid-cols-2">
         <Panel title="Goals">

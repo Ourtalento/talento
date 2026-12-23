@@ -18,7 +18,7 @@ const goalSchema = new Schema(
     title: { type: String, required: true, trim: true, maxlength: 200 },
     focus: { type: String, default: "", trim: true },
     challenge: { type: String, default: "", trim: true },
-    timeframeMonths: { type: Number, default: 6, min: 1, max: 24 },
+    timeframeMonths: { type: Number, default: 3, min: 1, max: 24 },
     weeklyHours: { type: String, default: "" },
     level: { type: String, default: "" },
     blockers: { type: [String], default: [] },

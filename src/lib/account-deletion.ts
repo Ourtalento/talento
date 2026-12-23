@@ -35,6 +35,7 @@ export async function anonymiseAccount(user: DeletableUser) {
     username: undefined,
     city: "",
     communitySlug: null,
+    extraCommunities: [],
     emailVerified: false,
     verificationOtp: { codeHash: null, expiresAt: null },
     resetPasswordOtp: { codeHash: null, expiresAt: null },

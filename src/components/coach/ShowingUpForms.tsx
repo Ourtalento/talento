@@ -22,7 +22,7 @@ export function GoalForm({ memberId }: { memberId: string }) {
     >
       <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
         <input name="title" required placeholder="e.g. Land a remote product role" className={brandInputClass} />
-        <select name="timeframeMonths" defaultValue="6" className={brandInputClass} aria-label="Timeframe">
+        <select name="timeframeMonths" defaultValue="3" className={brandInputClass} aria-label="Timeframe">
           {[1, 3, 6, 9, 12].map((m) => (
             <option key={m} value={m}>
               {m} month{m === 1 ? "" : "s"}

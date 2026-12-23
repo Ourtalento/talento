@@ -1,6 +1,6 @@
 import { handleAppError } from "../../../../../../lib/app-http";
 import { appViewer, chatContext, loadPeople, summarize, weeklyCommits } from "../../../../../../lib/chat";
-import { communitiesOf, communityConversation, communityMemberCounts, focusSlugOf, toAppCommunity } from "../../../../../../lib/communities";
+import { allowsCommits, communitiesOf, communityConversation, communityMemberCounts, focusSlugOf, toAppCommunity } from "../../../../../../lib/communities";
 import { ok } from "../../../../../../lib/http";
 import { findCommunity } from "./find";
 
@@ -30,7 +30,7 @@ export async function GET(request: Request, { params }: Params) {
         moderators: [...moderators.values()].map((m) => m.name),
       }),
       chat: await summarize(conversation, viewer, { community, memberCount }),
-      commits: await weeklyCommits(conversation._id, viewer.id),
+      commits: allowsCommits(community.slug) ? await weeklyCommits(conversation._id, viewer.id) : null,
       canPost: ctx.canPost,
       postBlockedReason: ctx.postBlockedReason,
       banned: !ctx.canRead,

@@ -31,6 +31,8 @@ const LIMITS = {
 } as const;
 
 const MESSAGE_PRIVACY = ["everyone", "community", "nobody"];
+const AGE_RANGES = ["", "15-17", "18-21", "22-25", "26-30", "31+"];
+const DAILY_MINUTES = ["", "15", "30", "60", "120"];
 
 /** Updates profile details. Only the fields sent are changed. */
 export async function PATCH(request: Request) {
@@ -57,6 +59,26 @@ export async function PATCH(request: Request) {
     if ("messagePrivacy" in body) {
       if (!MESSAGE_PRIVACY.includes(String(body.messagePrivacy))) throw new AppApiError("Choose who can message you.");
       user.set("messagePrivacy", String(body.messagePrivacy));
+    }
+
+    // Setup answers the team can read on the member's page.
+    if ("ageRange" in body) {
+      if (!AGE_RANGES.includes(String(body.ageRange ?? ""))) throw new AppApiError("Choose your age range.");
+      user.set("setupAnswers.ageRange", String(body.ageRange ?? ""));
+    }
+    if ("dailyMinutes" in body) {
+      if (!DAILY_MINUTES.includes(String(body.dailyMinutes ?? ""))) throw new AppApiError("Choose how much time you have each day.");
+      user.set("setupAnswers.dailyMinutes", String(body.dailyMinutes ?? ""));
+    }
+
+    if ("reminders" in body) {
+      const prefs = body.reminders as Record<string, unknown> | null;
+      if (!prefs || typeof prefs !== "object") throw new AppApiError("Choose which reminders you want.");
+      for (const kind of ["morning", "evening", "streak"] as const) {
+        if (!(kind in prefs)) continue;
+        if (typeof prefs[kind] !== "boolean") throw new AppApiError("Choose which reminders you want.");
+        user.set(`reminderPrefs.${kind}`, prefs[kind]);
+      }
     }
 
     if ("announcements" in body) {

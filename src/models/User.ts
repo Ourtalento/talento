@@ -83,11 +83,31 @@ const userSchema = new Schema(
     // their one home community, and who may message them directly.
     username: { type: String, default: undefined, lowercase: true, trim: true },
     city: { type: String, default: "" },
+    /** Answers from the app's setup questions, for the team to read. */
+    setupAnswers: {
+      ageRange: { type: String, default: "" },
+      dailyMinutes: { type: String, default: "" },
+    },
     communitySlug: { type: String, default: null, index: true },
+    /** More communities they joined, on top of their focus one (communitySlug). */
+    extraCommunities: { type: [String], default: [] },
     messagePrivacy: { type: String, enum: ["everyone", "community", "nobody"], default: "community" },
     // Growth points: the sum of the person's PointsEntry rows, kept here so
     // checkout can check and take points in one step. Never below zero.
     pointsBalance: { type: Number, default: 0, min: 0 },
+    // Daily task pushes from the server: the morning plan, the evening
+    // "tasks left" nudge, and the "you've slipped" check-ins.
+    reminderPrefs: {
+      type: new Schema(
+        {
+          morning: { type: Boolean, default: true },
+          evening: { type: Boolean, default: true },
+          streak: { type: Boolean, default: true },
+        },
+        { _id: false }
+      ),
+      default: () => ({}),
+    },
     // Announcements from the team (coach portal). Push off still keeps them in
     // the in-app inbox; email off also honours the email's unsubscribe link.
     announcementPrefs: {

@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
 import { applyCalBooking, type CalWebhookBody } from "../../../../lib/consulting";
+import { confirmCalBooking } from "../../../../lib/booking-confirmations";
 import { connectToDatabase } from "../../../../lib/db";
 import { applyCalMentorBooking } from "../../../../lib/mentor-cal-webhook";
 
@@ -35,9 +36,19 @@ export async function POST(request: Request) {
 
   await connectToDatabase();
   // Mentor calls booked in the app first; anything else is a programme session.
-  const result = (await applyCalMentorBooking(body)) ?? (await applyCalBooking(body));
+  const mentorResult = await applyCalMentorBooking(body);
+  const result = mentorResult ?? (await applyCalBooking(body));
   if (!result.handled) {
     console.warn("cal.com booking not applied", result);
+  }
+  // App calls are confirmed when booked in the app. Anything booked on a
+  // cal.com page (programme sessions, the free call) gets the Ourtalento
+  // confirmation here, by email and push.
+  const isNew = body.triggerEvent === "BOOKING_CREATED" || body.triggerEvent === "BOOKING_RESCHEDULED";
+  if (!mentorResult && isNew && body.payload) {
+    await confirmCalBooking(body.payload, body.triggerEvent === "BOOKING_RESCHEDULED").catch((error) =>
+      console.error("cal.com booking confirmation failed", error)
+    );
   }
   // Always acknowledge, so cal.com does not retry bookings we chose to ignore.
   return NextResponse.json({ success: true, ...result });

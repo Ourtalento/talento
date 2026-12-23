@@ -5,6 +5,7 @@ import { MentorBooking } from "../models/MentorBooking";
 import { User } from "../models/User";
 import { sendPushToUser } from "./app-push";
 import { deleteReviewedProofFiles } from "./proofs";
+import { sendMorningNudges } from "./task-nudges";
 
 const LAGOS_TIME = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", hour: "numeric", minute: "2-digit" });
 
@@ -31,13 +32,14 @@ export async function remindUpcomingCalls(now = new Date()) {
 }
 
 export async function runShowingUpJobs(now = new Date()) {
-  const [proofs, calls, holds, events] = await Promise.all([
+  const [proofs, calls, holds, events, nudges] = await Promise.all([
     deleteReviewedProofFiles(now, 500),
     remindUpcomingCalls(now),
     releaseExpiredHolds(now, 1000),
     remindUpcomingEvents(now),
+    sendMorningNudges(now),
   ]);
-  return { proofFilesDeleted: proofs.deleted, callReminders: calls.reminded, holdsReleased: holds.released, eventReminders: events.reminded };
+  return { proofFilesDeleted: proofs.deleted, callReminders: calls.reminded, holdsReleased: holds.released, eventReminders: events.reminded, ...nudges };
 }
 
 /** A push the day before each event to everyone with a ticket. */

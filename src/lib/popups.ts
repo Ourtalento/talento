@@ -23,6 +23,7 @@ type PopupLike = {
   ctaLabel?: string | null;
   ctaUrl?: string | null;
   audience?: string | null;
+  repeatDays?: number | null;
   active?: boolean | null;
   startsAt?: Date | null;
   endsAt?: Date | null;
@@ -56,10 +57,12 @@ export function readPopupInput(input: Record<string, unknown>) {
   if (imageUrl && !/^https:\/\/\S+$/i.test(imageUrl)) throw new PopupError("Upload the picture again.");
   const audience = String(input.audience ?? "all");
   if (!(POPUP_AUDIENCES as readonly string[]).includes(audience)) throw new PopupError("Choose who sees it.");
+  const repeatDays = Number(input.repeatDays ?? 0);
+  if (!Number.isInteger(repeatDays) || repeatDays < 0 || repeatDays > 365) throw new PopupError("Show it again after 1 to 365 days, or only once.");
   const startsAt = optionalDate(input.startsAt, "The start date");
   const endsAt = optionalDate(input.endsAt, "The end date");
   if (startsAt && endsAt && endsAt <= startsAt) throw new PopupError("The end date must be after the start date.");
-  return { title, body, imageUrl, ctaLabel, ctaUrl, audience, startsAt, endsAt, active: input.active !== false };
+  return { title, body, imageUrl, ctaLabel, ctaUrl, audience, repeatDays, startsAt, endsAt, active: input.active !== false };
 }
 
 export function toAdminPopup(p: PopupLike) {
@@ -71,6 +74,7 @@ export function toAdminPopup(p: PopupLike) {
     ctaLabel: p.ctaLabel ?? "",
     ctaUrl: p.ctaUrl ?? "",
     audience: (p.audience ?? "all") as (typeof POPUP_AUDIENCES)[number],
+    repeatDays: p.repeatDays ?? 0,
     active: p.active !== false,
     startsAt: p.startsAt ? p.startsAt.toISOString() : null,
     endsAt: p.endsAt ? p.endsAt.toISOString() : null,
@@ -90,15 +94,24 @@ type AppUser = Parameters<typeof getCircleAccess>[0] & { _id: Types.ObjectId | s
 
 /** The newest live pop-up this member hasn't closed yet, or null. */
 export async function nextPopupFor(user: AppUser, now = new Date()) {
-  const seen = await PopupSeen.find({ userId: user._id }, { popupId: 1 }).lean<{ popupId: Types.ObjectId }[]>();
-  const live = await Popup.find({
+  const seen = await PopupSeen.find({ userId: user._id }, { popupId: 1, seenAt: 1, createdAt: 1 }).lean<
+    { popupId: Types.ObjectId; seenAt?: Date | null; createdAt?: Date }[]
+  >();
+  const lastSeen = new Map(seen.map((s) => [String(s.popupId), s.seenAt ?? s.createdAt ?? now]));
+  const candidates = await Popup.find({
     active: true,
-    _id: { $nin: seen.map((s) => s.popupId) },
     $and: [{ $or: [{ startsAt: null }, { startsAt: { $lte: now } }] }, { $or: [{ endsAt: null }, { endsAt: { $gt: now } }] }],
   })
     .sort({ createdAt: -1 })
-    .limit(10)
+    .limit(30)
     .lean<PopupLike[]>();
+  // Unseen, or a repeating one whose gap since they last closed it has passed.
+  const live = candidates.filter((p) => {
+    const at = lastSeen.get(String(p._id));
+    if (!at) return true;
+    const repeat = p.repeatDays ?? 0;
+    return repeat > 0 && now.getTime() - at.getTime() >= repeat * 24 * 60 * 60 * 1000;
+  });
   if (!live.length) return null;
   const needsAccess = live.some((p) => p.audience && p.audience !== "all");
   const paid = needsAccess ? (await getCircleAccess(user, now)).hasAccess : false;
@@ -113,16 +126,16 @@ export async function nextPopupFor(user: AppUser, now = new Date()) {
   };
 }
 
-/** The member closed the pop-up (or tapped its button): don't show it again. */
+/** The member closed the pop-up (or tapped its button): don't show it again, or not until its repeat gap passes. */
 export async function markPopupSeen(userId: Types.ObjectId | string, popupId: string, clicked: boolean) {
   if (!Types.ObjectId.isValid(popupId)) throw new PopupError("Pop-up not found.", 404);
   const popup = await Popup.exists({ _id: popupId });
   if (!popup) throw new PopupError("Pop-up not found.", 404);
   const result = await PopupSeen.updateOne(
     { userId, popupId },
-    { $setOnInsert: { userId, popupId }, ...(clicked ? { $set: { clicked: true } } : {}) },
+    { $setOnInsert: { userId, popupId }, $set: { seenAt: new Date(), ...(clicked ? { clicked: true } : {}) } },
     { upsert: true }
   );
   if (result.upsertedCount) await Popup.updateOne({ _id: popupId }, { $inc: { seenCount: 1, ...(clicked ? { clickCount: 1 } : {}) } });
-  else if (clicked && result.modifiedCount) await Popup.updateOne({ _id: popupId }, { $inc: { clickCount: 1 } });
+  else if (clicked) await Popup.updateOne({ _id: popupId }, { $inc: { clickCount: 1 } });
 }

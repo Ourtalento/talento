@@ -3,7 +3,7 @@ import { AppApiError, requireAppUser } from "./app-auth";
 import { sendPushToMany, sendPushToUser } from "./app-push";
 import { isSupportAgent, notifySupportMessage } from "./support";
 import { getCircleAccess, isCircleModerator } from "./circle";
-import { communitiesOf, communityMemberFilter, isBanned, isCommunityModerator, type CommunityLike } from "./communities";
+import { allowsCommits, communitiesOf, communityMemberFilter, isBanned, isCommunityModerator, type CommunityLike } from "./communities";
 import { lagosDay, mondayOf } from "./lagos-time";
 import { chatChannel, publish, userChannel } from "./realtime";
 import { Block } from "../models/Block";
@@ -33,6 +33,7 @@ export type UserLike = {
   username?: string | null;
   profileImageUrl?: string | null;
   communitySlug?: string | null;
+  extraCommunities?: string[] | null;
   messagePrivacy?: string | null;
   coachActive?: boolean | null;
   isLeadCoach?: boolean | null;
@@ -75,7 +76,7 @@ export function toAppPerson(user: UserLike | null | undefined, moderatorIds: str
 
 export type AppPerson = ReturnType<typeof toAppPerson>;
 
-const PERSON_FIELDS = { firstName: 1, lastName: 1, role: 1, username: 1, profileImageUrl: 1, deletedAt: 1, communitySlug: 1 };
+const PERSON_FIELDS = { firstName: 1, lastName: 1, role: 1, username: 1, profileImageUrl: 1, deletedAt: 1, communitySlug: 1, extraCommunities: 1 };
 
 export async function loadPeople(ids: unknown[], moderatorIds: string[] = []) {
   const unique = [...new Set(ids.map(String))].filter((id) => Types.ObjectId.isValid(id));
@@ -333,7 +334,9 @@ function parseMessage(ctx: ChatContext, input: SendInput) {
 
   if (kind === "text" || kind === "commit") {
     if (!text) throw new AppApiError("Write something first.");
-    if (kind === "commit" && ctx.conversation.kind === "dm") throw new AppApiError("Commits go in your community or pod.");
+    if (kind === "commit" && !allowsCommits(ctx.community?.slug)) {
+      throw new AppApiError("Weekly commits go in the Open Community or the Growth Community.");
+    }
   }
   if (kind === "photo") {
     const photo = (input.photo ?? {}) as Record<string, unknown>;
@@ -602,8 +605,12 @@ export async function summarize(
 
 const dmKeyOf = (a: string, b: string) => [a, b].sort().join(":");
 
-async function shareCircle(a: { _id: unknown; communitySlug?: string | null }, b: { _id: unknown; communitySlug?: string | null }) {
-  if (a.communitySlug && a.communitySlug === b.communitySlug) return true;
+type InPicked = { _id: unknown; communitySlug?: string | null; extraCommunities?: string[] | null };
+
+async function shareCircle(a: InPicked, b: InPicked) {
+  const picked = (p: InPicked) => [p.communitySlug, ...(p.extraCommunities ?? [])].filter(Boolean);
+  const theirs = new Set(picked(b));
+  if (picked(a).some((slug) => theirs.has(slug))) return true;
   if (await Conversation.exists({ kind: "pod", archivedAt: null, memberIds: { $all: [a._id, b._id] } })) return true;
   return Boolean(
     await MentorBooking.exists({

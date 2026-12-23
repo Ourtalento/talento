@@ -4,7 +4,7 @@ import { audit } from "./audit";
 import { previewOf } from "./chat";
 import { isLeadOrAdmin } from "./coaching";
 import { managesCommunity } from "./staff";
-import { communityConversation, type CommunityLike } from "./communities";
+import { communityConversation, type CommunityLike, removeFromCommunity } from "./communities";
 import { chatChannel, publish } from "./realtime";
 import { TeamActionError } from "./showing-up-admin";
 import { Community } from "../models/Community";
@@ -137,7 +137,7 @@ export async function deleteCommunity(coach: Coach, slug: string, confirm: unkno
     throw new TeamActionError("Type the community’s name to confirm.");
   }
   if ((await Community.countDocuments()) <= 1) throw new TeamActionError("Keep at least one community.");
-  const moved = await User.updateMany({ communitySlug: slug }, { $set: { communitySlug: null } });
+  const moved = await removeFromCommunity({}, slug);
   await Conversation.updateMany({ kind: "community", communityId: community._id }, { $set: { archivedAt: new Date() } });
   await community.deleteOne();
   await audit({
@@ -302,7 +302,7 @@ export async function resolveReport(coach: Coach, id: string, action: unknown, n
     const { community, userId } = await communityForReport(report);
     if (!community || !userId) throw new TeamActionError("They aren’t in a community to be removed from.");
     await Community.updateOne({ _id: community._id }, { $addToSet: { bannedIds: new Types.ObjectId(userId) } });
-    await User.updateOne({ _id: userId, communitySlug: community.slug }, { $set: { communitySlug: null } });
+    await removeFromCommunity({ _id: new Types.ObjectId(userId) }, community.slug);
     if (report.targetType === "message") await removeMessage(coach, report.targetId);
     resolution ||= `Removed from ${community.name}.`;
   }

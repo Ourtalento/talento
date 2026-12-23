@@ -1595,3 +1595,47 @@ export async function sendSupportMessageEmail({
     channel: "support",
   });
 }
+
+/** Sent for every call booked: free kick-off calls, mentor calls and programme sessions. */
+export async function sendBookingConfirmedEmail({
+  email,
+  firstName,
+  callName,
+  withName,
+  startsAt,
+  minutes,
+  meetingUrl,
+}: {
+  email: string;
+  firstName: string;
+  callName: string;
+  withName?: string;
+  startsAt: Date;
+  minutes?: number | null;
+  meetingUrl?: string;
+}) {
+  const day = formatLagosDate(startsAt);
+  const time = startsAt.toLocaleTimeString("en-NG", { hour: "numeric", minute: "2-digit", timeZone: "Africa/Lagos" });
+  const subject = `Booked: your ${callName} on ${day}`;
+  await sendMail({
+    to: email,
+    subject,
+    html: newsletterEmailShell({
+      preheader: `${day} at ${time} (Lagos time). We'll remind you before it starts.`,
+      subject,
+      children: `
+        ${paragraph(`Hi ${escapeHtml(firstName || "there")},`)}
+        ${paragraph(`Your ${escapeHtml(callName)}${withName ? ` with ${escapeHtml(withName)}` : ""} is confirmed.`)}
+        ${dashedList([
+          `Day: ${escapeHtml(day)}`,
+          `Time: ${escapeHtml(time)} (Lagos time)`,
+          ...(minutes ? [`Length: ${minutes} minutes`] : []),
+          meetingUrl ? `Join: <a href="${escapeHtml(meetingUrl)}" style="color:#252525;font-weight:700;">${escapeHtml(meetingUrl)}</a>` : "Join: the link is in the Ourtalento app under Sessions",
+        ])}
+        ${paragraph("Come with your questions and anything you've been stuck on. We'll send a reminder before the call.")}
+        ${paragraph("Need to move it? Open the Ourtalento app, go to Sessions, and pick another time.")}
+        ${paragraph("See you soon,<br />The Ourtalento team")}
+      `,
+    }),
+  });
+}

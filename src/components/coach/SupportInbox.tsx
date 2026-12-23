@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SavedReplies } from "./SavedReplies";
 
 type Row = {
   id: string;
@@ -164,6 +165,7 @@ export function SupportInbox({ initialChat }: { initialChat: string | null }) {
             </div>
             <footer className="border-t border-white/10 p-4">
               {error ? <p className="mb-2 text-sm text-red-400">{error}</p> : null}
+              <SavedReplies onUse={(body) => setText((t) => (t.trim() ? `${t.trimEnd()}\n\n${body}` : body))} />
               <div className="flex gap-3">
                 <textarea
                   value={text}

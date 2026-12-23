@@ -1,6 +1,7 @@
 import { AppApiError } from "../../../../../../../lib/app-auth";
 import { handleAppError, readJson } from "../../../../../../../lib/app-http";
 import { calMeetingUrl, rescheduleCalBooking } from "../../../../../../../lib/cal-api";
+import { confirmBooking } from "../../../../../../../lib/booking-confirmations";
 import { ok } from "../../../../../../../lib/http";
 import { toAppBooking } from "../../../../../../../lib/showing-up";
 import { findOwnBooking } from "../../find";
@@ -30,6 +31,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       throw new AppApiError("That time was just taken. Pick another.", 409);
     }
     await booking.save();
+    await confirmBooking({
+      userId: booking.userId,
+      callName: booking.kickoff ? "free kick-off call" : `${booking.minutes}-minute mentor call`,
+      startsAt: booking.startsAt,
+      minutes: booking.minutes,
+      meetingUrl: booking.meetingUrl ?? "",
+      moved: true,
+    });
     return ok({ booking: toAppBooking(booking.toObject()) });
   } catch (error) {
     return handleAppError(error);

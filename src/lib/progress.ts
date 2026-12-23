@@ -61,9 +61,16 @@ export function streakAt(totals: DayTotals, today: string) {
  * days, 30% is the current streak (full marks at 14 days). It rises with steady
  * work and falls when people slip.
  */
+/**
+ * Completion only counts fully once there are this many days of tasks behind
+ * it, so finishing everything on day one doesn't jump straight to 72.
+ */
+export const SETTLE_DAYS = 7;
+
 export function scorePartsAt(totals: DayTotals, today: string) {
   let total = 0;
   let done = 0;
+  let activeDays = 0;
   for (const day of daysBetween(addDays(today, -(SCORE_WINDOW_DAYS - 1)), today)) {
     const t = totals.get(day);
     if (!t) continue;
@@ -71,14 +78,17 @@ export function scorePartsAt(totals: DayTotals, today: string) {
     if (day === today && t.done < t.total) {
       done += t.done;
       total += t.done;
+      if (t.done) activeDays += 1;
       continue;
     }
     total += t.total;
     done += t.done;
+    if (t.total) activeDays += 1;
   }
   const completion = total ? done / total : 0;
+  const settled = Math.min(activeDays, SETTLE_DAYS) / SETTLE_DAYS;
   const streak = Math.min(streakAt(totals, today), STREAK_FOR_FULL_MARKS) / STREAK_FOR_FULL_MARKS;
-  return { completion, streak, score: Math.round(100 * (0.7 * completion + 0.3 * streak)) };
+  return { completion, streak, score: Math.round(100 * (0.7 * completion * settled + 0.3 * streak)) };
 }
 
 function scoreAt(totals: DayTotals, today: string) {
