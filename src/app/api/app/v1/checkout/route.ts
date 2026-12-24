@@ -6,6 +6,8 @@ import { createPendingOrder, quoteCheckout } from "../../../../../lib/consulting
 import { ok } from "../../../../../lib/http";
 import { safeAppReturnUrl } from "../../../../../lib/app-return-url";
 import { currencyForCountry } from "../../../../../lib/offer-currency";
+import { convertInternationalPriceToNgn } from "../../../../../lib/exchange-rates";
+import { PLANS, isEuroCountry } from "../../../../../lib/programs";
 import { initializePaystackPayment, isPaystackEnabled } from "../../../../../lib/paystack";
 import { Order } from "../../../../../models/Order";
 
@@ -16,7 +18,8 @@ const RETURN_PATH = "/api/app/v1/checkout/return";
 
 /**
  * Starts a Paystack payment for Growth Circle: a month, or a year at 15% off
- * (`cycle: "yearly"`). The price comes from
+ * (`cycle: "yearly"`). Spain and the euro area pay the euro price, charged in
+ * naira at today's rate. The price comes from
  * the website's own pricing, never from the phone. The app opens the returned
  * link; the Paystack webhook (or GET /orders/:reference) confirms the payment
  * and adds the month, exactly as for a website payment. Paying early adds the
@@ -36,11 +39,29 @@ export async function POST(request: Request) {
     }
 
     const userId = String(user._id);
-    const currency = currencyForCountry(pricingCountry(request, user.country));
+    const country = pricingCountry(request, user.country);
+    const currency = isEuroCountry(country) ? "NGN" : currencyForCountry(country);
     const cycle = body.cycle ?? "monthly";
     if (cycle !== "monthly" && cycle !== "yearly") throw new AppApiError("Choose monthly or yearly.", 400);
     const quote = await quoteCheckout({ userId, offer, plan: "full", currency, circleCycle: cycle });
     if (!quote.ok) throw new AppApiError(quote.message, quote.status);
+
+    // Spain and the euro area: priced in euros (as on the website), charged in
+    // naira at today's rate, since Paystack charges naira.
+    let euro: { amount: number; rate: number } | null = null;
+    if (isEuroCountry(country)) {
+      const eurAmount = PLANS.EUR[cycle].initialAmount;
+      try {
+        const converted = await convertInternationalPriceToNgn(eurAmount, "EUR");
+        quote.currency = "NGN";
+        quote.amount = converted.chargeAmount;
+        quote.listPrice = converted.chargeAmount;
+        quote.totalPrice = converted.chargeAmount;
+        euro = { amount: eurAmount, rate: converted.exchangeRate };
+      } catch {
+        throw new AppApiError("Couldn’t get today’s euro rate. Try again in a few minutes.", 503);
+      }
+    }
 
     const order = await createPendingOrder(userId, quote);
     const origin = new URL(request.url).origin;
@@ -67,6 +88,7 @@ export async function POST(request: Request) {
           instalment: String(quote.instalmentNumber),
           amount: String(order.amount),
           currency: quote.currency,
+          ...(euro ? { displayCurrency: "EUR", displayAmount: String(euro.amount), exchangeRate: String(euro.rate) } : {}),
         },
       });
 

@@ -564,7 +564,8 @@ export function FormDialog({
 
 /**
  * Asks before something risky. With `typeToConfirm`, the button only works
- * once that text is typed; with `reasonLabel`, a reason can be given.
+ * once that text is typed; with `reasonLabel`, a reason can be given; with
+ * `passkey`, the account passkey must be entered (the server checks it).
  */
 export function ConfirmDialog({
   open,
@@ -574,6 +575,7 @@ export function ConfirmDialog({
   danger = true,
   typeToConfirm,
   reasonLabel,
+  passkey = false,
   onClose,
   onConfirm,
 }: {
@@ -584,8 +586,9 @@ export function ConfirmDialog({
   danger?: boolean;
   typeToConfirm?: string;
   reasonLabel?: string;
+  passkey?: boolean;
   onClose: () => void;
-  onConfirm: (input: { confirm: string; reason: string }) => Promise<void>;
+  onConfirm: (input: { confirm: string; reason: string; passkey: string }) => Promise<void>;
 }) {
   const [typed, setTyped] = useState("");
   const matches = !typeToConfirm || typed.trim().toLowerCase() === typeToConfirm.trim().toLowerCase();
@@ -603,11 +606,25 @@ export function ConfirmDialog({
       }}
       onSubmit={async (data) => {
         if (!matches) throw new Error(`Type “${typeToConfirm}” to confirm.`);
-        await onConfirm({ confirm: typed, reason: String(data.get("reason") ?? "") });
+        const key = String(data.get("passkey") ?? "");
+        if (passkey && !key.trim()) throw new Error("Enter the account passkey.");
+        await onConfirm({ confirm: typed, reason: String(data.get("reason") ?? ""), passkey: key });
         setTyped("");
       }}
     >
       {reasonLabel ? <TextField name="reason" label={reasonLabel} size="small" multiline minRows={2} fullWidth /> : null}
+      {passkey ? (
+        <TextField
+          name="passkey"
+          type="password"
+          label="Account passkey"
+          helperText="Only the people allowed to suspend or delete accounts know it."
+          size="small"
+          fullWidth
+          autoComplete="off"
+          slotProps={{ htmlInput: { "data-1p-ignore": true, "data-lpignore": "true" } }}
+        />
+      ) : null}
       {typeToConfirm ? (
         <TextField
           label={`Type “${typeToConfirm}” to confirm`}

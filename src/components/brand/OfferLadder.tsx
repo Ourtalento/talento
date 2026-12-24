@@ -16,7 +16,7 @@ export default function OfferLadder({ showHeader = true }: { showHeader?: boolea
                 Three options. <Accent>One direction.</Accent>
               </>
             }
-            intro="Start wherever you are. Get clarity with an audit, build your brand one-on-one, or grow with your people in the Growth Circle."
+            intro="Start wherever you are. Build your brand foundation with a cohort in Brand Sprint, build it one-on-one in Brand Build, or keep growing in the Growth Circle."
           />
         ) : null}
 

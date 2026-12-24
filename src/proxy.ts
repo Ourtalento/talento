@@ -43,7 +43,7 @@ function homeFor(role: SessionPayload["role"]) {
 
 // European visitors stay on the community model; the consulting offers are for Nigeria.
 const REGION_COOKIE = "ot_region";
-const CONSULTING_PAGES = ["/", "/audit", "/brand-build", "/growth-circle", "/start"];
+const CONSULTING_PAGES = ["/", "/audit", "/brand-sprint", "/brand-build", "/growth-circle", "/start"];
 // European countries outside the euro area that join the Spain / Europe community.
 const OTHER_EUROPEAN_COUNTRIES = new Set(["GB", "CH", "NO", "SE", "DK", "IS", "PL", "CZ", "HU", "RO", "BG", "HR", "LI"]);
 
@@ -196,6 +196,7 @@ export const config = {
   matcher: [
     "/",
     "/audit",
+    "/brand-sprint",
     "/brand-build",
     "/growth-circle",
     "/start",

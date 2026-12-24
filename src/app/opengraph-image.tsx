@@ -37,7 +37,7 @@ export default async function Image() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontSize: 30 }}>
           <img src={logoSrc} width={249} height={60} />
-          <span style={{ color: "#a8a49b" }}>Brand Audit · Brand Build · Growth Circle</span>
+          <span style={{ color: "#a8a49b" }}>Brand Sprint · Brand Build · Growth Circle</span>
         </div>
       </div>
     ),

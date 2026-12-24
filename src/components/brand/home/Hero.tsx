@@ -32,7 +32,7 @@ export default function Hero() {
           className="inline-flex items-center gap-2 rounded-full bg-white/5 px-4 py-2 text-xs text-ash ring-1 ring-white/10"
         >
           <span className="size-1.5 rounded-full bg-gold shadow-[0_0_12px_#f5b83d]" />
-          Personal Brand Consulting &amp; Coaching Firm
+          Brand Consulting &amp; Coaching Firm
         </motion.p>
 
         <motion.h1
@@ -43,17 +43,17 @@ export default function Hero() {
         </motion.h1>
 
         <motion.p {...rise(0.18)} className="mt-8 max-w-2xl text-lg leading-relaxed text-ash sm:text-xl">
-          We build the Identity, Visibility &amp; Value that turns your talent and potential
-          into a future you can count on. Build with us and greatness stops being a hope
-          and becomes the plan.
+          From understanding your brand to communicating it and building your community, we help
+          founders, small business owners and creatives build brands people recognise, trust and
+          buy from always.
         </motion.p>
 
         <motion.div {...rise(0.28)} className="mt-10 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
-          <ButtonLink href="/start?offer=audit" size="lg">
-            Book your Brand Audit
+          <ButtonLink href="/brand-doctor" size="lg">
+            Take the Brand Doctor
           </ButtonLink>
-          <ButtonLink href="/brand-build" variant="ghost" size="lg">
-            See Brand Build
+          <ButtonLink href="/brand-sprint" variant="ghost" size="lg">
+            Join the Next Brand Sprint
           </ButtonLink>
         </motion.div>
       </Container>

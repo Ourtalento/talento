@@ -18,14 +18,14 @@ export async function GET(_request: Request, { params }: Context) {
   }
 }
 
-/** Suspends, restores, or signs someone out everywhere. Admins only. */
+/** Suspends, restores, or signs someone out everywhere. Admins only; suspending and lifting also need the account passkey. */
 export async function PATCH(request: Request, { params }: Context) {
   try {
     const admin = await requireAdminUser();
     const { id } = await params;
     const body = await request.json().catch(() => ({}));
-    if (body.action === "suspend") await suspendPerson(admin, id, body.reason);
-    else if (body.action === "restore") await restorePerson(admin, id);
+    if (body.action === "suspend") await suspendPerson(admin, id, body.reason, body.passkey);
+    else if (body.action === "restore") await restorePerson(admin, id, body.passkey);
     else if (body.action === "sign_out") await signOutEverywhere(admin, id);
     else throw new TeamActionError("Choose what to do.");
     return ok({ done: true });
@@ -34,13 +34,13 @@ export async function PATCH(request: Request, { params }: Context) {
   }
 }
 
-/** Deletes the account, the same way the app's own delete does. */
+/** Deletes the account, the same way the app's own delete does. Needs the account passkey. */
 export async function DELETE(request: Request, { params }: Context) {
   try {
     const admin = await requireAdminUser();
     const { id } = await params;
     const body = await request.json().catch(() => ({}));
-    await deletePerson(admin, id, body.confirm);
+    await deletePerson(admin, id, body.passkey);
     return ok({ deleted: true });
   } catch (error) {
     return teamRouteError(error);

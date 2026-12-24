@@ -9,7 +9,7 @@ import { ButtonLink } from "./primitives";
 import BrandLogo from "./BrandLogo";
 
 const LINKS = [
-  { href: "/audit", label: "Brand Audit" },
+  { href: "/brand-sprint", label: "Brand Sprint" },
   { href: "/brand-build", label: "Brand Build" },
   { href: "/growth-circle", label: "Growth Circle" },
   { href: "/workshops", label: "Workshops" },
@@ -106,7 +106,7 @@ export default function BrandNavbar() {
                 Log in
               </Link>
             )}
-            <ButtonLink href="/start?offer=audit">Book your Brand Audit</ButtonLink>
+            <ButtonLink href="/brand-doctor">Take the Brand Doctor</ButtonLink>
           </div>
 
           <button
@@ -147,8 +147,8 @@ export default function BrandNavbar() {
               ))}
             </nav>
             <div className="mt-auto flex flex-col gap-3">
-              <ButtonLink href="/start?offer=audit" size="lg">
-                Book your Brand Audit
+              <ButtonLink href="/brand-doctor" size="lg">
+                Take the Brand Doctor
               </ButtonLink>
               <ButtonLink href={user ? dashboardHref : "/login"} variant="ghost" size="lg" arrow={false}>
                 {user ? "Dashboard" : "Log in"}

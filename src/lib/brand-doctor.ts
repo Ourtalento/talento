@@ -30,7 +30,7 @@ export const DEFAULT_QUESTIONS: BrandDoctorQuestion[] = [
   { id: "goal", prompt: "What should your brand do for you in the next 6 months?", help: "", type: "single", options: ["Help me land a job", "Bring me clients", "Grow an audience", "Build credibility", "Something else"], required: true },
   { id: "anything-else", prompt: "Anything else we should know?", help: "Optional.", type: "text", options: [], required: false },
 ];
-export const DEFAULT_INTRO = "A two-minute checkup on your personal brand. Answer honestly; then book a free call and we’ll go through it with you.";
+export const DEFAULT_INTRO = "Whether you’re a creative, startup founder or small business owner, you’ll answer questions about your brand, your audience, your positioning, your visibility and your current challenges. Our team reviews your answers and sends you personalised feedback and recommendations.";
 
 /** Members get one free Brand Doctor call every 30 days. */
 export const FREE_CALL_EVERY_DAYS = 30;

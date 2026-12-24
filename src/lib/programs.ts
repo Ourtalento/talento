@@ -81,21 +81,22 @@ export const PLANS: Record<PricingRegion, Record<PlanType, PlanConfig>> = {
       renewalCycleMonths: 1,
     },
   },
+  // Spain and the rest of the euro area: the same prices on the website and in the app.
   EUR: {
     yearly: {
       currency: "EUR",
-      initialAmount: 26.84,
+      initialAmount: 167,
       initialCycleMonths: 12,
       initialRequiredPaidMonths: 12,
-      renewalAmount: 26.84,
+      renewalAmount: 167,
       renewalCycleMonths: 12,
     },
     monthly: {
       currency: "EUR",
-      initialAmount: 2.28,
+      initialAmount: 14.6,
       initialCycleMonths: 1,
       initialRequiredPaidMonths: 1,
-      renewalAmount: 2.28,
+      renewalAmount: 14.6,
       renewalCycleMonths: 1,
     },
     three_months: {
@@ -192,8 +193,10 @@ export function formatUsd(amount: number) {
   return `$${amount.toLocaleString("en-US")}`;
 }
 
+/** "€167" or "€14.60": cents only when there are any, and then both digits. */
 export function formatEuro(amount: number) {
-  return `€${amount.toLocaleString("en-US")}`;
+  const cents = Math.round(amount * 100) % 100 !== 0;
+  return `€${amount.toLocaleString("en-US", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: 2 })}`;
 }
 
 export function formatMoney(amount: number, currency: CurrencyCode) {

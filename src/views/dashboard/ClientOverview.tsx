@@ -16,7 +16,7 @@ import { Accent } from "../../components/brand/primitives";
 import type { ClientDashboard } from "../../lib/client-dashboard";
 import { getCheckInWeek } from "../../lib/coaching";
 import { daysUntil, formatDate } from "../../lib/format";
-import { BRAND_BUILD_TOTAL_WEEKS, NAIRA, formatOfferMoney, getBrandBuildMonth, getNextInstalmentNumber, getOffer } from "../../lib/offers";
+import { NAIRA, formatOfferMoney, getBrandBuildPhase, getNextInstalmentNumber, getOffer, phaseLabel, programmeWeeks } from "../../lib/offers";
 
 type ActionItem = { icon: React.ElementType; title: string; body: string; href: string; cta: string; external?: boolean };
 
@@ -34,14 +34,14 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
               Your greatness starts with <Accent>clarity.</Accent>
             </>
           }
-          description="Book your Brand Audit for clear direction on your next 3 steps."
+          description="Join a four-week Brand Sprint to build a clearer, stronger brand, or go straight to Brand Build."
         />
         <Panel>
           <EmptyState
-            title={pending?.offer === "brand_build" ? "Finish starting Brand Build" : "Book your Brand Audit"}
-            body="Pay securely, pick a time with Precious, and your programme will appear here."
+            title={pending?.offer === "brand_build" ? "Finish starting Brand Build" : "Join the next Brand Sprint"}
+            body="Pay securely and your programme will appear here."
             action={{
-              label: pending?.offer === "brand_build" ? "Continue to checkout" : "Book your Brand Audit",
+              label: pending?.offer === "brand_build" ? "Continue to checkout" : "Join the next Brand Sprint",
               href: `/checkout?offer=${pending?.offer ?? "audit"}&plan=${pending?.plan ?? "full"}`,
             }}
           />
@@ -55,13 +55,15 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
 
   const steps = [
     {
-      name: "Brand Audit",
+      name: audit?.name ?? "Brand Sprint",
       detail: audit
         ? audit.status === "completed"
-          ? "Done. Your next 3 steps are in the vault."
-          : nextSession && nextSession.engagementId === audit.id
-            ? `Session on ${formatDate(nextSession.startsAt)}`
-            : "Paid. Book your session."
+          ? audit.sprint ? "Done. Your Sprint work is in the vault." : "Done. Your next 3 steps are in the vault."
+          : audit.sprint
+            ? audit.startedAt ? "Your cohort is under way." : "Paid. We'll add you to the next cohort."
+            : nextSession && nextSession.engagementId === audit.id
+              ? `Session on ${formatDate(nextSession.startsAt)}`
+              : "Paid. Book your session."
         : brandBuild
           ? "Skipped, straight to Brand Build."
           : "Start here.",
@@ -73,9 +75,9 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
         ? brandBuild.status === "completed"
           ? "Complete. Your brand is built."
           : brandBuild.currentWeek
-            ? `Month ${getBrandBuildMonth(brandBuild.currentWeek)} · week ${brandBuild.currentWeek} of ${BRAND_BUILD_TOTAL_WEEKS}`
+            ? `${phaseLabel(getBrandBuildPhase(brandBuild.currentWeek, brandBuild), brandBuild)} · week ${brandBuild.currentWeek} of ${programmeWeeks(brandBuild)}`
             : "Paid. Book your first session."
-        : "Three months to build a brand that stands out.",
+        : "Six weeks to a brand that works for you.",
       state: (brandBuild ? (brandBuild.status === "completed" ? "done" : "current") : "next") as "done" | "current" | "next",
     },
     {
@@ -94,8 +96,8 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
     if (!engagement.intakeSubmitted) {
       actions.push({
         icon: FileText,
-        title: `Complete your ${engagement.offer === "audit" ? "audit" : "Brand Build"} intake`,
-        body: "Five quick questions so Precious can prepare for your session.",
+        title: `Complete your ${engagement.name} intake`,
+        body: engagement.sprint ? "Five quick questions so we can prepare for your Sprint." : "Five quick questions so Precious can prepare for your session.",
         href: "/dashboard/programme#intake",
         cta: "Answer now",
       });
@@ -156,11 +158,15 @@ export default function ClientOverview({ data }: { data: ClientDashboard }) {
         <div className="flex flex-wrap items-center gap-4 rounded-[1.75rem] bg-gradient-to-r from-gold/20 via-gold/10 to-transparent p-6 ring-1 ring-gold/40">
           <CalendarPlus className="size-6 text-gold" />
           <div className="flex-1">
-            <p className="font-display text-lg text-bone">Your audit fee counts toward Brand Build.</p>
+            <p className="font-display text-lg text-bone">
+              {audit?.sprint ? `You get ${formatOfferMoney(credit.amount, audit.currency)} off Brand Build.` : "Your audit fee counts toward Brand Build."}
+            </p>
             <p className="text-sm text-ash">
-              {creditDays !== null
-                ? `${Math.max(creditDays, 0)} day${creditDays === 1 ? "" : "s"} left, until ${formatDate(credit.deadline)}.`
-                : "The 14-day window starts after your first audit session."}
+              {audit?.sprint
+                ? "Continue your brand development one-on-one. It comes off automatically at checkout."
+                : creditDays !== null
+                  ? `${Math.max(creditDays, 0)} day${creditDays === 1 ? "" : "s"} left, until ${formatDate(credit.deadline)}.`
+                  : "The 14-day window starts after your first audit session."}
             </p>
           </div>
           <GoldLink href="/checkout?offer=brand_build">

@@ -129,7 +129,7 @@ export default function LoginPage() {
             Forgot password?
           </Link>
           <Link href="/start?offer=audit" className="font-medium text-gold hover:underline">
-            New here? Book your Brand Audit
+            New here? Join the next Brand Sprint
           </Link>
         </div>
       </form>

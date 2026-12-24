@@ -1,5 +1,6 @@
 import { Types } from "mongoose";
 import { anonymiseAccount } from "./account-deletion";
+import { requireAccountPasskey } from "./account-passkey";
 import { ONLINE_WINDOW_MS, isOnline } from "./account-security";
 import { revokeAllAppSessions } from "./app-auth";
 import { audit, type AuditActor } from "./audit";
@@ -159,8 +160,9 @@ const nameOf = (user: { firstName: string; lastName: string; email: string }) =>
   `${user.firstName} ${user.lastName}`.trim() || user.email;
 
 /** Stops someone signing in or using the app, and signs them out everywhere. */
-export async function suspendPerson(admin: Admin, id: string, reason: unknown) {
+export async function suspendPerson(admin: Admin, id: string, reason: unknown, passkey?: unknown) {
   notYourself(admin, id, "suspend");
+  await requireAccountPasskey(admin, passkey, "suspend an account");
   const user = await findPerson(id);
   if (user.role === "admin") throw new TeamActionError("Remove their admin role first, in Admins and roles.", 400);
   if (user.suspendedAt) throw new TeamActionError("This account is already suspended.", 409);
@@ -181,7 +183,8 @@ export async function suspendPerson(admin: Admin, id: string, reason: unknown) {
   return user;
 }
 
-export async function restorePerson(admin: Admin, id: string) {
+export async function restorePerson(admin: Admin, id: string, passkey?: unknown) {
+  await requireAccountPasskey(admin, passkey, "lift a suspension");
   const user = await findPerson(id);
   if (!user.suspendedAt) throw new TeamActionError("This account isn't suspended.", 409);
   user.suspendedAt = null;
@@ -213,13 +216,11 @@ export async function signOutEverywhere(admin: Admin, id: string) {
   return user;
 }
 
-export async function deletePerson(admin: Admin, id: string, confirm: unknown) {
+export async function deletePerson(admin: Admin, id: string, passkey: unknown) {
   notYourself(admin, id, "delete");
+  await requireAccountPasskey(admin, passkey, "delete an account");
   const user = await findPerson(id);
   if (user.role === "admin") throw new TeamActionError("Remove their admin role first, in Admins and roles.", 400);
-  if (String(confirm ?? "").trim().toLowerCase() !== user.email.toLowerCase()) {
-    throw new TeamActionError("Type their email address to confirm.", 400);
-  }
   const name = nameOf(user);
   const email = user.email;
   await anonymiseAccount(user);

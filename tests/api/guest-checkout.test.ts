@@ -122,7 +122,7 @@ describe("checking out without an account", () => {
     expect(body.data.authorizationUrl).toContain("OT-AUD-");
     const user = await User.findOne({ email: "ada@example.com" });
     expect(user).toMatchObject({ firstName: "Ada", needsPasswordSetup: true, emailVerified: false, track: "consulting" });
-    expect(await Order.findOne({ userId: user!._id })).toMatchObject({ offer: "audit", amount: 24700, method: "paystack" });
+    expect(await Order.findOne({ userId: user!._id })).toMatchObject({ offer: "audit", amount: 17000, method: "paystack" });
     expect(initMock.mock.calls[0][0].callbackUrl).toMatch(/\/checkout\/complete\?reference=OT-AUD-.+&token=.+/);
   });
 
@@ -145,7 +145,7 @@ describe("checking out without an account", () => {
     expect(response.status).toBe(400);
   });
 
-  it("confirms the payment from the callback page with the private token, then emails the booking and setup links", async () => {
+  it("confirms the payment from the callback page with the private token, then emails the setup link", async () => {
     await checkoutAsGuest({ offer: "audit" });
     const order = (await Order.findOne({ offer: "audit" }))!;
     verifyMock.mockResolvedValue(successfulTransaction(order) as never);
@@ -159,10 +159,11 @@ describe("checking out without an account", () => {
     const result = await verified.json();
     expect(verified.status).toBe(200);
     expect(result.data).toMatchObject({ paid: true, needsPasswordSetup: true, email: "ada@example.com" });
-    expect(result.data.engagement.bookingUrl).toContain("metadata%5BengagementId%5D");
+    // A Brand Sprint has no session to book: the team adds them to the next cohort.
+    expect(result.data.engagement).toMatchObject({ sprint: true, bookingUrl: null });
 
     const email = jest.mocked(sendOfferPaymentEmail).mock.calls[0][0];
-    expect(email.bookingUrl).toBeTruthy();
+    expect(email).toMatchObject({ sprint: true, bookingUrl: null });
     expect(email.setupUrl).toMatch(/\/setup-account\?token=/);
     expect(email.sessionCount).toBe(1);
   });
@@ -232,17 +233,17 @@ describe("paying in US dollars", () => {
 
   it("keeps everyone else in naira", async () => {
     await checkoutAsGuest({ offer: "audit" }, "GH");
-    expect(initMock.mock.calls.at(-1)![0]).toMatchObject({ amount: 24700, currency: "NGN" });
+    expect(initMock.mock.calls.at(-1)![0]).toMatchObject({ amount: 17000, currency: "NGN" });
   });
 
-  it("splits a dollar Brand Build into three monthly payments of $120", async () => {
+  it("splits a dollar Brand Build into two payments of $62", async () => {
     await checkoutAsGuest({ offer: "brand_build", plan: "instalments" }, "US");
     const order = (await Order.findOne({ offer: "brand_build" }))!;
-    expect(order).toMatchObject({ amount: 120, currency: "USD", instalmentNumber: 1 });
-    expect(await Engagement.findById(order.engagementId)).toMatchObject({ currency: "USD", totalPrice: 360, instalmentCount: 3 });
+    expect(order).toMatchObject({ amount: 62, currency: "USD", instalmentNumber: 1 });
+    expect(await Engagement.findById(order.engagementId)).toMatchObject({ currency: "USD", totalPrice: 124, instalmentCount: 2, totalWeeks: 6 });
 
     const full = await checkoutAsGuest({ offer: "brand_build", plan: "full" }, "US");
-    expect(full.body.data).toMatchObject({ amount: 355, currency: "USD" });
+    expect(full.body.data).toMatchObject({ amount: 119, currency: "USD" });
   });
 
   it("only accepts the payment in the currency it was priced in", async () => {
@@ -275,8 +276,8 @@ describe("paying manually for Brand Build", () => {
 
     expect(response.status).toBe(200);
     expect(body.data.whatsappUrl).toMatch(/^https:\/\/wa\.me\/2349049618956\?text=/);
-    expect(decodeURIComponent(body.data.whatsappUrl)).toContain("first monthly instalment of ₦155,000");
-    expect(await Order.findOne({ offer: "brand_build" })).toMatchObject({ method: "manual", status: "pending", amount: 155000 });
+    expect(decodeURIComponent(body.data.whatsappUrl)).toContain("first of two instalments, ₦90,000");
+    expect(await Order.findOne({ offer: "brand_build" })).toMatchObject({ method: "manual", status: "pending", amount: 90000 });
     expect(sendManualPaymentRequestEmail).toHaveBeenCalledTimes(1);
     expect(initMock).not.toHaveBeenCalled();
   });
@@ -292,7 +293,7 @@ describe("paying manually for Brand Build", () => {
     expect(again.status).toBe(409);
 
     expect(await Order.findById(order._id)).toMatchObject({ status: "paid", confirmedBy: coach._id });
-    expect(await Engagement.findById(order.engagementId)).toMatchObject({ status: "awaiting_booking", amountPaid: 463000 });
+    expect(await Engagement.findById(order.engagementId)).toMatchObject({ status: "awaiting_booking", amountPaid: 173000 });
     expect(sendOfferPaymentEmail).toHaveBeenCalledTimes(1);
     expect(jest.mocked(sendOfferPaymentEmail).mock.calls[0][0].setupUrl).toMatch(/\/setup-account\?token=/);
   });

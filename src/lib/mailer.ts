@@ -1113,7 +1113,10 @@ export async function sendOfferPaymentEmail({
   programmeUrl,
   setupUrl = null,
   sessionCount = 1,
+  sprint = false,
 }: {
+  /** A Brand Sprint: the team adds them to the next cohort. */
+  sprint?: boolean;
   email: string;
   firstName: string;
   offerName: string;
@@ -1147,6 +1150,14 @@ export async function sendOfferPaymentEmail({
     lines.push(
       paragraph(
         `Your next instalment is due by <strong>${formatLagosDate(nextInstalmentDueAt)}</strong>. You can pay it any time from your programme page.`
+      )
+    );
+  }
+
+  if (sprint) {
+    lines.push(
+      paragraph(
+        "You're in. We'll add you to the next Brand Sprint cohort of up to 20 founders, business owners and creatives, and send your start date and joining details by email and WhatsApp."
       )
     );
   }
@@ -1198,13 +1209,33 @@ export async function sendAuditCompletedEmail({
   creditDeadline,
   vaultUrl,
   brandBuildUrl,
+  sprintDiscount = null,
 }: {
   email: string;
   firstName: string;
-  creditDeadline: Date;
+  creditDeadline: Date | null;
   vaultUrl: string;
   brandBuildUrl: string;
+  /** A finished Brand Sprint: what comes off Brand Build, e.g. "₦20,000". */
+  sprintDiscount?: string | null;
 }) {
+  if (sprintDiscount) {
+    const subject = "You've finished your Brand Sprint";
+    await sendMail({
+      to: email,
+      subject,
+      html: emailShell({
+        preheader: subject,
+        children:
+          consultingEmail(firstName, [
+            "Well done on finishing your Brand Sprint. Your work is waiting in your Brand Vault.",
+            `Ready for more? Continue your brand development one-on-one in Brand Build, with <strong>${escapeHtml(sprintDiscount)} off</strong>. Or join the Growth Circle for continued guidance, community and accountability as you put it all to work.`,
+          ], { href: vaultUrl, label: "Open my Brand Vault" }) + cta(brandBuildUrl, "Start Brand Build"),
+      }),
+    });
+    return;
+  }
+  if (!creditDeadline) return;
   const subject = "Your Brand Audit is complete";
   await sendMail({
     to: email,
@@ -1331,7 +1362,7 @@ export async function sendAuditCreditExpiringEmail({
       preheader: subject,
       children: consultingEmail(firstName, [
         `Your Brand Audit fee still counts in full toward Brand Build, but only until <strong>${formatLagosDate(deadline)}</strong>.`,
-        "Three months from now, you could have a brand that stands out.",
+        "Six weeks from now, you could have a brand that works for you.",
       ], { href: brandBuildUrl, label: "Start Brand Build" }),
     }),
   });

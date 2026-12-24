@@ -2,7 +2,7 @@
 
 import { motion, useScroll, useSpring } from "framer-motion";
 import { useRef } from "react";
-import { BRAND_BUILD_PHASES } from "../../lib/offers";
+import { BRAND_BUILD_PHASES, BRAND_BUILD_WEEKS, phaseLabel } from "../../lib/offers";
 import { Accent, ButtonLink, Container, SectionHeader } from "./primitives";
 import { Reveal } from "./motion";
 
@@ -20,10 +20,10 @@ export default function MonthsTimeline({
       <Container className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
         <div className="lg:sticky lg:top-32 lg:self-start">
           <SectionHeader
-            eyebrow="Brand Build, month by month"
+            eyebrow="Your six-week experience"
             title={
               <>
-                Three months to a brand that <Accent>works for you.</Accent>
+                Six weeks to a brand that <Accent>works for you.</Accent>
               </>
             }
             intro="A personalised experience combining Done-For-You and Done-With-You brand development."
@@ -38,7 +38,7 @@ export default function MonthsTimeline({
             className="absolute bottom-2 left-[0.6875rem] top-2 w-px origin-top bg-gradient-to-b from-gold-bright via-gold to-gold-deep"
           />
           {BRAND_BUILD_PHASES.map((phase, index) => (
-            <li key={phase.month} className="relative">
+            <li key={phase.phase} className="relative">
               <span
                 aria-hidden
                 className="absolute -left-10 top-7 grid size-6 place-items-center rounded-full bg-ink-950 ring-1 ring-gold/60"
@@ -47,7 +47,7 @@ export default function MonthsTimeline({
               </span>
               <Reveal delay={index * 0.04}>
                 <div className="rounded-3xl bg-ink-900 p-7 ring-1 ring-white/10 transition-colors hover:ring-gold/30 sm:p-8">
-                  <span className="text-xs uppercase tracking-[0.2em] text-gold">Month {phase.month}</span>
+                  <span className="text-xs uppercase tracking-[0.2em] text-gold">{phaseLabel(phase.phase, { totalWeeks: BRAND_BUILD_WEEKS })}</span>
                   <h3 className="mt-3 text-2xl font-semibold text-bone">{phase.title}</h3>
                   <p className="mt-2 text-ash">{phase.line}</p>
                   <ul className="mt-6 grid gap-x-6 gap-y-2.5 border-t border-white/10 pt-6 text-sm text-bone/85 sm:grid-cols-2">

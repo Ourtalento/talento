@@ -5,12 +5,15 @@ import {
   BRAND_BUILD_FREE_CIRCLE_MONTHS,
   BRAND_BUILD_INSTALMENT_INTERVAL_DAYS,
   BRAND_BUILD_INSTALMENTS,
+  BRAND_BUILD_WEEKS,
+  SPRINT_GRADUATE_DISCOUNT,
   asOfferCurrency,
   getBrandBuildInstalment,
   getCirclePrice,
   getInstalmentAmount,
   getInstalmentCount,
   getNextInstalmentNumber,
+  engagementName,
   getOffer,
   getOfferPrice,
   type CircleCycle,
@@ -30,6 +33,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Each Brand Build instalment after the first is due a month after the last.
 export const NEXT_INSTALMENT_DUE_DAYS = BRAND_BUILD_INSTALMENT_INTERVAL_DAYS;
+/** The six-week Brand Build: the second payment unlocks week 4, so it's due three weeks in. */
+export const SIX_WEEK_SECOND_INSTALMENT_DAYS = 21;
 
 export const AUDIT_PRICE = getOffer("audit").price;
 export const BRAND_BUILD_PRICE = getOffer("brand_build").price;
@@ -64,6 +69,9 @@ type EngagementLike = {
   completedAt?: Date | null;
   creditRedeemedBy?: Types.ObjectId | string | null;
   sessions?: { startsAt: Date; status: string }[];
+  sprint?: boolean | null;
+  totalPrice?: number;
+  currency?: string | null;
 };
 
 /**
@@ -72,6 +80,8 @@ type EngagementLike = {
  * (or the coach marks the audit complete), the credit stays open.
  */
 export function getAuditCreditDeadline(audit: EngagementLike, now = new Date()) {
+  // A Brand Sprint's ₦20,000 off Brand Build doesn't run out.
+  if (audit.sprint) return null;
   const pastSession = (audit.sessions ?? [])
     .filter((session) => session.status !== "cancelled")
     .map((session) => new Date(session.startsAt))
@@ -87,6 +97,15 @@ export function isAuditCreditAvailable(audit: EngagementLike, now = new Date()) 
   if (audit.status === "cancelled" || audit.status === "awaiting_payment") return false;
   const deadline = getAuditCreditDeadline(audit, now);
   return deadline === null || deadline.getTime() >= now.getTime();
+}
+
+/**
+ * What a Brand Sprint or old Brand Audit takes off Brand Build: a Sprint gives
+ * ₦20,000 ($14); an old Brand Audit, its full fee.
+ */
+export function auditCreditAmount(audit: EngagementLike) {
+  if (audit.sprint) return SPRINT_GRADUATE_DISCOUNT[asOfferCurrency(audit.currency)];
+  return audit.totalPrice ?? 0;
 }
 
 export async function findAvailableAuditCredit(userId: string, now = new Date()) {
@@ -217,7 +236,7 @@ export async function quoteCheckout({
   const fullPrice = getOfferPrice("brand_build", buyIn);
   const instalment = getBrandBuildInstalment(buyIn);
   const listPrice = plan === "full" ? fullPrice : instalment;
-  const credit = audit ? Math.min(audit.totalPrice, listPrice) : 0;
+  const credit = audit ? Math.min(auditCreditAmount(audit), listPrice) : 0;
 
   return {
     ok: true,
@@ -256,6 +275,8 @@ export async function createPendingOrder(
       instalmentCount: quote.plan === "instalments" ? BRAND_BUILD_INSTALMENTS : 1,
       creditSourceEngagementId: quote.creditSourceEngagementId,
       growthCircleMonthsIncluded: quote.offer === "brand_build" ? BRAND_BUILD_FREE_CIRCLE_MONTHS : 0,
+      sprint: quote.offer === "audit",
+      totalWeeks: quote.offer === "brand_build" ? BRAND_BUILD_WEEKS : null,
     });
     engagementId = String(engagement._id);
   } else if (quote.instalmentNumber === 1) {
@@ -410,7 +431,7 @@ async function applyPaidOrder(order: OrderRef, paidAt: Date) {
     instalmentsPaid,
     nextInstalmentDueAt:
       engagement.plan === "instalments" && instalmentsPaid < getInstalmentCount(engagement)
-        ? new Date(paidAt.getTime() + NEXT_INSTALMENT_DUE_DAYS * DAY_MS)
+        ? new Date(paidAt.getTime() + (engagement.totalWeeks ? SIX_WEEK_SECOND_INSTALMENT_DAYS : NEXT_INSTALMENT_DUE_DAYS) * DAY_MS)
         : null,
   };
   if (!engagement.paidAt) set.paidAt = paidAt;
@@ -572,6 +593,8 @@ export function toClientEngagement(
     growthCircleMonthsIncluded?: number;
     founderTrack?: boolean;
     currentWeek?: number;
+    sprint?: boolean | null;
+    totalWeeks?: number | null;
     startedAt?: Date | null;
     intake?: { submittedAt?: Date | null } | null;
     sessions?: { _id?: unknown; title?: string; startsAt: Date; endsAt?: Date | null; status: string; meetingUrl?: string }[];
@@ -587,7 +610,7 @@ export function toClientEngagement(
   return {
     id: String(engagement._id),
     offer,
-    name: getOffer(offer).name,
+    name: engagementName(engagement),
     plan: engagement.plan,
     status: engagement.status,
     currency: asOfferCurrency(engagement.currency),
@@ -602,6 +625,8 @@ export function toClientEngagement(
     growthCircleMonthsIncluded: engagement.growthCircleMonthsIncluded ?? 0,
     founderTrack: Boolean(engagement.founderTrack),
     currentWeek: engagement.currentWeek ?? 0,
+    sprint: Boolean(engagement.sprint),
+    totalWeeks: engagement.totalWeeks ?? null,
     startedAt: engagement.startedAt ?? null,
     completedAt: engagement.completedAt ?? null,
     intakeSubmitted: Boolean(engagement.intake?.submittedAt),
@@ -610,6 +635,7 @@ export function toClientEngagement(
         ? {
             available: isAuditCreditAvailable(engagement as EngagementLike, now),
             deadline: creditDeadline,
+            amount: auditCreditAmount(engagement as EngagementLike),
           }
         : null,
     sessions: (engagement.sessions ?? []).map((session) => ({
@@ -620,7 +646,8 @@ export function toClientEngagement(
       status: session.status,
       meetingUrl: session.meetingUrl ?? "",
     })),
-    bookingUrl: bookable
+    // Brand Sprints run in cohorts: the team adds the client, there's nothing to book.
+    bookingUrl: bookable && !engagement.sprint
       ? buildBookingUrl({
           engagementId: String(engagement._id),
           offer,

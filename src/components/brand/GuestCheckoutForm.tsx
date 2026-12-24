@@ -135,9 +135,9 @@ export default function GuestCheckoutForm({
                 { value: "full", name: "One-time payment", price: money(fullPrice), note: "Pay once, all done" },
                 {
                   value: "instalments",
-                  name: "Monthly",
+                  name: `${BRAND_BUILD_INSTALMENTS} instalments`,
                   price: `${money(instalment)} now`,
-                  note: `Then ${money(instalment)} a month for ${BRAND_BUILD_INSTALMENTS - 1} more months`,
+                  note: `Then ${money(instalment)} before week 4 (${money(instalment * BRAND_BUILD_INSTALMENTS)} in total)`,
                 },
               ] as const
             ).map((option) => (

@@ -4,7 +4,7 @@ import BrandNavbar from "../../components/brand/BrandNavbar";
 import IntroLoader from "../../components/brand/IntroLoader";
 
 export const metadata: Metadata = {
-  title: { default: "Ourtalento | Personal Brand Consulting & Coaching", template: "%s | Ourtalento" },
+  title: { default: "Ourtalento | Brand Consulting & Coaching", template: "%s | Ourtalento" },
 };
 
 /** Public marketing site: dark navbar, footer and film grain. */

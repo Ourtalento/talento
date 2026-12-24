@@ -1,5 +1,5 @@
 import { Types } from "mongoose";
-import { BRAND_BUILD_TOTAL_WEEKS } from "./offers";
+import { programmeWeeks } from "./offers";
 import { getCurrentUserDocument } from "./server-auth";
 import { CheckIn } from "../models/CheckIn";
 import { Deliverable, type DeliverableType } from "../models/Deliverable";
@@ -126,9 +126,9 @@ export function toClientCheckIn(checkIn: {
 export type ClientCheckIn = ReturnType<typeof toClientCheckIn>;
 
 /** The week a client should check in for: the current programme week, or 1. */
-export function getCheckInWeek(engagement: { currentWeek?: number | null }) {
+export function getCheckInWeek(engagement: { currentWeek?: number | null; totalWeeks?: number | null }) {
   const week = engagement.currentWeek ?? 0;
-  return Math.min(Math.max(week, 1), BRAND_BUILD_TOTAL_WEEKS);
+  return Math.min(Math.max(week, 1), programmeWeeks(engagement));
 }
 
 /**
@@ -138,7 +138,8 @@ export function getCheckInWeek(engagement: { currentWeek?: number | null }) {
  */
 export function computePillarProgress(
   deliverables: { type: string }[],
-  checkIns: { week: number }[]
+  checkIns: { week: number }[],
+  totalWeeks?: number | null
 ) {
   const counts = { identity: 0, visibility: 0, value: 0 };
   for (const deliverable of deliverables) {
@@ -151,7 +152,7 @@ export function computePillarProgress(
     identity: pct(counts.identity, target.identity),
     visibility: pct(counts.visibility, target.visibility),
     value: pct(counts.value, target.value),
-    accountability: pct(new Set(checkIns.map((checkIn) => checkIn.week)).size, BRAND_BUILD_TOTAL_WEEKS),
+    accountability: pct(new Set(checkIns.map((checkIn) => checkIn.week)).size, programmeWeeks({ totalWeeks })),
   };
 }
 

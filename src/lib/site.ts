@@ -2,10 +2,10 @@ export const SITE = {
   name: "Ourtalento",
   // The address search engines should treat as the real one (ourtalento.com redirects here).
   url: "https://www.ourtalento.com",
-  title: "Ourtalento | Personal Brand Consulting & Coaching",
+  title: "Ourtalento | Brand Consulting & Coaching",
   tagline: "It is impossible for you not to be great.",
   description:
-    "Ourtalento makes it impossible for talented young people to not be great. Through personal brand consulting, the T.R.U.E. Method™ and accountability, we build identity, influence and value around your talent.",
+    "From understanding your brand to communicating it and building your community, Ourtalento helps founders, small business owners and creatives build brands people recognise, trust and buy from.",
   founder: "Precious Evans",
 };
 
@@ -40,10 +40,10 @@ export function getSiteJsonLd() {
         sameAs: ["https://preciousevans.com"],
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: "Personal brand consulting and coaching",
+          name: "Brand consulting and coaching",
           itemListElement: [
-            { "@type": "Offer", name: "Brand Audit", price: 24700, priceCurrency: "NGN", url: `${SITE.url}/audit` },
-            { "@type": "Offer", name: "Brand Build", price: 463000, priceCurrency: "NGN", url: `${SITE.url}/brand-build` },
+            { "@type": "Offer", name: "Brand Sprint", price: 17000, priceCurrency: "NGN", url: `${SITE.url}/brand-sprint` },
+            { "@type": "Offer", name: "Brand Build", price: 173000, priceCurrency: "NGN", url: `${SITE.url}/brand-build` },
             { "@type": "Offer", name: "Growth Circle", price: 4800, priceCurrency: "NGN", url: `${SITE.url}/growth-circle` },
           ],
         },

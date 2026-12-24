@@ -270,9 +270,9 @@ export default function RegistrationPage() {
                 Log in
               </Link>
               <span className="mx-2 text-smoke">·</span>
-              Looking for 1:1 brand strategy?{" "}
-              <Link href="/start?offer=audit" className="font-medium text-gold hover:underline">
-                Book an audit
+              Want help building your brand?{" "}
+              <Link href="/brand-sprint" className="font-medium text-gold hover:underline">
+                Join the next Brand Sprint
               </Link>
             </p>
           </div>

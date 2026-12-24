@@ -8,7 +8,7 @@ import { BRAND_BUILD_FREE_CIRCLE_MONTHS, getOffer } from "../../../lib/offers";
 export const metadata: Metadata = {
   title: "Growth Circle",
   description:
-    "A community for people committed to developing themselves, building their personal brands and creating opportunities. Monthly training, group consultations, accountability and networking. ₦4,800 a month.",
+    "Keep growing. Keep building. Keep showing up. A community for creatives, founders and business owners who want continued guidance, accountability, useful connections and opportunities to grow their brands. ₦4,800 a month.",
 };
 
 const offer = getOffer("growth_circle");
@@ -18,9 +18,9 @@ export default function GrowthCirclePage() {
     <>
       <OfferHero
         eyebrow="Growth Circle · The Ourtalento community"
-        title="The room that keeps greatness"
-        accent="locked."
-        intro={offer.summary}
+        title="Keep growing. Keep building. Keep"
+        accent="showing up."
+        intro={`${offer.summary} It gives you a space to keep learning, implementing and developing alongside people who are also building.`}
         price={offer.priceLabel}
         priceNote={`per month · Free for ${BRAND_BUILD_FREE_CIRCLE_MONTHS} months with Brand Build`}
         usdPrice={offer.usdPriceLabel}
@@ -37,8 +37,7 @@ export default function GrowthCirclePage() {
         }
         items={[
           { name: "Monthly practical training", line: "Hands-on sessions on positioning, content and growth, with replays." },
-          { name: "Personal development sessions", line: "Grow the person behind the brand, not just the brand." },
-          { name: "Personal branding education", line: "Learn how to build, position and communicate your brand with intent." },
+          { name: "Brand development sessions", line: "Keep learning how to build, position and communicate your brand with intent." },
           { name: "Group consultations", line: "Bring your questions and get direct feedback in a group setting." },
           { name: "Accountability", line: "Share what you'll do, and show up to say you did it." },
           { name: "Networking and collaboration", line: "Meet people who are building too, and build together." },
@@ -65,7 +64,7 @@ export default function GrowthCirclePage() {
         items={[
           {
             q: "Where does the Growth Circle happen?",
-            a: "On the web, inside your Ourtalento dashboard: the community feed, live sessions and replays. It's coming to the Ourtalento app soon, and your membership carries over.",
+            a: "In the Ourtalento app and on the web: the community, live sessions and replays. Your membership works in both.",
           },
           {
             q: "Does it renew automatically?",
@@ -77,7 +76,7 @@ export default function GrowthCirclePage() {
           },
           {
             q: "Who's in the room?",
-            a: "Professionals, emerging talent and founders building their personal brands, plus Precious and the Ourtalento coaches.",
+            a: "Creatives, founders and business owners growing their brands, plus Precious and the Ourtalento coaches.",
           },
         ]}
       />

@@ -25,7 +25,7 @@ type Quote = {
 
 const PLAN_LABELS = {
   full: { name: "One-time payment", note: "Pay once, all done" },
-  instalments: { name: "Monthly", note: `${BRAND_BUILD_INSTALMENTS} payments, one each month` },
+  instalments: { name: `${BRAND_BUILD_INSTALMENTS} instalments`, note: "The second before week 4" },
 };
 
 export default function CheckoutPanel({
@@ -181,7 +181,7 @@ export default function CheckoutPanel({
                   ? "Brand Build"
                   : offer === "growth_circle"
                     ? "Growth Circle, 1 month"
-                    : "Brand Audit"
+                    : "Brand Sprint"
           }
           value={quote ? money(quote.listPrice) : "…"}
         />
@@ -189,7 +189,7 @@ export default function CheckoutPanel({
           <Row
             label={
               <span className="inline-flex items-center gap-2 text-gold">
-                <BadgePercent className="size-4" /> Audit credit
+                <BadgePercent className="size-4" /> Brand Sprint discount
               </span>
             }
             value={<span className="text-gold">−{money(quote.credit)}</span>}
@@ -205,7 +205,9 @@ export default function CheckoutPanel({
 
       {quote && offer === "brand_build" && plan === "instalments" && !isLaterInstalment ? (
         <p className="mt-4 text-sm text-ash">
-          Then {money(quote.listPrice)} a month for the next {instalmentCount - 1} months.
+          {instalmentCount === 2
+            ? `Then ${money(quote.listPrice)} before week 4 of your Brand Build.`
+            : `Then ${money(quote.listPrice)} a month for the next ${instalmentCount - 1} months.`}
         </p>
       ) : null}
 
