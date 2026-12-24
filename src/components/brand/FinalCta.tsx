@@ -4,7 +4,7 @@ import { Reveal } from "./motion";
 export default function FinalCta({
   title,
   body = "Before you decide what your brand needs, take a moment to understand where it stands. The Brand Doctor helps you assess your brand, identify what needs attention and discover the next steps worth taking. Take the assessment and get personalised recommendations from Ourtalento.",
-  ctaLabel = "Take the Brand Doctor",
+  ctaLabel = "Visit the Brand Doctor",
   ctaHref = "/brand-doctor",
 }: {
   title?: React.ReactNode;

@@ -145,7 +145,7 @@ export default async function CoachClientPage({ params }: { params: Promise<{ id
                 ))}
               </ul>
             ) : (
-              <p className="text-ash">No sessions booked yet. Bookings from cal.com appear here automatically.</p>
+              <p className="text-ash">No sessions booked yet. When the client books a session from their dashboard, it appears here.</p>
             )}
           </Panel>
 

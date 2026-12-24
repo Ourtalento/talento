@@ -20,6 +20,11 @@ import { GET as searchPeople } from "../../src/app/api/app/v1/people/route";
 import { POST as realtimeToken } from "../../src/app/api/app/v1/realtime/token/route";
 import { POST as report } from "../../src/app/api/app/v1/reports/route";
 import { GET as usernameCheck } from "../../src/app/api/app/v1/usernames/[handle]/route";
+import { GET as stickerSheet } from "../../src/app/api/app/v1/stickers/route";
+import { POST as saveStickerRoute } from "../../src/app/api/app/v1/stickers/mine/route";
+import { DELETE as removeStickerRoute } from "../../src/app/api/app/v1/stickers/mine/[id]/route";
+import { createStickerPack, deleteStickerPack, listStickerPacks, updateStickerPack } from "../../src/lib/stickers";
+import { Message } from "../../src/models/Message";
 import { issueAppTokens } from "../../src/lib/app-auth";
 import { sendPushToMany, sendPushToUser } from "../../src/lib/app-push";
 import { createPod, resolveReport } from "../../src/lib/community-admin";
@@ -94,6 +99,11 @@ const say = (id: string, token: string, body: Record<string, unknown>) =>
 
 const dmWith = async (token: string, userId: string) =>
   json(await openDm(authed("/api/app/v1/conversations/dm", "POST", token, { userId })));
+
+// The first connection and model indexes take a while on a busy machine.
+beforeAll(async () => {
+  await resetDatabase();
+}, 30_000);
 
 beforeEach(async () => {
   await resetDatabase();
@@ -282,6 +292,109 @@ describe("replies and voice notes", () => {
     expect((await json(sent)).message).toMatchObject({ kind: "voice", audio: { durationMs: 12_000 } });
     expect((await say(chat, ada.token, audio("ourtalento/chat/elsewhere/abc", 12_000))).status).toBe(400);
     expect((await say(chat, ada.token, audio(`ourtalento/chat/${chat}/long`, 6 * 60_000))).status).toBe(400);
+  });
+});
+
+describe("sending, videos and stickers", () => {
+  it("never makes a copy when the phone sends the same message again", async () => {
+    const ada = await person();
+    const chat = await homeChat(ada.token);
+    const first = await json(await say(chat, ada.token, { text: "Hello", clientId: "m-abc123" }));
+    const again = await json(await say(chat, ada.token, { text: "Hello", clientId: "m-abc123" }));
+    expect(again.message.id).toBe(first.message.id);
+    expect(first.message.clientId).toBe("m-abc123");
+    expect(await Message.countDocuments({ conversationId: chat, text: "Hello" })).toBe(1);
+    // Without a clientId every send is its own message.
+    await say(chat, ada.token, { text: "Hello" });
+    await say(chat, ada.token, { text: "Hello" });
+    expect(await Message.countDocuments({ conversationId: chat, text: "Hello" })).toBe(3);
+  });
+
+  it("takes videos from the chat's folder, with a poster frame, up to 3 minutes", async () => {
+    const ada = await person();
+    const chat = await homeChat(ada.token);
+    const video = (publicId: string, durationMs: number) => ({
+      kind: "video",
+      video: { publicId, url: `https://res.cloudinary.com/demo/video/upload/${publicId}.mp4`, width: 720, height: 1280, durationMs },
+    });
+    const sent = await say(chat, ada.token, video(`ourtalento/chat/${chat}/clip`, 20_000));
+    expect(sent.status).toBe(201);
+    const { message } = await json(sent);
+    expect(message).toMatchObject({ kind: "video", video: { width: 720, height: 1280, durationMs: 20_000 } });
+    expect(message.video.thumbnailUrl).toMatch(/\/video\/upload\/.*clip\.jpg$/);
+    expect((await say(chat, ada.token, video("ourtalento/chat/elsewhere/clip", 20_000))).status).toBe(400);
+    expect((await say(chat, ada.token, video(`ourtalento/chat/${chat}/long`, 10 * 60_000))).status).toBe(400);
+  });
+
+  it("sends stickers from published packs and their own, and saves only real stickers", async () => {
+    const ada = await person();
+    const bola = await person();
+    const chat = await homeChat(ada.token);
+    const sheet = await json(await stickerSheet(authed("/api/app/v1/stickers", "GET", ada.token)));
+    expect(sheet.packs[0]).toMatchObject({ name: "Ourtalento", isDefault: true });
+    expect(sheet.packs[0].stickers).toHaveLength(20);
+    const oya = sheet.packs[0].stickers[0];
+    expect(oya.url).toMatch(/^https:\/\/.*\/stickers\/default\/.+\.webp$/);
+
+    const sent = await json(await say(chat, ada.token, { kind: "sticker", sticker: { id: oya.id } }));
+    expect(sent.message).toMatchObject({ kind: "sticker", sticker: { url: oya.url } });
+    // A made-up sticker id is refused.
+    expect((await say(chat, ada.token, { kind: "sticker", sticker: { id: String(ada.user._id) } })).status).toBe(400);
+
+    // Bola saves the sticker Ada sent, then sends it as their own.
+    const saved = await saveStickerRoute(authed("/api/app/v1/stickers/mine", "POST", bola.token, { url: oya.url }));
+    expect(saved.status).toBe(201);
+    const mine = (await json(saved)).sticker;
+    expect((await json(await say(chat, bola.token, { kind: "sticker", sticker: { id: mine.id } }))).message.kind).toBe("sticker");
+    // Saving it twice keeps one.
+    await saveStickerRoute(authed("/api/app/v1/stickers/mine", "POST", bola.token, { url: oya.url }));
+    expect((await json(await stickerSheet(authed("/api/app/v1/stickers", "GET", bola.token)))).mine).toHaveLength(1);
+    // Ada can't send Bola's own sticker.
+    expect((await say(chat, ada.token, { kind: "sticker", sticker: { id: mine.id } })).status).toBe(400);
+    // Any other picture can't be saved as a sticker…
+    expect((await saveStickerRoute(authed("/api/app/v1/stickers/mine", "POST", bola.token, { url: "https://evil.example.com/x.png" }))).status).toBe(400);
+    // …unless it's a photo they uploaded to their own sticker folder.
+    const ownId = `ourtalento/stickers/users/${bola.id}/selfie`;
+    const own = { url: `https://res.cloudinary.com/demo/image/upload/c_fill,w_512,h_512/${ownId}`, publicId: ownId };
+    expect((await saveStickerRoute(authed("/api/app/v1/stickers/mine", "POST", bola.token, own))).status).toBe(201);
+    const othersFolder = { ...own, publicId: `ourtalento/stickers/users/${ada.id}/selfie`, url: own.url.replace(bola.id, ada.id) };
+    expect((await saveStickerRoute(authed("/api/app/v1/stickers/mine", "POST", bola.token, othersFolder))).status).toBe(400);
+
+    // Removing is only for your own.
+    expect((await removeStickerRoute(authed(`/api/app/v1/stickers/mine/${mine.id}`, "DELETE", ada.token), byId(mine.id))).status).toBe(404);
+    expect((await removeStickerRoute(authed(`/api/app/v1/stickers/mine/${mine.id}`, "DELETE", bola.token), byId(mine.id))).status).toBe(204);
+  });
+
+  it("keeps new packs hidden until they have stickers and are published", async () => {
+    const ada = await person();
+    await createStickerPack({ name: "Christmas" });
+    let packs = await listStickerPacks();
+    const xmas = packs.find((p) => p.name === "Christmas")!;
+    expect(xmas.published).toBe(false);
+    await expect(updateStickerPack(xmas.id, { published: true })).rejects.toThrow("Add at least one sticker");
+    await updateStickerPack(xmas.id, { addSticker: { url: "https://cdn.example.com/tree.webp", label: "Tree", tags: "christmas, 🎄" } });
+    await updateStickerPack(xmas.id, { published: true });
+    const sheet = await json(await stickerSheet(authed("/api/app/v1/stickers", "GET", ada.token)));
+    expect(sheet.packs.map((p: { name: string }) => p.name)).toEqual(["Ourtalento", "Christmas"]);
+    packs = await listStickerPacks();
+    await expect(deleteStickerPack(packs.find((p) => p.isDefault)!.id)).rejects.toThrow("can be hidden but not deleted");
+    await deleteStickerPack(xmas.id);
+    expect((await listStickerPacks()).map((p) => p.name)).toEqual(["Ourtalento"]);
+  });
+
+  it("lets each person pin a chat to the top of their own list", async () => {
+    const ada = await person();
+    const bola = await person();
+    const dm = (await dmWith(ada.token, bola.id)).conversation.id;
+    await say(dm, ada.token, { text: "Hi Bola" });
+    const res = await chatSettings(authed(`/api/app/v1/conversations/${dm}/settings`, "PATCH", ada.token, { pinned: true }), byId(dm));
+    expect(res.status).toBe(200);
+    const inbox = await json(await listConversations(authed("/api/app/v1/conversations", "GET", ada.token)));
+    const all = [...(inbox.conversations ?? []), ...(inbox.dms ?? []), ...(inbox.chats ?? [])];
+    expect(all.find((c: { id: string }) => c.id === dm)?.pinnedByMe).toBe(true);
+    const theirs = await json(await listConversations(authed("/api/app/v1/conversations", "GET", bola.token)));
+    const theirAll = [...(theirs.conversations ?? []), ...(theirs.dms ?? []), ...(theirs.chats ?? []), ...(theirs.requests ?? [])];
+    expect(theirAll.find((c: { id: string }) => c.id === dm)?.pinnedByMe ?? false).toBe(false);
   });
 });
 

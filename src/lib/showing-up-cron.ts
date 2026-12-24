@@ -1,34 +1,32 @@
+import { remindBooking } from "./booking-notify";
 import { releaseExpiredHolds } from "./catalogue/checkout";
 import { Event } from "../models/Event";
 import { EventBooking } from "../models/EventBooking";
 import { MentorBooking } from "../models/MentorBooking";
-import { User } from "../models/User";
 import { sendPushToUser } from "./app-push";
 import { deleteReviewedProofFiles } from "./proofs";
 import { sendMorningNudges } from "./task-nudges";
 
-const LAGOS_TIME = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", hour: "numeric", minute: "2-digit" });
 
 /** Morning push to everyone with a mentor call in the next 24 hours. Sent once per call. */
+/**
+ * The morning reminder for calls in the next 24 hours: an email and a push to
+ * the member and the host. Claimed one at a time, so a second run never sends twice.
+ */
 export async function remindUpcomingCalls(now = new Date()) {
   const soon = await MentorBooking.find({
     status: "booked",
     startsAt: { $gt: now, $lte: new Date(now.getTime() + 24 * 60 * 60 * 1000) },
     reminderSentAt: null,
   });
-  const mentors = await User.find({ _id: { $in: soon.map((b) => b.mentorId) } }, { firstName: 1 }).lean<
-    { _id: unknown; firstName: string }[]
-  >();
-  const nameOf = new Map(mentors.map((m) => [String(m._id), m.firstName]));
+  let reminded = 0;
   for (const booking of soon) {
-    await sendPushToUser(String(booking.userId), {
-      title: "Mentor call coming up",
-      body: `Your ${booking.minutes}-minute call with ${nameOf.get(String(booking.mentorId)) ?? "your mentor"} is at ${LAGOS_TIME.format(booking.startsAt)}.`,
-      data: { url: "/sessions" },
-    });
-    await MentorBooking.updateOne({ _id: booking._id }, { $set: { reminderSentAt: now } });
+    const claimed = await MentorBooking.updateOne({ _id: booking._id, reminderSentAt: null }, { $set: { reminderSentAt: now } });
+    if (!claimed.modifiedCount) continue;
+    await remindBooking(booking.toObject()).catch((error) => console.error("Call reminder failed", error));
+    reminded += 1;
   }
-  return { reminded: soon.length };
+  return { reminded };
 }
 
 export async function runShowingUpJobs(now = new Date()) {

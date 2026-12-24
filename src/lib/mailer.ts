@@ -14,6 +14,7 @@ type SendMailInput = {
   replyTo?: string;
   /** Adds List-Unsubscribe headers, so mail apps show their own unsubscribe button. */
   unsubscribeUrl?: string;
+  attachments?: { filename: string; content: string; contentType: string }[];
 };
 
 function getEnvForChannel(channel: MailChannel, key: string) {
@@ -78,6 +79,7 @@ async function sendMail({
   channel = "default",
   replyTo,
   unsubscribeUrl,
+  attachments,
 }: SendMailInput) {
   const transporter = getTransporter(channel);
 
@@ -87,6 +89,7 @@ async function sendMail({
     subject,
     html,
     replyTo,
+    ...(attachments?.length ? { attachments } : {}),
     ...(unsubscribeUrl
       ? { list: { unsubscribe: unsubscribeUrl }, headers: { "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } }
       : {}),
@@ -1627,7 +1630,20 @@ export async function sendSupportMessageEmail({
   });
 }
 
-/** Sent for every call booked: free kick-off calls, mentor calls and programme sessions. */
+export type BookingEmailEvent = "booked" | "moved" | "cancelled" | "reminder";
+
+const BOOKING_SUBJECT: Record<BookingEmailEvent, (call: string, day: string) => string> = {
+  booked: (call, day) => `Booked: your ${call} on ${day}`,
+  moved: (call, day) => `Moved: your ${call} is now on ${day}`,
+  cancelled: (call, day) => `Cancelled: your ${call} on ${day}`,
+  reminder: (call, day) => `Reminder: your ${call} is today, ${day}`,
+};
+
+function lagosClock(date: Date) {
+  return date.toLocaleTimeString("en-NG", { hour: "numeric", minute: "2-digit", timeZone: "Africa/Lagos" });
+}
+
+/** To the member: a call booked, moved, cancelled, or today. Booked and moved ones carry a calendar invite. */
 export async function sendBookingConfirmedEmail({
   email,
   firstName,
@@ -1636,6 +1652,9 @@ export async function sendBookingConfirmedEmail({
   startsAt,
   minutes,
   meetingUrl,
+  event = "booked",
+  reason,
+  invite,
 }: {
   email: string;
   firstName: string;
@@ -1644,28 +1663,120 @@ export async function sendBookingConfirmedEmail({
   startsAt: Date;
   minutes?: number | null;
   meetingUrl?: string;
+  event?: BookingEmailEvent;
+  reason?: string;
+  /** The .ics text, attached so it lands in their calendar. */
+  invite?: string;
 }) {
   const day = formatLagosDate(startsAt);
-  const time = startsAt.toLocaleTimeString("en-NG", { hour: "numeric", minute: "2-digit", timeZone: "Africa/Lagos" });
-  const subject = `Booked: your ${callName} on ${day}`;
+  const time = lagosClock(startsAt);
+  const subject = BOOKING_SUBJECT[event](callName, day);
+  const lead: Record<BookingEmailEvent, string> = {
+    booked: `Your ${escapeHtml(callName)}${withName ? ` with ${escapeHtml(withName)}` : ""} is confirmed.`,
+    moved: `Your ${escapeHtml(callName)}${withName ? ` with ${escapeHtml(withName)}` : ""} has moved to a new time.`,
+    cancelled: `Your ${escapeHtml(callName)}${withName ? ` with ${escapeHtml(withName)}` : ""} has been cancelled.`,
+    reminder: `A reminder: your ${escapeHtml(callName)}${withName ? ` with ${escapeHtml(withName)}` : ""} is today.`,
+  };
+  const live = event !== "cancelled";
   await sendMail({
     to: email,
     subject,
+    attachments: invite ? [{ filename: "ourtalento-call.ics", content: invite, contentType: "text/calendar; charset=utf-8" }] : undefined,
     html: newsletterEmailShell({
-      preheader: `${day} at ${time} (Lagos time). We'll remind you before it starts.`,
+      preheader: `${day} at ${time} (Lagos time).`,
       subject,
       children: `
         ${paragraph(`Hi ${escapeHtml(firstName || "there")},`)}
-        ${paragraph(`Your ${escapeHtml(callName)}${withName ? ` with ${escapeHtml(withName)}` : ""} is confirmed.`)}
+        ${paragraph(lead[event])}
+        ${reason ? paragraph(`Reason: ${escapeHtml(reason)}`) : ""}
         ${dashedList([
           `Day: ${escapeHtml(day)}`,
           `Time: ${escapeHtml(time)} (Lagos time)`,
           ...(minutes ? [`Length: ${minutes} minutes`] : []),
-          meetingUrl ? `Join: <a href="${escapeHtml(meetingUrl)}" style="color:#252525;font-weight:700;">${escapeHtml(meetingUrl)}</a>` : "Join: the link is in the Ourtalento app under Sessions",
+          ...(live
+            ? [meetingUrl ? `Join: <a href="${escapeHtml(meetingUrl)}" style="color:#252525;font-weight:700;">${escapeHtml(meetingUrl)}</a>` : "Join: the link will be in the Ourtalento app under Sessions"]
+            : []),
         ])}
-        ${paragraph("Come with your questions and anything you've been stuck on. We'll send a reminder before the call.")}
-        ${paragraph("Need to move it? Open the Ourtalento app, go to Sessions, and pick another time.")}
+        ${
+          live
+            ? paragraph(
+                event === "reminder"
+                  ? "Come with your questions and anything you've been stuck on."
+                  : "The calendar invite is attached. Need to move it? Open the Ourtalento app, go to Sessions, and pick another time."
+              )
+            : paragraph("You can book a new time in the Ourtalento app, under Sessions.")
+        }
         ${paragraph("See you soon,<br />The Ourtalento team")}
+      `,
+    }),
+  });
+}
+
+/** To the host, admins and lead coaches: someone booked, moved or cancelled a call. */
+export async function sendTeamBookingEmail({
+  email,
+  firstName,
+  event,
+  memberName,
+  memberEmail,
+  callName,
+  hostName,
+  startsAt,
+  minutes,
+  free,
+  notes,
+  reason,
+  manageUrl,
+  forHost,
+  invite,
+}: {
+  email: string;
+  firstName: string;
+  event: Exclude<BookingEmailEvent, "reminder"> | "reminder";
+  memberName: string;
+  memberEmail: string;
+  callName: string;
+  hostName: string;
+  startsAt: Date;
+  minutes: number;
+  free: boolean;
+  notes?: string;
+  reason?: string;
+  manageUrl: string;
+  /** The host's own copy: "with you". */
+  forHost: boolean;
+  invite?: string;
+}) {
+  const day = formatLagosDate(startsAt);
+  const time = lagosClock(startsAt);
+  const withWhom = forHost ? " with you" : ` with ${hostName}`;
+  // Moves and cancellations can come from the member or the team, so the subject doesn't say who.
+  const subject =
+    event === "reminder"
+      ? `Today: ${callName} with ${memberName} at ${time}`
+      : event === "booked"
+        ? `${memberName} booked a ${callName}${withWhom}`
+        : `${event === "moved" ? "Moved" : "Cancelled"}: ${memberName}’s ${callName}${withWhom}`;
+  await sendMail({
+    to: email,
+    subject,
+    attachments: invite ? [{ filename: "ourtalento-call.ics", content: invite, contentType: "text/calendar; charset=utf-8" }] : undefined,
+    html: newsletterEmailShell({
+      preheader: `${day} at ${time} (Lagos time).`,
+      subject,
+      children: `
+        ${paragraph(`Hi ${escapeHtml(firstName || "there")},`)}
+        ${paragraph(escapeHtml(subject) + ".")}
+        ${dashedList([
+          `Member: ${escapeHtml(memberName)} (${escapeHtml(memberEmail)})`,
+          `Call: ${escapeHtml(callName)}${free ? " · free" : ""}`,
+          ...(forHost ? [] : [`Host: ${escapeHtml(hostName)}`]),
+          `Day: ${escapeHtml(day)}`,
+          `Time: ${escapeHtml(time)} (Lagos time) · ${minutes} minutes`,
+          ...(notes ? [`They want to cover: ${escapeHtml(notes)}`] : []),
+          ...(reason ? [`Reason: ${escapeHtml(reason)}`] : []),
+        ])}
+        ${cta(manageUrl, "Open the booking")}
       `,
     }),
   });

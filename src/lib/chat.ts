@@ -12,11 +12,15 @@ import { Conversation, type ConversationKind } from "../models/Conversation";
 import { ConversationRead } from "../models/ConversationRead";
 import { Message, MESSAGE_KINDS, type MessageKind } from "../models/Message";
 import { MentorBooking } from "../models/MentorBooking";
+import { StickerPack } from "../models/StickerPack";
+import { absoluteStickerUrl } from "./stickers";
+import { UserSticker } from "../models/UserSticker";
 import { User } from "../models/User";
 
 export const MESSAGE_PAGE_SIZE = 50;
 /** Longest voice note: 5 minutes. */
 export const MAX_VOICE_MS = 5 * 60_000;
+export const MAX_VIDEO_MS = 3 * 60_000 + 5_000;
 const MAX_MESSAGES_PER_MINUTE = 20;
 /** Most people one message can ping (a whole community). */
 const COMMUNITY_PUSH_LIMIT = 20_000;
@@ -232,7 +236,10 @@ type MessageLike = {
   text?: string | null;
   photo?: { url?: string | null; width?: number | null; height?: number | null } | null;
   audio?: { url?: string | null; durationMs?: number | null } | null;
-  resource?: { title?: string | null; meta?: string | null; href?: string | null } | null;
+  resource?: { title?: string | null; meta?: string | null; href?: string | null; imageUrl?: string | null } | null;
+  video?: { url?: string | null; thumbnailUrl?: string | null; width?: number | null; height?: number | null; durationMs?: number | null } | null;
+  sticker?: { url?: string | null; packId?: unknown } | null;
+  clientId?: string | null;
   replyToId?: unknown;
   cheerUserIds?: unknown[] | null;
   createdAt?: Date | null;
@@ -244,6 +251,8 @@ export function previewOf(message: Pick<MessageLike, "kind" | "text" | "resource
   if (message.deletedAt) return "Message removed";
   if (message.kind === "photo") return "Sent a photo";
   if (message.kind === "voice") return "Sent a voice note";
+  if (message.kind === "video") return message.text || "Sent a video";
+  if (message.kind === "sticker") return "Sent a sticker";
   if (message.kind === "resource") return message.text || `Shared ${message.resource?.title ?? "a resource"}`;
   return (message.text ?? "").slice(0, 140);
 }
@@ -284,8 +293,20 @@ export function toAppMessage(message: MessageLike, people: Map<string, AppPerson
     photo: !deleted && message.photo?.url ? { url: message.photo.url, width: message.photo.width ?? 0, height: message.photo.height ?? 0 } : null,
     resource:
       !deleted && message.resource?.title
-        ? { title: message.resource.title, meta: message.resource.meta ?? "", href: message.resource.href ?? "" }
+        ? { title: message.resource.title, meta: message.resource.meta ?? "", href: message.resource.href ?? "", imageUrl: message.resource.imageUrl ?? "" }
         : null,
+    video:
+      !deleted && message.video?.url
+        ? {
+            url: message.video.url,
+            thumbnailUrl: message.video.thumbnailUrl ?? "",
+            width: message.video.width ?? 0,
+            height: message.video.height ?? 0,
+            durationMs: message.video.durationMs ?? 0,
+          }
+        : null,
+    sticker: !deleted && message.sticker?.url ? { url: message.sticker.url, packId: message.sticker.packId ? String(message.sticker.packId) : null } : null,
+    clientId: message.clientId ?? null,
     audio: !deleted && message.audio?.url ? { url: message.audio.url, durationMs: message.audio.durationMs ?? 0 } : null,
     replyToId: message.replyToId ? String(message.replyToId) : null,
     replyTo: message.replyToId ? (replies?.get(String(message.replyToId)) ?? null) : null,
@@ -364,12 +385,50 @@ function parseMessage(ctx: ChatContext, input: SendInput) {
     const resource = (input.resource ?? {}) as Record<string, unknown>;
     const title = String(resource.title ?? "").trim().slice(0, 120);
     const href = String(resource.href ?? "").trim();
+    const imageUrl = String(resource.imageUrl ?? "").trim();
     if (!title) throw new AppApiError("Choose something to share.");
     if (href && !href.startsWith("/")) throw new AppApiError("That link can’t be shared.");
-    fields.resource = { title, meta: String(resource.meta ?? "").trim().slice(0, 80), href };
+    fields.resource = {
+      title,
+      meta: String(resource.meta ?? "").trim().slice(0, 80),
+      href,
+      imageUrl: /^https:\/\/\S+$/.test(imageUrl) ? imageUrl.slice(0, 500) : "",
+    };
   }
+  if (kind === "video") {
+    const video = (input.video ?? {}) as Record<string, unknown>;
+    const publicId = String(video.publicId ?? "");
+    const url = String(video.url ?? "");
+    const durationMs = Math.round(Number(video.durationMs) || 0);
+    if (!publicId.startsWith(`${CHAT_PHOTO_FOLDER}/${String(ctx.conversation._id)}/`) || publicId.includes("..")) {
+      throw new AppApiError("Upload the video first.");
+    }
+    if (!url.startsWith("https://res.cloudinary.com/") || !url.includes("/video/upload/")) throw new AppApiError("Upload the video first.");
+    if (durationMs > MAX_VIDEO_MS) throw new AppApiError("Videos can be up to 3 minutes.");
+    fields.video = {
+      url,
+      publicId,
+      // Cloudinary makes a poster frame from any video: same path, .jpg.
+      thumbnailUrl: url.replace(/\.[a-z0-9]+$/i, ".jpg"),
+      width: Number(video.width) || 0,
+      height: Number(video.height) || 0,
+      durationMs,
+    };
+  }
+  if (typeof input.clientId === "string" && /^[\w-]{6,64}$/.test(input.clientId)) fields.clientId = input.clientId;
   if (input.replyToId && Types.ObjectId.isValid(String(input.replyToId))) fields.replyToId = String(input.replyToId);
   return fields as { kind: MessageKind; text: string } & Record<string, unknown>;
+}
+
+/** A sticker from a published pack, or one of the person's own saved stickers. */
+async function resolveSticker(viewerId: string, input: unknown) {
+  const id = String((input as { id?: unknown } | null)?.id ?? "");
+  if (!Types.ObjectId.isValid(id)) throw new AppApiError("Choose a sticker.");
+  const pack = await StickerPack.findOne({ published: true, "stickers._id": id }, { "stickers.$": 1 }).lean<{ _id: Types.ObjectId; stickers: { url: string }[] }>();
+  if (pack?.stickers[0]) return { url: absoluteStickerUrl(pack.stickers[0].url), packId: pack._id };
+  const own = await UserSticker.findOne({ _id: id, userId: viewerId }).lean<{ url: string }>();
+  if (own) return { url: own.url, packId: null };
+  throw new AppApiError("That sticker isn’t available.");
 }
 
 async function mentionedUsers(text: string, ctx: ChatContext) {
@@ -389,6 +448,16 @@ export async function markRead(conversationId: unknown, userId: unknown, at = ne
 export async function sendMessage(ctx: ChatContext, viewer: Viewer, input: SendInput) {
   if (!ctx.canPost) throw new AppApiError(ctx.postBlockedReason || "You can’t post here.", 403);
   const fields = parseMessage(ctx, input);
+
+  // Sent again after a dropped connection: hand back the one already saved.
+  if (fields.clientId) {
+    const existing = await Message.findOne({ authorId: viewer.id, clientId: fields.clientId }).lean<MessageLike>();
+    if (existing) {
+      const people = await loadPeople([viewer.id], moderatorIdsOf(ctx));
+      return toAppMessage(existing, people, viewer.id, await loadReplies([existing]));
+    }
+  }
+  if (fields.kind === "sticker") fields.sticker = await resolveSticker(viewer.id, input.sticker);
 
   const recent = await Message.countDocuments({ authorId: viewer.id, createdAt: { $gte: new Date(Date.now() - 60_000) } });
   if (!viewer.team && recent >= MAX_MESSAGES_PER_MINUTE) throw new AppApiError("You’re sending messages very fast. Take a breath and try again.", 429);
@@ -540,6 +609,7 @@ export async function summarize(
     lastReadAt?: Date | null;
     notify?: string | null;
     mutedUntil?: Date | null;
+    pinnedAt?: Date | null;
   }>();
   const memberIds = (conversation.memberIds ?? []).map(String);
   // Support chats: the support team sees the member; the member sees "Ourtalento Support".
@@ -598,6 +668,7 @@ export async function summarize(
     unread: await unreadCount(conversation._id, viewer.id, read?.lastReadAt),
     notify: (read?.notify ?? "all") as "all" | "mentions" | "off",
     mutedUntil: read?.mutedUntil && read.mutedUntil.getTime() > Date.now() ? read.mutedUntil : null,
+    pinnedByMe: Boolean(read?.pinnedAt),
   };
 }
 

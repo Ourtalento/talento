@@ -1,34 +1,31 @@
-import { Types } from "mongoose";
-import { sendPushToUser } from "../../../../../lib/app-push";
-import { isLeadOrAdmin } from "../../../../../lib/coaching";
-import { requirePortalUser } from "../../../../../lib/staff";
+import { bookingDetail, manageBooking } from "../../../../../lib/admin-bookings";
 import { ok } from "../../../../../lib/http";
-import { teamRouteError, TeamActionError } from "../../../../../lib/showing-up-admin";
-import { MentorBooking } from "../../../../../models/MentorBooking";
+import { requirePortalUser } from "../../../../../lib/staff";
+import { teamRouteError } from "../../../../../lib/showing-up-admin";
 
-/** The mentor writes the action items after a call; the member sees them in the app. */
+export const dynamic = "force-dynamic";
+
+async function actor() {
+  // Coaches and mentors host calls; admins and lead coaches manage all of them.
+  return requirePortalUser(["coach", "mentor"]);
+}
+
+/** One booking for the panel: member, host, call, notes and history. */
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await params;
+    return ok({ booking: await bookingDetail(await actor(), id) });
+  } catch (error) {
+    return teamRouteError(error);
+  }
+}
+
+/** { action: "reschedule" | "cancel" | "host" | "outcome" | "remind", ... } */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const coach = await requirePortalUser(["coach", "mentor"]);
     const { id } = await params;
-    const booking = Types.ObjectId.isValid(id) ? await MentorBooking.findById(id) : null;
-    if (!booking || (!isLeadOrAdmin(coach) && String(booking.mentorId) !== String(coach._id))) throw new TeamActionError("Call not found.", 404);
     const body = await request.json().catch(() => ({}));
-    const items = (Array.isArray(body.actionItems) ? body.actionItems : String(body.actionItems ?? "").split("\n"))
-      .map((item: unknown) => String(item).trim().slice(0, 200))
-      .filter(Boolean)
-      .slice(0, 10);
-    const first = !booking.actionItems.length && items.length > 0;
-    booking.actionItems = items;
-    await booking.save();
-    if (first) {
-      await sendPushToUser(String(booking.userId), {
-        title: "Your call notes are ready",
-        body: `${items.length} action item${items.length === 1 ? "" : "s"} from your mentor call.`,
-        data: { url: "/sessions" },
-      });
-    }
-    return ok({ actionItems: items });
+    return ok({ booking: await manageBooking(await actor(), id, body) });
   } catch (error) {
     return teamRouteError(error);
   }

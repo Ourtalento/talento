@@ -13,7 +13,8 @@ import { renderQrPng } from "./qr-code";
  */
 
 const SIZE = { width: 1080, height: 1350 };
-const GOLD = "#f5b83d";
+// The app's orange, so shared pictures match the app.
+const GOLD = "#FF742A";
 const INK = "#0a0a0a";
 const BONE = "#f5f3ee";
 const ASH = "#a8a49b";
@@ -40,7 +41,7 @@ export function profileUrl(person: Pick<Person, "_id" | "username">) {
 let assets: Promise<{ logo: string; regular: Buffer; bold: Buffer }> | null = null;
 function loadAssets() {
   assets ??= Promise.all([
-    readFile(join(process.cwd(), "public/brand/ourtalento-logo.svg")),
+    readFile(join(process.cwd(), "public/brand/ourtalento-logo-orange.svg")),
     readFile(join(process.cwd(), "public/fonts/GlacialIndifference-Regular.otf")),
     readFile(join(process.cwd(), "public/fonts/GlacialIndifference-Bold.otf")),
   ]).then(([logo, regular, bold]) => ({ logo: `data:image/svg+xml;base64,${logo.toString("base64")}`, regular, bold }));

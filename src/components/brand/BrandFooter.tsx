@@ -55,8 +55,8 @@ export default function BrandFooter() {
           <div>
             <BrandLogo className="h-9" />
             <p className="mt-6 max-w-sm text-ash">
-              A personal brand consulting and coaching firm for professionals, emerging
-              talent and founders.
+              A brand consulting and coaching firm for founders, small business owners and
+              creatives.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-4">

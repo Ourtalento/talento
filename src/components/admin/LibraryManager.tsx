@@ -3,10 +3,11 @@
 import { uploadLibraryFile } from "../coach/library-upload";
 
 import { Button, CircularProgress, FormControlLabel, InputAdornment, MenuItem, Switch, TextField } from "@mui/material";
-import { Eye, EyeOff, Gift, Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { BarChart3, Eye, EyeOff, Gift, Pencil, Plus, Star, Trash2, Upload } from "lucide-react";
 import { useState } from "react";
 import { ImageUploadField } from "../coach/ImageUploadField";
 import { AdminHeader, StatGrid } from "./AdminHeader";
+import { ItemActivityDialog } from "./ItemActivityDialog";
 import { ConfirmDialog, CreateButton, DataTable, FormDialog, StatusChip, useAdminApi, useQuickAction, type ChipTone, type Column } from "./AdminKit";
 
 export type LibraryRow = {
@@ -34,6 +35,12 @@ export type LibraryRow = {
   hasContent: boolean;
   owners: number;
   sold: number;
+  /** Total opens, people who opened it, people who finished it. */
+  views: number;
+  people: number;
+  finished: number;
+  average: number;
+  reviews: number;
 };
 
 const TYPES: Record<string, string> = { ebook: "Ebook", audiobook: "Audiobook", template: "Template", video: "Video", course: "Course" };
@@ -236,6 +243,7 @@ export function LibraryManager({ items }: { items: LibraryRow[] }) {
   const [editing, setEditing] = useState<LibraryRow | null>(null);
   const [gifting, setGifting] = useState<LibraryRow | null>(null);
   const [deleting, setDeleting] = useState<LibraryRow | null>(null);
+  const [activity, setActivity] = useState<LibraryRow | null>(null);
   const [uploading, setUploading] = useState(false);
 
   const guardUpload = () => {
@@ -279,6 +287,33 @@ export function LibraryManager({ items }: { items: LibraryRow[] }) {
       ),
     },
     { key: "owners", label: "Owners", align: "right", render: (i) => <span className="tabular-nums">{i.owners}</span>, hideOnMobile: true },
+    {
+      key: "people",
+      label: "Opened",
+      align: "right",
+      hideOnMobile: true,
+      render: (i) => (
+        <span className="whitespace-nowrap tabular-nums" title={`${i.people} people opened it ${i.views} times`}>
+          {i.people}
+          <span className="block text-xs text-ash">{i.views} views</span>
+        </span>
+      ),
+    },
+    { key: "finished", label: "Finished", align: "right", hideOnMobile: true, render: (i) => <span className="tabular-nums">{i.finished}</span> },
+    {
+      key: "rating",
+      label: "Rating",
+      align: "right",
+      render: (i) =>
+        i.reviews ? (
+          <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums">
+            <Star size={13} className="fill-gold text-gold" /> {i.average.toFixed(1)}
+            <span className="text-xs text-ash">({i.reviews})</span>
+          </span>
+        ) : (
+          <span className="text-ash">—</span>
+        ),
+    },
     { key: "status", label: "Status", render: (i) => (i.published ? <StatusChip label="Listed" tone="green" dot /> : <StatusChip label="Draft" dot />) },
   ];
 
@@ -298,6 +333,8 @@ export function LibraryManager({ items }: { items: LibraryRow[] }) {
           { label: "Free", value: items.filter((i) => i.access === "free").length },
           { label: "Paid", value: paid.length },
           { label: "Copies sold", value: paid.reduce((sum, i) => sum + i.sold, 0) },
+          { label: "Views", value: items.reduce((sum, i) => sum + i.views, 0) },
+          { label: "Reviews", value: items.reduce((sum, i) => sum + i.reviews, 0) },
         ]}
       />
 
@@ -318,6 +355,7 @@ export function LibraryManager({ items }: { items: LibraryRow[] }) {
         emptyBody="Add the first item: a free guide, a members’ template, or a paid course."
         actions={(i) => [
           { label: "Edit details and price", icon: <Pencil size={16} />, onClick: () => setEditing(i) },
+          { label: "Views and reviews", icon: <BarChart3 size={16} />, onClick: () => setActivity(i) },
           i.published
             ? { label: "Hide from the app", icon: <EyeOff size={16} />, onClick: () => quick(`/api/coach/catalogue/library/${i.slug}`, "PATCH", { published: false }, `“${i.title}” is hidden.`) }
             : { label: "List in the app", icon: <Eye size={16} />, onClick: () => quick(`/api/coach/catalogue/library/${i.slug}`, "PATCH", { published: true }, `“${i.title}” is listed.`) },
@@ -369,6 +407,8 @@ export function LibraryManager({ items }: { items: LibraryRow[] }) {
       >
         <TextField name="email" label="Their email" type="email" required size="small" autoFocus />
       </FormDialog>
+
+      <ItemActivityDialog kind="library" item={activity} onClose={() => setActivity(null)} />
 
       <ConfirmDialog
         open={Boolean(deleting)}

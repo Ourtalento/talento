@@ -5,6 +5,8 @@ import { ok } from "../../../../../lib/http";
 import { teamRouteError, TeamActionError } from "../../../../../lib/showing-up-admin";
 import { CALL_LENGTHS, MENTOR_EXPERTISE, MentorProfile } from "../../../../../models/MentorProfile";
 import { User } from "../../../../../models/User";
+import { isValidHours } from "../../../../../lib/booking-slots";
+import { isValidDay } from "../../../../../lib/lagos-time";
 
 const list = (value: unknown, max: number) =>
   (Array.isArray(value) ? value : String(value ?? "").split(","))
@@ -29,13 +31,24 @@ export async function PUT(request: Request, { params }: { params: Promise<{ user
     const body = await request.json().catch(() => ({}));
     const callTypes = (Array.isArray(body.callTypes) ? body.callTypes : []).flatMap((c: Record<string, unknown>) => {
       const minutes = Number(c.minutes);
-      const calEventTypeId = Number(c.calEventTypeId);
-      if (!c.calEventTypeId) return [];
+      if (!c.offered) return [];
       if (!(CALL_LENGTHS as readonly number[]).includes(minutes)) throw new TeamActionError("Calls are 15, 30 or 60 minutes.");
-      if (!Number.isInteger(calEventTypeId) || calEventTypeId <= 0) throw new TeamActionError(`The cal.com event type ID for ${minutes} minutes should be a number.`);
       const credits = Number(c.credits ?? (minutes === 60 ? 2 : 1));
-      return [{ minutes, calEventTypeId, credits: Number.isInteger(credits) && credits >= 0 && credits <= 4 ? credits : 1, description: String(c.description ?? "").slice(0, 120) }];
+      return [{ minutes, credits: Number.isInteger(credits) && credits >= 0 && credits <= 4 ? credits : 1, description: String(c.description ?? "").slice(0, 120) }];
     });
+
+    // Their calendar: the meeting room, weekly hours (Lagos time), days off, gap and notice.
+    const meetingUrl = String(body.meetingUrl ?? "").trim().slice(0, 300);
+    if (meetingUrl && !/^https:\/\/\S+$/.test(meetingUrl)) throw new TeamActionError("The meeting link should start with https://");
+    const availability = Array.isArray(body.availability) ? body.availability : [];
+    if (!isValidHours(availability)) throw new TeamActionError("Each day's hours need a start before the end, like 09:00 to 17:00.");
+    const timeOff = (Array.isArray(body.timeOff) ? body.timeOff : [])
+      .map((t: Record<string, unknown>) => ({ from: String(t.from ?? ""), to: String(t.to || t.from || ""), note: String(t.note ?? "").slice(0, 80) }))
+      .filter((t: { from: string; to: string }) => isValidDay(t.from) && isValidDay(t.to))
+      .map((t: { from: string; to: string; note: string }) => (t.to < t.from ? { ...t, to: t.from } : t))
+      .slice(0, 40);
+    const bufferMinutes = Math.min(60, Math.max(0, Math.round(Number(body.bufferMinutes ?? 15)) || 0));
+    const minNoticeHours = Math.min(168, Math.max(0, Math.round(Number(body.minNoticeHours ?? 12)) || 0));
 
     const update: Record<string, unknown> = {
       headline: String(body.headline ?? "").trim().slice(0, 120),
@@ -44,12 +57,18 @@ export async function PUT(request: Request, { params }: { params: Promise<{ user
       tags: list(body.tags, 8),
       languages: list(body.languages, 6),
       callTypes,
+      meetingUrl,
+      availability: availability.map((h) => ({ day: h.day, start: h.start, end: h.end })),
+      timeOff,
+      bufferMinutes,
+      minNoticeHours,
     };
     if (lead) {
       update.published = Boolean(body.published);
       update.isKickoffMentor = Boolean(body.isKickoffMentor);
     }
     if (update.published && !callTypes.length) throw new TeamActionError("Add at least one call length before listing a mentor.");
+    if (update.published && !meetingUrl) throw new TeamActionError("Add their meeting link before listing them, so booked calls have somewhere to happen.");
 
     await MentorProfile.findOneAndUpdate({ userId }, { $set: update }, { upsert: true, setDefaultsOnInsert: true });
     return ok({ saved: true });

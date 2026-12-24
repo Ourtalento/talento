@@ -158,6 +158,8 @@ export type SessionRow = {
   startsAt: string | Date;
   status: string;
   meetingUrl: string;
+  /** Booked on our own calendar: can be moved or cancelled from the dashboard. */
+  bookingId?: string;
   /** Set by the data loader; components stay pure. */
   isPast?: boolean;
 };
@@ -190,6 +192,14 @@ export function SessionList({ sessions, empty }: { sessions: SessionRow[]; empty
                 <Video className="size-4" /> Join call
               </a>
             ) : null}
+            {session.bookingId && session.status === "scheduled" && !past ? (
+              <a
+                href={`/dashboard/book?booking=${session.bookingId}`}
+                className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm text-ash ring-1 ring-white/15 hover:text-bone"
+              >
+                Change
+              </a>
+            ) : null}
           </li>
         );
       })}
@@ -199,7 +209,7 @@ export function SessionList({ sessions, empty }: { sessions: SessionRow[]; empty
 
 export function BookButton({ href, label = "Book a session" }: { href: string; label?: string }) {
   return (
-    <GoldLink href={href} external>
+    <GoldLink href={href}>
       <CalendarPlus className="size-4" /> {label}
     </GoldLink>
   );

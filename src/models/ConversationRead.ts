@@ -9,6 +9,8 @@ const conversationReadSchema = new Schema(
     // null = the default for this kind of chat (all for pods and DMs, mentions for communities).
     notify: { type: String, enum: ["all", "mentions", "off", null], default: null },
     mutedUntil: { type: Date, default: null },
+    // Pinned to the top of their Direct Messages list.
+    pinnedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

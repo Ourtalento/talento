@@ -18,7 +18,9 @@ export type EngagementStatus = (typeof ENGAGEMENT_STATUSES)[number];
 /** A coaching call booked through cal.com. */
 const sessionSchema = new Schema(
   {
-    calBookingUid: { type: String, required: true },
+    // From when cal.com held the calendar; new sessions point at their booking.
+    calBookingUid: { type: String, default: null },
+    bookingId: { type: Schema.Types.ObjectId, ref: "MentorBooking", default: null },
     title: { type: String, default: "" },
     startsAt: { type: Date, required: true },
     endsAt: { type: Date, default: null },

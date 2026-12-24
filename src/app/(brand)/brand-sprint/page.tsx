@@ -26,7 +26,7 @@ export default function BrandSprintPage() {
         usdPrice={offer.usdPriceLabel}
         usdPriceNote={offer.usdPriceNote}
         cta={offer.cta}
-        secondary={{ label: "Take the Brand Doctor first", href: "/brand-doctor" }}
+        secondary={{ label: "Visit the Brand Doctor first", href: "/brand-doctor" }}
       />
 
       <IncludesGrid

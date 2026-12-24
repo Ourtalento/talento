@@ -2,6 +2,7 @@ import { AppApiError } from "../../../../../../../lib/app-auth";
 import { readJson } from "../../../../../../../lib/app-http";
 import { catalogueAppError } from "../../../../../../../lib/catalogue/http";
 import { canOpen, fileFormat, fileLink, findPublishedItem, isPlayableVideo, ownedItemIds } from "../../../../../../../lib/catalogue/library";
+import { logLibraryOpen } from "../../../../../../../lib/catalogue/reviews";
 import { appViewer } from "../../../../../../../lib/chat";
 import { ok } from "../../../../../../../lib/http";
 
@@ -25,6 +26,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
         : item.file;
     const url = file ? fileLink(file) : "";
     if (!url) throw new AppApiError("This file isn’t ready yet.", 404);
+    // Counted for the admin's views, and so they can rate it.
+    await logLibraryOpen(item._id, viewer.id);
     // kind (older apps): "video" plays in the app, "file" opens in the browser.
     // format (newer apps): also "pdf" for the reader and "audio" for the player.
     return ok({

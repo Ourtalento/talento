@@ -17,10 +17,10 @@ const monthKey = (y: number, m: number) => {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
 };
 
-export default async function BookingsPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
+export default async function BookingsPage({ searchParams }: { searchParams: Promise<{ month?: string; booking?: string }> }) {
   const coach = await requireCoach();
   if (!isLeadOrAdmin(coach)) redirect("/coach");
-  const { month } = await searchParams;
+  const { month, booking } = await searchParams;
 
   const today = key(new Date());
   const match = /^(\d{4})-(\d{2})$/.exec(month ?? "");
@@ -41,6 +41,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
   return (
     <BookingsCalendar
       bookings={bookings}
+      initialBooking={booking}
       month={monthKey(year, monthIndex)}
       days={days}
       today={today}

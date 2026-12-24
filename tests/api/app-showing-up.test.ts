@@ -1,5 +1,6 @@
 import { POST as createBooking, GET as listBookings } from "../../src/app/api/app/v1/bookings/route";
 import { POST as cancelBooking } from "../../src/app/api/app/v1/bookings/[id]/cancel/route";
+import { POST as rescheduleBooking } from "../../src/app/api/app/v1/bookings/[id]/reschedule/route";
 import { POST as rateBooking } from "../../src/app/api/app/v1/bookings/[id]/rate/route";
 import { POST as checkIn, GET as listCheckIns } from "../../src/app/api/app/v1/check-ins/route";
 import { POST as createGoal } from "../../src/app/api/app/v1/goals/route";
@@ -13,9 +14,9 @@ import { POST as moveUnfinished } from "../../src/app/api/app/v1/tasks/move-unfi
 import { POST as createTask, GET as listTasks } from "../../src/app/api/app/v1/tasks/route";
 import { GET as today } from "../../src/app/api/app/v1/today/route";
 import { issueAppTokens } from "../../src/lib/app-auth";
-import { cancelCalBooking, createCalBooking, getCalSlots } from "../../src/lib/cal-api";
+import { notifyBooking } from "../../src/lib/booking-notify";
+import { lagosTime } from "../../src/lib/booking-slots";
 import { addDays, lagosDay, lagosMonth } from "../../src/lib/lagos-time";
-import { applyCalMentorBooking } from "../../src/lib/mentor-cal-webhook";
 import { getProgress } from "../../src/lib/progress";
 import { deleteProofFiles } from "../../src/lib/proof-storage";
 import { deleteReviewedProofFiles } from "../../src/lib/proofs";
@@ -33,12 +34,9 @@ jest.mock("../../src/lib/session", () => ({
   getSession: jest.fn().mockResolvedValue(null),
   setSessionCookie: jest.fn().mockResolvedValue(undefined),
 }));
-jest.mock("../../src/lib/cal-api", () => ({
-  ...jest.requireActual("../../src/lib/cal-api"),
-  getCalSlots: jest.fn(),
-  createCalBooking: jest.fn(),
-  cancelCalBooking: jest.fn(),
-  rescheduleCalBooking: jest.fn(),
+jest.mock("../../src/lib/booking-notify", () => ({
+  ...jest.requireActual("../../src/lib/booking-notify"),
+  notifyBooking: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock("../../src/lib/proof-storage", () => ({
   ...jest.requireActual("../../src/lib/proof-storage"),
@@ -81,9 +79,12 @@ async function mentor() {
     bio: "Ten years in hiring.",
     expertise: ["career"],
     callTypes: [
-      { minutes: 30, calEventTypeId: 111, credits: 1 },
-      { minutes: 60, calEventTypeId: 222, credits: 2 },
+      { minutes: 30, credits: 1 },
+      { minutes: 60, credits: 2 },
     ],
+    meetingUrl: "https://meet.google.com/abc",
+    // Open every day, 08:00 to 20:00 Lagos time.
+    availability: [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, start: "08:00", end: "20:00" })),
     isKickoffMentor: true,
     published: true,
   });
@@ -101,9 +102,7 @@ beforeAll(() => {
 beforeEach(async () => {
   await resetDatabase();
   fetchMock.mockReset().mockResolvedValue(new Response(JSON.stringify({ data: [] })));
-  jest.mocked(getCalSlots).mockReset();
-  jest.mocked(createCalBooking).mockReset();
-  jest.mocked(cancelCalBooking).mockReset().mockResolvedValue({});
+  jest.mocked(notifyBooking).mockClear();
   jest.mocked(deleteProofFiles).mockReset().mockResolvedValue(undefined);
 });
 
@@ -260,41 +259,44 @@ describe("proof", () => {
 });
 
 describe("mentors and calls", () => {
-  const inThreeDays = () => new Date(Date.now() + 3 * DAY).toISOString();
+  /** An open time `days` ahead at `hhmm` Lagos time. */
+  const at = (days: number, hhmm = "10:00") => new Date(lagosTime(addDays(lagosDay(), days), hhmm)).toISOString();
+  const inThreeDays = () => at(3);
 
-  it("lists published mentors and their open times", async () => {
+  it("lists published mentors and their open times, day by day", async () => {
     const { token } = await member();
     const coach = await mentor();
     const { mentors } = await data(await listMentors(authed("/api/app/v1/mentors", "GET", token)));
     expect(mentors).toEqual([expect.objectContaining({ id: String(coach._id), name: "Precious Evans", callTypes: [expect.objectContaining({ minutes: 30, credits: 1 }), expect.objectContaining({ minutes: 60, credits: 2 })] })]);
 
-    const soon = new Date(Date.now() + 30 * 60 * 1000).toISOString();
-    const later = new Date(Date.now() + 2 * DAY).toISOString();
-    jest.mocked(getCalSlots).mockResolvedValue([soon, later]);
-    const slots = await data(await getSlots(authed(`/api/app/v1/mentors/x/slots?minutes=30`, "GET", token), params(String(coach._id))));
-    expect(getCalSlots).toHaveBeenCalledWith(111, expect.any(String), expect.any(String));
-    expect(slots.slots).toEqual([later]);
+    const from = addDays(lagosDay(), 2);
+    const slots = await data(await getSlots(authed(`/x?minutes=30&from=${from}&to=${addDays(from, 1)}`, "GET", token), params(String(coach._id))));
+    expect(slots.days).toHaveLength(2);
+    // 08:00 to 20:00 in 30-minute steps: 24 starts a day.
+    expect(slots.days[0].slots).toHaveLength(24);
+    expect(slots.days[0].slots[0]).toBe(at(2, "08:00"));
+    expect(slots.slots).toHaveLength(48);
+    expect((await getSlots(authed(`/x?minutes=45`, "GET", token), params(String(coach._id)))).status).toBe(404);
   });
 
   it("books a call with a credit, refunds it when cancelled early, and blocks a third", async () => {
     const { user, token } = await member();
     const coach = await mentor();
-    let n = 0;
-    jest.mocked(createCalBooking).mockImplementation(async ({ start }) => ({ uid: `cal-${++n}`, start, end: start, meetingUrl: "https://meet.google.com/abc" }));
 
-    const first = await createBooking(authed("/x", "POST", token, { mentorId: String(coach._id), minutes: 30, start: inThreeDays() }));
+    const first = await createBooking(authed("/x", "POST", token, { mentorId: String(coach._id), minutes: 30, start: inThreeDays(), notes: "My CV" }));
     expect(first.status).toBe(201);
     const booked = await data(first);
     expect(booked.booking).toMatchObject({ credits: 1, meetingUrl: "https://meet.google.com/abc", status: "booked" });
     expect(booked.credits).toMatchObject({ allowance: 2, used: 1, available: 1 });
+    expect(notifyBooking).toHaveBeenCalledWith(expect.objectContaining({ notes: "My CV" }), "booked");
 
     // 60 minutes costs 2: not enough left.
-    expect((await createBooking(authed("/x", "POST", token, { mentorId: String(coach._id), minutes: 60, start: inThreeDays() }))).status).toBe(402);
+    expect((await createBooking(authed("/x", "POST", token, { mentorId: String(coach._id), minutes: 60, start: at(4) }))).status).toBe(402);
 
     const cancelled = await data(await cancelBooking(authed("/x", "POST", token), params(booked.booking.id)));
     expect(cancelled.booking).toMatchObject({ status: "cancelled", creditsRefunded: true });
     expect(cancelled.credits.available).toBe(2);
-    expect(cancelCalBooking).toHaveBeenCalledWith("cal-1");
+    expect(notifyBooking).toHaveBeenLastCalledWith(expect.anything(), "cancelled", expect.anything());
 
     const listed = await data(await listBookings(authed("/x", "GET", token)));
     expect(listed.bookings).toHaveLength(1);
@@ -304,7 +306,7 @@ describe("mentors and calls", () => {
   it("keeps the credit when a call is cancelled within 24 hours", async () => {
     const { user, token } = await member();
     const coach = await mentor();
-    const booking = await MentorBooking.create({ userId: user._id, mentorId: coach._id, minutes: 30, credits: 1, creditMonth: lagosMonth(), startsAt: new Date(Date.now() + 5 * 60 * 60 * 1000), endsAt: new Date(Date.now() + 6 * 60 * 60 * 1000), calBookingUid: "late" });
+    const booking = await MentorBooking.create({ userId: user._id, mentorId: coach._id, minutes: 30, credits: 1, creditMonth: lagosMonth(), startsAt: new Date(Date.now() + 5 * 60 * 60 * 1000), endsAt: new Date(Date.now() + 6 * 60 * 60 * 1000) });
     const result = await data(await cancelBooking(authed("/x", "POST", token), params(String(booking._id))));
     expect(result.booking.creditsRefunded).toBe(false);
     expect(result.credits.available).toBe(1);
@@ -315,42 +317,76 @@ describe("mentors and calls", () => {
     const coach = await mentor();
     expect((await createBooking(authed("/x", "POST", token, { mentorId: String(coach._id), minutes: 30, start: inThreeDays() }))).status).toBe(402);
     await CallCreditGrant.create({ userId: user._id, month: lagosMonth(), amount: 1, reason: "Scholarship", grantedBy: coach._id });
-    jest.mocked(createCalBooking).mockResolvedValue({ uid: "g", start: inThreeDays(), end: inThreeDays() });
     expect((await createBooking(authed("/x", "POST", token, { mentorId: String(coach._id), minutes: 30, start: inThreeDays() }))).status).toBe(201);
   });
 
   it("makes the kickoff call free, once", async () => {
     const { token } = await member();
     const coach = await mentor();
-    jest.mocked(createCalBooking).mockImplementation(async ({ start }) => ({ uid: String(Math.random()), start, end: start }));
-    const kickoff = await data(await createBooking(authed("/x", "POST", token, { mentorId: String(coach._id), minutes: 30, start: inThreeDays(), kickoff: true })));
+    const kickoff = await data(await createBooking(authed("/x", "POST", token, { mentorId: String(coach._id), minutes: 30, start: at(3), kickoff: true })));
     expect(kickoff.booking).toMatchObject({ kickoff: true, credits: 0 });
     expect(kickoff.credits.available).toBe(2);
-    const again = await data(await createBooking(authed("/x", "POST", token, { mentorId: String(coach._id), minutes: 30, start: inThreeDays(), kickoff: true })));
+    const again = await data(await createBooking(authed("/x", "POST", token, { mentorId: String(coach._id), minutes: 30, start: at(4), kickoff: true })));
     expect(again.booking).toMatchObject({ kickoff: false, credits: 1 });
   });
 
-  it("releases the credit when cal.com refuses the time", async () => {
-    const { user, token } = await member();
+  it("refuses a taken time, a time outside the host's hours and one too soon, with no credit used", async () => {
+    const a = await member();
+    const b = await member();
     const coach = await mentor();
-    jest.mocked(createCalBooking).mockRejectedValue(new Error("slot taken"));
-    expect((await createBooking(authed("/x", "POST", token, { mentorId: String(coach._id), minutes: 30, start: inThreeDays() }))).status).toBe(409);
-    expect(await MentorBooking.countDocuments({ userId: user._id })).toBe(0);
+    const book = (token: string, start: string) => createBooking(authed("/x", "POST", token, { mentorId: String(coach._id), minutes: 30, start }));
+
+    expect((await book(a.token, at(3, "10:00"))).status).toBe(201);
+    // Same time, and inside the 15-minute gap after it.
+    expect((await book(b.token, at(3, "10:00"))).status).toBe(409);
+    expect((await book(b.token, at(3, "10:30"))).status).toBe(409);
+    expect((await book(b.token, at(3, "10:45"))).status).toBe(409);
+    // Off the half hour, after hours, and inside the 12-hour notice.
+    expect((await book(b.token, at(3, "11:10"))).status).toBe(409);
+    expect((await book(b.token, at(3, "20:00"))).status).toBe(409);
+    expect((await book(b.token, new Date(Date.now() + 60 * 60 * 1000).toISOString())).status).toBe(409);
+    expect(await MentorBooking.countDocuments({ userId: b.user._id })).toBe(0);
+    expect((await book(b.token, at(3, "11:00"))).status).toBe(201);
   });
 
-  it("keeps app calls in step with cal.com webhooks", async () => {
-    const { user } = await member();
+  it("lets only one of two people tapping the same time at once get it", async () => {
+    const a = await member();
+    const b = await member();
     const coach = await mentor();
-    const startsAt = new Date(Date.now() + 3 * DAY);
-    const booking = await MentorBooking.create({ userId: user._id, mentorId: coach._id, minutes: 30, credits: 1, creditMonth: lagosMonth(), startsAt, endsAt: startsAt, calBookingUid: "old-uid" });
+    await MentorBooking.syncIndexes();
+    const start = at(5, "14:00");
+    const results = await Promise.all(
+      [a, b].map((m) => createBooking(authed("/x", "POST", m.token, { mentorId: String(coach._id), minutes: 30, start })))
+    );
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(await MentorBooking.countDocuments({ mentorId: coach._id, status: "booked" })).toBe(1);
+  });
 
-    const moved = new Date(Date.now() + 4 * DAY).toISOString();
-    await applyCalMentorBooking({ triggerEvent: "BOOKING_RESCHEDULED", payload: { uid: "new-uid", rescheduleUid: "old-uid", startTime: moved, endTime: moved } });
-    expect(await MentorBooking.findById(booking._id)).toMatchObject({ calBookingUid: "new-uid", startsAt: new Date(moved) });
+  it("moves a call to another open time and refuses a taken one", async () => {
+    const a = await member();
+    const b = await member();
+    const coach = await mentor();
+    const mine = await data(await createBooking(authed("/x", "POST", a.token, { mentorId: String(coach._id), minutes: 30, start: at(3, "09:00") })));
+    await createBooking(authed("/x", "POST", b.token, { mentorId: String(coach._id), minutes: 30, start: at(3, "12:00") }));
 
-    await applyCalMentorBooking({ triggerEvent: "BOOKING_CANCELLED", payload: { uid: "new-uid" } });
-    expect(await MentorBooking.findById(booking._id)).toMatchObject({ status: "cancelled", creditsRefunded: true });
-    expect(await applyCalMentorBooking({ triggerEvent: "BOOKING_CANCELLED", payload: { uid: "unknown" } })).toBeNull();
+    expect((await rescheduleBooking(authed("/x", "POST", a.token, { start: at(3, "12:00") }), params(mine.booking.id))).status).toBe(409);
+    const moved = await rescheduleBooking(authed("/x", "POST", a.token, { start: at(4, "16:00") }), params(mine.booking.id));
+    expect(moved.status).toBe(200);
+    expect((await data(moved)).booking.startsAt).toBe(at(4, "16:00"));
+    expect(notifyBooking).toHaveBeenLastCalledWith(expect.anything(), "moved");
+    // Its old time is free again.
+    expect((await createBooking(authed("/x", "POST", b.token, { mentorId: String(coach._id), minutes: 30, start: at(3, "09:00") }))).status).toBe(201);
+  });
+
+  it("keeps days off and the host's own hours", async () => {
+    const { token } = await member();
+    const coach = await mentor();
+    const off = addDays(lagosDay(), 3);
+    await MentorProfile.updateOne({ userId: coach._id }, { $set: { timeOff: [{ from: off, to: off }] } });
+    const slots = await data(await getSlots(authed(`/x?minutes=30&from=${off}&to=${addDays(off, 1)}`, "GET", token), params(String(coach._id))));
+    expect(slots.days[0].slots).toEqual([]);
+    expect(slots.days[1].slots.length).toBeGreaterThan(0);
+    expect((await createBooking(authed("/x", "POST", token, { mentorId: String(coach._id), minutes: 30, start: at(3) }))).status).toBe(409);
   });
 
   it("rates a finished call and shows the review on the mentor's profile", async () => {

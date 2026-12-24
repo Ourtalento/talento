@@ -54,12 +54,7 @@ export async function sendOfferPaymentEmailIfNeeded(result: Applied) {
       instalmentNumber: claimed.instalmentNumber,
       totalInstalments: getInstalmentCount(engagement),
       nextInstalmentDueAt: engagement.nextInstalmentDueAt ?? null,
-      bookingUrl: engagement.sprint ? null : buildBookingUrl({
-        engagementId: String(engagement._id),
-        offer: engagement.offer,
-        name: `${user.firstName} ${user.lastName}`.trim(),
-        email: user.email,
-      }),
+      bookingUrl: engagement.sprint ? null : buildBookingUrl({ engagementId: String(engagement._id), origin: getSiteUrl() }),
       programmeUrl: `${getSiteUrl()}/dashboard`,
       setupUrl,
       sessionCount: engagement.offer === "audit" ? AUDIT_SESSIONS : 1,

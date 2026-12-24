@@ -116,7 +116,6 @@ const sections = [
             ["MongoDB", "Stores our database."],
             ["Cloudinary", "Stores the photos and voice notes you upload."],
             ["Paystack", "Takes card and bank payments. Paystack handles your card details directly."],
-            ["Cal.com", "Schedules mentor and Brand Doctor calls."],
             ["Expo, Google (Firebase) and Apple", "Deliver push notifications to your phone."],
             ["Our email provider", "Sends account emails, reminders and replies."],
             ["Google Translate", "Translates the website, only if you choose a language with the translate button."],

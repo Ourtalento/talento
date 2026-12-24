@@ -2,11 +2,15 @@ import { createHmac } from "crypto";
 import { after } from "next/server";
 import { POST as register } from "../../src/app/api/auth/register/route";
 import { POST as verifyEmail } from "../../src/app/api/auth/verify-email/route";
-import { POST as calWebhook } from "../../src/app/api/cal/webhook/route";
 import { POST as checkout } from "../../src/app/api/offers/checkout/route";
 import { POST as verifyOffer } from "../../src/app/api/offers/verify/route";
 import { POST as paystackWebhook } from "../../src/app/api/paystack/webhook/route";
+import { lagosTime } from "../../src/lib/booking-slots";
 import { quoteCheckout } from "../../src/lib/consulting";
+import { addDays, lagosDay } from "../../src/lib/lagos-time";
+import { bookProgrammeSession, changeProgrammeSession, programmeSlots } from "../../src/lib/programme-booking";
+import { MentorBooking } from "../../src/models/MentorBooking";
+import { MentorProfile } from "../../src/models/MentorProfile";
 import { sendOfferPaymentEmail } from "../../src/lib/mailer";
 import { getBrandBuildPhase, isWeekLocked, phaseLabel, programmeWeeks } from "../../src/lib/offers";
 import { hashToken } from "../../src/lib/otp";
@@ -35,6 +39,10 @@ jest.mock("../../src/lib/mailer", () => ({
   sendPaymentConfirmationEmail: jest.fn().mockResolvedValue(undefined),
 }));
 
+jest.mock("../../src/lib/booking-notify", () => ({
+  ...jest.requireActual("../../src/lib/booking-notify"),
+  notifyBooking: jest.fn().mockResolvedValue(undefined),
+}));
 jest.mock("../../src/lib/server-auth", () => ({
   ...jest.requireActual("../../src/lib/server-auth"),
   requireAuthenticatedUser: jest.fn(),
@@ -69,16 +77,6 @@ function signedPaystack(data: unknown) {
     method: "POST",
     headers: { "x-paystack-signature": signature },
     body,
-  });
-}
-
-function signedCal(body: unknown, secret = process.env.CAL_WEBHOOK_SECRET!) {
-  const raw = JSON.stringify(body);
-  const signature = createHmac("sha256", secret).update(raw).digest("hex");
-  return new Request("http://localhost/api/cal/webhook", {
-    method: "POST",
-    headers: { "x-cal-signature-256": signature },
-    body: raw,
   });
 }
 
@@ -127,7 +125,6 @@ async function pastAudit(userId: string, daysAgo: number, extra: Record<string, 
 
 beforeAll(() => {
   process.env.PAYSTACK_SECRET_KEY = "sk_test_offers";
-  process.env.CAL_WEBHOOK_SECRET = "cal-secret";
 });
 
 beforeEach(async () => {
@@ -392,93 +389,90 @@ describe("six-week Brand Build", () => {
   });
 });
 
-describe("cal.com bookings", () => {
-  async function paidAudit() {
-    const user = await createStudent({ email: "client@example.com", track: "consulting" });
-    const engagement = await Engagement.create({
-      userId: user.id,
-      offer: "audit",
-      status: "awaiting_booking",
-      totalPrice: 24700,
-      amountPaid: 24700,
-      paidAt: new Date(),
+describe("booking programme sessions", () => {
+  const at = (days: number, hhmm = "10:00") => new Date(lagosTime(addDays(lagosDay(), days), hhmm)).toISOString();
+
+  async function setup(engagement: Record<string, unknown> = {}) {
+    const user = await createStudent({ email: `client${Math.random()}@example.com`, track: "consulting" });
+    const coach = await User.create({ firstName: "Precious", lastName: "E", email: `lead${Math.random()}@example.com`, passwordHash: "x", phone: "0800", role: "coach", isLeadCoach: true, emailVerified: true });
+    await MentorProfile.create({
+      userId: coach._id,
+      meetingUrl: "https://meet.google.com/lead",
+      availability: [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, start: "09:00", end: "18:00" })),
     });
-    return { user, engagement };
+    const programme = await Engagement.create({
+      userId: user._id,
+      offer: "brand_build",
+      status: "awaiting_booking",
+      totalPrice: 173000,
+      amountPaid: 173000,
+      paidAt: new Date(),
+      ...engagement,
+    });
+    return { user, coach, programme };
   }
 
-  function booking(trigger: string, payload: Record<string, unknown>) {
-    return { triggerEvent: trigger, payload };
-  }
+  it("shows the lead coach's open hours and books a free hour with them", async () => {
+    const { user, coach, programme } = await setup();
+    const open = await programmeSlots(user, String(programme._id), addDays(lagosDay(), 2), addDays(lagosDay(), 2));
+    expect(open).toMatchObject({ minutes: 60, hostId: String(coach._id) });
+    expect(open.days[0].slots[0]).toBe(at(2, "09:00"));
+    // 09:00 to 18:00, an hour long, every 30 minutes: last start 17:00.
+    expect(open.days[0].slots.at(-1)).toBe(at(2, "17:00"));
 
-  it("rejects unsigned requests", async () => {
-    const response = await calWebhook(signedCal(booking("BOOKING_CREATED", { uid: "x" }), "wrong-secret"));
-    expect(response.status).toBe(401);
+    const booking = await bookProgrammeSession(user, String(programme._id), at(2, "11:00"), "My LinkedIn");
+    expect(booking).toMatchObject({ credits: 0, minutes: 60, meetingUrl: "https://meet.google.com/lead" });
+    const saved = (await Engagement.findById(programme._id))!;
+    expect(saved.status).toBe("booked");
+    expect(saved.sessions[0]).toMatchObject({ status: "scheduled", meetingUrl: "https://meet.google.com/lead", startsAt: new Date(at(2, "11:00")) });
+    expect(String(saved.sessions[0].bookingId)).toBe(String(booking._id));
   });
 
-  it("records, reschedules and cancels a session", async () => {
-    const { engagement } = await paidAudit();
-    const start = new Date(Date.now() + 3 * DAY);
+  it("uses the client's own coach when one is assigned", async () => {
+    const own = await User.create({ firstName: "Ada", lastName: "C", email: `ada${Math.random()}@example.com`, passwordHash: "x", phone: "0800", role: "coach", emailVerified: true });
+    await MentorProfile.create({ userId: own._id, meetingUrl: "https://zoom.us/j/ada" });
+    const { user, programme } = await setup({ coachId: own._id });
+    const weekday = Array.from({ length: 7 }, (_, i) => i + 2).find((i) => ![0, 6].includes(new Date(`${addDays(lagosDay(), i)}T12:00:00Z`).getUTCDay()))!;
+    const booking = await bookProgrammeSession(user, String(programme._id), at(weekday, "10:00"));
+    expect(String(booking.mentorId)).toBe(String(own._id));
+    expect(booking.meetingUrl).toBe("https://zoom.us/j/ada");
+  });
 
-    await calWebhook(
-      signedCal(
-        booking("BOOKING_CREATED", {
-          uid: "b1",
-          title: "Brand Clarity Audit",
-          startTime: start.toISOString(),
-          endTime: new Date(start.getTime() + 3600000).toISOString(),
-          metadata: { engagementId: String(engagement._id) },
-          videoCallData: { url: "https://meet.example.com/abc" },
-        })
-      )
-    );
-    let saved = (await Engagement.findById(engagement._id))!;
-    expect(saved.status).toBe("booked");
-    expect(saved.sessions[0]).toMatchObject({ calBookingUid: "b1", meetingUrl: "https://meet.example.com/abc" });
-
-    const later = new Date(start.getTime() + DAY);
-    await calWebhook(
-      signedCal(booking("BOOKING_RESCHEDULED", { uid: "b2", rescheduleUid: "b1", startTime: later.toISOString() }))
-    );
-    saved = (await Engagement.findById(engagement._id))!;
+  it("moves and cancels a session, keeping the programme in step", async () => {
+    const { user, programme } = await setup();
+    const booking = await bookProgrammeSession(user, String(programme._id), at(3));
+    await changeProgrammeSession(user, String(booking._id), { action: "reschedule", start: at(4, "15:00") });
+    let saved = (await Engagement.findById(programme._id))!;
     expect(saved.sessions).toHaveLength(1);
-    expect(saved.sessions[0]).toMatchObject({ calBookingUid: "b2", startsAt: later });
+    expect(saved.sessions[0].startsAt).toEqual(new Date(at(4, "15:00")));
 
-    await calWebhook(signedCal(booking("BOOKING_CANCELLED", { uid: "b2" })));
-    saved = (await Engagement.findById(engagement._id))!;
+    await changeProgrammeSession(user, String(booking._id), { action: "cancel" });
+    saved = (await Engagement.findById(programme._id))!;
     expect(saved.status).toBe("awaiting_booking");
     expect(saved.sessions[0].status).toBe("cancelled");
+    expect(await MentorBooking.findById(booking._id)).toMatchObject({ status: "cancelled", cancelledBy: "member" });
   });
 
-  it("matches a booking by attendee email when it isn't tagged", async () => {
-    const { engagement } = await paidAudit();
-    await calWebhook(
-      signedCal(
-        booking("BOOKING_CREATED", {
-          uid: "b9",
-          startTime: new Date(Date.now() + DAY).toISOString(),
-          attendees: [{ email: "Client@Example.com" }],
-        })
-      )
-    );
-    expect((await Engagement.findById(engagement._id))!.status).toBe("booked");
+  it("allows two upcoming sessions at a time, and only on the client's own paid programme", async () => {
+    const { user, programme } = await setup();
+    await bookProgrammeSession(user, String(programme._id), at(2));
+    await bookProgrammeSession(user, String(programme._id), at(3));
+    await expect(bookProgrammeSession(user, String(programme._id), at(4))).rejects.toThrow(/two sessions/);
+
+    const stranger = await createStudent({ email: "stranger@example.com" });
+    await expect(bookProgrammeSession(stranger, String(programme._id), at(5))).rejects.toThrow(/not found/);
+
+    const sprint = await setup({ sprint: true });
+    await expect(bookProgrammeSession(sprint.user, String(sprint.programme._id), at(5))).rejects.toThrow(/nothing to book/);
+    const unpaid = await setup({ status: "awaiting_payment" });
+    await expect(bookProgrammeSession(unpaid.user, String(unpaid.programme._id), at(5))).rejects.toThrow(/nothing to book/);
   });
 
-  it("ignores bookings for unpaid engagements", async () => {
-    const user = await createStudent();
-    const unpaid = await Engagement.create({ userId: user.id, offer: "audit", totalPrice: 24700 });
-
-    const response = await calWebhook(
-      signedCal(
-        booking("BOOKING_CREATED", {
-          uid: "b3",
-          startTime: new Date().toISOString(),
-          metadata: { engagementId: String(unpaid._id) },
-        })
-      )
-    );
-
-    expect(response.status).toBe(200);
-    expect((await Engagement.findById(unpaid._id))!.sessions).toHaveLength(0);
+  it("won't change a session inside 24 hours", async () => {
+    const { user, coach, programme } = await setup();
+    const soon = new Date(Date.now() + 3 * 60 * 60 * 1000);
+    const booking = await MentorBooking.create({ userId: user._id, mentorId: coach._id, minutes: 60, creditMonth: "2026-12", startsAt: soon, endsAt: new Date(soon.getTime() + 3600000), engagementId: programme._id });
+    await expect(changeProgrammeSession(user, String(booking._id), { action: "cancel" })).rejects.toThrow(/24 hours/);
   });
 });
 

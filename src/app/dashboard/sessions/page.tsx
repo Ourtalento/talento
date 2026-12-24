@@ -19,7 +19,7 @@ export default async function SessionsPage() {
             Time with <Accent>Precious.</Accent>
           </>
         }
-        description="Every call you've booked, with links to join. Reschedule from your cal.com confirmation email."
+        description="Every call you've booked, with links to join. Tap Change to move or cancel one."
         action={bookable?.bookingUrl ? <BookButton href={bookable.bookingUrl} /> : null}
       />
       <Panel title="Upcoming">

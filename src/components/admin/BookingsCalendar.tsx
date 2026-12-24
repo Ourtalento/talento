@@ -3,9 +3,10 @@
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, ToggleButton, ToggleButtonGroup, useMediaQuery } from "@mui/material";
 import { CalendarDays, ChevronLeft, ChevronRight, ExternalLink, List, X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { AdminHeader, StatGrid } from "./AdminHeader";
-import { ConfirmDialog, StatusChip, useAdminApi } from "./AdminKit";
+import { StatusChip } from "./AdminKit";
+import { BookingPanel } from "./BookingPanel";
 import type { BookingKind, CalendarBooking } from "../../lib/admin-bookings";
 
 const KINDS: Record<BookingKind, { label: string; dot: string; chip: string }> = {
@@ -34,7 +35,10 @@ export function BookingsCalendar({
   prevMonth,
   nextMonth,
   monthLabel,
+  initialBooking,
 }: {
+  /** Opens this booking's panel straight away (from an email link). */
+  initialBooking?: string;
   bookings: CalendarBooking[];
   /** "2026-12" */
   month: string;
@@ -45,13 +49,13 @@ export function BookingsCalendar({
   nextMonth: string;
   monthLabel: string;
 }) {
-  const call = useAdminApi();
   const phone = useMediaQuery("(max-width:767px)");
   const [view, setView] = useState<"calendar" | "list" | null>(null);
   const [hidden, setHidden] = useState<Set<BookingKind>>(new Set());
   const [open, setOpen] = useState<CalendarBooking | null>(null);
   const [openDay, setOpenDay] = useState<string | null>(null);
-  const [cancelling, setCancelling] = useState<CalendarBooking | null>(null);
+  const [managing, setManaging] = useState<string | null>(initialBooking ?? null);
+  const closePanel = useCallback(() => setManaging(null), []);
   const shownView = view ?? (phone ? "list" : "calendar");
 
   const shown = bookings.filter((b) => !hidden.has(b.kind));
@@ -71,7 +75,8 @@ export function BookingsCalendar({
       type="button"
       onClick={(event) => {
         event.stopPropagation();
-        setOpen(b);
+        if (b.manageable) setManaging(b.id);
+        else setOpen(b);
       }}
       className={`block w-full truncate rounded-md px-1.5 py-0.5 text-left text-[11px] ring-1 ${KINDS[b.kind].chip} ${b.status === "cancelled" ? "line-through opacity-60" : ""}`}
       title={`${time(b.startsAt)} ${b.title} · ${b.people}`}
@@ -85,7 +90,7 @@ export function BookingsCalendar({
       <AdminHeader
         crumb={{ label: "App", href: "/coach/bookings" }}
         title="Bookings"
-        description="Every mentor call, coaching call, live session and event, in Lagos time. Click one for details; upcoming mentor calls can be cancelled and the member gets their credits back."
+        description="Every mentor call, coaching call, live session and event, in Lagos time. Click a call to see its details, move it, change the host, send a reminder, cancel it or mark how it went. The member is told each time."
         actions={
           <ToggleButtonGroup size="small" exclusive value={shownView} onChange={(_e, v) => v && setView(v)} aria-label="View">
             <ToggleButton value="calendar" sx={{ px: 1.5, gap: 0.75, textTransform: "none" }}>
@@ -192,7 +197,7 @@ export function BookingsCalendar({
                 <ul className="divide-y divide-white/5 overflow-hidden rounded-2xl bg-ink-900 ring-1 ring-white/10">
                   {items.map((b) => (
                     <li key={b.id}>
-                      <button type="button" onClick={() => setOpen(b)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-white/[0.03]">
+                      <button type="button" onClick={() => (b.manageable ? setManaging(b.id) : setOpen(b))} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-white/[0.03]">
                         <span className={`size-2 shrink-0 rounded-full ${KINDS[b.kind].dot}`} />
                         <span className="w-12 shrink-0 text-sm tabular-nums text-ash">{time(b.startsAt)}</span>
                         <span className="min-w-0 flex-1">
@@ -224,7 +229,8 @@ export function BookingsCalendar({
               type="button"
               onClick={() => {
                 setOpenDay(null);
-                setOpen(b);
+                if (b.manageable) setManaging(b.id);
+                else setOpen(b);
               }}
               className="flex items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-white/5"
             >
@@ -276,17 +282,6 @@ export function BookingsCalendar({
               </dl>
             </DialogContent>
             <DialogActions sx={{ px: 3, py: 2, gap: 1, flexWrap: "wrap" }}>
-              {open.cancellable ? (
-                <Button
-                  color="error"
-                  onClick={() => {
-                    setCancelling(open);
-                    setOpen(null);
-                  }}
-                >
-                  Cancel this call
-                </Button>
-              ) : null}
               {open.meetingUrl ? (
                 <Button href={open.meetingUrl} target="_blank" rel="noreferrer" variant="outlined" color="inherit" endIcon={<ExternalLink size={14} />}>
                   Meeting link
@@ -300,17 +295,7 @@ export function BookingsCalendar({
         ) : null}
       </Dialog>
 
-      <ConfirmDialog
-        open={Boolean(cancelling)}
-        title="Cancel this mentor call?"
-        body={`${cancelling?.people ?? ""}. It’s cancelled in Cal.com too, the member gets their call credits back and a push to say so.`}
-        confirmLabel="Cancel the call"
-        reasonLabel="Reason for the member (optional)"
-        onClose={() => setCancelling(null)}
-        onConfirm={async ({ reason }) => {
-          await call(`/api/coach/mentor-bookings/${cancelling!.id}/cancel`, "POST", { reason }, "Call cancelled. Credits returned.");
-        }}
-      />
+      <BookingPanel id={managing} onClose={closePanel} />
     </div>
   );
 }
