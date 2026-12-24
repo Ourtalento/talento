@@ -1,5 +1,5 @@
 import { handleAppError } from "../../../../../../lib/app-http";
-import { appViewer, loadPeople, requireChat, summarize } from "../../../../../../lib/chat";
+import { appViewer, loadPeople, onlineCount, requireChat, summarize } from "../../../../../../lib/chat";
 import { communityMemberCounts } from "../../../../../../lib/communities";
 import { ok } from "../../../../../../lib/http";
 
@@ -22,6 +22,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     return ok({
       conversation: await summarize(conversation, viewer, { community, memberCount }),
       members,
+      // Groups only: a direct message shows the other person's own online dot.
+      onlineCount: conversation.kind === "dm" || conversation.kind === "support" ? null : await onlineCount(ctx),
       canPost: ctx.canPost,
       postBlockedReason: ctx.postBlockedReason,
       moderator: ctx.moderator,
