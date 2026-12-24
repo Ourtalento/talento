@@ -12,6 +12,8 @@ import { MentorProfile } from "../../../../../models/MentorProfile";
 
 export const dynamic = "force-dynamic";
 
+const FREE_CALL_MINUTES = 30;
+
 /** The member's calls (newest first) and this month's call credits. */
 export async function GET(request: Request) {
   try {
@@ -57,6 +59,10 @@ export async function POST(request: Request) {
         ? await BrandDoctorSubmission.findOne({ _id: body.brandDoctorId, userId: user._id, bookingId: null })
         : null;
     const brandDoctor = Boolean(checkup) && (await freeCallAvailable(user._id));
+    // Free calls are 30 minutes; a longer one is booked with credits like any other.
+    if ((kickoff || brandDoctor) && minutes > FREE_CALL_MINUTES) {
+      throw new AppApiError(`The free call is ${FREE_CALL_MINUTES} minutes. Pick ${FREE_CALL_MINUTES} min.`, 400);
+    }
     const cost = kickoff || brandDoctor ? 0 : (callType.credits ?? 1);
 
     const before = await getCallCredits(user);

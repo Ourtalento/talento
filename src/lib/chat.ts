@@ -82,6 +82,39 @@ export type AppPerson = ReturnType<typeof toAppPerson>;
 
 const PERSON_FIELDS = { firstName: 1, lastName: 1, role: 1, username: 1, profileImageUrl: 1, deletedAt: 1, communitySlug: 1, extraCommunities: 1 };
 
+/**
+ * For a community card: friends who are in it (people they share a direct
+ * message or pod with), or, if none, the people who posted there lately.
+ */
+export async function communityFaces(
+  conversationId: unknown,
+  memberFilter: Record<string, unknown>,
+  viewerId: string,
+  friendIds: string[],
+  limit = 5
+) {
+  // $and, because the member filter can carry its own _id list (the Growth Community).
+  const filter = { $and: [{ _id: { $in: friendIds.filter((id) => Types.ObjectId.isValid(id)) } }, { deletedAt: null }, memberFilter] };
+  if (friendIds.length) {
+    const [friends, friendCount] = await Promise.all([
+      User.find(filter, PERSON_FIELDS).sort({ updatedAt: -1 }).limit(limit).lean<UserLike[]>(),
+      User.countDocuments(filter),
+    ]);
+    if (friendCount > 0) return { kind: "friends" as const, count: friendCount, people: friends.map((u) => toAppPerson(u)) };
+  }
+  const recent = await Message.aggregate<{ _id: Types.ObjectId }>([
+    { $match: { conversationId, deletedAt: null, authorId: { $ne: new Types.ObjectId(viewerId) } } },
+    { $sort: { createdAt: -1 } },
+    { $limit: 200 },
+    { $group: { _id: "$authorId", at: { $max: "$createdAt" } } },
+    { $sort: { at: -1 } },
+    { $limit: limit },
+  ]);
+  const people = await loadPeople(recent.map((r) => r._id));
+  const ordered = recent.map((r) => people.get(String(r._id))).filter((p): p is NonNullable<typeof p> => Boolean(p));
+  return { kind: "active" as const, count: ordered.length, people: ordered };
+}
+
 export async function loadPeople(ids: unknown[], moderatorIds: string[] = []) {
   const unique = [...new Set(ids.map(String))].filter((id) => Types.ObjectId.isValid(id));
   const users = await User.find({ _id: { $in: unique } }, PERSON_FIELDS).lean<UserLike[]>();
