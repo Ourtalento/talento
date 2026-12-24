@@ -1,3 +1,5 @@
+import { isS3Configured, presignStoragePut } from "./bunny-large";
+
 const DEFAULT_STORAGE_ENDPOINT = "https://storage.bunnycdn.com";
 
 function requiredEnv(name: string) {
@@ -38,6 +40,8 @@ export function buildBunnyObjectPath({
   return `${folder}/${Date.now()}-${baseName}.${extension}`;
 }
 
+export class BunnyUploadError extends Error {}
+
 export async function uploadFileToBunny({
   file,
   path,
@@ -52,23 +56,20 @@ export async function uploadFileToBunny({
   );
   const cdnBaseUrl = normalizeBaseUrl(requiredEnv("NEXT_PUBLIC_BUNNY_CDN_BASE_URL"));
 
-  const uploadUrl = `${storageEndpoint}/${encodeURIComponent(storageZoneName)}/${path
-    .split("/")
-    .map(encodeURIComponent)
-    .join("/")}`;
-
-  const response = await fetch(uploadUrl, {
-    method: "PUT",
-    headers: {
-      AccessKey: accessKey,
-      "Content-Type": "application/octet-stream",
-    },
-    body: Buffer.from(await file.arrayBuffer()),
-  });
+  const body = Buffer.from(await file.arrayBuffer());
+  // With BUNNY_S3_REGION set, the zone takes S3-signed uploads (the same way
+  // Library files go up); otherwise Bunny's own storage API with the AccessKey.
+  const response = isS3Configured()
+    ? await fetch(presignStoragePut(path), { method: "PUT", headers: { "Content-Type": file.type || "application/octet-stream" }, body })
+    : await fetch(
+        `${storageEndpoint}/${encodeURIComponent(storageZoneName)}/${path.split("/").map(encodeURIComponent).join("/")}`,
+        { method: "PUT", headers: { AccessKey: accessKey, "Content-Type": "application/octet-stream" }, body }
+      );
 
   if (!response.ok) {
-    const message = await response.text().catch(() => "");
-    throw new Error(message || "Bunny file upload failed.");
+    const detail = (await response.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 300);
+    // The raw reply is for the logs; people see a plain message.
+    throw new BunnyUploadError(`Bunny storage refused the upload (${response.status}${detail ? `: ${detail}` : ""}).`);
   }
 
   return `${cdnBaseUrl}/${path

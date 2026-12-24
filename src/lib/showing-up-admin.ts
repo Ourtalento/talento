@@ -1,4 +1,5 @@
 import { getCircleAccess, isLapsed } from "./circle";
+import { MAX_ACTIVE_GOALS, hasRoomForGoal } from "./goal-limit";
 import { CIRCLE_GRACE_DAYS } from "./circle-grace";
 import { Types } from "mongoose";
 import { Goal } from "../models/Goal";
@@ -86,6 +87,9 @@ export async function createGoalFor(
   await requireMember(coach, memberId);
   const title = String(input.title ?? "").trim().slice(0, 200);
   if (!title) throw new TeamActionError("Give the goal a title.");
+  if (!(await hasRoomForGoal(memberId))) {
+    throw new TeamActionError(`They already have ${MAX_ACTIVE_GOALS} goals on the go. Add the tasks to one of those, or ask them to finish or archive one.`, 409);
+  }
   const months = Number(input.timeframeMonths ?? 3);
   const goal = await Goal.create({
     userId: memberId,
@@ -178,6 +182,9 @@ export async function importTasksCsv(coach: Coach, csv: string) {
       const goalKey = `${memberId}:${goalTitle.toLowerCase()}`;
       if (!goalCache.has(goalKey)) {
         const existing = await Goal.findOne({ userId: memberId, status: "active", title: new RegExp(`^${escapeRegExp(goalTitle)}$`, "i") });
+        if (!existing && !(await hasRoomForGoal(memberId))) {
+          throw new TeamActionError(`They already have ${MAX_ACTIVE_GOALS} goals on the go, and “${goalTitle}” isn’t one of them. Use one of their goals.`);
+        }
         const goal = existing ?? (await Goal.create({ userId: memberId, title: goalTitle.slice(0, 200), createdBy: authorFor(coach) }));
         goalCache.set(goalKey, String(goal._id));
       }

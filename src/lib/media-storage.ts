@@ -33,8 +33,16 @@ export async function storeImage(file: File, folder: string): Promise<StoredImag
 
   if (isBunnyConfigured()) {
     const path = buildBunnyObjectPath({ folder: `ourtalento/${folder}`, originalName: file.name || "image", fallbackExtension: "jpg" });
-    const url = await uploadFileToBunny({ file, path });
-    return { url, publicId: `bunny:${path}`, provider: "bunny" };
+    try {
+      const url = await uploadFileToBunny({ file, path });
+      return { url, publicId: `bunny:${path}`, provider: "bunny" };
+    } catch (error) {
+      // Don't leave the team stuck: log why Bunny said no and use Cloudinary instead.
+      console.error("Bunny picture upload failed; using Cloudinary", error);
+      if (!process.env.CLOUDINARY_CLOUD_NAME) {
+        throw new MediaError("The picture couldn’t be saved: storage refused it. Check the Bunny storage settings.", 502);
+      }
+    }
   }
 
   if (!process.env.CLOUDINARY_CLOUD_NAME) throw new MediaError("Picture storage isn’t set up yet.", 503);

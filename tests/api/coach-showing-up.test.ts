@@ -191,3 +191,13 @@ describe("task times and details", () => {
     expect(await Task.findOne({ userId: member._id })).toMatchObject({ startTime: "09:00", dueTime: "10:30", details: "Use the job list" });
   });
 });
+
+describe("goal limit for the team", () => {
+  it("won't give a member a 4th goal", async () => {
+    const lead = await coach({ isLeadCoach: true });
+    const member = await createStudent({ firstName: "Tobi" });
+    for (const title of ["One", "Two", "Three"]) await createGoalFor(lead, String(member._id), { title });
+    await expect(createGoalFor(lead, String(member._id), { title: "Four" })).rejects.toMatchObject({ status: 409 });
+    expect(await Goal.countDocuments({ userId: member._id, status: "active" })).toBe(3);
+  });
+});

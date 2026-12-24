@@ -1,4 +1,5 @@
 import { Types } from "mongoose";
+import { GOAL_LIMIT_MESSAGE, hasRoomForGoal } from "../../../../../../lib/goal-limit";
 import { AppApiError, requireAppUser } from "../../../../../../lib/app-auth";
 import { handleAppError, readJson } from "../../../../../../lib/app-http";
 import { ok } from "../../../../../../lib/http";
@@ -24,6 +25,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
     if ("status" in body) {
       if (!["active", "completed", "archived"].includes(String(body.status))) throw new AppApiError("Unknown status.", 400);
+      // Reopening an old goal counts towards the limit too.
+      if (body.status === "active" && goal.status !== "active" && !(await hasRoomForGoal(user._id))) {
+        throw new AppApiError(GOAL_LIMIT_MESSAGE, 409);
+      }
       goal.status = body.status;
     }
     await goal.save();
