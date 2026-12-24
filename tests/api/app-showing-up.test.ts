@@ -324,6 +324,9 @@ describe("mentors and calls", () => {
   it("makes the kickoff call free, once", async () => {
     const { token } = await member();
     const coach = await mentor();
+    // The free call is 30 minutes, not 60.
+    const long = await createBooking(authed("/x", "POST", token, { mentorId: String(coach._id), minutes: 60, start: at(3), kickoff: true }));
+    expect(long.status).toBe(400);
     const kickoff = await data(await createBooking(authed("/x", "POST", token, { mentorId: String(coach._id), minutes: 30, start: at(3), kickoff: true })));
     expect(kickoff.booking).toMatchObject({ kickoff: true, credits: 0 });
     expect(kickoff.credits.available).toBe(2);

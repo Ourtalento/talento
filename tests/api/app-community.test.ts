@@ -133,8 +133,8 @@ describe("communities", () => {
     expect((await User.findById(ada.id))?.communitySlug).toBe("spain");
 
     const home = await json(await listConversations(authed("/api/app/v1/conversations", "GET", ada.token)));
-    expect(home.communities.map((c: { communityId: string }) => c.communityId)).toEqual(["spain", "growth", "open"]);
-    expect(home.home.title).toBe("Spain Community");
+    expect(home.communities.map((c: { communityId: string }) => c.communityId)).toEqual(["growth", "spain", "open"]);
+    expect(home.home.title).toBe("Growth Community");
     expect(home.home.subtitle).toBe("1 member");
 
     // Joining the Open Community changes nothing, and it can't be left.
@@ -633,5 +633,34 @@ describe("profiles and handles", () => {
   it("answers 503 for realtime when Ably isn't set up", async () => {
     const ada = await person();
     expect((await realtimeToken(authed("/api/app/v1/realtime/token", "POST", ada.token))).status).toBe(503);
+  });
+});
+
+describe("community cards", () => {
+  it("puts Growth first and shows friends in each community, or who posted lately", async () => {
+    const ada = await person({ community: "career" });
+    const tobi = await person({ community: "career", paid: false, firstName: "Tobi" });
+    const kemi = await person({ community: "business", firstName: "Kemi" });
+
+    let inbox = await json(await listConversations(authed("/api/app/v1/conversations", "GET", ada.token)));
+    expect(inbox.communities.map((c: { communityId: string }) => c.communityId)).toEqual(["growth", "career", "open"]);
+    expect(inbox.communities[1].faces.people).toEqual([]);
+
+    // People in the same community can chat straight away, which makes them friends.
+    await dmWith(ada.token, tobi.id);
+    await say(await homeChat(kemi.token), kemi.token, { text: "Monday commit: ship it" });
+
+    inbox = await json(await listConversations(authed("/api/app/v1/conversations", "GET", ada.token)));
+    const [growth, career, open] = inbox.communities;
+    expect(career.faces).toMatchObject({ kind: "friends", count: 1, people: [expect.objectContaining({ firstName: "Tobi" })] });
+    expect(open.faces).toMatchObject({ kind: "friends", count: 1 });
+    // Tobi isn't a Growth Circle member, so Growth shows who posted there lately instead.
+    expect(growth.faces).toMatchObject({ kind: "active", people: [expect.objectContaining({ firstName: "Kemi" })] });
+    expect(growth.lastAuthor).toBe("Kemi");
+
+    // Blocking someone takes them off the cards.
+    await block(authed(`/api/app/v1/blocks/${tobi.id}`, "PUT", ada.token), byId(tobi.id));
+    inbox = await json(await listConversations(authed("/api/app/v1/conversations", "GET", ada.token)));
+    expect(inbox.communities[1].faces.people).toEqual([]);
   });
 });
