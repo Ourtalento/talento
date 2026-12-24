@@ -1,4 +1,5 @@
 import { joinFocusCommunity } from "../../../../../lib/communities";
+import { GOAL_LIMIT_MESSAGE, hasRoomForGoal } from "../../../../../lib/goal-limit";
 import { AppApiError, requireAppUser } from "../../../../../lib/app-auth";
 import { handleAppError, readJson } from "../../../../../lib/app-http";
 import { ok } from "../../../../../lib/http";
@@ -7,7 +8,6 @@ import { Goal } from "../../../../../models/Goal";
 
 export const dynamic = "force-dynamic";
 
-const MAX_ACTIVE_GOALS = 5;
 
 function text(value: unknown, max: number) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -31,9 +31,7 @@ export async function POST(request: Request) {
     const body = await readJson(request);
     const title = text(body.title, 200);
     if (!title) throw new AppApiError("Say what you want to achieve.", 400);
-    if ((await Goal.countDocuments({ userId: user._id, status: "active" })) >= MAX_ACTIVE_GOALS) {
-      throw new AppApiError(`You can work on up to ${MAX_ACTIVE_GOALS} goals at once. Finish or archive one first.`, 409);
-    }
+    if (!(await hasRoomForGoal(user._id))) throw new AppApiError(GOAL_LIMIT_MESSAGE, 409);
     const months = Number(body.timeframeMonths);
     const goal = await Goal.create({
       userId: user._id,

@@ -3,6 +3,7 @@ import { POST as cancelBooking } from "../../src/app/api/app/v1/bookings/[id]/ca
 import { POST as rescheduleBooking } from "../../src/app/api/app/v1/bookings/[id]/reschedule/route";
 import { POST as rateBooking } from "../../src/app/api/app/v1/bookings/[id]/rate/route";
 import { POST as checkIn, GET as listCheckIns } from "../../src/app/api/app/v1/check-ins/route";
+import { PATCH as patchGoal } from "../../src/app/api/app/v1/goals/[id]/route";
 import { POST as createGoal } from "../../src/app/api/app/v1/goals/route";
 import { GET as getMentor } from "../../src/app/api/app/v1/mentors/[id]/route";
 import { GET as listMentors } from "../../src/app/api/app/v1/mentors/route";
@@ -412,5 +413,28 @@ describe("Sunday check-ins", () => {
     expect(result.thisWeekDone).toBe(true);
     expect(result.checkIns).toHaveLength(1);
     expect(result.checkIns[0]).toMatchObject({ mood: "great", energy: "high", focus: ["5 applications"] });
+  });
+});
+
+describe("goal limit", () => {
+  it("lets a member work on 3 goals at once, counting reopened ones", async () => {
+    const { token } = await member();
+    const ids: string[] = [];
+    for (const title of ["One", "Two", "Three"]) {
+      const res = await createGoal(authed("/api/app/v1/goals", "POST", token, { title }));
+      expect(res.status).toBe(201);
+      ids.push((await data(res)).goal.id);
+    }
+    const fourth = await createGoal(authed("/api/app/v1/goals", "POST", token, { title: "Four" }));
+    expect(fourth.status).toBe(409);
+    expect((await fourth.json()).message).toMatch(/up to 3 goals/);
+
+    // Finishing one makes room; reopening it when full is refused.
+    expect((await patchGoal(authed(`/api/app/v1/goals/${ids[0]}`, "PATCH", token, { status: "completed" }), params(ids[0]))).status).toBe(200);
+    expect((await createGoal(authed("/api/app/v1/goals", "POST", token, { title: "Four" }))).status).toBe(201);
+    const reopen = await patchGoal(authed(`/api/app/v1/goals/${ids[0]}`, "PATCH", token, { status: "active" }), params(ids[0]));
+    expect(reopen.status).toBe(409);
+    // Renaming an active goal still works when full.
+    expect((await patchGoal(authed(`/api/app/v1/goals/${ids[1]}`, "PATCH", token, { title: "Two, renamed" }), params(ids[1]))).status).toBe(200);
   });
 });
