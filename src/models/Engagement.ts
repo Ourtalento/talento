@@ -68,6 +68,12 @@ const engagementSchema = new Schema(
     creditSourceEngagementId: { type: Schema.Types.ObjectId, ref: "Engagement", default: null },
     creditRedeemedBy: { type: Schema.Types.ObjectId, ref: "Engagement", default: null },
 
+    // A Brand Sprint (offer "audit" bought since the Sprint replaced the Brand
+    // Audit). Old Brand Audits keep their full-fee credit rules.
+    sprint: { type: Boolean, default: false },
+    // Weeks in this Brand Build: 6, or unset (12) for the old three-month programme.
+    totalWeeks: { type: Number, default: null },
+
     // Brand Build delivery.
     founderTrack: { type: Boolean, default: false },
     currentWeek: { type: Number, default: 0 },

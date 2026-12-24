@@ -6,7 +6,8 @@ const COLUMNS = [
   {
     title: "Work with us",
     links: [
-      { href: "/audit", label: "Brand Audit" },
+      { href: "/brand-sprint", label: "Brand Sprint" },
+      { href: "/brand-doctor", label: "Brand Doctor" },
       { href: "/brand-build", label: "Brand Build" },
       { href: "/growth-circle", label: "Growth Circle" },
       { href: "/workshops", label: "Workshops for institutions" },

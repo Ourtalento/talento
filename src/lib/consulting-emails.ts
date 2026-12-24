@@ -1,6 +1,6 @@
 import { CIRCLE_GRACE_DAYS } from "./circle-grace";
 import { sendPushToUser } from "./app-push";
-import { getAuditCreditDeadline, isAuditCreditAvailable } from "./consulting";
+import { auditCreditAmount, getAuditCreditDeadline, isAuditCreditAvailable } from "./consulting";
 import {
   sendCircleRenewalReminderEmail,
   sendAuditCompletedEmail,
@@ -9,7 +9,7 @@ import {
   sendDeliverableAddedEmail,
   sendInstalmentReminderEmail,
 } from "./mailer";
-import { asOfferCurrency, getInstalmentAmount, getInstalmentCount, getNextInstalmentNumber } from "./offers";
+import { asOfferCurrency, formatOfferMoney, getInstalmentAmount, getInstalmentCount, getNextInstalmentNumber } from "./offers";
 import { getSiteUrl } from "./subscriptions";
 import { Engagement } from "../models/Engagement";
 import { Membership } from "../models/Membership";
@@ -51,12 +51,13 @@ async function sendOnce(engagement: EngagementRef, key: string, send: () => Prom
 export async function sendAuditCompletedEmailIfNeeded(engagement: EngagementRef & Parameters<typeof getAuditCreditDeadline>[0]) {
   const user = await User.findById(engagement.userId);
   const deadline = getAuditCreditDeadline(engagement);
-  if (!user || !deadline) return false;
+  if (!user || (!deadline && !engagement.sprint)) return false;
   return sendOnce(engagement, "audit_completed", () =>
     sendAuditCompletedEmail({
       email: user.email,
       firstName: user.firstName,
       creditDeadline: deadline,
+      sprintDiscount: engagement.sprint ? formatOfferMoney(auditCreditAmount(engagement), asOfferCurrency(engagement.currency)) : null,
       vaultUrl: `${getSiteUrl()}/dashboard/vault`,
       brandBuildUrl: `${getSiteUrl()}/checkout?offer=brand_build`,
     })

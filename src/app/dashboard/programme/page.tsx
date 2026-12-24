@@ -9,9 +9,11 @@ import { formatDate } from "../../../lib/format";
 import {
   AUDIT_SESSION_MINUTES,
   BRAND_BUILD_PHASES,
-  BRAND_BUILD_WEEKS_PER_MONTH,
   formatOfferMoney,
-  getBrandBuildMonth,
+  getBrandBuildPhase,
+  phaseLabel,
+  phaseWeeks,
+  weeksPerPhase,
   getInstalmentsNeededForWeek,
   isWeekLocked,
 } from "../../../lib/offers";
@@ -49,8 +51,8 @@ export default async function ProgrammePage() {
         <Panel>
           <EmptyState
             title="No programme yet"
-            body="Start with a Brand Audit, or go straight to three months of Brand Build."
-            action={{ label: "Book your audit", href: "/checkout?offer=audit" }}
+            body="Start with a four-week Brand Sprint, or go straight to six weeks of Brand Build."
+            action={{ label: "Join the next Brand Sprint", href: "/checkout?offer=audit" }}
           />
         </Panel>
       ) : null}
@@ -80,11 +82,10 @@ export default async function ProgrammePage() {
         >
           <ol className="grid gap-3 lg:grid-cols-3">
             {BRAND_BUILD_PHASES.map((phase) => {
-              const firstWeek = (phase.month - 1) * BRAND_BUILD_WEEKS_PER_MONTH + 1;
-              const lastWeek = phase.month * BRAND_BUILD_WEEKS_PER_MONTH;
+              const { first: firstWeek, last: lastWeek } = phaseWeeks(phase.phase, brandBuild);
               const started = brandBuild.currentWeek > 0;
               const done = brandBuild.status === "completed" || (started && brandBuild.currentWeek > lastWeek);
-              const current = brandBuild.status !== "completed" && started && getBrandBuildMonth(brandBuild.currentWeek) === phase.month;
+              const current = brandBuild.status !== "completed" && started && getBrandBuildPhase(brandBuild.currentWeek, brandBuild) === phase.phase;
               const locked = isWeekLocked(brandBuild, firstWeek);
               const checkIns = new Set(
                 data.checkIns
@@ -93,13 +94,13 @@ export default async function ProgrammePage() {
               ).size;
               return (
                 <li
-                  key={phase.month}
+                  key={phase.phase}
                   className={`rounded-2xl p-5 ring-1 ${
                     current ? "bg-gradient-to-b from-gold/[0.14] to-ink-850 ring-gold/50" : done ? "bg-ink-850 ring-white/10" : "bg-ink-950 ring-white/5"
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs uppercase tracking-[0.2em] text-gold">Month {phase.month}</span>
+                    <span className="text-xs uppercase tracking-[0.2em] text-gold">{phaseLabel(phase.phase, brandBuild)}</span>
                     {done ? (
                       <Check className="size-4 text-gold" />
                     ) : locked ? (
@@ -123,7 +124,7 @@ export default async function ProgrammePage() {
                     {current ? <StatusPill>Week {brandBuild.currentWeek}</StatusPill> : null}
                     {checkIns ? (
                       <StatusPill tone="green">
-                        {checkIns} of {BRAND_BUILD_WEEKS_PER_MONTH} check-ins
+                        {checkIns} of {weeksPerPhase(brandBuild)} check-ins
                       </StatusPill>
                     ) : null}
                   </div>
@@ -155,20 +156,27 @@ export default async function ProgrammePage() {
         <Panel
           title={
             <span className="flex flex-wrap items-center gap-3">
-              Brand Audit <StatusPill>{STATUS[audit.status] ?? audit.status}</StatusPill>
+              {audit.name} <StatusPill>{STATUS[audit.status] ?? audit.status}</StatusPill>
             </span>
           }
           action={audit.status === "awaiting_booking" && audit.bookingUrl ? <BookButton href={audit.bookingUrl} /> : null}
         >
           <p className="text-ash">
-            {audit.status === "completed"
-              ? `Completed ${formatDate(audit.completedAt)}. Your audit report is in the Brand Vault.`
-              : `A focused ${AUDIT_SESSION_MINUTES}-minute session: where your brand stands, what needs to change and how to change it.`}
+            {audit.sprint
+              ? audit.status === "completed"
+                ? `Completed ${formatDate(audit.completedAt)}. Your Brand Sprint work is in the Brand Vault.`
+                : audit.startedAt
+                  ? "Your Brand Sprint cohort is under way: four weeks of guided brand development with your group."
+                  : "You're in. We'll add you to the next Brand Sprint cohort and send your start date and joining details by email and WhatsApp."
+              : audit.status === "completed"
+                ? `Completed ${formatDate(audit.completedAt)}. Your audit report is in the Brand Vault.`
+                : `A focused ${AUDIT_SESSION_MINUTES}-minute session: where your brand stands, what needs to change and how to change it.`}
           </p>
           {!brandBuild && audit.auditCredit?.available ? (
             <p className="mt-4 text-sm text-gold">
-              Your audit fee counts toward Brand Build
-              {audit.auditCredit.deadline ? ` until ${formatDate(audit.auditCredit.deadline)}` : ""}.
+              {audit.sprint
+                ? `You get ${formatOfferMoney(audit.auditCredit.amount, audit.currency)} off Brand Build. It comes off automatically at checkout.`
+                : `Your audit fee counts toward Brand Build${audit.auditCredit.deadline ? ` until ${formatDate(audit.auditCredit.deadline)}` : ""}.`}
             </p>
           ) : null}
         </Panel>

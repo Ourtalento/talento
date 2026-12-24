@@ -56,9 +56,9 @@ export default async function BillingPage() {
                   <tr key={order.id} className="border-b border-white/5 last:border-0">
                     <td className="py-4 text-ash">{formatDate(order.paidAt)}</td>
                     <td className="py-4 text-bone">
-                      {getOffer(order.offer as "audit" | "brand_build").name}
+                      {order.name || getOffer(order.offer as "audit" | "brand_build").name}
                       {order.plan === "instalments" ? ` · instalment ${order.instalmentNumber}` : ""}
-                      {order.creditApplied ? <span className="block text-xs text-gold">{formatOfferMoney(order.creditApplied, asOfferCurrency(order.currency))} audit credit applied</span> : null}
+                      {order.creditApplied ? <span className="block text-xs text-gold">{formatOfferMoney(order.creditApplied, asOfferCurrency(order.currency))} credit applied</span> : null}
                     </td>
                     <td className="py-4 font-mono text-xs text-smoke">{order.reference}</td>
                     <td className="py-4 text-right text-bone">{formatOfferMoney(order.amount, asOfferCurrency(order.currency))}</td>

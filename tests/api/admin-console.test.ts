@@ -86,6 +86,11 @@ async function account(overrides: Record<string, unknown> = {}) {
 
 const admin = () => account({ role: "admin", firstName: "Ada", lastName: "Admin" });
 
+const PASSKEY = "test-account-passkey";
+beforeAll(() => {
+  process.env.ACCOUNT_ACTION_PASSKEY = PASSKEY;
+});
+
 beforeEach(async () => {
   await resetDatabase();
   session.mockResolvedValue(null);
@@ -135,7 +140,7 @@ describe("suspending and signing out", () => {
     expect((await me(req("/api/app/v1/me", "GET", undefined, bearer))).status).toBe(200);
 
     signInAs(boss);
-    const done = await personAction(req("/x", "PATCH", { action: "suspend", reason: "Spam in the community" }), byId(String(member._id)));
+    const done = await personAction(req("/x", "PATCH", { action: "suspend", reason: "Spam in the community", passkey: PASSKEY }), byId(String(member._id)));
     expect(done.status).toBe(200);
 
     const blocked = await me(req("/api/app/v1/me", "GET", undefined, bearer));
@@ -153,7 +158,8 @@ describe("suspending and signing out", () => {
     expect(audit!.summary).toMatch(/Spam in the community/);
     expect((await listPeople({ status: "suspended" })).people.map((p) => p.id)).toEqual([String(member._id)]);
 
-    expect((await personAction(req("/x", "PATCH", { action: "restore" }), byId(String(member._id)))).status).toBe(200);
+    expect((await personAction(req("/x", "PATCH", { action: "restore" }), byId(String(member._id)))).status).toBe(403);
+    expect((await personAction(req("/x", "PATCH", { action: "restore", passkey: PASSKEY }), byId(String(member._id)))).status).toBe(200);
     expect((await appLogin(req("/api/app/v1/auth/login", "POST", { email: member.email, password: PASSWORD }))).status).toBe(200);
   });
 
@@ -163,8 +169,8 @@ describe("suspending and signing out", () => {
     signInAs(boss);
     const self = await personAction(req("/x", "PATCH", { action: "suspend" }), byId(String(boss._id)));
     expect(self.status).toBe(400);
-    expect((await personAction(req("/x", "PATCH", { action: "suspend" }), byId(String(other._id)))).status).toBe(400);
-    expect((await deletePersonRoute(req("/x", "DELETE", { confirm: other.email }), byId(String(other._id)))).status).toBe(400);
+    expect((await personAction(req("/x", "PATCH", { action: "suspend", passkey: PASSKEY }), byId(String(other._id)))).status).toBe(400);
+    expect((await deletePersonRoute(req("/x", "DELETE", { passkey: PASSKEY }), byId(String(other._id)))).status).toBe(400);
   });
 
   it("sign out everywhere ends older website and app sessions, not new ones", async () => {
@@ -208,15 +214,18 @@ describe("suspending and signing out", () => {
 });
 
 describe("deleting an account", () => {
-  it("needs the email typed, then removes their details like the app does", async () => {
+  it("needs the account passkey, then removes their details like the app does", async () => {
     const boss = await admin();
     const member = await account({ communitySlug: "growth", phone: "0800" });
     await Membership.create({ userId: member._id, plan: "monthly", accessEndsAt: new Date(Date.now() + 30 * DAY) }).catch(() => undefined);
     await issueAppTokens(member.toObject(), "Pixel");
     signInAs(boss);
 
-    expect((await deletePersonRoute(req("/x", "DELETE", { confirm: "wrong@example.com" }), byId(String(member._id)))).status).toBe(400);
-    expect((await deletePersonRoute(req("/x", "DELETE", { confirm: member.email.toUpperCase() }), byId(String(member._id)))).status).toBe(200);
+    // Typing their email is no longer enough.
+    expect((await deletePersonRoute(req("/x", "DELETE", { confirm: member.email }), byId(String(member._id)))).status).toBe(403);
+    expect((await deletePersonRoute(req("/x", "DELETE", { passkey: "wrong" }), byId(String(member._id)))).status).toBe(403);
+    expect((await User.findById(member._id))!.deletedAt ?? null).toBeNull();
+    expect((await deletePersonRoute(req("/x", "DELETE", { passkey: PASSKEY }), byId(String(member._id)))).status).toBe(200);
 
     const after = await User.findById(member._id).lean<{ firstName: string; email: string; phone: string; deletedAt: Date | null; communitySlug: string | null }>();
     expect(after).toMatchObject({ firstName: "Deleted", phone: "", communitySlug: null });
@@ -224,6 +233,38 @@ describe("deleting an account", () => {
     expect(after!.deletedAt).toBeInstanceOf(Date);
     expect(await AppRefreshToken.countDocuments({ userId: member._id, revokedAt: null })).toBe(0);
     expect(await AuditLog.countDocuments({ action: "people.delete", severity: "critical" })).toBe(1);
+  });
+});
+
+describe("the account passkey", () => {
+  it("locks an admin out of suspending and deleting after 5 wrong passkeys", async () => {
+    const boss = await admin();
+    const member = await account();
+    signInAs(boss);
+    for (let i = 0; i < 5; i++) {
+      expect((await personAction(req("/x", "PATCH", { action: "suspend", passkey: `guess-${i}` }), byId(String(member._id)))).status).toBe(403);
+    }
+    expect(await AuditLog.countDocuments({ action: "people.passkey_failed", severity: "warning" })).toBe(5);
+
+    // Even the right passkey waits out the 15 minutes.
+    const locked = await deletePersonRoute(req("/x", "DELETE", { passkey: PASSKEY }), byId(String(member._id)));
+    expect(locked.status).toBe(429);
+    expect((await User.findById(member._id))!.deletedAt ?? null).toBeNull();
+
+    await AuditLog.collection.updateMany({ action: "people.passkey_failed" }, { $set: { createdAt: new Date(Date.now() - 16 * 60 * 1000) } });
+    expect((await personAction(req("/x", "PATCH", { action: "suspend", passkey: PASSKEY }), byId(String(member._id)))).status).toBe(200);
+  });
+
+  it("refuses everything while no passkey is set up", async () => {
+    const boss = await admin();
+    const member = await account();
+    signInAs(boss);
+    delete process.env.ACCOUNT_ACTION_PASSKEY;
+    try {
+      expect((await deletePersonRoute(req("/x", "DELETE", { passkey: "" }), byId(String(member._id)))).status).toBe(503);
+    } finally {
+      process.env.ACCOUNT_ACTION_PASSKEY = PASSKEY;
+    }
   });
 });
 

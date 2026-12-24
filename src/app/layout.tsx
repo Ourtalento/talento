@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     "personal brand consulting",
     "personal branding Nigeria",
     "personal brand coach",
-    "brand audit",
+    "brand sprint",
     "Precious Evans",
     "career visibility",
   ],

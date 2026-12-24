@@ -6,8 +6,8 @@ test.each([
   ["NG", "yearly", 4800, 1],
   ["US", "monthly", 2.52, 1],
   ["US", "yearly", 29.64, 12],
-  ["DE", "monthly", 2.28, 1],
-  ["DE", "yearly", 26.84, 12],
+  ["DE", "monthly", 14.6, 1],
+  ["DE", "yearly", 167, 12],
 ] as const)("%s %s uses the correct price and access duration", (country, program, amount, months) => {
   const user = { country, program, accessEndDate: "2030-01-15T12:00:00Z" };
   const billable = getBillablePlan(user);
@@ -31,9 +31,9 @@ test("retired Nigerian plans renew at the ₦4,800 monthly price", () => {
   expect(getBillablePlan({ program: "yearly", country: "NG", subscriptionStage: "renewal" })).toMatchObject({ amount: 4800, cycleMonths: 1 });
 });
 
-test("Europe keeps its existing community prices", () => {
-  expect(getBillablePlan({ program: "monthly", country: "ES" })).toMatchObject({ amount: 2.28, cycleMonths: 1 });
-  expect(getBillablePlan({ program: "yearly", country: "Spain" })).toMatchObject({ amount: 26.84, cycleMonths: 12 });
+test("Spain and the euro area pay €14.60 a month or €167 a year", () => {
+  expect(getBillablePlan({ program: "monthly", country: "ES" })).toMatchObject({ amount: 14.6, cycleMonths: 1 });
+  expect(getBillablePlan({ program: "yearly", country: "Spain" })).toMatchObject({ amount: 167, cycleMonths: 12 });
 });
 
 test("Nigerians only see the ₦4,800 Growth Circle plan when registering", () => {

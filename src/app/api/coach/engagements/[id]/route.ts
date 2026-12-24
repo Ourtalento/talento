@@ -4,7 +4,7 @@ import { canCoachEngagement, isActiveCoach, isLeadOrAdmin, requireCoach } from "
 import { coachRouteError } from "../../../../../lib/coach-route";
 import { fail, ok } from "../../../../../lib/http";
 import { sendAuditCompletedEmailIfNeeded } from "../../../../../lib/consulting-emails";
-import { BRAND_BUILD_TOTAL_WEEKS, getInstalmentsNeededForWeek, isWeekLocked } from "../../../../../lib/offers";
+import { getInstalmentsNeededForWeek, isWeekLocked, programmeWeeks } from "../../../../../lib/offers";
 import { Engagement } from "../../../../../models/Engagement";
 import { User } from "../../../../../models/User";
 
@@ -38,7 +38,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         justCompleted = engagement.status !== "completed";
         engagement.status = "completed";
         engagement.completedAt = now;
-        if (engagement.offer === "brand_build") engagement.currentWeek = BRAND_BUILD_TOTAL_WEEKS;
+        if (engagement.offer === "brand_build") engagement.currentWeek = programmeWeeks(engagement);
       } else if (body.action === "cancel") {
         engagement.status = "cancelled";
         engagement.cancelledAt = now;
@@ -52,8 +52,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (body.currentWeek !== undefined) {
       if (engagement.offer !== "brand_build") return fail("Weeks only apply to Brand Build.");
       const week = Number(body.currentWeek);
-      if (!Number.isInteger(week) || week < 0 || week > BRAND_BUILD_TOTAL_WEEKS) {
-        return fail(`Week must be between 0 and ${BRAND_BUILD_TOTAL_WEEKS}.`);
+      if (!Number.isInteger(week) || week < 0 || week > programmeWeeks(engagement)) {
+        return fail(`Week must be between 0 and ${programmeWeeks(engagement)}.`);
       }
       if (week > 0 && isWeekLocked(engagement, week)) {
         return fail(`Week ${week} unlocks once instalment ${getInstalmentsNeededForWeek(engagement, week)} is paid.`, 409);

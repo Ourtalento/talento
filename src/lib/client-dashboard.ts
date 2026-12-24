@@ -23,6 +23,7 @@ export async function getClientDashboard() {
     id: String(order._id),
     engagementId: String(order.engagementId),
     offer: order.offer as string,
+    name: engagements.find((engagement) => engagement.id === String(order.engagementId))?.name ?? "",
     instalmentNumber: order.instalmentNumber as number,
     plan: order.plan as string,
     amount: order.amount as number,
@@ -69,7 +70,7 @@ export async function getClientDashboard() {
     orders,
     upcomingSessions,
     pastSessions,
-    pillars: computePillarProgress(deliverables, checkIns),
+    pillars: computePillarProgress(deliverables, checkIns, brandBuild?.totalWeeks),
   };
 }
 

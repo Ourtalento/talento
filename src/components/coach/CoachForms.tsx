@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Check, Loader2, Paperclip, Trash2 } from "lucide-react";
 import { brandInputClass } from "../brand/primitives";
-import { BRAND_BUILD_TOTAL_WEEKS, getBrandBuildMonth, getInstalmentsNeededForWeek, isWeekLocked } from "../../lib/offers";
+import { getBrandBuildPhase, getInstalmentsNeededForWeek, isWeekLocked, phaseLabel, programmeWeeks } from "../../lib/offers";
 
 async function send(url: string, init: RequestInit) {
   const response = await fetch(url, init);
@@ -112,7 +112,7 @@ export function EngagementControls({
   coachId: string | null;
   coaches: { id: string; name: string; active: boolean }[];
   canAssign: boolean;
-  payment: { plan: string; instalmentCount?: number | null; instalmentsPaid: number };
+  payment: { plan: string; instalmentCount?: number | null; instalmentsPaid: number; totalWeeks?: number | null };
 }) {
   const { busy, error, run } = useAction();
   const [notes, setNotes] = useState(coachNotes);
@@ -170,11 +170,11 @@ export function EngagementControls({
               className={brandInputClass}
             >
               <option value={0}>Not started</option>
-              {Array.from({ length: BRAND_BUILD_TOTAL_WEEKS }, (_, index) => index + 1).map((week) => {
+              {Array.from({ length: programmeWeeks(payment) }, (_, index) => index + 1).map((week) => {
                 const locked = isWeekLocked(payment, week);
                 return (
                   <option key={week} value={week} disabled={locked}>
-                    Week {week} · Month {getBrandBuildMonth(week)}
+                    Week {week} · {phaseLabel(getBrandBuildPhase(week, payment), payment)}
                     {locked ? ` (after instalment ${getInstalmentsNeededForWeek(payment, week)})` : ""}
                   </option>
                 );

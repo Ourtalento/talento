@@ -7,10 +7,10 @@ export default function Audiences() {
     <section className="border-y border-white/10 bg-ink-900 py-16 sm:py-36">
       <Container>
         <SectionHeader
-          eyebrow="Who it's for"
+          eyebrow="Who we build for"
           title={
             <>
-              Built for people who are <Accent>ready.</Accent>
+              Brands people recognise, trust and <Accent>buy from.</Accent>
             </>
           }
         />

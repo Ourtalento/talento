@@ -16,13 +16,14 @@ import { getAuditCreditDeadline } from "../../../../../lib/consulting";
 import { formatDate, formatDateTime } from "../../../../../lib/format";
 import {
   BRAND_BUILD_PHASES,
-  BRAND_BUILD_TOTAL_WEEKS,
   asOfferCurrency,
   formatOfferMoney,
-  getBrandBuildMonth,
+  engagementName,
+  getBrandBuildPhase,
+  phaseLabel,
+  programmeWeeks,
   getInstalmentCount,
   getNextInstalmentNumber,
-  getOffer,
 } from "../../../../../lib/offers";
 
 export const metadata: Metadata = { title: "Client" };
@@ -52,7 +53,6 @@ export default async function CoachClientPage({ params }: { params: Promise<{ id
   const { engagement, client } = data;
   const lead = isLeadOrAdmin(coach);
   const coaches = lead ? await getCoachDirectory() : [];
-  const offer = getOffer(engagement.offer);
   const sessions = [...(engagement.sessions ?? [])].sort(
     (a: { startsAt: Date }, b: { startsAt: Date }) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime()
   );
@@ -69,13 +69,13 @@ export default async function CoachClientPage({ params }: { params: Promise<{ id
 
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-gold">{offer.name}</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-gold">{engagementName(engagement)}</p>
           <h1 className="mt-3 text-4xl font-semibold text-bone sm:text-5xl">{client?.name ?? "Client"}</h1>
           <div className="mt-4 flex flex-wrap gap-2">
             <StatusPill>{STATUS_LABELS[engagement.status] ?? engagement.status}</StatusPill>
             {engagement.offer === "brand_build" && engagement.currentWeek ? (
               <StatusPill tone="muted">
-                Week {engagement.currentWeek} of {BRAND_BUILD_TOTAL_WEEKS} · Month {getBrandBuildMonth(engagement.currentWeek)}
+                Week {engagement.currentWeek} of {programmeWeeks(engagement)} · {phaseLabel(getBrandBuildPhase(engagement.currentWeek, engagement), engagement)}
               </StatusPill>
             ) : null}
             {engagement.founderTrack ? <StatusPill tone="muted">Founder track</StatusPill> : null}
@@ -188,7 +188,7 @@ export default async function CoachClientPage({ params }: { params: Promise<{ id
                     <li key={checkIn.id} className="rounded-2xl bg-ink-950 p-5 ring-1 ring-white/10">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-display text-lg text-bone">
-                          Week {checkIn.week}: {BRAND_BUILD_PHASES[getBrandBuildMonth(checkIn.week) - 1]?.title}
+                          Week {checkIn.week}: {BRAND_BUILD_PHASES[getBrandBuildPhase(checkIn.week, engagement) - 1]?.title}
                         </span>
                         <StatusPill tone="muted">Confidence {checkIn.confidence}/5</StatusPill>
                         {checkIn.coachReply ? <StatusPill tone="green">Replied</StatusPill> : <StatusPill>Needs reply</StatusPill>}
@@ -236,6 +236,7 @@ export default async function CoachClientPage({ params }: { params: Promise<{ id
                 plan: engagement.plan,
                 instalmentCount: engagement.instalmentCount ?? null,
                 instalmentsPaid: engagement.instalmentsPaid ?? 0,
+                totalWeeks: engagement.totalWeeks ?? null,
               }}
             />
           </Panel>
@@ -249,7 +250,7 @@ export default async function CoachClientPage({ params }: { params: Promise<{ id
                       {engagement.plan === "instalments" ? `Instalment ${order.instalmentNumber}` : "Payment"} · {order.status}
                     </span>
                     <span className="block text-xs text-smoke">{order.paidAt ? formatDate(order.paidAt) : order.reference}</span>
-                    {order.creditApplied ? <span className="block text-xs text-gold">{formatOfferMoney(order.creditApplied, asOfferCurrency(order.currency))} audit credit</span> : null}
+                    {order.creditApplied ? <span className="block text-xs text-gold">{formatOfferMoney(order.creditApplied, asOfferCurrency(order.currency))} credit</span> : null}
                     {order.creditConflict ? <span className="block text-xs text-red-300">Credit already used: collect the difference</span> : null}
                   </span>
                   <span className="text-bone">{formatOfferMoney(order.amount, asOfferCurrency(order.currency))}</span>

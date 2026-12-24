@@ -53,7 +53,7 @@ const sections = [
           "A membership, such as Growth Circle, gives you access for the period you paid for. What it includes (for example, mentor call credits each month) is shown when you buy it.",
           "If you stop paying, your access ends when your paid period runs out.",
           "Unused time isn't refunded if you cancel or delete your account, unless the law says otherwise.",
-          "Consulting services like Brand Audit and Brand Build have their own terms, shown when you buy them.",
+          "Consulting services like Brand Sprint and Brand Build have their own terms, shown when you buy them.",
         ]}
       />
     ),

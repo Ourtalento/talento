@@ -186,6 +186,7 @@ export function PeopleManager({
   const [viewing, setViewing] = useState<string | null>(null);
   const [suspending, setSuspending] = useState<AdminPerson | null>(null);
   const [signingOut, setSigningOut] = useState<AdminPerson | null>(null);
+  const [restoring, setRestoring] = useState<AdminPerson | null>(null);
   const [deleting, setDeleting] = useState<AdminPerson | null>(null);
 
   const columns: Column<AdminPerson>[] = [
@@ -256,10 +257,7 @@ export function PeopleManager({
                 ? {
                     label: "Lift suspension",
                     icon: <ShieldCheck size={16} />,
-                    onClick: () =>
-                      call(`/api/admin/people/${p.id}`, "PATCH", { action: "restore" }, `${p.name} can sign in again.`).catch((error: Error) =>
-                        showError(error.message)
-                      ),
+                    onClick: () => setRestoring(p),
                   }
                 : { label: "Suspend", icon: <Ban size={16} />, danger: true, onClick: () => setSuspending(p), disabled: self || gone || p.role === "admin" },
               { label: "Delete account", icon: <Trash2 size={16} />, danger: true, onClick: () => setDeleting(p), disabled: self || gone || p.role === "admin" },
@@ -277,9 +275,22 @@ export function PeopleManager({
         body="They’re signed out everywhere straight away and can’t sign in to the website or the app until you lift it. Their phones stop getting pushes."
         confirmLabel="Suspend"
         reasonLabel="Reason (kept in the audit log)"
+        passkey
         onClose={() => setSuspending(null)}
-        onConfirm={async ({ reason }) => {
-          await call(`/api/admin/people/${suspending!.id}`, "PATCH", { action: "suspend", reason }, "Suspended.");
+        onConfirm={async ({ reason, passkey }) => {
+          await call(`/api/admin/people/${suspending!.id}`, "PATCH", { action: "suspend", reason, passkey }, "Suspended.");
+        }}
+      />
+      <ConfirmDialog
+        open={Boolean(restoring)}
+        title={`Lift ${restoring?.name ?? ""}’s suspension?`}
+        body="They can sign in to the website and the app again straight away."
+        confirmLabel="Lift suspension"
+        danger={false}
+        passkey
+        onClose={() => setRestoring(null)}
+        onConfirm={async ({ passkey }) => {
+          await call(`/api/admin/people/${restoring!.id}`, "PATCH", { action: "restore", passkey }, `${restoring!.name} can sign in again.`);
         }}
       />
       <ConfirmDialog
@@ -298,10 +309,10 @@ export function PeopleManager({
         title={`Delete ${deleting?.name ?? ""}’s account?`}
         body="Their details, sign-ins and phones are removed and their membership ends, the same as deleting from the app. Group messages stay as “Deleted member”. This can’t be undone."
         confirmLabel="Delete account"
-        typeToConfirm={deleting?.email}
+        passkey
         onClose={() => setDeleting(null)}
-        onConfirm={async ({ confirm }) => {
-          await call(`/api/admin/people/${deleting!.id}`, "DELETE", { confirm }, "Account deleted.");
+        onConfirm={async ({ passkey }) => {
+          await call(`/api/admin/people/${deleting!.id}`, "DELETE", { passkey }, "Account deleted.");
         }}
       />
     </div>

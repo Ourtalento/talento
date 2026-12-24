@@ -8,7 +8,6 @@ import DollarPrice from "../../../components/brand/DollarPrice";
 import { Reveal, SpotlightCard } from "../../../components/brand/motion";
 import { Accent, ButtonLink, Container, SectionHeader } from "../../../components/brand/primitives";
 import {
-  AUDIT_CREDIT_WINDOW_DAYS,
   BRAND_BUILD_DELIVERABLES,
   BRAND_BUILD_FREE_CIRCLE_MONTHS,
   BRAND_BUILD_INSTALMENT,
@@ -16,13 +15,14 @@ import {
   BRAND_BUILD_INSTALMENTS,
   DOLLAR,
   NAIRA,
+  SPRINT_GRADUATE_DISCOUNT_LABEL,
   getOffer,
 } from "../../../lib/offers";
 
 export const metadata: Metadata = {
   title: "Join Brand Build",
   description:
-    "Brand Build is a three-month, hands-on personal brand development programme: research, positioning, strategy, content, three months of social media management and guided execution, done for you and with you. ₦463,000 or ₦155,000 monthly.",
+    "Six weeks to a brand that works for you. One-on-one brand development for founders, creatives and business owners, done for you and with you. ₦173,000, or two instalments of ₦90,000, with three months of Growth Circle free.",
 };
 
 const offer = getOffer("brand_build");
@@ -31,7 +31,7 @@ const APPROACHES = [
   {
     name: "Done-For-You",
     short: "DFY",
-    line: "We take responsibility for key aspects of your brand development, including research, auditing, positioning, strategy and agreed content deliverables.",
+    line: "We take responsibility for key aspects of your brand development, including research, diagnosis, positioning, strategy and agreed content deliverables.",
   },
   {
     name: "Done-With-You",
@@ -51,12 +51,12 @@ const PLANS = [
     featured: true,
   },
   {
-    name: "Pay monthly",
-    price: `${NAIRA.format(BRAND_BUILD_INSTALMENT)}/month`,
-    usdPrice: `${DOLLAR.format(BRAND_BUILD_INSTALMENT_USD)}/month`,
-    note: `${BRAND_BUILD_INSTALMENTS} monthly payments`,
+    name: "Pay in two",
+    price: `${BRAND_BUILD_INSTALMENTS} × ${NAIRA.format(BRAND_BUILD_INSTALMENT)}`,
+    usdPrice: `${BRAND_BUILD_INSTALMENTS} × ${DOLLAR.format(BRAND_BUILD_INSTALMENT_USD)}`,
+    note: `${NAIRA.format(BRAND_BUILD_INSTALMENT * BRAND_BUILD_INSTALMENTS)} in total. The second before week 4.`,
     href: "/start?offer=brand_build&plan=instalments",
-    button: "Pay monthly",
+    button: "Pay in two",
   },
 ];
 
@@ -65,22 +65,22 @@ export default function BrandBuildPage() {
     <>
       <OfferHero
         eyebrow="Brand Build · Our flagship programme"
-        title="Your brand deserves more than a strategy. It deserves"
-        accent="execution."
+        title="Six weeks to a brand that"
+        accent="works for you."
         longTitle
-        intro="A three-month, hands-on personal brand development experience where we work with you to build, position and grow your brand."
+        intro="A personalised, one-on-one brand development experience combining Done-For-You and Done-With-You brand development. Designed for founders, creatives and business owners who want dedicated strategic support to establish, develop and implement a strong personal or business brand."
         price={offer.priceLabel}
-        priceNote={`or ${NAIRA.format(BRAND_BUILD_INSTALMENT)} monthly · ${BRAND_BUILD_FREE_CIRCLE_MONTHS} months of Growth Circle included`}
+        priceNote={`or two instalments of ${NAIRA.format(BRAND_BUILD_INSTALMENT)} · ${BRAND_BUILD_FREE_CIRCLE_MONTHS} months of Growth Circle included`}
         usdPrice={offer.usdPriceLabel}
         usdPriceNote={offer.usdPriceNote}
         cta={offer.cta}
-        secondary={{ label: "Start with an audit", href: "/audit" }}
+        secondary={{ label: "Start with Brand Sprint", href: "/brand-sprint" }}
       />
 
       <IncludesGrid
         title={
           <>
-            Everything you need to build an <Accent>undeniable brand.</Accent>
+            What you&apos;ll <Accent>get.</Accent>
           </>
         }
         items={[...BRAND_BUILD_DELIVERABLES]}
@@ -131,9 +131,9 @@ export default function BrandBuildPage() {
             Choose how you <Accent>pay.</Accent>
           </h2>
           <p className="mt-6 max-w-2xl text-lg text-ash">
-            Had your audit session in the last {AUDIT_CREDIT_WINDOW_DAYS} days? Your audit fee comes off
-            automatically at checkout. Prefer a bank transfer? Choose &quot;Pay manually&quot; at checkout
-            and we&apos;ll sort it out on WhatsApp.
+            Finished a Brand Sprint? You get {SPRINT_GRADUATE_DISCOUNT_LABEL} off, automatically at checkout.
+            Prefer a bank transfer? Choose &quot;Pay manually&quot; at checkout and we&apos;ll sort it out on
+            WhatsApp.
           </p>
           <div className="mt-10 grid gap-4 sm:mt-14 md:grid-cols-2">
             {PLANS.map((plan, index) => (
@@ -149,7 +149,7 @@ export default function BrandBuildPage() {
                   <p className="mt-2 text-ash">{plan.note}</p>
                   <ul className="mt-8 space-y-3 border-t border-white/10 pt-8 text-sm text-bone/85">
                     {[
-                      "Three months of hands-on brand development",
+                      "Six weeks of one-on-one brand development",
                       "Every deliverable in your Brand Vault",
                       `${BRAND_BUILD_FREE_CIRCLE_MONTHS} months of Growth Circle`,
                     ].map((item) => (
@@ -174,12 +174,12 @@ export default function BrandBuildPage() {
       <Faq
         items={[
           {
-            q: "Do I need to complete a Brand Audit first?",
-            a: `No. However, we recommend starting with a Brand Audit. If you sign up for Brand Build within ${AUDIT_CREDIT_WINDOW_DAYS} days of your first audit session, your audit fee is credited in full towards your Brand Build investment.`,
+            q: "Do I need to do a Brand Sprint first?",
+            a: `No. You can start with Brand Build. If you've done a Brand Sprint, you get ${SPRINT_GRADUATE_DISCOUNT_LABEL} off Brand Build. Not sure where to start? Take the free Brand Doctor.`,
           },
           {
             q: "Who is Brand Build for?",
-            a: "Brand Build is designed for entrepreneurs, founders, professionals, creatives and individuals who want to establish a strong personal brand and create more opportunities through their expertise.",
+            a: "Brand Build is for startup founders, small business owners, product sellers and creatives who are ready for personalised, one-on-one support to develop and position their brands. It's particularly suited to people who want dedicated guidance, strategic direction and hands-on support with implementing their brand.",
           },
           {
             q: "Is this a coaching programme or a done-for-you service?",
@@ -187,15 +187,19 @@ export default function BrandBuildPage() {
           },
           {
             q: "How long does the programme last?",
-            a: "Three months. The first month focuses on discovery and foundation, the second on strategy and development, and the third on execution and growth.",
+            a: "Six weeks. Weeks 1 and 2 focus on discovery and foundation, weeks 3 and 4 on strategy and development, and weeks 5 and 6 on execution and growth.",
+          },
+          {
+            q: "Can I pay for Brand Build in installments?",
+            a: "Yes. You can pay ₦173,000 in full or split your payment into two installments of ₦90,000, totalling ₦180,000. The second installment is due before week 4.",
           },
           {
             q: "Will you create my content?",
             a: "We support content development, including ideas, scripts, messaging and creative direction. Specific production and publishing deliverables will be agreed during onboarding.",
           },
           {
-            q: "What happens after three months?",
-            a: "You can continue developing your brand independently or remain part of the Growth Circle for ongoing coaching, accountability, training and opportunities.",
+            q: "What happens after six weeks?",
+            a: `You keep growing in the Growth Circle: your first ${BRAND_BUILD_FREE_CIRCLE_MONTHS} months are included at no additional cost, with continued guidance, accountability and community.`,
           },
         ]}
       />
@@ -206,8 +210,8 @@ export default function BrandBuildPage() {
             Your brand deserves more than a plan. <Accent gold={false}>It deserves execution.</Accent>
           </>
         }
-        body={`You already have something valuable to offer. Let's build a brand that communicates it, positions you for opportunities and makes your value impossible to overlook. Start your Brand Build today: ${offer.priceLabel} · Three months.`}
-        ctaLabel="Let's Build Your Brand"
+        body={`You already have something valuable to offer. Let's build a brand that communicates it, positions you for opportunities and makes your value impossible to overlook. Start your Brand Build today: ${offer.priceLabel} · Six weeks.`}
+        ctaLabel="Apply for Brand Build"
         ctaHref={offer.cta.href}
       />
     </>

@@ -129,8 +129,9 @@ export default function EngagementCard({
         <div className="mt-8 flex flex-wrap items-center gap-4 rounded-2xl bg-gold/10 p-5 ring-1 ring-gold/30">
           <BadgePercent className="size-5 text-gold" />
           <p className="flex-1 text-sm text-bone">
-            Your audit fee counts toward Brand Build
-            {engagement.auditCredit.deadline ? ` until ${formatDate(engagement.auditCredit.deadline)}` : ""}.
+            {engagement.sprint
+              ? `You get ${formatOfferMoney(engagement.auditCredit.amount, engagement.currency)} off Brand Build.`
+              : `Your audit fee counts toward Brand Build${engagement.auditCredit.deadline ? ` until ${formatDate(engagement.auditCredit.deadline)}` : ""}.`}
           </p>
           <Link href="/checkout?offer=brand_build" className="text-sm font-medium text-gold hover:underline">
             Start Brand Build

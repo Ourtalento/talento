@@ -1,7 +1,7 @@
 import { applyOfferPayment, buildBookingUrl } from "./consulting";
 import { sendCircleWelcomeEmail, sendOfferPaymentEmail } from "./mailer";
 import { createAccountSetupUrl } from "./guest-checkout";
-import { AUDIT_SESSIONS, asOfferCurrency, getInstalmentCount, getOffer } from "./offers";
+import { AUDIT_SESSIONS, asOfferCurrency, engagementName, getInstalmentCount } from "./offers";
 import { getSiteUrl } from "./subscriptions";
 import { Membership } from "../models/Membership";
 import { Order } from "../models/Order";
@@ -47,13 +47,14 @@ export async function sendOfferPaymentEmailIfNeeded(result: Applied) {
     await sendOfferPaymentEmail({
       email: user.email,
       firstName: user.firstName,
-      offerName: getOffer(engagement.offer).name,
+      offerName: engagementName(engagement),
+      sprint: Boolean(engagement.sprint),
       amount: claimed.amount,
       currency: asOfferCurrency(claimed.currency),
       instalmentNumber: claimed.instalmentNumber,
       totalInstalments: getInstalmentCount(engagement),
       nextInstalmentDueAt: engagement.nextInstalmentDueAt ?? null,
-      bookingUrl: buildBookingUrl({
+      bookingUrl: engagement.sprint ? null : buildBookingUrl({
         engagementId: String(engagement._id),
         offer: engagement.offer,
         name: `${user.firstName} ${user.lastName}`.trim(),

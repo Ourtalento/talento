@@ -2,7 +2,7 @@ import type { Types } from "mongoose";
 import { getCircleAccess } from "./circle";
 import { currencyForCountry } from "./offer-currency";
 import { CIRCLE_YEARLY, formatOfferMoney, getCirclePrice, getOffer } from "./offers";
-import { getCountryFromHeaders } from "./programs";
+import { PLANS, formatEuro, getCountryFromHeaders, isEuroCountry } from "./programs";
 import { canUsePortal, ROLE_LABELS } from "./staff";
 
 type AppUserInput = {
@@ -87,7 +87,8 @@ export type AppPlan = {
   code: string;
   name: string;
   amount: number;
-  currency: "NGN" | "USD";
+  /** EUR for Spain and the euro area: shown in euros, charged in naira at the day's rate. */
+  currency: "NGN" | "USD" | "EUR";
   formatted: string;
   cycleMonths: number;
   /** "monthly" or "yearly": send it back as `cycle` when paying. */
@@ -103,10 +104,33 @@ export type AppPlan = {
 
 /**
  * The membership plan the app shows: the Growth Circle, priced exactly as the
- * website's checkout charges it (US dollars for dollar countries, otherwise naira).
+ * website charges it: euros for Spain and the euro area, US dollars for dollar
+ * countries, otherwise naira.
  */
 export function getAppPlans(country: string): AppPlan[] {
   const circle = getOffer("growth_circle");
+  if (isEuroCountry(country)) {
+    const monthly = PLANS.EUR.monthly.initialAmount;
+    return (["monthly", "yearly"] as const).map((cycle) => {
+      const amount = PLANS.EUR[cycle].initialAmount;
+      const months = cycle === "yearly" ? 12 : 1;
+      const listAmount = Math.round(monthly * months * 100) / 100;
+      return {
+        code: cycle === "yearly" ? "growth_circle_yearly" : "growth_circle",
+        name: circle.name,
+        amount,
+        currency: "EUR" as const,
+        formatted: formatEuro(amount),
+        cycleMonths: months,
+        cycle,
+        listAmount,
+        listFormatted: formatEuro(listAmount),
+        discountPercent: cycle === "yearly" ? Math.round((1 - amount / listAmount) * 100) : 0,
+        tagline: circle.tagline,
+        includes: circle.includes,
+      };
+    });
+  }
   const currency = currencyForCountry(country);
   return (["monthly", "yearly"] as const).map((cycle) => {
     const { months, price, listPrice } = getCirclePrice(cycle, currency);
