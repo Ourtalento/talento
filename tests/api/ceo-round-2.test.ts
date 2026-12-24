@@ -5,7 +5,6 @@ import { GET as appReplies } from "../../src/app/api/app/v1/staff/support/replie
 import { GET as listReplies, POST as addReply } from "../../src/app/api/coach/support/replies/route";
 import { issueAppTokens } from "../../src/lib/app-auth";
 import { sendPushToUser } from "../../src/lib/app-push";
-import { confirmBooking } from "../../src/lib/booking-confirmations";
 import { bunnyFileLink, presignStoragePut } from "../../src/lib/bunny-large";
 import { isLibraryFileId } from "../../src/lib/catalogue/library";
 import { addDays, lagosDay } from "../../src/lib/lagos-time";
@@ -198,21 +197,6 @@ describe("setup answers and reminders", () => {
     expect(res.status).toBe(200);
     expect((await json(res)).user.reminders).toEqual({ morning: false, evening: true, streak: true });
     expect((await updateMe(app("/api/app/v1/me", craig.token, "PATCH", { reminders: { morning: "no" } }))).status).toBe(400);
-  });
-});
-
-describe("booking confirmations", () => {
-  it("emails and pushes the member, and never throws when sending fails", async () => {
-    const craig = await member();
-    await confirmBooking({ userId: craig.user._id, callName: "free call", withName: "Ada", startsAt: new Date("2026-12-24T10:00:00Z") });
-    expect(email).toHaveBeenCalledWith(expect.objectContaining({ email: craig.user.email, firstName: craig.user.firstName, callName: "free call" }));
-    expect(push.mock.calls[0][1]).toMatchObject({ title: "Booking confirmed", data: { url: "/sessions" } });
-
-    email.mockImplementationOnce(() => {
-      throw new Error("SMTP down");
-    });
-    await expect(confirmBooking({ userId: craig.user._id, callName: "call", startsAt: new Date(), moved: true })).resolves.toBeUndefined();
-    expect(push.mock.calls.at(-1)?.[1]).toMatchObject({ title: "Your call has moved" });
   });
 });
 

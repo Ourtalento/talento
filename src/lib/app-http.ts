@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { AppApiError } from "./app-auth";
 import { fail } from "./http";
+import { BookingError } from "./booking-slots";
 import { TeamActionError } from "./showing-up-admin";
 
 /**
@@ -11,6 +12,7 @@ import { TeamActionError } from "./showing-up-admin";
 export function handleAppError(error: unknown) {
   if (error instanceof AppApiError) return fail(error.message, error.status, error.details);
   if (error instanceof TeamActionError) return fail(error.message, error.status);
+  if (error instanceof BookingError) return fail(error.message, error.status);
   if (error instanceof SyntaxError) return fail("The request body is not valid JSON.", 400);
   console.error("App API error", error);
   return fail("Something went wrong. Try again.", 500);

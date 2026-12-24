@@ -4,7 +4,7 @@ import { requireCoach } from "../../../../../lib/coaching";
 import { fail, ok } from "../../../../../lib/http";
 import { MediaError, storeImage } from "../../../../../lib/media-storage";
 
-const FOLDERS = ["covers", "events", "thumbnails", "announcements"];
+const FOLDERS = ["covers", "events", "thumbnails", "announcements", "stickers"];
 
 /** Uploads one picture for the catalogue (a Library cover, video thumbnail or event cover). */
 export async function POST(request: Request) {

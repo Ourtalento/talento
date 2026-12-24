@@ -106,7 +106,7 @@ export default function BrandNavbar() {
                 Log in
               </Link>
             )}
-            <ButtonLink href="/brand-doctor">Take the Brand Doctor</ButtonLink>
+            <ButtonLink href="/brand-doctor">Visit the Brand Doctor</ButtonLink>
           </div>
 
           <button
@@ -148,7 +148,7 @@ export default function BrandNavbar() {
             </nav>
             <div className="mt-auto flex flex-col gap-3">
               <ButtonLink href="/brand-doctor" size="lg">
-                Take the Brand Doctor
+                Visit the Brand Doctor
               </ButtonLink>
               <ButtonLink href={user ? dashboardHref : "/login"} variant="ghost" size="lg" arrow={false}>
                 {user ? "Dashboard" : "Log in"}

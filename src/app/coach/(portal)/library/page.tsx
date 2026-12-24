@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LibraryManager, type LibraryRow } from "../../../../components/admin/LibraryManager";
+import { libraryStats } from "../../../../lib/catalogue/reviews";
 import { isLeadOrAdmin, requireCoach } from "../../../../lib/coaching";
 import { Entitlement } from "../../../../models/Entitlement";
 import { LibraryItem } from "../../../../models/LibraryItem";
@@ -39,6 +40,7 @@ export default async function LibraryAdminPage() {
     { $group: { _id: "$itemId", n: { $sum: 1 }, sold: { $sum: { $cond: [{ $eq: ["$source", "purchase"] }, 1, 0] } } } },
   ]);
   const ownersOf = new Map(owners.map((o) => [String(o._id), o]));
+  const stats = await libraryStats(items.map((i) => i._id));
 
   const rows: LibraryRow[] = items.map((i) => ({
     slug: i.slug,
@@ -67,6 +69,7 @@ export default async function LibraryAdminPage() {
     hasContent: Boolean(i.file?.publicId || i.file?.url || i.lessons?.length),
     owners: ownersOf.get(String(i._id))?.n ?? 0,
     sold: ownersOf.get(String(i._id))?.sold ?? 0,
+    ...(stats.get(String(i._id)) ?? { views: 0, people: 0, finished: 0, average: 0, reviews: 0 }),
   }));
 
   return <LibraryManager items={rows} />;

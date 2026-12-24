@@ -14,7 +14,8 @@ import { GET as memberLogbook } from "../../src/app/api/coach/members/[id]/logbo
 import { PATCH as updateMember } from "../../src/app/api/coach/team/[id]/route";
 import { POST as addMember } from "../../src/app/api/coach/team/route";
 import { issueAppTokens } from "../../src/lib/app-auth";
-import { createCalBooking } from "../../src/lib/cal-api";
+import { lagosTime } from "../../src/lib/booking-slots";
+import { addDays, lagosDay } from "../../src/lib/lagos-time";
 import { communityConversation } from "../../src/lib/communities";
 import { createAccountSetupUrl } from "../../src/lib/guest-checkout";
 import { collectLogbook, pdfSafe, renderLogbookPdf } from "../../src/lib/logbook";
@@ -50,16 +51,11 @@ jest.mock("../../src/lib/mailer", () => ({
   sendBrandDoctorTeamEmail: jest.fn().mockResolvedValue(undefined),
   sendBrandDoctorMemberEmail: jest.fn().mockResolvedValue(undefined),
 }));
-jest.mock("../../src/lib/cal-api", () => ({
-  ...jest.requireActual("../../src/lib/cal-api"),
-  createCalBooking: jest.fn(),
-}));
 
 const currentUser = jest.mocked(getCurrentUserDocument);
 const invite = jest.mocked(sendStaffInviteEmail);
 const teamEmail = jest.mocked(sendBrandDoctorTeamEmail);
 const memberEmail = jest.mocked(sendBrandDoctorMemberEmail);
-const cal = jest.mocked(createCalBooking);
 const DAY = 86_400_000;
 jest.setTimeout(30_000);
 const PASSWORD = "Staff-password-123";
@@ -318,13 +314,14 @@ describe("the Brand Doctor", () => {
 
   it("gives one free call per checkup, at most once every 30 days, even without a membership", async () => {
     const mentor = await staff("mentor");
-    await MentorProfile.create({ userId: mentor._id, published: true, isKickoffMentor: true, callTypes: [{ minutes: 30, calEventTypeId: 1, credits: 1 }] });
-    cal.mockImplementation(async ({ start }) => ({ uid: `cal-${Math.random()}`, start, end: new Date(new Date(start).getTime() + 30 * 60_000).toISOString() }) as never);
+    await MentorProfile.create({ userId: mentor._id, published: true, isKickoffMentor: true, callTypes: [{ minutes: 30, credits: 1 }], meetingUrl: "https://meet.google.com/x" });
     const member = await createStudent({ emailVerified: true });
     const token = await tokenFor(member);
     const answers = { "known-for": 4, where: ["Instagram"], posting: "Never", blocker: "I’m scared to be seen", goal: "Grow an audience" };
     const first = (await json(await submitBrandDoctor(authed("/x", "POST", token, { answers })))).id;
-    const at = (days: number) => new Date(Date.now() + days * DAY).toISOString();
+    // Weekday 10am-4pm by default: pick 10:00 on the next few weekdays.
+    const weekdays = Array.from({ length: 14 }, (_, i) => addDays(lagosDay(), i + 1)).filter((d) => ![0, 6].includes(new Date(`${d}T12:00:00Z`).getUTCDay()));
+    const at = (n: number) => new Date(lagosTime(weekdays[n], "10:00")).toISOString();
 
     const booked = await bookCall(authed("/x", "POST", token, { mentorId: String(mentor._id), minutes: 30, start: at(2), brandDoctorId: first }));
     expect(booked.status).toBe(201);

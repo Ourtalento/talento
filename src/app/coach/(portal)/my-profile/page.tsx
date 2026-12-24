@@ -18,7 +18,12 @@ export default async function MyMentorProfilePage() {
     expertise?: string[];
     tags?: string[];
     languages?: string[];
-    callTypes?: { minutes: number; calEventTypeId: number; credits: number }[];
+    callTypes?: { minutes: number; credits: number }[];
+    meetingUrl?: string;
+    availability?: { day: number; start: string; end: string }[];
+    timeOff?: { from: string; to: string; note?: string }[];
+    bufferMinutes?: number;
+    minNoticeHours?: number;
     published?: boolean;
     isKickoffMentor?: boolean;
   }>();
@@ -35,7 +40,7 @@ export default async function MyMentorProfilePage() {
         description={
           p?.published
             ? "You’re listed in the app. Changes show straight away."
-            : "You’re not listed in the app yet. Fill this in; an admin adds your booking calendar and lists you."
+            : "You’re not listed in the app yet. Fill this in, with your meeting link and the hours you take calls; an admin lists you."
         }
       />
       <Panel>
@@ -49,6 +54,11 @@ export default async function MyMentorProfilePage() {
             tags: p?.tags ?? [],
             languages: p?.languages ?? ["English"],
             callTypes: p?.callTypes ?? [],
+            meetingUrl: p?.meetingUrl ?? "",
+            availability: p?.availability ?? [],
+            timeOff: (p?.timeOff ?? []).map((t) => ({ from: t.from, to: t.to, note: t.note ?? "" })),
+            bufferMinutes: p?.bufferMinutes ?? 15,
+            minNoticeHours: p?.minNoticeHours ?? 12,
             published: Boolean(p?.published),
             isKickoffMentor: Boolean(p?.isKickoffMentor),
           }}

@@ -4,7 +4,6 @@ import { Accent } from "../../../../components/brand/primitives";
 import { ActionItemsForm, MentorProfileEditor, type MentorProfileForm } from "../../../../components/coach/ShowingUpForms";
 import { EmptyState, Panel } from "../../../../components/dashboard/client/ui";
 import { DashboardHeading } from "../../../../components/portal/DashboardHeading";
-import { isCalConfigured } from "../../../../lib/cal-api";
 import { isLeadOrAdmin, requireCoach } from "../../../../lib/coaching";
 import { formatDateTime } from "../../../../lib/format";
 import { MentorBooking } from "../../../../models/MentorBooking";
@@ -49,13 +48,8 @@ export default async function MentorsPage() {
             Calls and <Accent>profiles.</Accent>
           </>
         }
-        description="Members book 15, 30 or 60-minute calls in the app. Each length is a cal.com event type: cal.com holds the calendar and makes the Meet link. Every member gets 2 credits a month; cancelling more than 24 hours ahead gives them back."
+        description="Members book 15, 30 or 60-minute calls in the app. Each person sets their meeting link and weekly hours here; the app shows members only the times they’re free. Every member gets 2 credits a month; cancelling more than 24 hours ahead gives them back."
       />
-      {!isCalConfigured() ? (
-        <p className="rounded-2xl bg-red-500/10 p-4 text-sm text-red-300 ring-1 ring-red-400/30">
-          CAL_API_KEY isn’t set, so booking in the app is switched off. Add it in Vercel (cal.com → Settings → Developer → API keys).
-        </p>
-      ) : null}
 
       <Panel title="Calls (last two weeks and coming up)">
         {bookings.length ? (
@@ -104,6 +98,11 @@ export default async function MentorsPage() {
                 tags: p?.tags ?? [],
                 languages: p?.languages ?? ["English"],
                 callTypes: p?.callTypes ?? [],
+                meetingUrl: p?.meetingUrl ?? "",
+                availability: p?.availability ?? [],
+                timeOff: (p?.timeOff ?? []).map((t) => ({ from: t.from, to: t.to, note: t.note ?? "" })),
+                bufferMinutes: p?.bufferMinutes ?? 15,
+                minNoticeHours: p?.minNoticeHours ?? 12,
                 published: Boolean(p?.published),
                 isKickoffMentor: Boolean(p?.isKickoffMentor),
               }}

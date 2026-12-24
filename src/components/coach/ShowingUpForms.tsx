@@ -329,7 +329,12 @@ export type MentorProfileForm = {
   expertise: string[];
   tags: string[];
   languages: string[];
-  callTypes: { minutes: number; calEventTypeId: number; credits: number }[];
+  callTypes: { minutes: number; credits: number }[];
+  meetingUrl: string;
+  availability: { day: number; start: string; end: string }[];
+  timeOff: { from: string; to: string; note: string }[];
+  bufferMinutes: number;
+  minNoticeHours: number;
   published: boolean;
   isKickoffMentor: boolean;
 };
@@ -345,7 +350,12 @@ const EXPERTISE = [
 export function MentorProfileEditor({ profile, canPublish }: { profile: MentorProfileForm; canPublish: boolean }) {
   const { busy, error, run } = useAction();
   const [saved, setSaved] = useState(false);
-  const eventId = (minutes: number) => profile.callTypes.find((c) => c.minutes === minutes)?.calEventTypeId ?? "";
+  const offered = (minutes: number) => profile.callTypes.some((c) => c.minutes === minutes);
+  // New hosts start on Monday to Friday, 10am to 4pm.
+  const [hours, setHours] = useState(
+    profile.availability.length ? profile.availability : [1, 2, 3, 4, 5].map((day) => ({ day, start: "10:00", end: "16:00" }))
+  );
+  const [timeOff, setTimeOff] = useState(profile.timeOff);
   const credits = (minutes: number) => profile.callTypes.find((c) => c.minutes === minutes)?.credits ?? (minutes === 60 ? 2 : 1);
 
   return (
@@ -363,9 +373,14 @@ export function MentorProfileEditor({ profile, canPublish }: { profile: MentorPr
           languages: data.get("languages"),
           callTypes: [15, 30, 60].map((minutes) => ({
             minutes,
-            calEventTypeId: data.get(`event-${minutes}`),
+            offered: data.get(`offer-${minutes}`) === "on",
             credits: Number(data.get(`credits-${minutes}`)),
           })),
+          meetingUrl: data.get("meetingUrl"),
+          availability: hours,
+          timeOff,
+          bufferMinutes: Number(data.get("bufferMinutes")),
+          minNoticeHours: Number(data.get("minNoticeHours")),
           published: data.get("published") === "on",
           isKickoffMentor: data.get("isKickoffMentor") === "on",
         };
@@ -387,15 +402,32 @@ export function MentorProfileEditor({ profile, canPublish }: { profile: MentorPr
         <input name="languages" defaultValue={profile.languages.join(", ")} placeholder="Languages, comma separated" className={brandInputClass} />
       </div>
       <div className="space-y-2">
-        <p className="text-sm text-ash">Call lengths: the cal.com event type ID for each length they offer (leave blank to not offer it), and its cost in credits.</p>
+        <p className="text-sm text-ash">Call lengths they offer, and what each costs in credits.</p>
         {[15, 30, 60].map((minutes) => (
-          <div key={minutes} className="grid grid-cols-[5rem_1fr_6rem] items-center gap-3">
-            <span className="text-bone">{minutes} min</span>
-            <input name={`event-${minutes}`} defaultValue={eventId(minutes)} inputMode="numeric" placeholder="Event type ID" className={brandInputClass} aria-label={`${minutes}-minute event type ID`} />
+          <div key={minutes} className="grid grid-cols-[8rem_6rem] items-center gap-3">
+            <label className="flex items-center gap-2 text-bone">
+              <input type="checkbox" name={`offer-${minutes}`} defaultChecked={offered(minutes)} /> {minutes} min
+            </label>
             <input name={`credits-${minutes}`} type="number" min={0} max={4} defaultValue={credits(minutes)} className={brandInputClass} aria-label={`${minutes}-minute credits`} />
           </div>
         ))}
       </div>
+      <div className="space-y-2">
+        <p className="text-sm text-ash">Meeting link: their own Google Meet, Zoom or Teams room. Every booked call uses it.</p>
+        <input name="meetingUrl" type="url" defaultValue={profile.meetingUrl} placeholder="https://meet.google.com/abc-defg-hij" className={brandInputClass} />
+      </div>
+      <WeeklyHoursEditor hours={hours} onChange={setHours} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="space-y-1 text-sm text-ash">
+          Gap between calls (minutes)
+          <input name="bufferMinutes" type="number" min={0} max={60} defaultValue={profile.bufferMinutes} className={brandInputClass} />
+        </label>
+        <label className="space-y-1 text-sm text-ash">
+          Earliest booking (hours from now)
+          <input name="minNoticeHours" type="number" min={0} max={168} defaultValue={profile.minNoticeHours} className={brandInputClass} />
+        </label>
+      </div>
+      <TimeOffEditor timeOff={timeOff} onChange={setTimeOff} />
       {canPublish ? (
         <div className="flex flex-wrap gap-4 text-sm text-bone">
           <label className="flex items-center gap-2">
@@ -412,5 +444,88 @@ export function MentorProfileEditor({ profile, canPublish }: { profile: MentorPr
         <Spinner on={!!busy} /> Save profile
       </button>
     </form>
+  );
+}
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** The hours someone takes calls, per weekday, in Lagos time. A day can have more than one block. */
+function WeeklyHoursEditor({
+  hours,
+  onChange,
+}: {
+  hours: { day: number; start: string; end: string }[];
+  onChange: (hours: { day: number; start: string; end: string }[]) => void;
+}) {
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  return (
+    <fieldset className="space-y-2">
+      <legend className="mb-2 text-sm text-ash">Hours they take calls (Lagos time)</legend>
+      {order.map((day) => {
+        const blocks = hours.map((h, i) => ({ ...h, i })).filter((h) => h.day === day);
+        return (
+          <div key={day} className="flex flex-wrap items-center gap-2">
+            <span className="w-10 text-sm text-bone">{WEEKDAYS[day]}</span>
+            {blocks.length ? null : <span className="text-sm text-ash">Not available</span>}
+            {blocks.map((b) => (
+              <span key={b.i} className="flex items-center gap-1">
+                <input
+                  type="time"
+                  value={b.start}
+                  step={900}
+                  onChange={(e) => onChange(hours.map((h, i) => (i === b.i ? { ...h, start: e.target.value } : h)))}
+                  className={`${brandInputClass} w-28`}
+                  aria-label={`${WEEKDAYS[day]} start`}
+                />
+                <span className="text-ash">to</span>
+                <input
+                  type="time"
+                  value={b.end}
+                  step={900}
+                  onChange={(e) => onChange(hours.map((h, i) => (i === b.i ? { ...h, end: e.target.value } : h)))}
+                  className={`${brandInputClass} w-28`}
+                  aria-label={`${WEEKDAYS[day]} end`}
+                />
+                <button type="button" onClick={() => onChange(hours.filter((_, i) => i !== b.i))} className="px-2 text-sm text-ash hover:text-bone" aria-label="Remove these hours">
+                  ✕
+                </button>
+              </span>
+            ))}
+            <button type="button" onClick={() => onChange([...hours, { day, start: "10:00", end: "16:00" }])} className="text-sm text-gold hover:text-gold-bright">
+              + Add hours
+            </button>
+          </div>
+        );
+      })}
+    </fieldset>
+  );
+}
+
+/** Days off: holidays, travel, leave. No one can book them. */
+function TimeOffEditor({
+  timeOff,
+  onChange,
+}: {
+  timeOff: { from: string; to: string; note: string }[];
+  onChange: (timeOff: { from: string; to: string; note: string }[]) => void;
+}) {
+  return (
+    <fieldset className="space-y-2">
+      <legend className="mb-2 text-sm text-ash">Days off</legend>
+      {timeOff.map((t, index) => (
+        <div key={index} className="flex flex-wrap items-center gap-2">
+          <input type="date" value={t.from} onChange={(e) => onChange(timeOff.map((x, i) => (i === index ? { ...x, from: e.target.value } : x)))} className={`${brandInputClass} w-40`} aria-label="First day off" />
+          <span className="text-ash">to</span>
+          <input type="date" value={t.to} onChange={(e) => onChange(timeOff.map((x, i) => (i === index ? { ...x, to: e.target.value } : x)))} className={`${brandInputClass} w-40`} aria-label="Last day off" />
+          <input value={t.note} placeholder="Note (optional)" onChange={(e) => onChange(timeOff.map((x, i) => (i === index ? { ...x, note: e.target.value } : x)))} className={`${brandInputClass} w-44`} />
+          <button type="button" onClick={() => onChange(timeOff.filter((_, i) => i !== index))} className="px-2 text-sm text-ash hover:text-bone" aria-label="Remove these days off">
+            ✕
+          </button>
+        </div>
+      ))}
+      <button type="button" onClick={() => onChange([...timeOff, { from: "", to: "", note: "" }])} className="text-sm text-gold hover:text-gold-bright">
+        + Add days off
+      </button>
+    </fieldset>
   );
 }

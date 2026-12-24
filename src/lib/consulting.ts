@@ -452,126 +452,18 @@ async function applyPaidOrder(order: OrderRef, paidAt: Date) {
   return { ok: true as const, applied: true, order: claimed, engagement: updated };
 }
 
-// ---------- cal.com ----------
+// ---------- booking ----------
 
-const DEFAULT_CAL_URL = "https://cal.com/precious-evans-cch1ym/truecallswithpe";
-
-export function getCalEventUrl(offer: EngagementOffer) {
-  const specific =
-    offer === "audit" ? process.env.CAL_AUDIT_URL : process.env.CAL_BRAND_BUILD_URL;
-  return specific || process.env.NEXT_PUBLIC_CAL_URL || DEFAULT_CAL_URL;
+/**
+ * Where a client books their programme sessions: our own booking page on the
+ * dashboard (no cal.com). The name and email are no longer needed, since
+ * the page knows who is signed in.
+ */
+export function buildBookingUrl({ engagementId, origin = "" }: { engagementId: string; origin?: string; offer?: EngagementOffer; name?: string; email?: string }) {
+  return `${origin}/dashboard/book?engagement=${encodeURIComponent(engagementId)}`;
 }
 
-/** The booking link for a paid engagement, prefilled and tagged so the webhook can match it. */
-export function buildBookingUrl({
-  engagementId,
-  offer,
-  name,
-  email,
-}: {
-  engagementId: string;
-  offer: EngagementOffer;
-  name: string;
-  email: string;
-}) {
-  const url = new URL(getCalEventUrl(offer));
-  url.searchParams.set("name", name);
-  url.searchParams.set("email", email);
-  url.searchParams.set("metadata[engagementId]", engagementId);
-  return url.toString();
-}
-
-export type CalWebhookBody = {
-  triggerEvent?: string;
-  payload?: {
-    uid?: string;
-    rescheduleUid?: string;
-    fromReschedule?: string;
-    title?: string;
-    startTime?: string;
-    endTime?: string;
-    metadata?: Record<string, unknown>;
-    attendees?: { email?: string; name?: string }[];
-    location?: string;
-    videoCallData?: { url?: string };
-  };
-};
-
-const BOOKABLE_STATUSES = ["awaiting_booking", "booked", "in_progress"];
-
-async function findEngagementForBooking(payload: NonNullable<CalWebhookBody["payload"]>) {
-  const taggedId = payload.metadata?.engagementId;
-  if (typeof taggedId === "string" && Types.ObjectId.isValid(taggedId)) {
-    return Engagement.findById(taggedId);
-  }
-
-  const knownUid = payload.rescheduleUid ?? payload.fromReschedule ?? payload.uid;
-  if (knownUid) {
-    const byUid = await Engagement.findOne({ "sessions.calBookingUid": knownUid });
-    if (byUid) return byUid;
-  }
-
-  // Fall back to the attendee's email: their most recent bookable engagement.
-  const emails = (payload.attendees ?? [])
-    .map((attendee) => attendee.email?.toLowerCase())
-    .filter(Boolean) as string[];
-  if (!emails.length) return null;
-  const users = await User.find({ email: { $in: emails } }, { _id: 1 });
-  if (!users.length) return null;
-  return Engagement.findOne({
-    userId: { $in: users.map((user) => user._id) },
-    status: { $in: BOOKABLE_STATUSES },
-  }).sort({ updatedAt: -1 });
-}
-
-function meetingUrlFrom(payload: NonNullable<CalWebhookBody["payload"]>) {
-  const url = payload.videoCallData?.url ?? payload.location ?? "";
-  return /^https?:\/\//.test(url) ? url : "";
-}
-
-/** Record a cal.com booking, reschedule or cancellation against its engagement. */
-export async function applyCalBooking(body: CalWebhookBody) {
-  const trigger = body.triggerEvent;
-  const payload = body.payload;
-  if (!payload?.uid || !trigger) return { handled: false, reason: "invalid_payload" };
-
-  const engagement = await findEngagementForBooking(payload);
-  if (!engagement) return { handled: false, reason: "engagement_not_found" };
-  if (!BOOKABLE_STATUSES.includes(engagement.status)) {
-    return { handled: false, reason: "engagement_not_bookable", engagementId: String(engagement._id) };
-  }
-
-  const sessions = engagement.sessions;
-  const find = (uid?: string) => (uid ? sessions.find((session: { calBookingUid: string }) => session.calBookingUid === uid) : undefined);
-
-  if (trigger === "BOOKING_CANCELLED") {
-    const session = find(payload.uid);
-    if (session) session.status = "cancelled";
-  } else if (trigger === "BOOKING_CREATED" || trigger === "BOOKING_RESCHEDULED") {
-    if (!payload.startTime) return { handled: false, reason: "missing_start_time" };
-    const previous = find(payload.rescheduleUid) ?? find(payload.fromReschedule);
-    const existing = find(payload.uid) ?? previous;
-    const details = {
-      calBookingUid: payload.uid,
-      title: payload.title ?? "",
-      startsAt: new Date(payload.startTime),
-      endsAt: payload.endTime ? new Date(payload.endTime) : null,
-      status: "scheduled",
-      meetingUrl: meetingUrlFrom(payload),
-    };
-    if (existing) existing.set(details);
-    else sessions.push(details);
-  } else {
-    return { handled: false, reason: "ignored_trigger" };
-  }
-
-  const hasScheduled = sessions.some((session: { status: string }) => session.status === "scheduled");
-  if (engagement.status === "awaiting_booking" && hasScheduled) engagement.status = "booked";
-  if (engagement.status === "booked" && !hasScheduled) engagement.status = "awaiting_booking";
-
-  await engagement.save();
-  return { handled: true, engagementId: String(engagement._id), status: engagement.status };
-}
+export const BOOKABLE_STATUSES = ["awaiting_booking", "booked", "in_progress"];
 
 /** A safe, serialisable view of an engagement for the client dashboard. */
 export function toClientEngagement(
@@ -597,7 +489,7 @@ export function toClientEngagement(
     totalWeeks?: number | null;
     startedAt?: Date | null;
     intake?: { submittedAt?: Date | null } | null;
-    sessions?: { _id?: unknown; title?: string; startsAt: Date; endsAt?: Date | null; status: string; meetingUrl?: string }[];
+    sessions?: { _id?: unknown; title?: string; startsAt: Date; endsAt?: Date | null; status: string; meetingUrl?: string; bookingId?: unknown }[];
   },
   user: { firstName: string; lastName: string; email: string },
   now = new Date()
@@ -645,15 +537,11 @@ export function toClientEngagement(
       endsAt: session.endsAt ?? null,
       status: session.status,
       meetingUrl: session.meetingUrl ?? "",
+      bookingId: session.bookingId ? String(session.bookingId) : "",
     })),
     // Brand Sprints run in cohorts: the team adds the client, there's nothing to book.
     bookingUrl: bookable && !engagement.sprint
-      ? buildBookingUrl({
-          engagementId: String(engagement._id),
-          offer,
-          name: `${user.firstName} ${user.lastName}`.trim(),
-          email: user.email,
-        })
+      ? buildBookingUrl({ engagementId: String(engagement._id) })
       : null,
   };
 }

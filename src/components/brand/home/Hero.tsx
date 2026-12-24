@@ -50,7 +50,7 @@ export default function Hero() {
 
         <motion.div {...rise(0.28)} className="mt-10 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
           <ButtonLink href="/brand-doctor" size="lg">
-            Take the Brand Doctor
+            Visit the Brand Doctor
           </ButtonLink>
           <ButtonLink href="/brand-sprint" variant="ghost" size="lg">
             Join the Next Brand Sprint

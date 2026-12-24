@@ -13,7 +13,6 @@ import { listPeople, listAppSessions } from "../../src/lib/admin-people";
 import { listAudit, securityOverview } from "../../src/lib/admin-security";
 import { issueAppTokens } from "../../src/lib/app-auth";
 import { sendPushToUser } from "../../src/lib/app-push";
-import { cancelCalBooking } from "../../src/lib/cal-api";
 import { hashPassword } from "../../src/lib/password";
 import { getSession } from "../../src/lib/session";
 import { AppRefreshToken } from "../../src/models/AppRefreshToken";
@@ -35,10 +34,6 @@ jest.mock("../../src/lib/session", () => ({
 jest.mock("../../src/lib/app-push", () => ({
   sendPushToUser: jest.fn().mockResolvedValue({ sent: 1 }),
   sendPushToMany: jest.fn().mockResolvedValue({ sent: 1 }),
-}));
-jest.mock("../../src/lib/cal-api", () => ({
-  ...jest.requireActual("../../src/lib/cal-api"),
-  cancelCalBooking: jest.fn().mockResolvedValue(undefined),
 }));
 
 const session = jest.mocked(getSession);
@@ -347,7 +342,6 @@ describe("bookings", () => {
       creditMonth: "2026-12",
       startsAt,
       endsAt: new Date(startsAt.getTime() + 30 * 60 * 1000),
-      calBookingUid: "cal-123",
     });
     return { member, mentor, booking };
   }
@@ -363,9 +357,9 @@ describe("bookings", () => {
     const done = await cancelCall(req("/x", "POST", { reason: "Mentor is ill." }), byId(String(booking._id)));
     expect(done.status).toBe(200);
     const after = await MentorBooking.findById(booking._id);
-    expect(after).toMatchObject({ status: "cancelled", creditsRefunded: true });
-    expect(cancelCalBooking).toHaveBeenCalledWith("cal-123", "Mentor is ill.");
-    expect(push).toHaveBeenCalledWith(String(member._id), expect.objectContaining({ title: "Your mentor call was cancelled" }));
+    expect(after).toMatchObject({ status: "cancelled", creditsRefunded: true, cancelledBy: "admin", cancelReason: "Mentor is ill." });
+    expect(push).toHaveBeenCalledWith(member._id, expect.objectContaining({ title: "Call cancelled" }));
+    expect(await AuditLog.countDocuments({ action: "booking.cancel" })).toBe(1);
     expect((await cancelCall(req("/x", "POST", {}), byId(String(booking._id)))).status).toBe(409);
   });
 

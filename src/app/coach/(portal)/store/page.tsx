@@ -3,9 +3,11 @@ import { redirect } from "next/navigation";
 import { Accent } from "../../../../components/brand/primitives";
 import { FulfilmentActions, ProductForm, PromoForm, PromoToggle, RefundButton } from "../../../../components/coach/CatalogueForms";
 import { EmptyState, Panel } from "../../../../components/dashboard/client/ui";
+import { ReviewsButton } from "../../../../components/admin/ReviewsButton";
 import { DashboardHeading } from "../../../../components/portal/DashboardHeading";
 import { releaseExpiredHolds } from "../../../../lib/catalogue/checkout";
 import { naira } from "../../../../lib/catalogue/common";
+import { ratingSummary } from "../../../../lib/catalogue/reviews";
 import { isLeadOrAdmin, requireCoach } from "../../../../lib/coaching";
 import { formatDateTime } from "../../../../lib/format";
 import { Order } from "../../../../models/Order";
@@ -39,7 +41,7 @@ export default async function StoreAdminPage() {
 
   const [products, promos, toFulfil, recent] = await Promise.all([
     Product.find().sort({ position: 1, createdAt: -1 }).lean<
-      { slug: string; name: string; category: string; description?: string; photos?: string[]; badge?: string; published: boolean; variants: { size?: string; colour?: string; colourHex?: string; priceNgn: number; stock: number }[] }[]
+      { _id: unknown; slug: string; name: string; category: string; description?: string; photos?: string[]; badge?: string; published: boolean; variants: { size?: string; colour?: string; colourHex?: string; priceNgn: number; stock: number }[] }[]
     >(),
     PromoCode.find().sort({ createdAt: -1 }).limit(50).lean<{ code: string; kind: string; value: number; uses: number; maxUses: number; active: boolean; endsAt?: Date | null }[]>(),
     Order.find({ offer: "catalogue", status: "paid", "fulfilment.status": { $in: ["paid", "packed", "shipped"] } }).sort({ paidAt: 1 }).limit(100).lean<OrderRow[]>(),
@@ -48,6 +50,7 @@ export default async function StoreAdminPage() {
   const people = await User.find({ _id: { $in: [...toFulfil, ...recent].map((o) => o.userId) } }, { firstName: 1, lastName: 1, email: 1 }).lean<
     { _id: unknown; firstName: string; lastName: string; email: string }[]
   >();
+  const ratings = await ratingSummary("product", products.map((p) => p._id));
   const who = new Map(people.map((p) => [String(p._id), `${p.firstName} ${p.lastName} · ${p.email}`]));
   const lineText = (o: OrderRow) => o.items.map((l) => `${l.qty} × ${l.name}${l.variant ? ` (${l.variant})` : ""}`).join(", ");
 
@@ -108,6 +111,14 @@ export default async function StoreAdminPage() {
                       {p.variants.length} variant{p.variants.length === 1 ? "" : "s"} · {p.variants.reduce((s, v) => s + v.stock, 0)} in stock ·{" "}
                       {p.published ? "Listed" : "Draft"}
                     </p>
+                    <ReviewsButton
+                      slug={p.slug}
+                      title={p.name}
+                      label={(() => {
+                        const r = ratings.get(String(p._id));
+                        return r ? `★ ${r.average.toFixed(1)} · ${r.count} review${r.count === 1 ? "" : "s"}` : "No reviews yet";
+                      })()}
+                    />
                   </div>
                   <details>
                     <summary className="cursor-pointer text-sm text-gold">Edit</summary>

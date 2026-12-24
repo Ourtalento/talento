@@ -27,10 +27,6 @@ Bunny static mirror has no middleware, so this only happens on Vercel.
 | Variable | Purpose |
 | --- | --- |
 | `PAYSTACK_SECRET_KEY`, `PAYSTACK_ENABLED=true` | Checkout for the Audit and Brand Build |
-| `CAL_AUDIT_URL` | cal.com event link for audit sessions |
-| `CAL_BRAND_BUILD_URL` | cal.com event link for Brand Build sessions |
-| `NEXT_PUBLIC_CAL_URL` | Fallback booking link |
-| `CAL_WEBHOOK_SECRET` | Secret for the cal.com webhook |
 | `CRON_SECRET` | Authorises the daily cron jobs |
 | `CLOUDINARY_*` | File uploads to the Brand Vault (links and text work without it) |
 | `SMTP_*`, `MAIL_FROM` | Payment, reminder and coaching emails |
@@ -44,15 +40,18 @@ The existing webhook (`/api/paystack/webhook`) handles consulting payments too.
 Offer payments carry `metadata.kind = "offer"`; membership and event payments
 are unchanged.
 
-## 3. cal.com
+## 3. Booking calls
 
-1. Create two event types: **Brand Clarity Audit** (60 min) and **Brand Build session**.
-   Set both to **hidden** so only paying clients get the link.
-2. Add a webhook pointing at `https://ourtalento.com/api/cal/webhook` with the
-   triggers *Booking created*, *Booking rescheduled* and *Booking cancelled*,
-   and the same secret as `CAL_WEBHOOK_SECRET`.
-3. Booking links carry `metadata[engagementId]`, so bookings attach to the right
-   client automatically. Bookings from people who haven't paid are ignored.
+Calls are booked on Ourtalento's own calendar (no cal.com).
+
+1. In the portal, open **Mentors** and, for each coach, fill in their **meeting
+   link** (their own Google Meet or Zoom room), the **hours** they take calls
+   (Lagos time), any **days off**, the gap between calls and the earliest notice.
+2. Brand Build clients book from **Dashboard → Sessions → Book a session**. Their
+   sessions go to their coach, or to the lead coach if no coach is assigned yet.
+3. Every booking, move and cancellation emails and pushes the client, the host,
+   every admin and the lead coaches, with a calendar invite attached. Calls are
+   managed from **Bookings** in the portal.
 
 ## 4. Lead coach login
 
