@@ -5,8 +5,10 @@ import { isSupportAgent, notifySupportMessage } from "./support";
 import { getCircleAccess, isCircleModerator } from "./circle";
 import { allowsCommits, communitiesOf, communityMemberFilter, isBanned, isCommunityModerator, type CommunityLike } from "./communities";
 import { lagosDay, mondayOf } from "./lagos-time";
+import { ONLINE_WINDOW_MS } from "./account-security";
 import { chatChannel, publish, userChannel } from "./realtime";
 import { Block } from "../models/Block";
+import { ChatTyping } from "../models/ChatTyping";
 import { Community } from "../models/Community";
 import { Conversation, type ConversationKind } from "../models/Conversation";
 import { ConversationRead } from "../models/ConversationRead";
@@ -275,6 +277,7 @@ type MessageLike = {
   clientId?: string | null;
   replyToId?: unknown;
   cheerUserIds?: unknown[] | null;
+  reactions?: { userId: unknown; emoji: string }[] | null;
   createdAt?: Date | null;
   editedAt?: Date | null;
   deletedAt?: Date | null;
@@ -315,6 +318,21 @@ export async function loadReplies(messages: Pick<MessageLike, "replyToId">[]): P
   return map;
 }
 
+/** The reactions someone can put on a message, in the order the app shows them. */
+export const REACTIONS = ["❤️", "😂", "😮", "😢", "😡", "👍"] as const;
+
+/** Reactions grouped by emoji, most used first, with whether the viewer picked it. */
+export function summarizeReactions(reactions: MessageLike["reactions"], viewerId: string) {
+  const groups = new Map<string, { emoji: string; count: number; mine: boolean }>();
+  for (const r of reactions ?? []) {
+    const g = groups.get(r.emoji) ?? { emoji: r.emoji, count: 0, mine: false };
+    g.count += 1;
+    if (String(r.userId) === viewerId) g.mine = true;
+    groups.set(r.emoji, g);
+  }
+  return [...groups.values()].sort((a, b) => b.count - a.count);
+}
+
 export function toAppMessage(message: MessageLike, people: Map<string, AppPerson>, viewerId: string, replies?: ReplyMap) {
   const cheers = (message.cheerUserIds ?? []).map(String);
   const deleted = Boolean(message.deletedAt);
@@ -347,6 +365,7 @@ export function toAppMessage(message: MessageLike, people: Map<string, AppPerson
     mine: String(message.authorId) === viewerId,
     cheers: cheers.length,
     cheeredByMe: cheers.includes(viewerId),
+    reactions: deleted ? [] : summarizeReactions(message.reactions, viewerId),
     createdAt: message.createdAt ?? null,
     editedAt: message.editedAt ?? null,
     deleted,
@@ -354,6 +373,36 @@ export function toAppMessage(message: MessageLike, people: Map<string, AppPerson
 }
 
 export type AppMessage = ReturnType<typeof toAppMessage>;
+
+/** How many people in a group chat used the app in the last few minutes. */
+export async function onlineCount(ctx: ChatContext, now = new Date()) {
+  const since = new Date(now.getTime() - ONLINE_WINDOW_MS);
+  const recent = { deletedAt: null, lastSeenAt: { $gte: since } };
+  if (ctx.community) return User.countDocuments({ $and: [recent, await communityMemberFilter(ctx.community.slug)] });
+  return User.countDocuments({ ...recent, _id: { $in: ctx.conversation.memberIds ?? [] } });
+}
+
+/** How long one "I'm typing" lasts unless the app sends another. */
+export const TYPING_MS = 6_000;
+
+/** Records that the viewer is typing and tells open apps straight away. */
+export async function markTyping(ctx: ChatContext, viewer: Viewer, now = new Date()) {
+  await ChatTyping.updateOne(
+    { conversationId: ctx.conversation._id, userId: viewer.id },
+    { $set: { expiresAt: new Date(now.getTime() + TYPING_MS) } },
+    { upsert: true }
+  );
+  const person = (await loadPeople([viewer.id], moderatorIdsOf(ctx))).get(viewer.id);
+  if (person) await publish(chatChannel(ctx.conversation._id), "typing", { person, ms: TYPING_MS });
+}
+
+/** People typing in this chat now, for apps without live updates. Leaves out the viewer and people they blocked. */
+export async function typingPeople(conversationId: unknown, viewerId: string, blocked: Set<string>, now = new Date()) {
+  const rows = await ChatTyping.find({ conversationId, expiresAt: { $gt: now } }, { userId: 1 }).lean<{ userId: unknown }[]>();
+  const ids = rows.map((r) => String(r.userId)).filter((id) => id !== viewerId && !blocked.has(id));
+  if (!ids.length) return [];
+  return [...(await loadPeople(ids)).values()];
+}
 
 /** A page of messages, oldest first, without those from people the viewer blocked. */
 export async function loadMessages(ctx: ChatContext, viewer: Viewer, before: Date | null) {
@@ -371,6 +420,7 @@ export async function loadMessages(ctx: ChatContext, viewer: Viewer, before: Dat
   const replies = await loadReplies(page);
   return {
     messages: page.reverse().map((m) => toAppMessage(m, people, viewer.id, replies)),
+    typing: before ? [] : await typingPeople(ctx.conversation._id, viewer.id, blockedByMe),
     nextBefore: rows.length > MESSAGE_PAGE_SIZE ? page[0].createdAt!.toISOString() : null,
   };
 }
@@ -508,6 +558,8 @@ export async function sendMessage(ctx: ChatContext, viewer: Viewer, input: SendI
     { $set: { lastMessageAt: message.createdAt, lastMessagePreview: preview, lastMessageAuthorId: viewer.id } }
   );
   await markRead(ctx.conversation._id, viewer.id, message.createdAt);
+  // Sent, so no longer typing.
+  await ChatTyping.deleteOne({ conversationId: ctx.conversation._id, userId: viewer.id });
 
   const people = await loadPeople([viewer.id], moderatorIdsOf(ctx));
   const view = toAppMessage(message.toObject(), people, viewer.id, await loadReplies([message.toObject()]));

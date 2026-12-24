@@ -48,6 +48,11 @@ const messageSchema = new Schema(
     replyToId: { type: Schema.Types.ObjectId, ref: "Message", default: null },
     mentionIds: { type: [Schema.Types.ObjectId], ref: "User", default: [] },
     cheerUserIds: { type: [Schema.Types.ObjectId], ref: "User", default: [] },
+    /** WhatsApp-style reactions: one emoji per person. */
+    reactions: {
+      type: [{ _id: false, userId: { type: Schema.Types.ObjectId, ref: "User", required: true }, emoji: { type: String, required: true } }],
+      default: [],
+    },
     editedAt: { type: Date, default: null },
     deletedAt: { type: Date, default: null },
     deletedBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
