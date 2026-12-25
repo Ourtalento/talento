@@ -14,7 +14,7 @@ type SendMailInput = {
   replyTo?: string;
   /** Adds List-Unsubscribe headers, so mail apps show their own unsubscribe button. */
   unsubscribeUrl?: string;
-  attachments?: { filename: string; content: string; contentType: string }[];
+  attachments?: { filename: string; content: string; contentType: string; encoding?: "base64" }[];
 };
 
 function getEnvForChannel(channel: MailChannel, key: string) {
@@ -827,6 +827,70 @@ export async function sendAppWaitlistEmail({
       to: email,
       subject: "We’ve Received Your Request — Ourtalento",
       html: contactAcknowledgementEmail(firstName),
+      channel: "support",
+    }),
+  ]);
+}
+
+/** An Ourtalento Spain volunteer application, with the CV attached. Goes to the support inbox. */
+export async function sendSpainVolunteerEmail({
+  fullName,
+  email,
+  phone,
+  city,
+  role,
+  spanish,
+  about,
+  cv,
+}: {
+  fullName: string;
+  email: string;
+  phone: string;
+  city: string;
+  role: string;
+  spanish: string;
+  about: string;
+  cv: { filename: string; content: string; contentType: string };
+}) {
+  const firstName = firstNameFrom(fullName);
+  const row = (label: string, value: string) => `<p><strong>${label}:</strong> ${escapeHtml(value)}</p>`;
+
+  await Promise.all([
+    sendMail({
+      to: "support@ourtalento.com",
+      subject: `Spain volunteer application: ${fullName} (${role})`,
+      html: `
+        <div style="font-family: Arial, Helvetica, sans-serif; color: #252525; line-height: 1.65;">
+          <h2 style="margin:0 0 16px;">New Ourtalento Spain volunteer application</h2>
+          ${row("Role", role)}
+          ${row("Name", fullName)}
+          ${row("Email", email)}
+          ${row("WhatsApp", phone)}
+          ${row("City in Spain", city)}
+          ${row("Spanish", spanish)}
+          <p><strong>About them:</strong></p>
+          <p style="white-space: pre-wrap;">${escapeHtml(about || "—")}</p>
+          <p>Their CV is attached. Reply to this email to answer them.</p>
+        </div>
+      `,
+      channel: "support",
+      replyTo: email,
+      attachments: [{ ...cv, encoding: "base64" }],
+    }),
+    sendMail({
+      to: email,
+      subject: "We’ve received your application — Ourtalento Spain",
+      html: brandEmailFrame({
+        preheader: "Thank you for applying to volunteer with Ourtalento Spain.",
+        eyebrow: "Ourtalento Spain",
+        title: "Application received",
+        children: `
+          ${paragraph(`Hi ${escapeHtml(firstName)},`)}
+          ${paragraph(`Thank you for applying to volunteer with Ourtalento Spain as <strong>${escapeHtml(role)}</strong>. We’ve received your details and your CV.`)}
+          ${paragraph("Our Spain team will review every application after the closing date and get back to you by email or WhatsApp.")}
+          ${paragraph("Ourtalento Spain")}
+        `,
+      }),
       channel: "support",
     }),
   ]);
