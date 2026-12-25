@@ -347,7 +347,16 @@ const EXPERTISE = [
   ["faith", "Faith & purpose"],
 ] as const;
 
-export function MentorProfileEditor({ profile, canPublish }: { profile: MentorProfileForm; canPublish: boolean }) {
+export function MentorProfileEditor({
+  profile,
+  canPublish,
+  onSaved,
+}: {
+  profile: MentorProfileForm;
+  canPublish: boolean;
+  /** Called after a successful save (the mentors table closes its pop-up). */
+  onSaved?: () => void;
+}) {
   const { busy, error, run } = useAction();
   const [saved, setSaved] = useState(false);
   const offered = (minutes: number) => profile.callTypes.some((c) => c.minutes === minutes);
@@ -384,7 +393,10 @@ export function MentorProfileEditor({ profile, canPublish }: { profile: MentorPr
           published: data.get("published") === "on",
           isKickoffMentor: data.get("isKickoffMentor") === "on",
         };
-        if (await run("save", () => send(`/api/coach/mentor-profiles/${profile.userId}`, "PUT", body))) setSaved(true);
+        if (await run("save", () => send(`/api/coach/mentor-profiles/${profile.userId}`, "PUT", body))) {
+          setSaved(true);
+          onSaved?.();
+        }
       }}
     >
       <input name="headline" defaultValue={profile.headline} placeholder="Headline, e.g. Product manager at a fintech" className={brandInputClass} />

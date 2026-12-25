@@ -53,6 +53,8 @@ const messageSchema = new Schema(
       type: [{ _id: false, userId: { type: Schema.Types.ObjectId, ref: "User", required: true }, emoji: { type: String, required: true } }],
       default: [],
     },
+    /** People who deleted this message for themselves only ("Delete for me"). */
+    hiddenForIds: { type: [Schema.Types.ObjectId], ref: "User", default: [] },
     editedAt: { type: Date, default: null },
     deletedAt: { type: Date, default: null },
     deletedBy: { type: Schema.Types.ObjectId, ref: "User", default: null },

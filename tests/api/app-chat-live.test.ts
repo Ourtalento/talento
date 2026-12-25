@@ -3,9 +3,12 @@ import { GET as listMessages, POST as postMessage } from "../../src/app/api/app/
 import { POST as typing } from "../../src/app/api/app/v1/conversations/[id]/typing/route";
 import { GET as getCommunity } from "../../src/app/api/app/v1/communities/[slug]/route";
 import { PUT as block } from "../../src/app/api/app/v1/blocks/[id]/route";
+import { POST as hideMessage } from "../../src/app/api/app/v1/messages/[id]/hide/route";
 import { POST as react } from "../../src/app/api/app/v1/messages/[id]/react/route";
 import { DELETE as deleteMessage } from "../../src/app/api/app/v1/messages/[id]/route";
 import { issueAppTokens } from "../../src/lib/app-auth";
+import { sendPushToMany } from "../../src/lib/app-push";
+import { Community } from "../../src/models/Community";
 import { ChatTyping } from "../../src/models/ChatTyping";
 import { Membership } from "../../src/models/Membership";
 import { User } from "../../src/models/User";
@@ -151,5 +154,47 @@ describe("online count", () => {
 
     const data = await json(await getChat(authed(`/api/app/v1/conversations/${chat}`, "GET", ada.token), byId(chat)));
     expect(data.onlineCount).toBe(2);
+  });
+});
+
+describe("deleting messages", () => {
+  it("deletes for everyone (own messages) or just for me (any message)", async () => {
+    const ada = await person();
+    const bola = await person();
+    const chat = await growthChat(ada.token);
+    const mine = await say(chat, ada.token, "Oops, wrong chat");
+    const hers = await say(chat, bola.token, "Hi all");
+
+    // Bola can't delete Ada's message for everyone.
+    expect((await deleteMessage(authed(`/api/app/v1/messages/${mine.id}`, "DELETE", bola.token), byId(mine.id))).status).toBe(403);
+    expect((await deleteMessage(authed(`/api/app/v1/messages/${mine.id}`, "DELETE", ada.token), byId(mine.id))).status).toBe(200);
+    const seen = (await messagesOf(chat, bola.token)).messages.find((m: { id: string }) => m.id === mine.id);
+    expect(seen).toMatchObject({ deleted: true, text: "" });
+
+    // Ada hides Bola's message for herself; Bola still sees it.
+    expect((await hideMessage(authed(`/api/app/v1/messages/${hers.id}/hide`, "POST", ada.token), byId(hers.id))).status).toBe(200);
+    expect((await messagesOf(chat, ada.token)).messages.some((m: { id: string }) => m.id === hers.id)).toBe(false);
+    expect((await messagesOf(chat, bola.token)).messages.some((m: { id: string }) => m.id === hers.id)).toBe(true);
+  });
+});
+
+describe("@all", () => {
+  it("pings everyone when a moderator uses it, and is plain text for others", async () => {
+    const ada = await person();
+    const bola = await person();
+    const chat = await growthChat(ada.token);
+    const pushMany = jest.mocked(sendPushToMany);
+
+    pushMany.mockClear();
+    await say(chat, bola.token, "Hello @all");
+    const plain = pushMany.mock.calls.flatMap((c) => c[0]).map((p) => p.push.title);
+    expect(plain.some((t) => /mentioned everyone/.test(t))).toBe(false);
+
+    await Community.updateOne({ slug: "growth" }, { $addToSet: { moderatorIds: ada.user._id } });
+    pushMany.mockClear();
+    await say(chat, ada.token, "Live class in 10 minutes @all");
+    const sent = pushMany.mock.calls.flatMap((c) => c[0]);
+    expect(sent.map((p) => p.userId)).toContain(bola.id);
+    expect(sent.find((p) => p.userId === bola.id)?.push.title).toMatch(/mentioned everyone/);
   });
 });

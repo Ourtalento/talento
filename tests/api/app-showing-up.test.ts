@@ -382,6 +382,20 @@ describe("mentors and calls", () => {
     expect((await createBooking(authed("/x", "POST", b.token, { mentorId: String(coach._id), minutes: 30, start: at(3, "09:00") }))).status).toBe(201);
   });
 
+  it("refuses to move a call less than 24 hours away, and lists the host with each call", async () => {
+    const a = await member();
+    const coach = await mentor();
+    const mine = await data(await createBooking(authed("/x", "POST", a.token, { mentorId: String(coach._id), minutes: 30, start: at(3, "09:00") })));
+    // Pretend the call is in 20 hours.
+    await MentorBooking.updateOne({ _id: mine.booking.id }, { $set: { startsAt: new Date(Date.now() + 20 * 60 * 60 * 1000) } });
+    const refused = await rescheduleBooking(authed("/x", "POST", a.token, { start: at(4, "16:00") }), params(mine.booking.id));
+    expect(refused.status).toBe(400);
+    expect((await refused.json()).message).toMatch(/24 hours/);
+
+    const listed = await data(await listBookings(authed("/x", "GET", a.token)));
+    expect(listed.bookings[0].host).toMatchObject({ id: String(coach._id), name: expect.any(String) });
+  });
+
   it("keeps days off and the host's own hours", async () => {
     const { token } = await member();
     const coach = await mentor();

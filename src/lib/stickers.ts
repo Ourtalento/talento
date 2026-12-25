@@ -85,7 +85,9 @@ export async function stickerLibrary(userId: string) {
 export async function saveSticker(userId: string, input: { url?: unknown; publicId?: unknown }) {
   const url = String(input.url ?? "").trim();
   const publicId = String(input.publicId ?? "").trim();
-  if (!/^https:\/\/\S+$/.test(url) || url.length > 500) throw new AppApiError("That sticker can’t be saved.");
+  // Local test sites serve stickers over plain http; production is always https.
+  const localHttp = process.env.NODE_ENV !== "production" && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(url);
+  if (!(/^https:\/\/\S+$/.test(url) || localHttp) || url.length > 500) throw new AppApiError("That sticker can’t be saved.");
 
   const ownUpload = publicId.startsWith(`${USER_STICKER_FOLDER}/${userId}/`) && !publicId.includes("..") && url.startsWith("https://res.cloudinary.com/") && url.includes(publicId);
   if (!ownUpload) {
