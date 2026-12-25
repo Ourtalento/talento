@@ -45,6 +45,7 @@ export type UserLike = {
   coachActive?: boolean | null;
   isLeadCoach?: boolean | null;
   deletedAt?: Date | null;
+  suspendedAt?: Date | null;
 };
 
 export type Viewer = {
@@ -66,11 +67,19 @@ export async function getViewer(user: Viewer["user"]): Promise<Viewer> {
 
 export function toAppPerson(user: UserLike | null | undefined, moderatorIds: string[] = []) {
   if (!user || user.deletedAt) {
-    return { id: user ? String(user._id) : "", name: "Former member", firstName: "Former", handle: "", imageUrl: "", role: null };
+    return { id: user ? String(user._id) : "", name: "Former member", firstName: "Former", handle: "", imageUrl: "", role: null, suspended: false };
   }
   const id = String(user._id);
   const role =
-    user.role === "admin" ? ("team" as const) : user.role === "coach" || user.role === "mentor" ? ("mentor" as const) : moderatorIds.includes(id) ? ("mod" as const) : null;
+    user.role === "admin"
+      ? ("team" as const)
+      : user.role === "coach" || user.role === "mentor"
+        ? ("mentor" as const)
+        : user.role === "manager"
+          ? ("cm" as const)
+          : moderatorIds.includes(id)
+            ? ("mod" as const)
+            : null;
   return {
     id,
     name: `${user.firstName} ${user.lastName}`.trim(),
@@ -78,12 +87,14 @@ export function toAppPerson(user: UserLike | null | undefined, moderatorIds: str
     handle: user.username ? `@${user.username}` : "",
     imageUrl: user.profileImageUrl ?? "",
     role,
+    /** Suspended for now: messages still reach them, and they see them when it's lifted. */
+    suspended: Boolean(user.suspendedAt),
   };
 }
 
 export type AppPerson = ReturnType<typeof toAppPerson>;
 
-const PERSON_FIELDS = { firstName: 1, lastName: 1, role: 1, username: 1, profileImageUrl: 1, deletedAt: 1, communitySlug: 1, extraCommunities: 1 };
+const PERSON_FIELDS = { firstName: 1, lastName: 1, role: 1, username: 1, profileImageUrl: 1, deletedAt: 1, suspendedAt: 1, communitySlug: 1, extraCommunities: 1 };
 
 /**
  * For a community card: friends who are in it (people they share a direct

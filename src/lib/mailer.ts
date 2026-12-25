@@ -896,6 +896,52 @@ export async function sendSpainVolunteerEmail({
   ]);
 }
 
+/** Tells someone their account was suspended, the suspension lifted, or the account removed. */
+export async function sendAccountStatusEmail({
+  email,
+  firstName,
+  status,
+  reason,
+}: {
+  email: string;
+  firstName: string;
+  status: "suspended" | "restored" | "deleted";
+  reason?: string;
+}) {
+  const hi = paragraph(`Hi ${escapeHtml(firstName || "there")},`);
+  const why = reason ? paragraph(`<strong>Reason:</strong> ${escapeHtml(reason)}`) : "";
+  const help = paragraph(
+    'If you have questions, reply to this email or write to <a href="mailto:support@ourtalento.com" style="color:#c2410c;">support@ourtalento.com</a>.'
+  );
+  const copy = {
+    suspended: {
+      subject: "Your Ourtalento account has been suspended",
+      title: "Account suspended",
+      preheader: "Your Ourtalento account has been temporarily suspended.",
+      body: `${hi}${paragraph("Your Ourtalento account has been temporarily suspended. While it is suspended you can’t sign in to the app or the website.")}${why}${paragraph("Messages people send you are kept, so you’ll see them if the suspension is lifted.")}${help}`,
+    },
+    restored: {
+      subject: "Your Ourtalento account is active again",
+      title: "Suspension lifted",
+      preheader: "You can sign in to Ourtalento again.",
+      body: `${hi}${paragraph("Good news: the suspension on your Ourtalento account has been lifted. You can sign in again, and any messages sent to you while it was suspended are waiting for you.")}${cta("https://www.ourtalento.com/login", "Sign in")}${help}`,
+    },
+    deleted: {
+      subject: "Your Ourtalento account has been removed",
+      title: "Account removed",
+      preheader: "Your Ourtalento account has been permanently removed.",
+      body: `${hi}${paragraph("Your Ourtalento account has been permanently removed and can no longer be used.")}${why}${help}`,
+    },
+  }[status];
+
+  await sendMail({
+    to: email,
+    subject: copy.subject,
+    html: brandEmailFrame({ preheader: copy.preheader, eyebrow: "Ourtalento", title: copy.title, children: copy.body }),
+    channel: "support",
+  });
+}
+
 export async function sendSupportRequestEmail({
   fullName,
   email,
