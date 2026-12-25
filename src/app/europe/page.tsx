@@ -7,6 +7,7 @@ import { Reveal } from "../../components/brand/motion";
 import { Accent, ButtonLink, Container, Eyebrow, SectionHeader } from "../../components/brand/primitives";
 import { PLANS, formatEuro } from "../../lib/programs";
 import BrandLogo from "../../components/brand/BrandLogo";
+import { isVolunteerCallOpen } from "../../lib/spain/volunteers";
 
 export const metadata: Metadata = {
   title: { absolute: "Ourtalento Europe | Impossible not to be great" },
@@ -153,6 +154,20 @@ export default function EuropePage() {
                 </div>
               ))}
             </div>
+
+            {isVolunteerCallOpen() ? (
+            <Link
+              href="/europe/volunteer"
+              className="group mt-4 flex items-center gap-4 rounded-[2rem] bg-gradient-to-r from-gold/[0.12] to-ink-900 p-6 ring-1 ring-gold/40 transition hover:ring-gold/70 sm:p-8"
+            >
+              <span className="flex-1">
+                <Eyebrow>Ourtalento Spain</Eyebrow>
+                <span className="mt-2 block font-display text-xl text-bone">We’re recruiting volunteers</span>
+                <span className="block text-sm text-ash">Living in Spain and speak English? Help us run the community. Apply by 29 December.</span>
+              </span>
+              <ArrowUpRight className="size-5 text-smoke transition-colors group-hover:text-gold" />
+            </Link>
+            ) : null}
 
             <a
               href={SPAIN_COMMUNITY_URL}
