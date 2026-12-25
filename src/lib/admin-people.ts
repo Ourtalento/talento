@@ -5,6 +5,7 @@ import { ONLINE_WINDOW_MS, isOnline } from "./account-security";
 import { revokeAllAppSessions } from "./app-auth";
 import { audit, type AuditActor } from "./audit";
 import { withCircleAccess } from "./broadcasts";
+import { sendAccountStatusEmail } from "./mailer";
 import { TeamActionError } from "./showing-up-admin";
 import { AppRefreshToken } from "../models/AppRefreshToken";
 import { AuditLog } from "../models/AuditLog";
@@ -159,6 +160,13 @@ function notYourself(admin: Admin, id: string, what: string) {
 const nameOf = (user: { firstName: string; lastName: string; email: string }) =>
   `${user.firstName} ${user.lastName}`.trim() || user.email;
 
+/** Emails the person about their account. A failed email never undoes the admin's action. */
+function tellPerson(email: string, firstName: string, status: "suspended" | "restored" | "deleted", reason?: string) {
+  return sendAccountStatusEmail({ email, firstName, status, reason }).catch((error) =>
+    console.error(`Account ${status} email failed`, error)
+  );
+}
+
 /** Stops someone signing in or using the app, and signs them out everywhere. */
 export async function suspendPerson(admin: Admin, id: string, reason: unknown, passkey?: unknown) {
   notYourself(admin, id, "suspend");
@@ -180,6 +188,7 @@ export async function suspendPerson(admin: Admin, id: string, reason: unknown, p
     summary: `Suspended ${nameOf(user)}${why ? `: ${why}` : ""}`,
     target: { type: "user", id: user._id },
   });
+  await tellPerson(user.email, user.firstName, "suspended", why);
   return user;
 }
 
@@ -197,6 +206,7 @@ export async function restorePerson(admin: Admin, id: string, passkey?: unknown)
     summary: `Lifted the suspension on ${nameOf(user)}`,
     target: { type: "user", id: user._id },
   });
+  await tellPerson(user.email, user.firstName, "restored");
   return user;
 }
 
@@ -223,7 +233,9 @@ export async function deletePerson(admin: Admin, id: string, passkey: unknown) {
   if (user.role === "admin") throw new TeamActionError("Remove their admin role first, in Admins and roles.", 400);
   const name = nameOf(user);
   const email = user.email;
+  const firstName = user.firstName;
   await anonymiseAccount(user);
+  await tellPerson(email, firstName, "deleted");
   await audit({
     actor: admin,
     action: "people.delete",
