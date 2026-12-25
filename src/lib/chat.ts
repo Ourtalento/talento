@@ -12,6 +12,7 @@ import { ChatTyping } from "../models/ChatTyping";
 import { Community } from "../models/Community";
 import { Conversation, type ConversationKind } from "../models/Conversation";
 import { ConversationRead } from "../models/ConversationRead";
+import { MessageSeen } from "../models/MessageSeen";
 import { Message, MESSAGE_KINDS, type MessageKind } from "../models/Message";
 import { MentorBooking } from "../models/MentorBooking";
 import { StickerPack } from "../models/StickerPack";
@@ -539,8 +540,59 @@ async function mentionedUsers(text: string, ctx: ChatContext) {
     .filter((id) => ctx.conversation.kind === "community" || isMemberOf(ctx.conversation, id));
 }
 
+/** The most messages marked seen in one go (a long-unread community). */
+const SEEN_BATCH = 300;
+const SEEN_LOOKBACK_MS = 7 * 86_400_000;
+
 export async function markRead(conversationId: unknown, userId: unknown, at = new Date()) {
-  await ConversationRead.updateOne({ userId, conversationId }, { $max: { lastReadAt: at } }, { upsert: true });
+  const before = await ConversationRead.findOneAndUpdate({ userId, conversationId }, { $max: { lastReadAt: at } }, { upsert: true }).lean<{
+    lastReadAt?: Date | null;
+  }>();
+  const since = before?.lastReadAt && before.lastReadAt.getTime() > at.getTime() - SEEN_LOOKBACK_MS ? before.lastReadAt : new Date(at.getTime() - SEEN_LOOKBACK_MS);
+  if (since.getTime() >= at.getTime()) return;
+  // Note when they first saw each new message, for its author's "Info".
+  const fresh = await Message.find(
+    { conversationId, authorId: { $ne: userId }, createdAt: { $gt: since, $lte: at }, deletedAt: null },
+    { _id: 1 }
+  )
+    .sort({ createdAt: -1 })
+    .limit(SEEN_BATCH)
+    .lean<{ _id: Types.ObjectId }[]>();
+  if (!fresh.length) return;
+  await MessageSeen.bulkWrite(
+    fresh.map((m) => ({ updateOne: { filter: { messageId: m._id, userId }, update: { $setOnInsert: { at } }, upsert: true } })),
+    { ordered: false }
+  ).catch((error) => console.error("Saving seen messages failed", error));
+}
+
+/**
+ * The author's "Info" for one of their messages: when it was sent, and who
+ * has seen it and when. In a DM or pod, also who hasn't yet.
+ */
+export async function messageInfo(message: MessageLike & { _id: Types.ObjectId }, ctx: ChatContext, viewer: Viewer) {
+  if (String(message.authorId) !== viewer.id) throw new AppApiError("You can see the info for your own messages.", 403);
+  const [seen, reads] = await Promise.all([
+    MessageSeen.find({ messageId: message._id }, { userId: 1, at: 1 }).lean<{ userId: Types.ObjectId; at: Date }[]>(),
+    ConversationRead.find({ conversationId: message.conversationId, lastReadAt: { $gte: message.createdAt ?? new Date(0) } }, { userId: 1 }).lean<
+      { userId: Types.ObjectId }[]
+    >(),
+  ]);
+  const at = new Map(seen.map((s) => [String(s.userId), s.at]));
+  // Read before seen times were kept: they've seen it, time unknown.
+  for (const r of reads) if (!at.has(String(r.userId))) at.set(String(r.userId), null as unknown as Date);
+  at.delete(viewer.id);
+  const members = ctx.conversation.kind === "community" ? [] : (ctx.conversation.memberIds ?? []).map(String).filter((id) => id !== viewer.id);
+  const waiting = members.filter((id) => !at.has(id));
+  const people = await loadPeople([...at.keys(), ...waiting], moderatorIdsOf(ctx));
+  const seenBy = [...at.entries()]
+    .filter(([id]) => people.has(id))
+    .map(([id, when]) => ({ person: people.get(id)!, at: when ? when.toISOString() : null }))
+    .sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""));
+  return {
+    sentAt: (message.createdAt ?? new Date()).toISOString(),
+    seenBy,
+    notSeenBy: waiting.filter((id) => people.has(id)).map((id) => people.get(id)!),
+  };
 }
 
 export async function sendMessage(ctx: ChatContext, viewer: Viewer, input: SendInput) {
@@ -804,9 +856,10 @@ async function shareCircle(a: InPicked, b: InPicked) {
  * if needed. People outside your community, pod or mentor calls land in
  * message requests unless they let everyone message them.
  *
- * Free members can message people they share a community, pod or mentor with,
- * always as a request the other person accepts first; anyone else needs the
- * Growth Circle. Everyone can message the team.
+ * Everyone shares the Open Community, so anyone can message anyone. Free
+ * members' chats always start as a request the other person accepts first,
+ * and so do members' chats with people they share nothing else with (unless
+ * that person lets everyone message them). Everyone can message the team.
  */
 export async function openDirectMessage(viewer: Viewer, targetId: string) {
   if (!Types.ObjectId.isValid(targetId) || targetId === viewer.id) throw new AppApiError("Person not found.", 404);
@@ -819,10 +872,9 @@ export async function openDirectMessage(viewer: Viewer, targetId: string) {
 
   if (await eitherBlocked(viewer.id, targetId)) throw new AppApiError("You can’t message this person.", 403);
   const targetIsTeam = isCircleModerator(target);
+  // Everyone is in the Open Community together, so anyone can start a chat;
+  // people who share nothing else land in the other person's message requests.
   const shared = targetIsTeam || viewer.team ? true : await shareCircle(viewer.user, target);
-  if (!viewer.member && !targetIsTeam && !shared) {
-    throw new AppApiError("Join the Growth Circle to message people outside your community.", 403);
-  }
 
   let status: "active" | "request" = "active";
   if (!viewer.team && !targetIsTeam) {

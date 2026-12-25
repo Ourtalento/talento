@@ -1,7 +1,7 @@
 import { Types } from "mongoose";
 import { AppApiError } from "./app-auth";
 import { blockSets, startOfLagosWeek, toAppPerson, type UserLike, type Viewer } from "./chat";
-import { communityMemberFilter, isCommunityModerator, type CommunityLike } from "./communities";
+import { communityMemberFilter, isCommunityModerator, OPEN_SLUG, type CommunityLike } from "./communities";
 import { getProgress } from "./progress";
 import { Community } from "../models/Community";
 import { Conversation } from "../models/Conversation";
@@ -93,8 +93,10 @@ export async function personProfile(viewer: Viewer, id: string) {
   const community = user.communitySlug
     ? await Community.findOne({ slug: user.communitySlug }).lean<CommunityLike>()
     : null;
-  const homeChat = community
-    ? await Conversation.findOne({ kind: "community", communityId: community._id }, { _id: 1 }).lean<{ _id: unknown }>()
+  // Weekly commits live in the Open Community, which everyone is in.
+  const openCommunity = await Community.findOne({ slug: OPEN_SLUG }, { _id: 1 }).lean<{ _id: unknown }>();
+  const homeChat = openCommunity
+    ? await Conversation.findOne({ kind: "community", communityId: openCommunity._id }, { _id: 1 }).lean<{ _id: unknown }>()
     : null;
   const [progress, cheersGiven, commit, sharedPod, mentor, dm] = await Promise.all([
     getProgress(id),

@@ -184,7 +184,9 @@ describe("communities", () => {
     const visitor = await person({ community: "spain" });
     const chat = await homeChat(member.token);
 
-    expect((await say(chat, member.token, { kind: "commit", text: "Three mock interviews" })).status).toBe(201);
+    // Commits are only for the Open Community now.
+    expect((await say(chat, member.token, { kind: "commit", text: "Three mock interviews" })).status).toBe(400);
+    expect((await say(chat, member.token, { text: "Three mock interviews" })).status).toBe(201);
 
     const read = await json(await listMessages(authed(`/api/app/v1/conversations/${chat}/messages`, "GET", free.token), byId(chat)));
     expect(read.messages.map((m: { text: string }) => m.text)).toEqual(["Three mock interviews"]);
@@ -199,7 +201,7 @@ describe("communities", () => {
     expect((await say(chat, visitor.token, { text: "hello" })).status).toBe(403);
 
     const summary = await json(await getCommunity(authed("/api/app/v1/communities/growth", "GET", visitor.token), bySlug("growth")));
-    expect(summary.commits).toMatchObject({ count: 1, posted: false });
+    expect(summary.commits).toBeNull();
     expect(summary.canPost).toBe(false);
   }, 20_000);
 
@@ -209,27 +211,29 @@ describe("communities", () => {
     expect((await say(chat, free.token, { kind: "commit", text: "Finish my first CV draft" })).status).toBe(201);
     const listed = await json(await listCommunities(authed("/api/app/v1/communities", "GET", free.token)));
     expect(listed.communities.find((c: { id: string }) => c.id === "open")).toMatchObject({ access: "open", isMember: true });
-    // Free members message people in their community as a request; outside it needs a membership.
+    // Free members message anyone (everyone shares the Open Community), always as a request.
     const other = await person({ community: "open" });
     const dm = await json(await openDm(authed("/api/app/v1/conversations/dm", "POST", free.token, { userId: other.id })));
     expect(dm.conversation).toMatchObject({ status: "request" });
     const far = await person({ community: "spain" });
-    expect((await openDm(authed("/api/app/v1/conversations/dm", "POST", free.token, { userId: far.id }))).status).toBe(403);
+    const farDm = await json(await openDm(authed("/api/app/v1/conversations/dm", "POST", free.token, { userId: far.id })));
+    expect(farDm.conversation).toMatchObject({ status: "request" });
   });
 
   it("counts unread messages until the chat is read, and cheers toggle", async () => {
     const ada = await person();
     const bola = await person();
-    const chat = await homeChat(ada.token);
+    const chat = await homeChat(ada.token, "open");
     const sent = await json(await say(chat, ada.token, { kind: "commit", text: "Ship my portfolio" }));
+    const open = (l: { communities: { communityId: string; unread: number; commits: { recent: { id: string }[] } }[] }) => l.communities.find((c) => c.communityId === "open")!;
 
     let list = await json(await listConversations(authed("/api/app/v1/conversations", "GET", bola.token)));
-    expect(list.home.unread).toBe(1);
-    expect(list.home.commits.recent.map((p: { id: string }) => p.id)).toEqual([ada.id]);
+    expect(open(list).unread).toBe(1);
+    expect(open(list).commits.recent.map((p) => p.id)).toEqual([ada.id]);
 
     await markReadRoute(authed(`/api/app/v1/conversations/${chat}/read`, "POST", bola.token), byId(chat));
     list = await json(await listConversations(authed("/api/app/v1/conversations", "GET", bola.token)));
-    expect(list.home.unread).toBe(0);
+    expect(open(list).unread).toBe(0);
 
     const cheered = await json(await cheer(authed(`/api/app/v1/messages/${sent.message.id}/cheer`, "POST", bola.token, { cheered: true }), byId(sent.message.id)));
     expect(cheered).toEqual({ cheered: true, cheers: 1 });
@@ -454,11 +458,11 @@ describe("direct messages and requests", () => {
 
     const closed = await openDm(authed("/api/app/v1/conversations/dm", "POST", bola.token, { userId: ada.id }));
     expect(closed.status).toBe(403);
-    // Free members can't message people outside their community...
+    // Free members can message anyone as a request (everyone shares the Open Community)...
     const outside = await openDm(authed("/api/app/v1/conversations/dm", "POST", free.token, { userId: elsewhere.id }));
-    expect(outside.status).toBe(403);
-    expect((await outside.json()).message).toMatch(/outside your community/);
-    // ...but can send a request to someone in it.
+    expect(outside.status).toBe(200);
+    expect((await outside.json()).data.conversation).toMatchObject({ status: "request" });
+    // ...including someone in their own community.
     const asked = await json(await openDm(authed("/api/app/v1/conversations/dm", "POST", free.token, { userId: bola.id })));
     expect(asked.conversation).toMatchObject({ status: "request" });
     await say(asked.conversation.id, free.token, { text: "Hi Bola, can we talk about CVs?" });
@@ -615,7 +619,7 @@ describe("profiles and handles", () => {
   it("shows a member's profile with this week's commit", async () => {
     const ada = await person({ about: "Designer in the making", city: "Lagos" });
     const bola = await person();
-    const chat = await homeChat(ada.token);
+    const chat = await homeChat(ada.token, "open");
     await say(chat, ada.token, { kind: "commit", text: "Three mock interviews" });
     const profile = await json(await getPerson(authed(`/api/app/v1/people/${ada.id}`, "GET", bola.token), byId(ada.id)));
     expect(profile.person).toMatchObject({

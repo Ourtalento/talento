@@ -5,6 +5,7 @@ import { GET as listClasses } from "../../src/app/api/app/v1/classes/route";
 import { DELETE as cancelBooking, POST as bookEvent } from "../../src/app/api/app/v1/events/[slug]/book/route";
 import { GET as getEvent } from "../../src/app/api/app/v1/events/[slug]/route";
 import { POST as openItem } from "../../src/app/api/app/v1/library/[slug]/open/route";
+import { POST as buyWithPoints } from "../../src/app/api/app/v1/library/[slug]/points/route";
 import { GET as listLibrary } from "../../src/app/api/app/v1/library/route";
 import { GET as listProducts } from "../../src/app/api/app/v1/products/route";
 import { issueAppTokens } from "../../src/lib/app-auth";
@@ -18,6 +19,7 @@ import { Entitlement } from "../../src/models/Entitlement";
 import { EventBooking } from "../../src/models/EventBooking";
 import { Membership } from "../../src/models/Membership";
 import { Order } from "../../src/models/Order";
+import { PointsEntry } from "../../src/models/PointsEntry";
 import { Product } from "../../src/models/Product";
 import { PromoCode } from "../../src/models/PromoCode";
 import { User } from "../../src/models/User";
@@ -206,6 +208,37 @@ describe("library", () => {
     expect((await json(await open("brand-workbook", member.token))).url).toBe("https://files.example/book.pdf");
     expect((await checkout(authed("/x", "POST", member.token, { items: [{ type: "library", id: "brand-workbook" }] }))).status).toBe(409);
   });
+});
+
+describe("library with points", () => {
+  it("sells a paid item for its points price, once, and only with enough points", async () => {
+    const coach = await lead();
+    await saveLibraryItem(coach, { title: "Test 44", type: "ebook", access: "paid", priceNgn: "5000", pricePoints: "10000", fileUrl: "https://files.example/t.pdf", published: "on" });
+    await saveLibraryItem(coach, { title: "Money only", type: "ebook", access: "paid", priceNgn: "5000", fileUrl: "https://files.example/m.pdf", published: "on" });
+    const buy = (slug: string, token: string) => buyWithPoints(authed("/x", "POST", token, {}), bySlug(slug));
+    const open = (slug: string, token: string) => openItem(authed("/x", "POST", token, {}), bySlug(slug));
+
+    const ada = await person({ paid: false });
+    await User.updateOne({ _id: ada.id }, { $set: { pointsBalance: 9000 } });
+    const short = await buy("test-44", ada.token);
+    expect(short.status).toBe(409);
+    expect((await short.json()).message).toMatch(/10,000 points/);
+    expect(await Entitlement.exists({ userId: ada.id })).toBeFalsy();
+
+    await User.updateOne({ _id: ada.id }, { $set: { pointsBalance: 12000 } });
+    const bought = await buy("test-44", ada.token);
+    expect(bought.status).toBe(200);
+    expect((await User.findById(ada.id).lean<{ pointsBalance: number }>())!.pointsBalance).toBe(2000);
+    expect(await PointsEntry.countDocuments({ userId: ada.id, amount: -10000 })).toBe(1);
+    const order = await Order.findOne({ userId: ada.id }).lean<{ status: string; amount: number; pointsUsed: number }>();
+    expect(order).toMatchObject({ status: "paid", amount: 0, pointsUsed: 10000 });
+    expect((await json(await open("test-44", ada.token))).url).toBe("https://files.example/t.pdf");
+
+    // Not twice, and not for items without a points price.
+    expect((await buy("test-44", ada.token)).status).toBe(409);
+    expect((await buy("money-only", ada.token)).status).toBe(400);
+    expect((await User.findById(ada.id).lean<{ pointsBalance: number }>())!.pointsBalance).toBe(2000);
+  }, 30_000);
 });
 
 describe("merch", () => {
