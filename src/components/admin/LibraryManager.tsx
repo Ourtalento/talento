@@ -3,11 +3,12 @@
 import { uploadLibraryFile } from "../coach/library-upload";
 
 import { Button, CircularProgress, FormControlLabel, InputAdornment, MenuItem, Switch, TextField } from "@mui/material";
-import { BarChart3, Eye, EyeOff, Gift, Pencil, Plus, Star, Trash2, Upload } from "lucide-react";
+import { BarChart3, Eye, EyeOff, Gift, Pencil, PlayCircle, Plus, Star, Trash2, Upload } from "lucide-react";
 import { useState } from "react";
 import { ImageUploadField } from "../coach/ImageUploadField";
 import { AdminHeader, StatGrid } from "./AdminHeader";
 import { ItemActivityDialog } from "./ItemActivityDialog";
+import { PlaybackCheckDialog } from "./PlaybackCheckDialog";
 import { ConfirmDialog, CreateButton, DataTable, FormDialog, StatusChip, useAdminApi, useQuickAction, type ChipTone, type Column } from "./AdminKit";
 
 export type LibraryRow = {
@@ -244,6 +245,7 @@ export function LibraryManager({ items }: { items: LibraryRow[] }) {
   const [gifting, setGifting] = useState<LibraryRow | null>(null);
   const [deleting, setDeleting] = useState<LibraryRow | null>(null);
   const [activity, setActivity] = useState<LibraryRow | null>(null);
+  const [checking, setChecking] = useState<LibraryRow | null>(null);
   const [uploading, setUploading] = useState(false);
 
   const guardUpload = () => {
@@ -356,6 +358,7 @@ export function LibraryManager({ items }: { items: LibraryRow[] }) {
         actions={(i) => [
           { label: "Edit details and price", icon: <Pencil size={16} />, onClick: () => setEditing(i) },
           { label: "Views and reviews", icon: <BarChart3 size={16} />, onClick: () => setActivity(i) },
+          { label: "Check playback", icon: <PlayCircle size={16} />, onClick: () => setChecking(i) },
           i.published
             ? { label: "Hide from the app", icon: <EyeOff size={16} />, onClick: () => quick(`/api/coach/catalogue/library/${i.slug}`, "PATCH", { published: false }, `“${i.title}” is hidden.`) }
             : { label: "List in the app", icon: <Eye size={16} />, onClick: () => quick(`/api/coach/catalogue/library/${i.slug}`, "PATCH", { published: true }, `“${i.title}” is listed.`) },
@@ -409,6 +412,7 @@ export function LibraryManager({ items }: { items: LibraryRow[] }) {
       </FormDialog>
 
       <ItemActivityDialog kind="library" item={activity} onClose={() => setActivity(null)} />
+      <PlaybackCheckDialog item={checking} onClose={() => setChecking(null)} />
 
       <ConfirmDialog
         open={Boolean(deleting)}

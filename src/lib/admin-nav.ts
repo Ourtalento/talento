@@ -49,6 +49,7 @@ export function adminNav(): ShellNavSection[] {
         { href: "/coach/proofs", label: "Proof review", icon: "checkin" },
         { href: "/coach/mentors", label: "Mentors and calls", icon: "sessions" },
         { href: "/coach/points", label: "Points", icon: "star" },
+        { href: "/coach/leaderboard", label: "Leaderboard", icon: "chart" },
       ],
     },
     {
