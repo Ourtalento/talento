@@ -4,6 +4,8 @@ import { POST as typing } from "../../src/app/api/app/v1/conversations/[id]/typi
 import { GET as getCommunity } from "../../src/app/api/app/v1/communities/[slug]/route";
 import { PUT as block } from "../../src/app/api/app/v1/blocks/[id]/route";
 import { POST as hideMessage } from "../../src/app/api/app/v1/messages/[id]/hide/route";
+import { GET as messageInfo } from "../../src/app/api/app/v1/messages/[id]/info/route";
+import { POST as markRead } from "../../src/app/api/app/v1/conversations/[id]/read/route";
 import { POST as react } from "../../src/app/api/app/v1/messages/[id]/react/route";
 import { DELETE as deleteMessage } from "../../src/app/api/app/v1/messages/[id]/route";
 import { issueAppTokens } from "../../src/lib/app-auth";
@@ -176,6 +178,26 @@ describe("deleting messages", () => {
     expect((await messagesOf(chat, ada.token)).messages.some((m: { id: string }) => m.id === hers.id)).toBe(false);
     expect((await messagesOf(chat, bola.token)).messages.some((m: { id: string }) => m.id === hers.id)).toBe(true);
   });
+});
+
+describe("message info", () => {
+  it("shows the author who has seen their message and when", async () => {
+    const ada = await person();
+    const bola = await person();
+    const chat = await growthChat(ada.token);
+    const mine = await say(chat, ada.token, "Who's in for Friday?");
+    const info = async (token: string) => messageInfo(authed(`/api/app/v1/messages/${mine.id}/info`, "GET", token), byId(mine.id));
+
+    expect((await json(await info(ada.token))).seenBy).toEqual([]);
+    await markRead(authed(`/api/app/v1/conversations/${chat}/read`, "POST", bola.token), byId(chat));
+    const after = await json(await info(ada.token));
+    expect(after.seenBy).toHaveLength(1);
+    expect(after.seenBy[0].person.id).toBe(bola.id);
+    expect(typeof after.seenBy[0].at).toBe("string");
+    expect(after.sentAt).toBeTruthy();
+    // Only the author can see it.
+    expect((await info(bola.token)).status).toBe(403);
+  }, 20_000);
 });
 
 describe("@all", () => {

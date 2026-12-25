@@ -19,8 +19,8 @@ export const OPEN_SLUG = "open";
 export const CIRCLE_SLUG = "growth";
 /** Communities nobody picks: they're joined automatically. */
 export const AUTO_SLUGS: readonly string[] = [OPEN_SLUG, CIRCLE_SLUG];
-/** Weekly commits (the Monday Commit) happen only in these two. */
-export const COMMIT_SLUGS: readonly string[] = [OPEN_SLUG, CIRCLE_SLUG];
+/** Weekly commits (the Monday Commit) happen only in the Open Community. */
+export const COMMIT_SLUGS: readonly string[] = [OPEN_SLUG];
 export const allowsCommits = (slug: string | null | undefined) => !!slug && COMMIT_SLUGS.includes(slug);
 /** Communities that were taken out. Hidden, and nobody is in them any more. */
 export const RETIRED_SLUGS: readonly string[] = ["beginner-circle"];
@@ -59,8 +59,8 @@ export const DEFAULT_COMMUNITIES = [
     tagline: "Growth Circle members",
     kind: "topic",
     access: "members",
-    description: "The Growth Circle members’ community: weekly commits, accountability and the people who keep you going.",
-    prompt: MONDAY_COMMIT,
+    description: "The Growth Circle members’ community: accountability and the people who keep you going.",
+    prompt: null,
   },
   ...FOCUS_COMMUNITIES.map((c) => ({ ...c, kind: "topic", access: "open", prompt: null })),
   {
@@ -108,7 +108,7 @@ export async function ensureCommunities() {
 export async function tidyCommunities() {
   await Promise.all([
     Community.updateMany({ slug: { $in: RETIRED_SLUGS }, published: true }, { $set: { published: false } }),
-    // The Monday Commit belongs to the Open and Growth communities only.
+    // The Monday Commit belongs to the Open Community only.
     Community.updateMany({ slug: { $nin: [...COMMIT_SLUGS] }, "prompt.label": MONDAY_COMMIT.label }, { $set: { prompt: null } }),
     // Open and Growth are automatic now, so they don't count as a pick.
     User.updateMany({ communitySlug: { $in: [...RETIRED_SLUGS, ...AUTO_SLUGS] } }, { $set: { communitySlug: null } }),

@@ -148,3 +148,52 @@ export function streamThumbnail(publicId: string) {
   const host = env("BUNNY_STREAM_CDN_HOST").replace(/^https?:\/\//, "").replace(/\/+$/, "");
   return `https://${host}/${publicId.slice(STREAM_PREFIX.length)}/thumbnail.jpg`;
 }
+
+// ---------------------------------------------------------------- Stream status
+
+export type StreamReadiness =
+  | { state: "ready"; mp4Url: string | null }
+  | { state: "processing"; progress: number }
+  | { state: "failed" }
+  | { state: "unknown" };
+
+/**
+ * Whether a Bunny Stream video can play yet. Bunny takes a few minutes to
+ * prepare a new upload, and until it's done the player shows 0:00. Also hands
+ * back an MP4 link the app can fall back to if streaming fails (it works only
+ * when "MP4 fallback" is on in the Stream library). "unknown" when Bunny
+ * can't be asked; the link is handed out anyway.
+ */
+export async function streamReadiness(publicId: string): Promise<StreamReadiness> {
+  if (!publicId.startsWith(STREAM_PREFIX) || !isStreamConfigured()) return { state: "unknown" };
+  const guid = publicId.slice(STREAM_PREFIX.length);
+  try {
+    const res = await fetch(
+      `https://video.bunnycdn.com/library/${encodeURIComponent(env("BUNNY_STREAM_LIBRARY_ID"))}/videos/${encodeURIComponent(guid)}`,
+      { headers: { AccessKey: env("BUNNY_STREAM_API_KEY"), Accept: "application/json" }, cache: "no-store", signal: AbortSignal.timeout(4000) }
+    );
+    if (!res.ok) {
+      console.error("Bunny Stream status check failed", guid, res.status);
+      return res.status === 404 ? { state: "failed" } : { state: "unknown" };
+    }
+    const video = (await res.json()) as { status?: number; encodeProgress?: number; availableResolutions?: string | null };
+    const resolutions = String(video.availableResolutions ?? "")
+      .split(",")
+      .map((r) => parseInt(r, 10))
+      .filter((n) => Number.isFinite(n) && n > 0)
+      .sort((a, b) => a - b);
+    // 0 created, 1 uploaded, 2 processing, 3 transcoding, 4 finished, 5 error, 6 upload failed, 7–8 ready to stream.
+    const status = video.status ?? -1;
+    if (status === 5 || status === 6) return { state: "failed" };
+    if (status === 4 || status === 7 || status === 8 || (status === 3 && resolutions.length)) {
+      const host = env("BUNNY_STREAM_CDN_HOST").replace(/^https?:\/\//, "").replace(/\/+$/, "");
+      // MP4 fallback files go up to 720p.
+      const mp4 = resolutions.filter((r) => r <= 720).pop();
+      return { state: "ready", mp4Url: mp4 ? `https://${host}/${guid}/play_${mp4}p.mp4` : null };
+    }
+    return { state: "processing", progress: Math.max(0, Math.min(100, Math.round(video.encodeProgress ?? 0))) };
+  } catch (error) {
+    console.error("Bunny Stream status check failed", guid, error);
+    return { state: "unknown" };
+  }
+}

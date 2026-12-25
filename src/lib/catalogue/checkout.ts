@@ -495,3 +495,46 @@ export function toAppCatalogueOrder(order: CatalogueOrderInput) {
 }
 
 export type AppCatalogueOrder = ReturnType<typeof toAppCatalogueOrder>;
+
+/**
+ * Buys a paid Library item with Growth points instead of money, when the team
+ * gave it a points price ("₦5,000 or 10,000 points"). The points come off and
+ * the order is saved in one go, then it's unlocked like any paid order.
+ */
+export async function buyLibraryWithPoints(viewer: LibraryViewer, slug: string) {
+  const item = await findPublishedItem(slug);
+  const owned = (await ownedItemIds(viewer.id)).has(String(item._id));
+  if (owned || canOpen(item, viewer, owned)) throw new CatalogueError("You already have this.", 409);
+  const price = item.pricePoints ?? 0;
+  if (item.access !== "paid" || !price) throw new CatalogueError("This can’t be bought with points.");
+  const user = await User.findById(viewer.id, { pointsBalance: 1 }).lean<{ pointsBalance?: number }>();
+  if ((user?.pointsBalance ?? 0) < price) throw new CatalogueError(`You need ${price.toLocaleString()} points for this.`, 409);
+
+  const order = await mongoose.connection.transaction(async (session) => {
+    const [created] = await Order.create(
+      [
+        {
+          userId: viewer.id,
+          offer: "catalogue",
+          listPrice: item.priceNgn ?? 0,
+          amount: 0,
+          currency: "NGN",
+          reference: newCatalogueReference(),
+          status: "pending",
+          items: [{ type: "library", refId: item._id, slug: item.slug, sku: "", name: item.title, variant: item.type, qty: 1, unitPrice: item.priceNgn ?? 0 }],
+          subtotal: item.priceNgn ?? 0,
+          discount: 0,
+          promoCode: "",
+          pointsUsed: price,
+          pointsDiscount: item.priceNgn ?? 0,
+          pointsHeld: true,
+        },
+      ],
+      { session }
+    );
+    await holdOrderPoints(session, viewer.id, created._id, price);
+    return created;
+  });
+  await applyCataloguePaid(order._id);
+  return order;
+}
