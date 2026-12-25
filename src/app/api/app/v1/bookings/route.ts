@@ -7,6 +7,7 @@ import { getCallCredits } from "../../../../../lib/call-credits";
 import { announceBooking, createBooking } from "../../../../../lib/bookings";
 import { ok } from "../../../../../lib/http";
 import { toAppBooking } from "../../../../../lib/showing-up";
+import { User } from "../../../../../models/User";
 import { MentorBooking } from "../../../../../models/MentorBooking";
 import { MentorProfile } from "../../../../../models/MentorProfile";
 
@@ -22,7 +23,20 @@ export async function GET(request: Request) {
       MentorBooking.find({ userId: user._id }).sort({ startsAt: -1 }).limit(50),
       getCallCredits(user),
     ]);
-    return ok({ bookings: bookings.map((b) => toAppBooking(b.toObject())), credits });
+    // The host's name and photo, so a call shows even when they aren't listed in the app.
+    const hosts = await User.find({ _id: { $in: bookings.map((b) => b.mentorId) } }, { firstName: 1, lastName: 1, profileImageUrl: 1 }).lean<
+      { _id: unknown; firstName?: string; lastName?: string; profileImageUrl?: string }[]
+    >();
+    const hostOf = new Map(
+      hosts.map((h) => [
+        String(h._id),
+        { id: String(h._id), name: `${h.firstName ?? ""} ${h.lastName ?? ""}`.trim() || "Your coach", imageUrl: h.profileImageUrl ?? "" },
+      ])
+    );
+    return ok({
+      bookings: bookings.map((b) => ({ ...toAppBooking(b.toObject()), host: hostOf.get(String(b.mentorId)) ?? null })),
+      credits,
+    });
   } catch (error) {
     return handleAppError(error);
   }

@@ -411,6 +411,8 @@ export async function loadMessages(ctx: ChatContext, viewer: Viewer, before: Dat
     conversationId: ctx.conversation._id,
     ...(before ? { createdAt: { $lt: before } } : {}),
     ...(blockedByMe.size ? { authorId: { $nin: [...blockedByMe] } } : {}),
+    // "Delete for me" hides it from this person only.
+    hiddenForIds: { $ne: new Types.ObjectId(viewer.id) },
   })
     .sort({ createdAt: -1 })
     .limit(MESSAGE_PAGE_SIZE + 1)
@@ -514,6 +516,19 @@ async function resolveSticker(viewerId: string, input: unknown) {
   throw new AppApiError("That sticker isn’t available.");
 }
 
+const EVERYONE_RE = /(^|[^a-z0-9_.@])@all\b/i;
+
+/**
+ * "@all" mentions everyone in the chat. Anyone can use it in a pod; in a
+ * community only moderators and the team can, so nobody can ping thousands
+ * of people by accident.
+ */
+export function mentionsEveryone(text: string, ctx: Pick<ChatContext, "conversation" | "moderator">) {
+  if (!EVERYONE_RE.test(text)) return false;
+  if (ctx.conversation.kind === "pod") return true;
+  return ctx.conversation.kind === "community" && ctx.moderator;
+}
+
 async function mentionedUsers(text: string, ctx: ChatContext) {
   const handles = [...new Set([...text.matchAll(MENTION_RE)].map((m) => m[1].toLowerCase()))].slice(0, 10);
   if (!handles.length) return [];
@@ -574,12 +589,12 @@ export async function sendMessage(ctx: ChatContext, viewer: Viewer, input: SendI
     await notifySupportMessage(ctx.conversation, { ...viewer.user, email: String(viewer.user.email ?? "") }, preview);
     return view;
   }
-  await notifyMessage(ctx, viewer, message.toObject(), mentionIds);
+  await notifyMessage(ctx, viewer, message.toObject(), mentionIds, mentionsEveryone(fields.text as string, ctx));
   return view;
 }
 
 /** Who hears about a new message by push, respecting mutes, blocks and each chat's notify setting. */
-async function notifyMessage(ctx: ChatContext, viewer: Viewer, message: MessageLike, mentionIds: string[]) {
+async function notifyMessage(ctx: ChatContext, viewer: Viewer, message: MessageLike, mentionIds: string[], everyone = false) {
   const conversation = ctx.conversation;
   const authorName = `${viewer.user.firstName} ${viewer.user.lastName}`.trim();
   const url = `/chat/${String(conversation._id)}`;
@@ -622,7 +637,7 @@ async function notifyMessage(ctx: ChatContext, viewer: Viewer, message: MessageL
     if (read?.mutedUntil && read.mutedUntil.getTime() > now) return false;
     const notify = read?.notify ?? "all";
     if (notify === "off") return false;
-    return notify === "all" || mentioned.has(id);
+    return notify === "all" || everyone || mentioned.has(id);
   });
 
   const title =
@@ -633,6 +648,12 @@ async function notifyMessage(ctx: ChatContext, viewer: Viewer, message: MessageL
       : `${viewer.user.firstName} in ${conversation.kind === "community" ? (ctx.community?.name ?? "your community") : conversation.name}`;
   const body = previewOf(message).slice(0, 120);
   const data = { url: conversation.kind === "dm" && conversation.status === "request" ? "/message-requests" : url };
+  if (everyone) {
+    // One bulk send: an @all can reach a whole community, so it isn't saved to each inbox.
+    const where = conversation.kind === "community" ? (ctx.community?.name ?? "your community") : conversation.name;
+    await sendPushToMany(recipients.map((id) => ({ userId: id, push: { title: `${viewer.user.firstName} mentioned everyone in ${where}`, body, data } })));
+    return;
+  }
   // Mentions and new message requests are kept in the inbox; ordinary chat
   // messages aren't (the chat keeps its own unread counts), so they go out in bulk.
   const keep = (id: string) => (mentioned.has(id) && conversation.kind !== "dm") || (conversation.kind === "dm" && conversation.status === "request");
