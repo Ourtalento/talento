@@ -8,7 +8,7 @@ import { Schema, model, models, type InferSchemaType, type Model } from "mongoos
 const nudgeSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
-    kind: { type: String, enum: ["morning", "evening", "slipping", "quiet"], required: true },
+    kind: { type: String, enum: ["morning", "evening", "slipping", "quiet", "noon", "afternoon", "six", "night", "new-year"], required: true },
     /** The Lagos day it was for. */
     day: { type: String, required: true },
   },

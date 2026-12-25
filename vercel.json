@@ -14,8 +14,24 @@
       "schedule": "0 6 * * *"
     },
     {
-      "path": "/api/cron/evening",
-      "schedule": "0 19 * * *"
+      "path": "/api/cron/check-ins/noon",
+      "schedule": "0 11 * * *"
+    },
+    {
+      "path": "/api/cron/check-ins/afternoon",
+      "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/api/cron/check-ins/six",
+      "schedule": "0 17 * * *"
+    },
+    {
+      "path": "/api/cron/check-ins/night",
+      "schedule": "0 20 * * *"
+    },
+    {
+      "path": "/api/cron/new-year",
+      "schedule": "0 23 31 12 *"
     }
   ]
 }

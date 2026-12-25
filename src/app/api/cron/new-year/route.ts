@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "../../../../lib/db";
-import { sendEveningNudges } from "../../../../lib/task-nudges";
+import { sendNewYearGreeting } from "../../../../lib/task-nudges";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-// Daily at 8 PM Lagos (see vercel.json): a push to members with tasks still open today.
+// Midnight Lagos on 1 January (see vercel.json): a Happy New Year push to everyone on the app.
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
@@ -14,11 +14,11 @@ export async function GET(request: Request) {
   }
   try {
     await connectToDatabase();
-    const result = await sendEveningNudges();
-    console.log("Evening nudges", result);
+    const result = await sendNewYearGreeting();
+    console.log("New Year greeting", result);
     return NextResponse.json({ success: true, data: result });
   } catch (error) {
-    console.error("Evening nudges failed", error);
-    return NextResponse.json({ success: false, message: "Evening nudges failed." }, { status: 500 });
+    console.error("New Year greeting failed", error);
+    return NextResponse.json({ success: false, message: "New Year greeting failed." }, { status: 500 });
   }
 }

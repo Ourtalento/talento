@@ -12,7 +12,7 @@ import { sendBookingConfirmedEmail } from "../../src/lib/mailer";
 import { nextPopupFor } from "../../src/lib/popups";
 import { getCurrentUserDocument } from "../../src/lib/server-auth";
 import { setupAnswerRows } from "../../src/lib/setup-answers";
-import { morningMessage, sendEveningNudges, sendMorningNudges, slipMessage } from "../../src/lib/task-nudges";
+import { morningMessage, sendCheckIns, sendMorningNudges, slipMessage } from "../../src/lib/task-nudges";
 import { Membership } from "../../src/models/Membership";
 import { Popup, PopupSeen } from "../../src/models/Popup";
 import { Task } from "../../src/models/Task";
@@ -99,14 +99,14 @@ describe("task nudges", () => {
     const coach = await staff("coach");
     for (const p of [craig.user._id, muted.user._id, coach.user._id]) await task(p, day, false);
 
-    expect(await sendMorningNudges(now)).toEqual({ morningPlans: 1, checkIns: 0 });
+    expect(await sendMorningNudges(now)).toEqual({ morningPlans: 1, checkIns: 0, encouraged: 0 });
     expect(push).toHaveBeenCalledTimes(1);
     expect(push.mock.calls[0][0]).toEqual(craig.user._id);
-    expect(await sendMorningNudges(now)).toEqual({ morningPlans: 0, checkIns: 0 });
+    expect(await sendMorningNudges(now)).toEqual({ morningPlans: 0, checkIns: 0, encouraged: 0 });
 
-    expect(await sendEveningNudges(now)).toEqual({ eveningNudges: 1 });
+    expect(await sendCheckIns("night", now)).toEqual({ checkIns: 1, encouraged: 0 });
     expect(push.mock.calls.at(-1)?.[1]).toMatchObject({ title: "1 task left today" });
-    expect(await sendEveningNudges(now)).toEqual({ eveningNudges: 0 });
+    expect(await sendCheckIns("night", now)).toEqual({ checkIns: 0, encouraged: 0 });
   });
 
   it("sends the slipping check-in instead of the plan, at most once a week", async () => {
@@ -117,7 +117,7 @@ describe("task nudges", () => {
     for (let i = 7; i >= 1; i -= 1) await task(craig.user._id, addDays(day, -i), false);
     await task(craig.user._id, day, false);
 
-    expect(await sendMorningNudges(now)).toEqual({ morningPlans: 0, checkIns: 1 });
+    expect(await sendMorningNudges(now)).toEqual({ morningPlans: 0, checkIns: 1, encouraged: 0 });
     expect(push.mock.calls[0][1]).toMatchObject({ title: `Hi ${craig.user.firstName}, is everything okay?` });
     // Tomorrow: no second check-in, the normal plan instead.
     expect(await sendMorningNudges(new Date(now.getTime() + DAY))).toMatchObject({ checkIns: 0 });
