@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { MembershipBanner } from "../../components/circle/MembershipBanner";
 import DashboardShell, { type ShellNavSection } from "../../components/portal/DashboardShell";
+import { getCircleAccess } from "../../lib/circle";
 import { canAccessBookCall, hasCompletedRequiredOnboarding, requiresCoreOnboarding } from "../../lib/programs";
 import { getCurrentUserDocument } from "../../lib/server-auth";
 import { Engagement } from "../../models/Engagement";
@@ -19,6 +21,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const consulting = user.track === "consulting" || Boolean(hasEngagements);
   const community = user.track !== "consulting" || Boolean(user.paymentStatus);
   const communityLocked = requiresCoreOnboarding(user) && !hasCompletedRequiredOnboarding(user);
+  const circle = await getCircleAccess(user);
 
   const sections: ShellNavSection[] = [
     { items: [{ href: "/dashboard", label: "Overview", icon: "overview" }] },
@@ -77,6 +80,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         imageUrl: user.profileImageUrl || undefined,
       }}
     >
+      {!circle.hasAccess && !communityLocked ? <MembershipBanner ended={Boolean(circle.accessEndsAt)} /> : null}
       {children}
     </DashboardShell>
   );
