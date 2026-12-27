@@ -5,7 +5,7 @@ import { isSupportAgent, notifySupportMessage } from "./support";
 import { getCircleAccess, isCircleModerator } from "./circle";
 import { allowsCommits, communitiesOf, communityMemberFilter, isBanned, isCommunityModerator, type CommunityLike } from "./communities";
 import { lagosDay, mondayOf } from "./lagos-time";
-import { ONLINE_WINDOW_MS } from "./account-security";
+import { isOnline, ONLINE_WINDOW_MS } from "./account-security";
 import { chatChannel, publish, userChannel } from "./realtime";
 import { Block } from "../models/Block";
 import { ChatTyping } from "../models/ChatTyping";
@@ -127,6 +127,27 @@ export async function communityFaces(
   const people = await loadPeople(recent.map((r) => r._id));
   const ordered = recent.map((r) => people.get(String(r._id))).filter((p): p is NonNullable<typeof p> => Boolean(p));
   return { kind: "active" as const, count: ordered.length, people: ordered };
+}
+
+export type Presence = { online: boolean; lastSeenAt: string | null };
+
+/**
+ * Online now, or when they last used the app, WhatsApp-style, for direct
+ * messages. Deleted and suspended people show neither.
+ */
+export async function loadPresence(ids: unknown[], now = Date.now()) {
+  const unique = [...new Set(ids.map(String))].filter((id) => Types.ObjectId.isValid(id));
+  const users = await User.find({ _id: { $in: unique } }, { lastSeenAt: 1, deletedAt: 1, suspendedAt: 1 }).lean<
+    { _id: Types.ObjectId; lastSeenAt?: Date | null; deletedAt?: Date | null; suspendedAt?: Date | null }[]
+  >();
+  return new Map<string, Presence>(
+    users.map((u) => [
+      String(u._id),
+      u.deletedAt || u.suspendedAt
+        ? { online: false, lastSeenAt: null }
+        : { online: isOnline(u.lastSeenAt, now), lastSeenAt: u.lastSeenAt ? u.lastSeenAt.toISOString() : null },
+    ])
+  );
 }
 
 export async function loadPeople(ids: unknown[], moderatorIds: string[] = []) {
@@ -772,7 +793,7 @@ export type ConversationSummary = Awaited<ReturnType<typeof summarize>>;
 export async function summarize(
   conversation: ConversationLike,
   viewer: Viewer,
-  extra: { community?: CommunityLike | null; memberCount?: number; people?: Map<string, AppPerson> } = {}
+  extra: { community?: CommunityLike | null; memberCount?: number; people?: Map<string, AppPerson>; presence?: Map<string, Presence> } = {}
 ) {
   const read = await ConversationRead.findOne({ userId: viewer.id, conversationId: conversation._id }).lean<{
     lastReadAt?: Date | null;
@@ -786,6 +807,10 @@ export async function summarize(
   const otherId = conversation.kind === "dm" ? (memberIds.find((id) => id !== viewer.id) ?? null) : supportMember;
   const people = extra.people ?? (otherId ? await loadPeople([otherId]) : new Map<string, AppPerson>());
   const other = otherId ? (people.get(otherId) ?? toAppPerson(null)) : null;
+  const dmOtherId = conversation.kind === "dm" ? otherId : null;
+  const presence = dmOtherId
+    ? ((extra.presence ?? (await loadPresence([dmOtherId]))).get(dmOtherId) ?? { online: false, lastSeenAt: null })
+    : null;
   const community = extra.community ?? null;
   const requestedByMe = conversation.kind === "dm" && String(conversation.requestedBy) === viewer.id;
 
@@ -816,6 +841,8 @@ export async function summarize(
     initials: community?.initials ?? "",
     communityId: community?.slug ?? null,
     other,
+    /** Direct messages only: the other person's online status or last seen. */
+    presence,
     // Senders never learn that a request was declined: it just stays pending for them.
     status: conversation.status === "declined" && requestedByMe ? "request" : (conversation.status ?? "active"),
     requestedByMe,

@@ -1,5 +1,5 @@
 import { handleAppError } from "../../../../../lib/app-http";
-import { appViewer, blockSets, chatContext, communityFaces, loadPeople, summarize, weeklyCommits, type ConversationLike } from "../../../../../lib/chat";
+import { appViewer, blockSets, chatContext, communityFaces, loadPeople, loadPresence, summarize, weeklyCommits, type ConversationLike } from "../../../../../lib/chat";
 import {
   allowsCommits,
   CIRCLE_SLUG,
@@ -62,8 +62,9 @@ export async function GET(request: Request) {
     // Older app versions show one community card: the first one.
     const home = communities[0] ?? null;
 
-    const people = await loadPeople(mine.filter((c) => c.kind === "dm").flatMap((c) => c.memberIds));
-    const summaries = await Promise.all(mine.map((c) => summarize(c, viewer, { people })));
+    const dmMemberIds = mine.filter((c) => c.kind === "dm").flatMap((c) => c.memberIds);
+    const [people, presence] = await Promise.all([loadPeople(dmMemberIds), loadPresence(dmMemberIds)]);
+    const summaries = await Promise.all(mine.map((c) => summarize(c, viewer, { people, presence })));
 
     const pods = summaries.filter((c) => c.kind === "pod");
     const dms = summaries.filter((c) => c.kind === "dm" && (c.status === "active" || c.requestedByMe) && c.lastMessage);

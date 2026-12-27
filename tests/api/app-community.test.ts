@@ -400,6 +400,31 @@ describe("sending, videos and stickers", () => {
     const theirAll = [...(theirs.conversations ?? []), ...(theirs.dms ?? []), ...(theirs.chats ?? []), ...(theirs.requests ?? [])];
     expect(theirAll.find((c: { id: string }) => c.id === dm)?.pinnedByMe ?? false).toBe(false);
   });
+
+  it("shows whether the other person in a direct message is online, or when they were last seen", async () => {
+    const ada = await person();
+    const bola = await person();
+    const dm = (await dmWith(ada.token, bola.id)).conversation.id;
+    await say(dm, ada.token, { text: "Hi Bola" });
+    const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
+    await User.updateOne({ _id: bola.id }, { $set: { lastSeenAt: hourAgo } });
+
+    let inbox = await json(await listConversations(authed("/api/app/v1/conversations", "GET", ada.token)));
+    const row = inbox.dms.find((c: { id: string }) => c.id === dm);
+    expect(row.presence).toEqual({ online: false, lastSeenAt: hourAgo.toISOString() });
+    // Group chats carry no presence.
+    expect(inbox.communities.every((c: { presence: unknown }) => c.presence === null)).toBe(true);
+
+    // Bola opens the app, so Ada now sees them online.
+    await listConversations(authed("/api/app/v1/conversations", "GET", bola.token));
+    inbox = await json(await listConversations(authed("/api/app/v1/conversations", "GET", ada.token)));
+    expect(inbox.dms.find((c: { id: string }) => c.id === dm).presence.online).toBe(true);
+
+    // A suspended person shows neither.
+    await User.updateOne({ _id: bola.id }, { $set: { suspendedAt: new Date() } });
+    const header = await json(await openDm(authed("/api/app/v1/conversations/dm", "POST", ada.token, { userId: bola.id })));
+    expect(header.conversation.presence).toEqual({ online: false, lastSeenAt: null });
+    }, 30_000);
 });
 
 describe("direct messages and requests", () => {
