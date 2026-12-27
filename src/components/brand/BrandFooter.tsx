@@ -26,6 +26,7 @@ const COLUMNS = [
     title: "The app",
     links: [
       { href: "/app", label: "Ourtalento app" },
+      { href: "/help", label: "Help Center" },
       { href: "/brand-doctor", label: "Brand Doctor" },
       { href: "/delete-account", label: "Delete your account" },
     ],

@@ -67,7 +67,7 @@ export default async function CircleMembershipPage() {
               <li key={item}>{item}</li>
             ))}
           </ul>
-          <p className="mt-6 text-sm text-ash">The Growth Circle is coming to the Ourtalento app too. Your membership carries over.</p>
+          <p className="mt-6 text-sm text-ash">Your membership works in the Ourtalento app too. Sign in there with this same account and everything is unlocked.</p>
         </Panel>
       </div>
     </div>

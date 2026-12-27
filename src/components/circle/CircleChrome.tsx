@@ -81,6 +81,9 @@ export function JoinCircle({ inBrandBuild = false }: { inBrandBuild?: boolean })
                 ? "Brand Build clients get 3 months free after the programme."
                 : "Or get 3 months free with Brand Build."}
             </p>
+            <p className="mt-3 text-center text-xs text-ash">
+              Using the Ourtalento app? Pay here with the same account and the app unlocks straight away.
+            </p>
           </div>
         </div>
       </section>
