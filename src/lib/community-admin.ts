@@ -10,6 +10,7 @@ import { TeamActionError } from "./showing-up-admin";
 import { Community } from "../models/Community";
 import { Conversation } from "../models/Conversation";
 import { Message } from "../models/Message";
+import { MessageSeen } from "../models/MessageSeen";
 import { Report } from "../models/Report";
 import { User } from "../models/User";
 
@@ -149,6 +150,46 @@ export async function deleteCommunity(coach: Coach, slug: string, confirm: unkno
     target: { type: "community", id: slug },
   });
   return { members: moved.modifiedCount };
+}
+
+/**
+ * Deletes every message in a community's chat, for good: { confirm: its name }.
+ * Members stay, and the chat carries on empty. Open reports about those
+ * messages are closed, since there's nothing left to review.
+ */
+export async function clearCommunityChat(coach: Coach, slug: string, confirm: unknown) {
+  requireCommunityTeam(coach);
+  const community = await Community.findOne({ slug });
+  if (!community) throw new TeamActionError("Community not found.", 404);
+  if (String(confirm ?? "").trim().toLowerCase() !== community.name.trim().toLowerCase()) {
+    throw new TeamActionError("Type the community’s name to confirm.");
+  }
+  const conversation = await Conversation.findOne({ kind: "community", communityId: community._id }, { _id: 1 });
+  if (!conversation) return { messages: 0 };
+
+  const ids = (await Message.find({ conversationId: conversation._id }, { _id: 1 }).lean<{ _id: Types.ObjectId }[]>()).map((m) => m._id);
+  const [deleted] = await Promise.all([
+    Message.deleteMany({ conversationId: conversation._id }),
+    MessageSeen.deleteMany({ messageId: { $in: ids } }),
+    Report.updateMany(
+      { targetType: "message", targetId: { $in: ids.map(String) }, status: "open" },
+      { $set: { status: "resolved", resolution: "Chat history cleared" } }
+    ),
+    Conversation.updateOne(
+      { _id: conversation._id },
+      { $set: { lastMessageAt: null, lastMessagePreview: "", lastMessageAuthorId: null } }
+    ),
+  ]);
+  await publish(chatChannel(conversation._id), "cleared", {});
+  await audit({
+    actor: coach,
+    action: "community.clear_chat",
+    category: "community",
+    severity: "warning",
+    summary: `Cleared the ${community.name} chat (${deleted.deletedCount} ${deleted.deletedCount === 1 ? "message" : "messages"} deleted)`,
+    target: { type: "community", id: slug },
+  });
+  return { messages: deleted.deletedCount };
 }
 
 /** Lets someone back into a community they were removed from. */

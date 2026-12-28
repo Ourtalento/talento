@@ -1,7 +1,7 @@
 "use client";
 
 import { FormControlLabel, MenuItem, Switch, TextField } from "@mui/material";
-import { Eye, EyeOff, Pencil, Plus, Trash2, UserCheck } from "lucide-react";
+import { Eraser, Eye, EyeOff, Pencil, Plus, Trash2, UserCheck } from "lucide-react";
 import { useState } from "react";
 import { AdminHeader } from "./AdminHeader";
 import { ConfirmDialog, CreateButton, DataTable, FormDialog, StatusChip, useAdminApi, useQuickAction, type Column } from "./AdminKit";
@@ -72,6 +72,7 @@ export function CommunitiesManager({ communities }: { communities: CommunityRow[
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<CommunityRow | null>(null);
   const [deleting, setDeleting] = useState<CommunityRow | null>(null);
+  const [clearing, setClearing] = useState<CommunityRow | null>(null);
   const [removed, setRemoved] = useState<CommunityRow | null>(null);
 
   const columns: Column<CommunityRow>[] = [
@@ -137,7 +138,8 @@ export function CommunitiesManager({ communities }: { communities: CommunityRow[
             onClick: () => setRemoved(c),
             disabled: !c.removed.length,
           },
-          { label: "Delete community", icon: <Trash2 size={16} />, danger: true, divider: true, onClick: () => setDeleting(c) },
+          { label: "Clear chat history", icon: <Eraser size={16} />, danger: true, divider: true, onClick: () => setClearing(c) },
+          { label: "Delete community", icon: <Trash2 size={16} />, danger: true, onClick: () => setDeleting(c) },
         ]}
       />
 
@@ -165,6 +167,23 @@ export function CommunitiesManager({ communities }: { communities: CommunityRow[
       >
         {editing ? <CommunityFields community={editing} /> : null}
       </FormDialog>
+
+      <ConfirmDialog
+        open={Boolean(clearing)}
+        title={`Clear the ${clearing?.name ?? "community"} chat?`}
+        body={
+          <>
+            Every message in this community’s chat is deleted for everyone, including photos, voice notes and weekly commits. Members stay in the
+            community and can keep chatting. This can’t be undone.
+          </>
+        }
+        confirmLabel="Clear chat history"
+        typeToConfirm={clearing?.name}
+        onClose={() => setClearing(null)}
+        onConfirm={async ({ confirm }) => {
+          await call(`/api/coach/communities/${clearing!.slug}/clear-chat`, "POST", { confirm }, "Chat history cleared.");
+        }}
+      />
 
       <ConfirmDialog
         open={Boolean(deleting)}

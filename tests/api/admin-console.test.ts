@@ -7,6 +7,7 @@ import { GET as me } from "../../src/app/api/app/v1/me/route";
 import { POST as webLogin } from "../../src/app/api/auth/login/route";
 import { DELETE as deleteLibrary, PATCH as hideLibrary } from "../../src/app/api/coach/catalogue/library/[slug]/route";
 import { DELETE as deleteCommunityRoute, PATCH as listCommunity } from "../../src/app/api/coach/communities/[slug]/route";
+import { POST as clearChatRoute } from "../../src/app/api/coach/communities/[slug]/clear-chat/route";
 import { POST as cancelCall } from "../../src/app/api/coach/mentor-bookings/[id]/cancel/route";
 import { calendarBookings } from "../../src/lib/admin-bookings";
 import { listPeople, listAppSessions } from "../../src/lib/admin-people";
@@ -24,6 +25,9 @@ import { Entitlement } from "../../src/models/Entitlement";
 import { LibraryItem } from "../../src/models/LibraryItem";
 import { Membership } from "../../src/models/Membership";
 import { MentorBooking } from "../../src/models/MentorBooking";
+import { Message } from "../../src/models/Message";
+import { MessageSeen } from "../../src/models/MessageSeen";
+import { Report } from "../../src/models/Report";
 import { User } from "../../src/models/User";
 import { createStudent, disconnectDatabase, resetDatabase } from "./helpers";
 
@@ -307,6 +311,58 @@ describe("communities", () => {
     const last = await deleteCommunityRoute(req("/x", "DELETE", { confirm: "Ghana Community" }), bySlug("ghana"));
     expect(last.status).toBe(400);
     expect((await json(last)).message).toMatch(/at least one/);
+  });
+
+  it("an admin can clear one community's chat history; other chats and members stay", async () => {
+    await seedCommunities();
+    const member = await account({ communitySlug: "ghana" });
+    const [ghana, growth] = await Promise.all([Community.findOne({ slug: "ghana" }), Community.findOne({ slug: "growth" })]);
+    const [ghanaChat, growthChat] = await Conversation.create([
+      { kind: "community", communityId: ghana!._id, name: "Ghana Community", lastMessageAt: new Date(), lastMessagePreview: "hi" },
+      { kind: "community", communityId: growth!._id, name: "Growth" },
+    ]);
+    const [first, second] = await Message.create([
+      { conversationId: ghanaChat._id, authorId: member._id, text: "one" },
+      { conversationId: ghanaChat._id, authorId: member._id, text: "two" },
+    ]);
+    const kept = await Message.create({ conversationId: growthChat._id, authorId: member._id, text: "stays" });
+    await MessageSeen.create({ messageId: first._id, userId: member._id, at: new Date() });
+    const report = await Report.create({ reporterId: member._id, targetType: "message", targetId: String(second._id), reason: "spam" });
+
+    signInAs(await admin());
+    expect((await clearChatRoute(req("/x", "POST", { confirm: "Ghana" }), bySlug("ghana"))).status).toBe(400);
+    expect(await Message.countDocuments({ conversationId: ghanaChat._id })).toBe(2);
+
+    const done = await clearChatRoute(req("/x", "POST", { confirm: "ghana community" }), bySlug("ghana"));
+    expect(done.status).toBe(200);
+    expect((await json(done)).data).toEqual({ messages: 2 });
+
+    expect(await Message.countDocuments({ conversationId: ghanaChat._id })).toBe(0);
+    expect(await Message.exists({ _id: kept._id })).not.toBeNull();
+    expect(await MessageSeen.countDocuments({ messageId: first._id })).toBe(0);
+    expect((await Report.findById(report._id))!.status).toBe("resolved");
+    const chat = await Conversation.findById(ghanaChat._id).lean<{ lastMessageAt: Date | null; lastMessagePreview: string }>();
+    expect(chat).toMatchObject({ lastMessageAt: null, lastMessagePreview: "" });
+    expect((await User.findById(member._id))!.communitySlug).toBe("ghana");
+    expect(await AuditLog.exists({ action: "community.clear_chat" })).not.toBeNull();
+  });
+
+  it("only admins and the lead coach can clear a chat", async () => {
+    await seedCommunities();
+    const ghana = await Community.findOne({ slug: "ghana" });
+    const chat = await Conversation.create({ kind: "community", communityId: ghana!._id, name: "Ghana Community" });
+    const author = await account({ communitySlug: "ghana" });
+    await Message.create({ conversationId: chat._id, authorId: author._id, text: "hello" });
+
+    signInAs(await account({ role: "coach" }));
+    expect((await clearChatRoute(req("/x", "POST", { confirm: "Ghana Community" }), bySlug("ghana"))).status).toBe(403);
+    signInAs(author);
+    expect((await clearChatRoute(req("/x", "POST", { confirm: "Ghana Community" }), bySlug("ghana"))).status).toBeGreaterThanOrEqual(401);
+    expect(await Message.countDocuments({ conversationId: chat._id })).toBe(1);
+
+    signInAs(await account({ role: "coach", isLeadCoach: true }));
+    expect((await clearChatRoute(req("/x", "POST", { confirm: "Ghana Community" }), bySlug("ghana"))).status).toBe(200);
+    expect(await Message.countDocuments({ conversationId: chat._id })).toBe(0);
   });
 });
 
