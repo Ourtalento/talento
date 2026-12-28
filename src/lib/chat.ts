@@ -7,6 +7,7 @@ import { allowsCommits, communitiesOf, communityMemberFilter, isBanned, isCommun
 import { lagosDay, mondayOf } from "./lagos-time";
 import { isOnline, ONLINE_WINDOW_MS } from "./account-security";
 import { chatChannel, publish, userChannel } from "./realtime";
+import { afterResponse } from "./background";
 import { Block } from "../models/Block";
 import { ChatTyping } from "../models/ChatTyping";
 import { Community } from "../models/Community";
@@ -631,49 +632,55 @@ export async function sendMessage(ctx: ChatContext, viewer: Viewer, input: SendI
   if (!ctx.canPost) throw new AppApiError(ctx.postBlockedReason || "You can’t post here.", 403);
   const fields = parseMessage(ctx, input);
 
+  // The checks don't depend on each other, so they run at the same time.
+  const [existing, sticker, recent, replyExists, mentionIds] = await Promise.all([
+    fields.clientId ? Message.findOne({ authorId: viewer.id, clientId: fields.clientId }).lean<MessageLike>() : null,
+    fields.kind === "sticker" ? resolveSticker(viewer.id, input.sticker) : undefined,
+    Message.countDocuments({ authorId: viewer.id, createdAt: { $gte: new Date(Date.now() - 60_000) } }),
+    // A reply only points at a message in the same chat.
+    fields.replyToId ? Message.exists({ _id: fields.replyToId, conversationId: ctx.conversation._id }) : null,
+    mentionedUsers(fields.text, ctx),
+  ]);
+
   // Sent again after a dropped connection: hand back the one already saved.
-  if (fields.clientId) {
-    const existing = await Message.findOne({ authorId: viewer.id, clientId: fields.clientId }).lean<MessageLike>();
-    if (existing) {
-      const people = await loadPeople([viewer.id], moderatorIdsOf(ctx));
-      return toAppMessage(existing, people, viewer.id, await loadReplies([existing]));
-    }
+  if (existing) {
+    const [people, replies] = await Promise.all([loadPeople([viewer.id], moderatorIdsOf(ctx)), loadReplies([existing])]);
+    return toAppMessage(existing, people, viewer.id, replies);
   }
-  if (fields.kind === "sticker") fields.sticker = await resolveSticker(viewer.id, input.sticker);
-
-  const recent = await Message.countDocuments({ authorId: viewer.id, createdAt: { $gte: new Date(Date.now() - 60_000) } });
+  if (fields.kind === "sticker") fields.sticker = sticker;
   if (!viewer.team && recent >= MAX_MESSAGES_PER_MINUTE) throw new AppApiError("You’re sending messages very fast. Take a breath and try again.", 429);
+  if (fields.replyToId && !replyExists) delete fields.replyToId;
 
-  // A reply only points at a message in the same chat.
-  if (fields.replyToId && !(await Message.exists({ _id: fields.replyToId, conversationId: ctx.conversation._id }))) {
-    delete fields.replyToId;
-  }
-  const mentionIds = await mentionedUsers(fields.text, ctx);
   const message = await Message.create({ ...fields, conversationId: ctx.conversation._id, authorId: viewer.id, mentionIds });
-
+  const saved = message.toObject();
   const preview = previewOf(message);
-  await Conversation.updateOne(
-    { _id: ctx.conversation._id },
-    { $set: { lastMessageAt: message.createdAt, lastMessagePreview: preview, lastMessageAuthorId: viewer.id } }
-  );
-  await markRead(ctx.conversation._id, viewer.id, message.createdAt);
-  // Sent, so no longer typing.
-  await ChatTyping.deleteOne({ conversationId: ctx.conversation._id, userId: viewer.id });
 
-  const people = await loadPeople([viewer.id], moderatorIdsOf(ctx));
-  const view = toAppMessage(message.toObject(), people, viewer.id, await loadReplies([message.toObject()]));
+  const [, , , people, replies] = await Promise.all([
+    Conversation.updateOne(
+      { _id: ctx.conversation._id },
+      { $set: { lastMessageAt: message.createdAt, lastMessagePreview: preview, lastMessageAuthorId: viewer.id } }
+    ),
+    markRead(ctx.conversation._id, viewer.id, message.createdAt),
+    // Sent, so no longer typing.
+    ChatTyping.deleteOne({ conversationId: ctx.conversation._id, userId: viewer.id }),
+    loadPeople([viewer.id], moderatorIdsOf(ctx)),
+    loadReplies([saved]),
+  ]);
+  const view = toAppMessage(saved, people, viewer.id, replies);
 
-  await publish(chatChannel(ctx.conversation._id), "message", { ...view, mine: false });
-  if (ctx.conversation.kind !== "community") {
-    for (const id of (ctx.conversation.memberIds ?? []).map(String)) {
-      if (id !== viewer.id) await publish(userChannel(id), "inbox", { conversationId: String(ctx.conversation._id) });
+  // The sender gets "sent" now; everyone else hears about it straight after.
+  await afterResponse("deliver message", async () => {
+    const others = ctx.conversation.kind === "community" ? [] : (ctx.conversation.memberIds ?? []).map(String).filter((id) => id !== viewer.id);
+    await Promise.all([
+      publish(chatChannel(ctx.conversation._id), "message", { ...view, mine: false }),
+      ...others.map((id) => publish(userChannel(id), "inbox", { conversationId: String(ctx.conversation._id) })),
+    ]);
+    if (ctx.conversation.kind === "support") {
+      await notifySupportMessage(ctx.conversation, { ...viewer.user, email: String(viewer.user.email ?? "") }, preview);
+    } else {
+      await notifyMessage(ctx, viewer, saved, mentionIds, mentionsEveryone(fields.text as string, ctx));
     }
-  }
-  if (ctx.conversation.kind === "support") {
-    await notifySupportMessage(ctx.conversation, { ...viewer.user, email: String(viewer.user.email ?? "") }, preview);
-    return view;
-  }
-  await notifyMessage(ctx, viewer, message.toObject(), mentionIds, mentionsEveryone(fields.text as string, ctx));
+  });
   return view;
 }
 
