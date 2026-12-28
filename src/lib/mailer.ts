@@ -832,7 +832,13 @@ export async function sendAppWaitlistEmail({
   ]);
 }
 
-/** An Ourtalento Spain volunteer application, with the CV attached. Goes to the support inbox. */
+/** The Ourtalento Spain team's inbox. */
+export const SPAIN_INBOX = "spain@ourtalento.com";
+
+/**
+ * An Ourtalento Spain volunteer application, with the CV attached. Goes to the
+ * Spain inbox; the applicant's confirmation replies there too.
+ */
 export async function sendSpainVolunteerEmail({
   fullName,
   email,
@@ -857,7 +863,7 @@ export async function sendSpainVolunteerEmail({
 
   await Promise.all([
     sendMail({
-      to: "support@ourtalento.com",
+      to: SPAIN_INBOX,
       subject: `Spain volunteer application: ${fullName} (${role})`,
       html: `
         <div style="font-family: Arial, Helvetica, sans-serif; color: #252525; line-height: 1.65;">
@@ -892,6 +898,7 @@ export async function sendSpainVolunteerEmail({
         `,
       }),
       channel: "support",
+      replyTo: SPAIN_INBOX,
     }),
   ]);
 }

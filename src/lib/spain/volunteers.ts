@@ -1,6 +1,6 @@
 /**
  * The Ourtalento Spain volunteer call (December 2026): two roles, open to
- * people living in Spain, applications and CVs go to support@ourtalento.com.
+ * people living in Spain, applications and CVs go to spain@ourtalento.com.
  */
 
 export const VOLUNTEER_ROLES = [
