@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 // The page closes itself after the deadline.
 export const dynamic = "force-dynamic";
 
-/** The Ourtalento Spain volunteer call, for people living in Spain. Applications go to support@ourtalento.com. */
+/** The Ourtalento Spain volunteer call, for people living in Spain. Applications go to spain@ourtalento.com. */
 export default function SpainVolunteersPage() {
   const open = isVolunteerCallOpen();
   return (

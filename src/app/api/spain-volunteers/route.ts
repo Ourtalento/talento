@@ -8,7 +8,7 @@ const text = (data: FormData, key: string, max: number) => String(data.get(key) 
 
 /**
  * A volunteer application for Ourtalento Spain, with a CV. It's emailed to
- * support@ourtalento.com with the CV attached, and the applicant gets a
+ * spain@ourtalento.com with the CV attached, and the applicant gets a
  * confirmation. Only people living in Spain can apply.
  */
 export async function POST(request: Request) {
