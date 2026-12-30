@@ -92,6 +92,8 @@ const userSchema = new Schema(
     /** More communities they joined, on top of their focus one (communitySlug). */
     extraCommunities: { type: [String], default: [] },
     messagePrivacy: { type: String, enum: ["everyone", "community", "nobody"], default: "community" },
+    // "Unlock with Face ID" in the app, kept with the account so it survives signing out.
+    appBiometricUnlock: { type: Boolean, default: false },
     // Growth points: the sum of the person's PointsEntry rows, kept here so
     // checkout can check and take points in one step. Never below zero.
     pointsBalance: { type: Number, default: 0, min: 0 },

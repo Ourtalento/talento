@@ -641,6 +641,16 @@ describe("profiles and handles", () => {
     expect((await check("ab")).available).toBe(false);
   });
 
+  it("keeps the Face ID choice with the account", async () => {
+    const ada = await person();
+    const off = await json(await patchMe(authed("/api/app/v1/me", "PATCH", ada.token, { city: "Lagos" })));
+    expect(off.user.biometricUnlock).toBe(false);
+    const on = await json(await patchMe(authed("/api/app/v1/me", "PATCH", ada.token, { biometricUnlock: true })));
+    expect(on.user.biometricUnlock).toBe(true);
+    const bad = await patchMe(authed("/api/app/v1/me", "PATCH", ada.token, { biometricUnlock: "yes" }));
+    expect(bad.status).toBe(400);
+  });
+
   it("shows a member's profile with this week's commit", async () => {
     const ada = await person({ about: "Designer in the making", city: "Lagos" });
     const bola = await person();
