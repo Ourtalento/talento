@@ -123,7 +123,7 @@ type ProgressRow = { itemId: Types.ObjectId; completedLessons?: string[]; page?:
 type ItemRow = { _id: Types.ObjectId; type: string; pages?: number; lessons?: { key: string }[] };
 
 /** Library items finished: every lesson of a course, or the last page of a book. */
-async function resourcesFinished(userId: Types.ObjectId, since: Date | null) {
+export async function resourcesFinished(userId: Types.ObjectId, since: Date | null) {
   const rows = await LessonProgress.find({ userId, ...(since ? { updatedAt: { $gte: since } } : {}) }).lean<ProgressRow[]>();
   if (!rows.length) return 0;
   const items = await LibraryItem.find({ _id: { $in: rows.map((r) => r.itemId) } }, { type: 1, pages: 1, "lessons.key": 1 }).lean<ItemRow[]>();

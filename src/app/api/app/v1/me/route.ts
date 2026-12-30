@@ -61,6 +61,11 @@ export async function PATCH(request: Request) {
       user.set("messagePrivacy", String(body.messagePrivacy));
     }
 
+    if ("biometricUnlock" in body) {
+      if (typeof body.biometricUnlock !== "boolean") throw new AppApiError("Choose whether to unlock with Face ID.");
+      user.set("appBiometricUnlock", body.biometricUnlock);
+    }
+
     // Setup answers the team can read on the member's page.
     if ("ageRange" in body) {
       if (!AGE_RANGES.includes(String(body.ageRange ?? ""))) throw new AppApiError("Choose your age range.");

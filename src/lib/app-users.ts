@@ -21,6 +21,7 @@ type AppUserInput = {
   city?: string | null;
   communitySlug?: string | null;
   messagePrivacy?: string | null;
+  appBiometricUnlock?: boolean | null;
   announcementPrefs?: { push?: boolean | null; email?: boolean | null } | null;
   reminderPrefs?: { morning?: boolean | null; evening?: boolean | null; streak?: boolean | null } | null;
   emailVerified: boolean;
@@ -57,6 +58,7 @@ export async function toAppUser(user: AppUserInput) {
     /** The person's one home community, or null before they pick one. */
     communityId: user.communitySlug ?? null,
     messagePrivacy: (user.messagePrivacy ?? "community") as "everyone" | "community" | "nobody",
+    biometricUnlock: user.appBiometricUnlock === true,
     /** Announcements from the team: push to the phone, and by email. */
     announcements: {
       push: user.announcementPrefs?.push !== false,
