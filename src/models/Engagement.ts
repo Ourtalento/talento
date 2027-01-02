@@ -73,6 +73,9 @@ const engagementSchema = new Schema(
     // A Brand Sprint (offer "audit" bought since the Sprint replaced the Brand
     // Audit). Old Brand Audits keep their full-fee credit rules.
     sprint: { type: Boolean, default: false },
+    // The Brand Sprint cohort they registered for (the order was started
+    // before that cohort's deadline). Unset: the team places them in the next one.
+    sprintCohort: { type: Number, default: null },
     // Weeks in this Brand Build: 6, or unset (12) for the old three-month programme.
     totalWeeks: { type: Number, default: null },
 

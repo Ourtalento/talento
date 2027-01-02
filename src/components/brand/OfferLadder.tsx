@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { OFFERS } from "../../lib/offers";
+import { OFFERS, getSprintCta } from "../../lib/offers";
 import { Accent, ButtonLink, Container, SectionHeader } from "./primitives";
 import { Reveal, SpotlightCard } from "./motion";
 import DollarPrice from "./DollarPrice";
@@ -66,11 +66,11 @@ export default function OfferLadder({ showHeader = true }: { showHeader?: boolea
                   </div>
                   <p className="mb-4 mt-6 text-xs text-ash">{offer.hook}</p>
                   <ButtonLink
-                    href={offer.cta.href}
+                    href={(offer.code === "audit" ? getSprintCta() : offer.cta).href}
                     variant={offer.featured ? "gold" : "ghost"}
                     className="w-full"
                   >
-                    {offer.cta.label}
+                    {(offer.code === "audit" ? getSprintCta() : offer.cta).label}
                   </ButtonLink>
                 </div>
               </SpotlightCard>

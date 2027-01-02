@@ -71,6 +71,30 @@ export const AUDIT_SESSIONS = 1;
 export const AUDIT_SESSION_MINUTES = 90;
 export const SPRINT_WEEKS = 4;
 export const SPRINT_COHORT_SIZE = 20;
+
+/**
+ * The Brand Sprint cohort taking registrations now. Registration closes at
+ * the end of the deadline day in Lagos (midnight, UTC+1); after that the
+ * buttons go back to "Join the Next Brand Sprint".
+ */
+export const SPRINT_COHORT = {
+  number: 1,
+  startsLabel: "Friday 12 February 2027",
+  closesLabel: "Sunday 7 February 2027",
+  closesAt: new Date("2027-02-07T23:00:00.000Z"),
+  href: "/brand-sprint/cohort-1",
+} as const;
+
+export function isSprintCohortOpen(now = new Date()) {
+  return now.getTime() < SPRINT_COHORT.closesAt.getTime();
+}
+
+/** The Brand Sprint button: register for the open cohort, or join the next one. */
+export function getSprintCta(now = new Date()) {
+  return isSprintCohortOpen(now)
+    ? { label: `Register for Cohort ${SPRINT_COHORT.number}`, href: SPRINT_COHORT.href }
+    : getOffer("audit").cta;
+}
 /** Off Brand Build for anyone who has done a Brand Sprint. */
 export const SPRINT_GRADUATE_DISCOUNT = { NGN: 20000, USD: 14 } as const;
 export const SPRINT_GRADUATE_DISCOUNT_LABEL = "₦20,000";
@@ -206,8 +230,9 @@ export function getCirclePrice(cycle: CircleCycle, currency: OfferCurrency = "NG
 }
 
 /** An engagement's name: old ones bought as the Brand Audit keep that name. */
-export function engagementName(engagement: { offer: string; sprint?: boolean | null }) {
+export function engagementName(engagement: { offer: string; sprint?: boolean | null; sprintCohort?: number | null }) {
   if (engagement.offer === "audit" && !engagement.sprint) return "Brand Audit";
+  if (engagement.offer === "audit" && engagement.sprintCohort) return `Brand Sprint · Cohort ${engagement.sprintCohort}`;
   return getOffer(engagement.offer as OfferCode).name;
 }
 

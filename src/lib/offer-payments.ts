@@ -1,7 +1,7 @@
 import { applyOfferPayment, buildBookingUrl } from "./consulting";
 import { sendCircleWelcomeEmail, sendOfferPaymentEmail } from "./mailer";
 import { createAccountSetupUrl } from "./guest-checkout";
-import { AUDIT_SESSIONS, asOfferCurrency, engagementName, getInstalmentCount } from "./offers";
+import { AUDIT_SESSIONS, SPRINT_COHORT, asOfferCurrency, engagementName, getInstalmentCount } from "./offers";
 import { getSiteUrl } from "./subscriptions";
 import { Membership } from "../models/Membership";
 import { Order } from "../models/Order";
@@ -49,6 +49,10 @@ export async function sendOfferPaymentEmailIfNeeded(result: Applied) {
       firstName: user.firstName,
       offerName: engagementName(engagement),
       sprint: Boolean(engagement.sprint),
+      sprintCohort:
+        engagement.sprintCohort === SPRINT_COHORT.number
+          ? { number: SPRINT_COHORT.number, startsLabel: SPRINT_COHORT.startsLabel }
+          : null,
       amount: claimed.amount,
       currency: asOfferCurrency(claimed.currency),
       instalmentNumber: claimed.instalmentNumber,
