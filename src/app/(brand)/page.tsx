@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+// The Brand Sprint card's button changes when Cohort 1 registration closes.
+export const revalidate = 600;
+
 export default function Page() {
   return <BrandHomePage />;
 }

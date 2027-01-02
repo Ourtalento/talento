@@ -12,7 +12,7 @@ import { bookProgrammeSession, changeProgrammeSession, programmeSlots } from "..
 import { MentorBooking } from "../../src/models/MentorBooking";
 import { MentorProfile } from "../../src/models/MentorProfile";
 import { sendOfferPaymentEmail } from "../../src/lib/mailer";
-import { getBrandBuildPhase, isWeekLocked, phaseLabel, programmeWeeks } from "../../src/lib/offers";
+import { engagementName, getBrandBuildPhase, getSprintCta, isSprintCohortOpen, isWeekLocked, phaseLabel, programmeWeeks } from "../../src/lib/offers";
 import { hashToken } from "../../src/lib/otp";
 import { initializePaystackPayment, verifyPaystackPayment } from "../../src/lib/paystack";
 import { requireAuthenticatedUser } from "../../src/lib/server-auth";
@@ -268,11 +268,55 @@ describe("checkout", () => {
   });
 });
 
+describe("Brand Sprint Cohort 1 registration", () => {
+  const payFor = async (createdAt: string, paidAt: string) => {
+    const user = await signedInClient();
+    await startCheckout("audit");
+    const order = (await Order.findOne({ userId: user.id }))!;
+    await Order.collection.updateOne({ _id: order._id }, { $set: { createdAt: new Date(createdAt) } });
+    const tx = { ...successfulTransaction(order), paid_at: paidAt };
+    expect((await paystackWebhook(signedPaystack(tx))).status).toBe(200);
+    await runDeferred();
+    return (await Engagement.findById(order.engagementId))!;
+  };
+
+  it("is open until the end of 7 February in Lagos, then the buttons go back to the next cohort", () => {
+    expect(isSprintCohortOpen(new Date("2027-02-07T22:59:59Z"))).toBe(true);
+    expect(isSprintCohortOpen(new Date("2027-02-07T23:00:00Z"))).toBe(false);
+    expect(getSprintCta(new Date("2027-02-01T12:00:00Z"))).toEqual({ label: "Register for Cohort 1", href: "/brand-sprint/cohort-1" });
+    expect(getSprintCta(new Date("2027-02-08T12:00:00Z"))).toEqual({ label: "Join the Next Brand Sprint", href: "/start?offer=audit" });
+  });
+
+  it("puts someone who pays before the deadline in Cohort 1 and tells them the start date", async () => {
+    const engagement = await payFor("2027-02-07T20:00:00Z", "2027-02-07T20:05:00Z");
+    expect(engagement).toMatchObject({ sprint: true, sprintCohort: 1, amountPaid: 17000 });
+    expect(engagementName(engagement)).toBe("Brand Sprint · Cohort 1");
+    expect(emailMock.mock.calls[0][0]).toMatchObject({
+      offerName: "Brand Sprint · Cohort 1",
+      sprintCohort: { number: 1, startsLabel: "Friday 12 February 2027" },
+    });
+  });
+
+  it("keeps a slow bank transfer started before the deadline in Cohort 1", async () => {
+    const engagement = await payFor("2027-02-07T22:30:00Z", "2027-02-08T09:00:00Z");
+    expect(engagement.sprintCohort).toBe(1);
+  });
+
+  it("leaves someone who starts paying after the deadline for the next cohort", async () => {
+    const engagement = await payFor("2027-02-08T08:00:00Z", "2027-02-08T08:05:00Z");
+    expect(engagement.sprintCohort).toBeNull();
+    expect(engagementName(engagement)).toBe("Brand Sprint");
+    expect(emailMock.mock.calls[0][0]).toMatchObject({ offerName: "Brand Sprint", sprintCohort: null });
+  });
+});
+
 describe("paying for an offer", () => {
   it("applies a payment once when both the webhook and the callback report it", async () => {
     const user = await signedInClient();
     await startCheckout("audit");
     const order = (await Order.findOne({ userId: user.id }))!;
+    // Started after the Cohort 1 deadline, so the team places them in the next cohort.
+    await Order.collection.updateOne({ _id: order._id }, { $set: { createdAt: new Date("2027-03-01T10:00:00Z") } });
     const tx = successfulTransaction(order);
 
     expect((await paystackWebhook(signedPaystack(tx))).status).toBe(200);
@@ -283,7 +327,7 @@ describe("paying for an offer", () => {
     await runDeferred();
 
     const engagement = await Engagement.findById(order.engagementId);
-    expect(engagement).toMatchObject({ sprint: true, amountPaid: 17000, instalmentsPaid: 1 });
+    expect(engagement).toMatchObject({ sprint: true, sprintCohort: null, amountPaid: 17000, instalmentsPaid: 1 });
     expect(emailMock).toHaveBeenCalledTimes(1);
     // A Brand Sprint has no session to book: the team adds them to the next cohort.
     expect(emailMock.mock.calls[0][0]).toMatchObject({ offerName: "Brand Sprint", sprint: true, bookingUrl: null });

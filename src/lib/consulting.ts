@@ -6,6 +6,7 @@ import {
   BRAND_BUILD_INSTALMENT_INTERVAL_DAYS,
   BRAND_BUILD_INSTALMENTS,
   BRAND_BUILD_WEEKS,
+  SPRINT_COHORT,
   SPRINT_GRADUATE_DISCOUNT,
   asOfferCurrency,
   getBrandBuildInstalment,
@@ -435,6 +436,12 @@ async function applyPaidOrder(order: OrderRef, paidAt: Date) {
         : null,
   };
   if (!engagement.paidAt) set.paidAt = paidAt;
+  // A Brand Sprint started before the open cohort's deadline joins that cohort,
+  // even if a slow bank transfer confirms after it.
+  const startedAt = (claimed as { createdAt?: Date }).createdAt ?? paidAt;
+  if (engagement.sprint && !engagement.sprintCohort && startedAt.getTime() < SPRINT_COHORT.closesAt.getTime()) {
+    set.sprintCohort = SPRINT_COHORT.number;
+  }
   if (claimed.instalmentNumber === 1) set.creditApplied = creditApplied;
   if (engagement.status === "awaiting_payment") set.status = "awaiting_booking";
 

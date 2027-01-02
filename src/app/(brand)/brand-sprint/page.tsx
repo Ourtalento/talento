@@ -3,7 +3,14 @@ import Faq from "../../../components/brand/Faq";
 import FinalCta from "../../../components/brand/FinalCta";
 import OfferHero, { IncludesGrid, Steps } from "../../../components/brand/OfferHero";
 import { Accent } from "../../../components/brand/primitives";
-import { SPRINT_COHORT_SIZE, SPRINT_GRADUATE_DISCOUNT_LABEL, getOffer } from "../../../lib/offers";
+import {
+  SPRINT_COHORT,
+  SPRINT_COHORT_SIZE,
+  SPRINT_GRADUATE_DISCOUNT_LABEL,
+  getOffer,
+  getSprintCta,
+  isSprintCohortOpen,
+} from "../../../lib/offers";
 
 export const metadata: Metadata = {
   title: "Brand Sprint",
@@ -13,19 +20,31 @@ export const metadata: Metadata = {
 
 const offer = getOffer("audit");
 
+// The buttons switch from "Register for Cohort 1" back to "Join the Next Brand
+// Sprint" once registration closes, so rebuild the page every 10 minutes.
+export const revalidate = 600;
+
 export default function BrandSprintPage() {
+  const cohortOpen = isSprintCohortOpen();
+  const cta = getSprintCta();
   return (
     <>
       <OfferHero
-        eyebrow="Brand Sprint · Start here"
+        eyebrow={
+          cohortOpen ? `Brand Sprint · Cohort ${SPRINT_COHORT.number} registration is open` : "Brand Sprint · Start here"
+        }
         title="Four weeks to build a clearer, stronger"
         accent="brand."
         intro={`${offer.summary} Work through the Ourtalento brand development framework alongside a cohort of other business owners and creatives.`}
         price={offer.priceLabel}
-        priceNote={`One-time payment · Cohorts of ${SPRINT_COHORT_SIZE}`}
+        priceNote={
+          cohortOpen
+            ? `One-time payment · Cohort ${SPRINT_COHORT.number} starts ${SPRINT_COHORT.startsLabel}`
+            : `One-time payment · Cohorts of ${SPRINT_COHORT_SIZE}`
+        }
         usdPrice={offer.usdPriceLabel}
         usdPriceNote={offer.usdPriceNote}
-        cta={offer.cta}
+        cta={cta}
         secondary={{ label: "Visit the Brand Doctor first", href: "/brand-doctor" }}
       />
 
@@ -77,7 +96,9 @@ export default function BrandSprintPage() {
           },
           {
             q: "When does the next cohort start?",
-            a: "After you pay, we add you to the next cohort and send your start date and joining details by email and WhatsApp.",
+            a: cohortOpen
+              ? `Cohort ${SPRINT_COHORT.number} starts on ${SPRINT_COHORT.startsLabel}. Registration closes at the end of ${SPRINT_COHORT.closesLabel}. After you pay, we send your joining details by email and WhatsApp.`
+              : "After you pay, we add you to the next cohort and send your start date and joining details by email and WhatsApp.",
           },
           {
             q: "What is the difference between Brand Sprint and Brand Build?",
@@ -92,9 +113,13 @@ export default function BrandSprintPage() {
             Build a clearer, stronger brand <Accent gold={false}>in four weeks.</Accent>
           </>
         }
-        body={`Join the next cohort of up to ${SPRINT_COHORT_SIZE} founders, business owners and creatives. ${offer.priceLabel}, one-time payment.`}
-        ctaLabel={offer.cta.label}
-        ctaHref={offer.cta.href}
+        body={
+          cohortOpen
+            ? `Cohort ${SPRINT_COHORT.number} starts on ${SPRINT_COHORT.startsLabel}. Register by ${SPRINT_COHORT.closesLabel}. ${offer.priceLabel}, one-time payment.`
+            : `Join the next cohort of up to ${SPRINT_COHORT_SIZE} founders, business owners and creatives. ${offer.priceLabel}, one-time payment.`
+        }
+        ctaLabel={cta.label}
+        ctaHref={cta.href}
       />
     </>
   );

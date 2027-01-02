@@ -1234,9 +1234,12 @@ export async function sendOfferPaymentEmail({
   setupUrl = null,
   sessionCount = 1,
   sprint = false,
+  sprintCohort = null,
 }: {
   /** A Brand Sprint: the team adds them to the next cohort. */
   sprint?: boolean;
+  /** The Brand Sprint cohort they registered for, with its start date. */
+  sprintCohort?: { number: number; startsLabel: string } | null;
   email: string;
   firstName: string;
   offerName: string;
@@ -1274,7 +1277,13 @@ export async function sendOfferPaymentEmail({
     );
   }
 
-  if (sprint) {
+  if (sprint && sprintCohort) {
+    lines.push(
+      paragraph(
+        `You're in <strong>Cohort ${sprintCohort.number}</strong> of the Brand Sprint, which starts on <strong>${escapeHtml(sprintCohort.startsLabel)}</strong>. We'll send your joining details by email and WhatsApp before then.`
+      )
+    );
+  } else if (sprint) {
     lines.push(
       paragraph(
         "You're in. We'll add you to the next Brand Sprint cohort of up to 20 founders, business owners and creatives, and send your start date and joining details by email and WhatsApp."
